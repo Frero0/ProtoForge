@@ -13,7 +13,7 @@ Non modificare POM, configurazione comune o inventario dell'altro; non installar
 ## Branch
 Base: main aggiornato. Destinazione PR: main.
 Branch consigliato: chore/davide-environment.
-Revisione di partenza: da annotare alla presa in carico, senza sovrascrivere modifiche già presenti.
+Revisione di partenza: `980a6b2acc5333c0fb923b3ba818de061f70c36b`, `main` allineato a `origin/main` dopo fetch del 27 novembre 2026. Branch effettivo: `chore/davide-environment`.
 
 ## Contenuto dell'inventario
 - Sistema operativo/architettura e risorse utili per Docker.
@@ -29,7 +29,36 @@ L'evidenza riguarda la macchina di Davide, non l'ambiente di un servizio remoto.
 Inventario revisionato e integrato; la decisione sulle versioni comuni si consolida nella chiusura di TSK-01.
 
 ## Piano dell'incaricato
-Da compilare alla presa in carico con il proprio strumento.
+Presa in carico il 27 novembre 2026 da Davide, nella fase 1 della [sequenza operativa](../project-sequence.md): conoscere gli ambienti prima del confronto delle versioni e del bootstrap.
+
+1. Leggere istruzioni, stato, registro, schede TSK-01 e ADR-0002; verificare assegnazione e limiti.
+2. Controllare il checkout e aggiornare i riferimenti remoti; creare `chore/davide-environment` da `main` aggiornato, conservando lavoro e file ignorati presenti.
+3. Rilevare sul computer locale sistema e risorse, versioni effettive, disponibilità di IDE e Postman, risposta del motore Docker e stato WSL. Distinguere presenza da funzionamento.
+4. Verificare la provenienza locale di Spring Boot e del Wrapper, registrando eventuali divergenze con la documentazione senza modificare configurazioni comuni.
+5. Scrivere l'inventario, verificare contenuti e collegamenti, aggiornare solo questa scheda e la riga TSK-01-DA del registro; consegnare per la revisione di Federico.
+
+Non sono necessarie installazioni per il rilievo. Gli eventuali interventi manuali successivi saranno indicati nell'inventario; nessuna build, avvio applicativo o modifica alle versioni comuni rientra in questo incarico.
 
 ## Evidenze
-Da compilare dopo il rilievo: revisione di partenza, risultati, PR e revisione reciproca.
+Inventario effettivo: [ambiente Davide](../environments/davide.md), con comandi, risultati, problemi e interventi successivi. Rilievo completo sul computer locale; compatibilità complessiva e bootstrap non verificati.
+
+Checkout iniziale pulito, file ignorati già presenti conservati. Modifiche limitate all'inventario, a questa scheda e alla sola riga TSK-01-DA del registro. La divergenza fra documentazione e POM/Wrapper già versionati è registrata nell'inventario per la sintesi comune, senza modificare backend o configurazione.
+
+Verifica della consegna: controllo del diff, `git diff --check`, verifica dei collegamenti locali e dell'ambito dei file. Nessuna build o prova applicativa eseguita.
+
+Consegna locale per revisione. Commit locale previsto con messaggio `docs: complete Davide environment inventory`; PR non aperta, push e integrazione non eseguiti. Revisione di Federico pendente: non dichiarare conclusa prima della revisione e dell'integrazione.
+
+## Riesame del 27 novembre 2026, 16:49 Europe/Rome
+
+Ripetuti i controlli Docker/Compose dopo l'avvio manuale di Docker Desktop: motore raggiungibile e Compose disponibile, tutti e tre i comandi documentati nell'inventario con uscita 0. Conservata l'evidenza dell'errore iniziale, ora risolto. Nessuna configurazione comune modificata.
+
+Controllo dei criteri di accettazione:
+
+| Criterio | Riscontro | Esito |
+| --- | --- | --- |
+| Disponibilità, assenze e verifiche leggibili dall'altro componente | Inventario con sistema/risorse, versioni, IDE/Postman, comandi, errori, limiti e prossimi interventi | Soddisfatto per la consegna locale |
+| Evidenza della macchina di Davide | Rilievo Windows locale; nuova interrogazione del motore Docker Desktop della stessa macchina | Soddisfatto |
+| Inventario revisionato e integrato | Revisione di Federico e integrazione non ancora avvenute | Pendente; stato In revisione |
+| Decisione sulle versioni comuni nella chiusura TSK-01 | Provenienza POM/Wrapper/Boot e discrepanza documentate, configurazione comune invariata | Rinviata alla sintesi comune prevista |
+
+Controllati anche tutti i contenuti richiesti dalla scheda: presenti sistema/architettura/risorse, Java/javac/Git/Docker/Compose/Maven, IDE/Postman, comandi e risultati, problemi e passi successivi, fonte Boot con commit e distinzione dal plugin IDE, esito esplicito dell'inventario. La frase iniziale della scheda sull'assenza del POM è superata dall'evidenza versionata riportata nell'inventario; la discrepanza resta aperta per la sintesi comune. Non dichiarata alcuna build, prova applicativa o compatibilità complessiva.
