@@ -26,6 +26,7 @@ Il responsabile di ciascun task ne coordina l'esecuzione; la revisione è recipr
 - Gli eventi richiedono contratti espliciti e una strategia per duplicati e versioni.
 
 ## Preparazione di un'attività
+- Nelle spiegazioni rivolte al team usare un italiano discorsivo e concreto: introdurre scopo e significato dei termini tecnici prima dei dettagli, senza dare per note procedure o sigle.
 - Collocare il task nella sequenza docs/project-sequence.md e spiegare il risultato atteso prima dell'esecuzione.
 - Illustrare scopo, prerequisiti, ambito, dipendenze, eventuali operazioni manuali e criteri di verifica con parole chiare.
 - Distinguere ciò che viene eseguito nel clone locale da ciò che richiede accesso della persona a IDE, account o servizi esterni.
