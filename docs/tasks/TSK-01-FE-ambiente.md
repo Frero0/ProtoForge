@@ -15,7 +15,7 @@ Base: main aggiornato. Destinazione PR: main.
 Branch consigliato: chore/federico-environment.
 Revisione di partenza: `980a6b2acc5333c0fb923b3ba818de061f70c36b` (main remoto, 27 novembre 2026).
 Branch: `chore/federico-environment`. Destinazione: `main`.
-Il clone personale non è accessibile: stato del checkout e modifiche locali non verificati; nessuna operazione effettuata su di essi.
+Ripresa locale dal commit remoto `6ab304ac51282b3e94d80123ac585fcf71c8112e`; main remoto confermato alla revisione sopra. Checkout pulito: nessun worktree aggiuntivo necessario; cartella sorella ProtoForge esclusa dal lavoro.
 
 ## Contenuto dell'inventario
 - Sistema operativo/architettura e risorse utili per Docker.
@@ -32,17 +32,17 @@ Inventario revisionato e integrato; la decisione sulle versioni comuni si consol
 
 ## Piano dell'incaricato
 1. Leggere istruzioni, registro, scheda comune, ADR-0002 e sequenza; confrontarli con i file effettivamente presenti su main.
-2. Preparare il branch dedicato dalla revisione remota indicata, senza intervenire sul clone personale non accessibile.
+2. Recuperare il branch remoto della PR #1 dopo aver controllato branch, modifiche e worktree del clone locale.
 3. Sul PC di Federico, rilevare prima branch, revisione e modifiche presenti. Se il checkout è occupato, usare un worktree separato; non eseguire reset, clean o stash automatici.
 4. Rilevare sistema, risorse, Java/javac, Git, Docker/Compose, Maven, IDE e Postman con i controlli di [inventario](../environments/federico.md), registrando output ed errori effettivi.
 5. Distinguere versioni dichiarate nei file da software installato; non eseguire wrapper, installazioni, build o avvio per questo rilievo.
 6. Aggiornare inventario, questa scheda e soltanto la riga TSK-01-FE del registro. Completato il rilievo, richiedere revisione a Davide tramite PR verso main.
 
 ## Evidenze
-- Esito del 27 novembre 2026: **rilievo locale bloccato**, perché è accessibile soltanto un ambiente remoto, non il PC o il clone personale di Federico.
-- [Riscontri, problemi e controlli da completare](../environments/federico.md). Le versioni locali non sono state rilevate e nessuna assenza di strumenti è accertata.
-- L'albero remoto è stato controllato: nessun AGENTS.md aggiuntivo nelle directory interessate. Il backend esistente viene conservato integralmente.
-- Verifiche documentali: lettura dei file alla revisione di partenza, confronto POM/proprietà wrapper con le dichiarazioni dei documenti e controllo dei percorsi collegati.
-- Nessuna build, test applicativo, verifica del daemon Docker o prova GUI locale eseguita; nessuna dichiarazione di bootstrap verificato.
-- PR: [#1](https://github.com/Frero0/ProtoForge/pull/1), in bozza; lavoro incompleto e non integrato. Revisione di Davide non ancora effettuata.
-- Prossimo passo: riprendere il branch dal clone sul PC di Federico, controllando prima eventuali modifiche presenti, ed eseguire il rilievo locale. La decisione sulle versioni comuni resta a TSK-01.
+- Rilievo locale del 27 novembre 2026 completato: [inventario, comandi, risultati e limiti](../environments/federico.md). Il precedente blocco di accesso al PC è superato.
+- Inventariati sistema, risorse, versioni installate, Docker CLI/Compose e accesso al daemon sul PC; rilevati IDE dai comandi e dai metadati, registrata la mancata individuazione di Postman nei canali controllati. Prove GUI e JDK dell'IDE restano non verificati.
+- Confermate separatamente le dichiarazioni POM/wrapper; discrepanze documentali e questioni di versione restano alla sintesi TSK-01, senza modifiche alla configurazione comune.
+- Nessun AGENTS.md aggiuntivo nelle directory interessate. Conservati backend, commit precedenti e tutte le righe del registro diverse da TSK-01-FE.
+- Verifiche documentali: diff circoscritto ai tre file previsti, controllo collegamenti locali e `git diff --check`. Nessuna build, test applicativo, installazione, aggiornamento o esecuzione del wrapper.
+- PR: [#1](https://github.com/Frero0/ProtoForge/pull/1), verso main, aggiornata per la revisione. Revisione di Davide e integrazione ancora pendenti; task non concluso.
+- Prossimo passo: Davide revisiona il rilievo; confrontare poi i due inventari nella chiusura di TSK-01. Gli eventuali controlli manuali dell'IDE e la disponibilità di Postman sono indicati nell'inventario.

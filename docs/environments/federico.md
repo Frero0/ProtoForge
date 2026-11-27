@@ -1,96 +1,70 @@
 ---
-stato: rilievo-bloccato
+stato: inventario-rilevato
 aggiornato: 2026-11-27
 ---
 # Ambiente di Federico
 
 ## Esito e provenienza
 
-**Rilievo bloccato: PC e clone personale non accessibili.** Non è un inventario completo e non certifica un bootstrap verificato.
-È stato possibile leggere la repository remota, ma non eseguire comandi sul computer di Federico. I dati del servizio remoto non sono utilizzati come evidenza della macchina personale.
+**Inventario locale rilevato, in attesa della revisione di Davide.** Non certifica un bootstrap verificato.
+Rilievo del 27 novembre 2026 sul PC di Federico, dal clone `ProtoForge-main`; la cartella sorella `ProtoForge` non è stata aperta né modificata.
+I controlli di sistema sono stati confermati fuori dal sandbox: `systemd-detect-virt` restituisce `none` (uscita 1); nel sandbox restituiva `container-other`. L'errore Docker del sandbox non è un problema del PC.
 
 Attività: [TSK-01-FE](../tasks/TSK-01-FE-ambiente.md). Responsabile Federico, revisore Davide.
-Base documentale: main `980a6b2acc5333c0fb923b3ba818de061f70c36b`, branch `chore/federico-environment`. Questo SHA identifica la base remota, non l'HEAD del clone personale.
+Base main confermata dopo fetch: `980a6b2acc5333c0fb923b3ba818de061f70c36b`.
+Ripresa del branch remoto `chore/federico-environment` a `6ab304ac51282b3e94d80123ac585fcf71c8112e`, collegato alla [PR #1](https://github.com/Frero0/ProtoForge/pull/1).
+Checkout iniziale pulito su main, nessuna modifica locale o file non tracciato; unico worktree di questo clone. Passaggio al branch dedicato senza reset, clean, stash o necessità di un altro worktree. Commit preesistenti conservati.
 
-## Verifiche locali
+## Sistema e risorse
 
-| Elemento | Risultato reale |
+| Controllo eseguito | Risultato sintetico |
 | --- | --- |
-| Clone, branch, HEAD e modifiche locali | Non verificabili: clone personale non accessibile; nessuna modifica effettuata sul PC |
-| Sistema operativo e architettura | Non rilevati |
-| CPU, RAM, spazio disponibile per Docker | Non rilevati |
-| Java e javac | Versioni non rilevate |
-| Git | Versione e identità locale non verificate |
-| Docker CLI e daemon | Presenza, versione e accesso non verificati |
-| Docker Compose | Presenza e versione non verificate |
-| Maven di sistema | Presenza e versione non verificate |
-| IDE e JDK configurato nell'IDE | Non verificati |
-| Postman | Presenza, versione e apertura non verificate |
+| `cat /etc/os-release` | Ubuntu 26.04.1 LTS (Resolute Raccoon) |
+| `uname -m` | x86_64 |
+| `lscpu` | AMD Ryzen 9 9955HX, 16 core / 32 CPU logiche; AMD-V |
+| `free -h` | RAM 14 GiB totali, circa 5.5 GiB disponibili; swap 4 GiB, circa 2 GiB usati |
+| `df -h .` | Filesystem del clone: 1.8 TiB totali, 1.6 TiB disponibili, uso 11% |
 
-**Strumenti mancanti accertati: nessuno.** Mancano le evidenze, non una prova dell'assenza dei programmi. Un comando non trovato nel PATH richiederà anche il controllo di eventuali installazioni esterne al PATH.
+Risorse disponibili fotografate durante il rilievo, non una misura del consumo del futuro sistema Compose.
 
-## Riscontri sui file remoti
+## Software effettivamente rilevato
 
-Lettura effettiva alla base indicata, senza esecuzione:
+| Comando / prova | Risultato | Esito e limite |
+| --- | --- | --- |
+| `java -version` | OpenJDK Temurin 25.0.4.1+1 LTS | Uscita 0; versione principale coerente con Java 25 del verbale |
+| `javac -version` | 25.0.4.1 | Uscita 0 |
+| `git --version` | 2.53.0 | Uscita 0; fetch del branch riuscito |
+| `mvn -version` | Apache Maven 3.9.12, JVM Eclipse Adoptium 25.0.4.1 | Uscita 0; Maven installato, distinto dal wrapper |
+| `docker --version` | 29.1.3, build 29.1.3-0ubuntu4.1 | Uscita 0 |
+| `docker compose version` | 2.40.3+ds1-0ubuntu1 | Uscita 0 |
+| `docker info --format '{{.ServerVersion}}'` | Server 29.1.3 | Uscita 0 sul PC; nel sandbox uscita 1, permission denied sul socket. Nessun servizio avviato o permesso cambiato |
+| Metadati `product-info.json` dell'installazione IntelliJ e launcher desktop | IntelliJ IDEA 2026.2.3, build 262.10968.63 | Installazione presente fuori dal PATH; apertura GUI e JDK scelto nell'IDE non verificati |
+| `code --version` | VS Code 1.148.0, x64 | Uscita 0 sul PC; installazione snap confermata da `snap list` |
+| `nvim --version` | Neovim 0.12.6 | Uscita 0 |
+| Ricerca Postman | Non rilevato | Comando assente dal PATH; nessun pacchetto snap o Debian rilevato, nessun launcher desktop o candidato nelle directory controllate |
+
+`command -v` (equivalente ricerca PATH tramite `shutil.which`) ha individuato Java, javac, Git, Maven, Docker, Code e Neovim; non ha individuato `idea`, `intellij-idea-community`, `intellij-idea-ultimate`, `postman` o `flatpak`.
+Per non confondere PATH e installazione, controllati launcher in `/usr/share/applications`, directory utente delle applicazioni e degli export Flatpak, export Flatpak di sistema e launcher snap. Controllate inoltre le directory di installazione `/opt`, `~/.local/opt`, `~/Applications`, `/usr/local/bin`, `/usr/local/share` e le voci di primo livello in `~/.local/share`. IntelliJ è confermato dai propri metadati. `snap list` non elenca Postman; `dpkg-query -W -f='${binary:Package} ${Version}\n' '*postman*'` termina con uscita 1, nessun pacchetto corrispondente.
+Postman risulta quindi assente dai canali controllati; non è escluso un archivio portabile in un percorso diverso o l'uso via browser. Non è stata eseguita una ricerca indiscriminata dei file personali.
+
+## Versioni dichiarate nei file: non installazioni
+
+Lettura del contenuto locale conservato alla ripresa:
 
 | File o fonte | Riscontro | Limite |
 | --- | --- | --- |
-| [POM](../../backend/pom.xml) | Parent Spring Boot `4.2.0`; proprietà Java `25`; plugin Spring Boot senza versione esplicita | Dichiarazioni del progetto, non versioni installate né prova di risoluzione delle dipendenze |
-| [Proprietà wrapper](../../backend/.mvn/wrapper/maven-wrapper.properties) | `wrapperVersion=3.3.4`, distribuzione Maven `3.10.2`, tipo `only-script` | Wrapper non eseguito; download e compatibilità non verificati |
-| Albero della repository | Presenti `backend/mvnw`, `backend/mvnw.cmd`, sorgenti e test iniziali; `backend/mvnw` ha modo Git `100644` | Il bit eseguibile manca nell'albero Git; permessi sul PC non verificati. Nessun file modificato |
-| [SRC-12](../../context/SOURCES.md) e verbale | Indicazione Boot 4.2 attribuita al POM del corso | Provenienza storica riportata nei documenti; originale non riesaminato nel presente rilievo |
-| [SRC-09](../../context/SOURCES.md) | La ricognizione registra Boot 4.1.1 e Java 25 nel POM ufficiale al commit `56f2af97cc03f231205e21f19da35d83cc1ceb5f` | Evidenza documentale precedente; codice del corso non riesaminato nel presente rilievo |
+| [POM](../../backend/pom.xml) | Parent Spring Boot `4.2.0`; proprietà Java `25`; plugin Spring Boot senza versione esplicita | Dichiarazioni, non versione installata o dipendenze risolte. Ultimo commit del POM: `71d40a3bd95051de3fe3fa38cd7daf4eb78507b5` |
+| [Proprietà wrapper](../../backend/.mvn/wrapper/maven-wrapper.properties) | `wrapperVersion=3.3.4`, distribuzione Maven `3.10.2`, tipo `only-script` | Wrapper non eseguito; Maven 3.10.2 non rilevato come installazione. Download e compatibilità non verificati |
+| `git ls-files -s backend/mvnw` | Modo Git `100644` | Bit eseguibile assente nel file versionato; nessuna correzione effettuata |
+| [SRC-12 e SRC-09](../../context/SOURCES.md) | Verbale: Boot 4.2; ricognizione del corso: Boot 4.1.1 / Java 25 al commit `56f2af97cc03f231205e21f19da35d83cc1ceb5f` | Evidenze documentali precedenti; originali esterni non riesaminati |
 
-Il POM corrente fornisce una fonte concreta per la dichiarazione Boot 4.2.0 **in ProtoForge**, ma non dimostra che tale valore provenga dal POM ufficiale del corso. La discrepanza resta aperta in TSK-01.
+Il POM locale documenta Boot 4.2.0 in ProtoForge, ma non ne dimostra la provenienza dal POM del corso. La discrepanza resta aperta in TSK-01. Non sono stati modificati pin o configurazioni comuni.
 
-## Problemi e prossimo intervento
+## Problemi, limiti e prossimo intervento
 
-1. Accesso al PC assente: completare i controlli sotto dal clone locale prima di portare l'inventario in revisione.
-2. I documenti STATE, development e TSK-01 descrivono ancora una repository senza POM, wrapper o applicazione, mentre questi file sono presenti alla base indicata. Riconciliare lo stato con il team nella sintesi TSK-01; i file esistenti non attestano una build riuscita.
-3. Versioni Boot del corso e del progetto da confrontare prima di consolidare la configurazione comune. La presenza di un pin nel POM non chiude da sola la decisione condivisa.
-4. Permesso eseguibile del wrapper da valutare nel task pertinente; non correggerlo né eseguirlo durante il solo inventario.
+1. Postman non rilevato nei canali controllati: prima delle future verifiche API decidere come renderlo disponibile; nessuna installazione effettuata.
+2. IDE installati, ma apertura grafica e JDK effettivamente selezionato non verificati. Controllo manuale successivo: aprire IntelliJ, verificare Project SDK e JVM usata da Maven; non dedurli dalla JVM del terminale. Nel clone non sono presenti `.idea` o `backend/.idea` da cui ricavare una configurazione di progetto.
+3. STATE, development e TSK-01 descrivono ancora una repository senza POM, wrapper o applicazione, mentre questi file esistono. Riconciliare nella sintesi comune TSK-01; questa sottoattività conserva l'ambito dei tre file assegnati.
+4. Confrontare gli inventari e risolvere provenienza/versione Boot, scelta Maven/wrapper e permesso del wrapper prima del bootstrap. La disponibilità di Docker e Java non prova la compatibilità applicativa.
 
-## Controlli da eseguire sul PC
-
-I comandi seguenti sono **da eseguire**, non risultati già ottenuti. Per Linux, dalla radice del clone, annotare output sintetico ed errori con data del rilievo.
-
-Prima controllare il lavoro presente:
-
-```bash
-git status --short --branch
-git branch --show-current
-git rev-parse HEAD
-git diff --stat
-git diff --cached --stat
-```
-
-Non sovrascrivere file modificati o non tracciati. Dopo aver controllato lo stato, recuperare i riferimenti remoti con `git fetch origin` e verificare il branch dedicato. Se il checkout contiene altro lavoro, usare un worktree separato per `origin/chore/federico-environment`, senza reset, pulizie o stash automatici. Registrare la revisione main osservata alla ripresa e segnalare eventuali aggiornamenti rispetto alla base sopra.
-
-Controlli di sola lettura:
-
-```bash
-cat /etc/os-release
-uname -m
-lscpu
-free -h
-df -h .
-command -v java javac git docker mvn
-java -version
-javac -version
-git --version
-mvn -version
-docker --version
-docker compose version
-docker info --format '{{.ServerVersion}}'
-command -v idea intellij-idea-community intellij-idea-ultimate code postman
-```
-
-Per ogni comando, registrare esito e output utile; evitare hostname, percorsi personali e identificativi non necessari. Se Docker non risponde, conservare l'errore distinguendo CLI assente, daemon irraggiungibile e permessi insufficienti. Non avviare servizi né aggiungere permessi durante il rilievo. La richiesta formattata a Docker limita l'output alla versione del server.
-
-IDE e Postman possono esistere anche senza comando nel PATH: controllare il menu applicazioni e, se presenti, aprire la schermata della versione. Nell'IDE verificare anche il JDK selezionato, che può differire da quello del terminale. Registrare titolo e versione senza pubblicare dati dell'account.
-
-Confrontare i risultati con Java 25 indicato nel verbale; non aggiornare programmi o dipendenze. Il Maven Wrapper può scaricare software alla prima esecuzione: non richiamarlo per questo inventario. Non occorrono build o test applicativi per registrare le versioni.
-
-## Passaggio successivo
-
-Sostituire gli elementi non rilevati con prove locali reali, mantenendo data e provenienza; aggiornare evidenze nella scheda e soltanto la riga TSK-01-FE del registro. Quando il rilievo è completo, passare a In revisione e farlo esaminare da Davide. Chiusura e integrazione restano distinte dalla preparazione di questo documento.
+Nessuna installazione o aggiornamento, esecuzione del wrapper, download Maven, build, test applicativo o avvio di container. Le prove GUI e l'uso di Postman non sono stati eseguiti. Il rilievo dei comandi è completo; i limiti sopra restano espliciti per la revisione e le attività successive.
