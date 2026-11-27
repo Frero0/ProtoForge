@@ -13,6 +13,7 @@ aggiornato: 2026-11-27
 | SRC-04 | [Linee guida 9 CFU, copia su Drive](https://drive.google.com/file/d/1zrpBMsGcnO8YGkYaIg7CUs-7qtBSzWY7/view?usp=drivesdk) | Copia presente nella cartella progetto dal 22 novembre; requisiti minimi, addizionali e plus. Non equivale a verifica in tempo reale di Moodle |
 | SRC-05 | [Cartella progetto](https://drive.google.com/drive/folders/1SE8j-uJsaWijbT_Q6gerDIp41v2orYeG) | Originali e materiali PR1/PR2 |
 | SRC-06 | [Ingresso materiali TAASS](https://docs.google.com/document/d/1a3ioCtJ8BdXOPBshi6LTcSe7_RqRqeUO/edit) | Orientamento ai materiali didattici; non è lo stato di sviluppo del software |
+| SRC-12 | [Verbale compilato su Drive](https://docs.google.com/document/d/1TBMTZO5OlkBK1dAk9jtMjthYb8d9vZPo/edit) | Revisione del 27 novembre 2026, 15:34 Europe/Rome; esiti e attività della chiamata, trascritti nel verbale della repository. Il numero Boot 4.2 riportato nella fonte diverge da SRC-09: verifica aperta in TSK-01 |
 
 Le tre presentazioni sono state consultate come testo estratto, non come applicativi o dimostrazioni eseguibili.
 Le PR2 contengono numerose schermate del mockup: usare titolo della sezione e versione del file per i rinvii, poiché il conteggio delle slide cambia fra versioni.
