@@ -1,0 +1,51 @@
+# Configurazione locale e segreti
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Java e strumenti di build
+target/
+build/
+.gradle/
+*.class
+*.war
+*.ear
+
+# Frontend
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# IDE e sistema operativo
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# File generati durante l'esecuzione
+*.log
+logs/
+tmp/
+.cache/
+
+# Maven Wrapper, Gradle Wrapper e lockfile vanno versionati
+
+# Preferenze personali degli strumenti
+CLAUDE.local.md
+.claude/settings.local.json

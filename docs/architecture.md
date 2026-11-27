@@ -1,0 +1,63 @@
+# Architettura di riferimento
+
+## Perimetro
+
+Riferimenti: PR2 Semplice e PR2 avanzato, sezioni architettura, verticale e appendici A-E; versioni consultate e link sono in [SOURCES](../context/SOURCES.md). La versione definitiva va confermata dal team. Questo documento descrive il design da realizzare; non ci sono componenti applicativi.
+
+L'organizzazione tecnica proposta del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
+
+## Servizi del prototipo
+
+| Servizio | Responsabilità | Dati di dominio principali |
+| --- | --- | --- |
+| Produzione | Commessa, lavorazioni, assegnazioni, avanzamento e decisione di rilavorare | Commessa, Lavorazione, Assegnazione |
+| Qualità | Verifiche dei manufatti rispetto alle specifiche, accettazione e non conformità | Manufatto, VerificaQualità |
+| Magazzino | Giacenze e riserve dei materiali | Giacenza, Prenotazione |
+| Manutenzione | Interventi, fermi e ritorno in servizio delle macchine | Intervento, Fermo |
+
+Ogni servizio governa i propri dati e le proprie transazioni. Le collaborazioni avvengono tramite API ed eventi; non sono previste scritture dirette nei database degli altri servizi. Produzione può mantenere riferimenti e proiezioni degli esiti qualità e dei fermi.
+
+Progettazione e Commerciale sono rappresentati da dati simulati per specifiche approvate e preventivi accettati. Lavorazioni esterne, Logistica e Amministrazione restano fuori dal verticale.
+
+## Comunicazione
+
+REST viene usato per richieste che richiedono una risposta immediata. Nel flusso US02, Produzione richiede a Magazzino una riserva dei materiali: la sola lettura della disponibilità non impedisce prenotazioni concorrenti. Un conflitto nella riserva è rappresentato da una risposta HTTP `409`.
+
+RabbitMQ distribuisce fatti di dominio attraverso l'exchange topic previsto `protoforge.events`.
+
+| Evento previsto | Produttore | Consumatore nel prototipo |
+| --- | --- | --- |
+| `production.operation-completed` | Produzione | Qualità |
+| `quality.inspection-recorded` | Qualità | Produzione |
+| `maintenance.machine-stopped` | Manutenzione | Produzione |
+| `maintenance.machine-restored` | Manutenzione | Produzione |
+
+I contratti degli eventi devono esplicitare identificativo evento, identificativo e versione dell'aggregato, istante, correlazione e dati necessari al consumatore. Il design prevede deduplicazione mediante `eventId`, gestione delle versioni, ACK dopo il commit locale, retry limitati e gestione dei messaggi non elaborabili mediante DLQ e `protoforge.dlx`. La coerenza fra commit locale e pubblicazione degli eventi deve essere definita prima dell'implementazione.
+
+## Regole da preservare
+
+- La commessa si chiude quando tutti i pezzi richiesti risultano conformi.
+- Qualità registra l'esito; il responsabile di Produzione decide la rilavorazione.
+- Un fermo impedisce nuove assegnazioni alla macchina e segnala il lavoro da ripianificare.
+- Il ripristino rende disponibili nuove scelte di pianificazione; non avvia automaticamente i lavori.
+- Un evento duplicato non deve ripetere gli effetti sul dominio.
+
+## Accesso
+
+Il design prevede frontend web, ingresso alle API e servizi Spring con Spring Security. Keycloak gestisce il login OAuth2/OIDC mediante Authorization Code con PKCE, con Google e GitHub come provider esterni.
+
+Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre ai ruoli e ai permessi sulla risorsa. I ruoli previsti riguardano produzione, operatore, qualità, manutenzione e magazzino.
+
+## Avvio e decisioni da dettagliare
+
+Docker Compose dovrà avviare frontend, ingresso alle API, quattro servizi di dominio, persistenza, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
+
+Prima del bootstrap occorre concordare versioni degli strumenti, framework frontend, organizzazione dei moduli, gestione della persistenza e contratti iniziali. Le scelte saranno registrate negli [ADR](adr/README.md). Kubernetes e ulteriori estensioni rimangono fuori dal perimetro iniziale.
+
+## Struttura futura e confini aperti
+
+La proposta usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. Le directory applicative non sono ancora create.
+La proposta degli strati api, application, domain e infrastructure e la scelta della persistenza sono da valutare in ADR-0002.
+
+Le questioni di riserva/rilascio, proprietà dei dati delle macchine, verifica dei singoli pezzi e ritardi delle proiezioni sono esplicitate in [US02](requirements/US02.md) e [US03](requirements/US03.md).
+I nomi degli eventi riportati sopra sono quelli della PR2; schema, versione e contratto definitivo vanno fissati nel task che introduce lo scambio.

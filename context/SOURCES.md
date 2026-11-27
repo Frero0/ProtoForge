@@ -1,0 +1,42 @@
+---
+stato: corrente
+aggiornato: 2026-11-27
+---
+# Fonti e riferimenti
+
+## Fonti del progetto
+| ID | Fonte consultata | Uso e limite |
+| --- | --- | --- |
+| SRC-01 | [PR1 Finale](https://docs.google.com/presentation/d/1Yo99f0ARiDrAKV9YUaJ2_opYzFC3YuR6/edit) | Business, US01/US02/US03, sottodomini e mockup; slide 2-10 |
+| SRC-02 | [PR2 Semplice](https://docs.google.com/presentation/d/1oLW0hnvJZe1iF1Ko7QmGyQ6ajtvZaZax/edit) | Quattro servizi, US02/US03, eventi, aggregati e accesso; sezioni Architettura, Prototipo verticale e appendici A-E |
+| SRC-03 | [PR2 avanzato](https://docs.google.com/presentation/d/1wJmKVTg9cG03V_dYT71xiTf0l2AlcrI_/edit) | Riferimento indicato dal team: ultima PR2 caricata, ProtoForge_PR2_avanzato.pptx; verticale, fermo/ripristino e mockup |
+| SRC-04 | [Linee guida 9 CFU, copia su Drive](https://drive.google.com/file/d/1zrpBMsGcnO8YGkYaIg7CUs-7qtBSzWY7/view?usp=drivesdk) | Copia presente nella cartella progetto dal 22 novembre; requisiti minimi, addizionali e plus. Non equivale a verifica in tempo reale di Moodle |
+| SRC-05 | [Cartella progetto](https://drive.google.com/drive/folders/1SE8j-uJsaWijbT_Q6gerDIp41v2orYeG) | Originali e materiali PR1/PR2 |
+| SRC-06 | [Ingresso materiali TAASS](https://docs.google.com/document/d/1a3ioCtJ8BdXOPBshi6LTcSe7_RqRqeUO/edit) | Orientamento ai materiali didattici; non è lo stato di sviluppo del software |
+
+Le tre presentazioni sono state consultate come testo estratto, non come applicativi o dimostrazioni eseguibili.
+Le PR2 contengono numerose schermate del mockup: usare titolo della sezione e versione del file per i rinvii, poiché il conteggio delle slide cambia fra versioni.
+
+## Ricognizione del corso del 27 novembre 2026
+| ID | Fonte | Evidenza e limite |
+| --- | --- | --- |
+| SRC-07 | [Moodle TAASS 3771](https://informatica.i-learn.unito.it/course/view.php?id=3771) | Accesso autenticato; letti i contenuti delle sezioni progetto, monolite, REST, split, Docker, gRPC, comunicazione asincrona, pattern e Kubernetes. Registrazioni non visionate |
+| SRC-08 | [Docker e Nginx, sezione 9](https://informatica.i-learn.unito.it/course/view.php?id=3771&section=9) | Indicazioni sugli esempi e sul frontend con Nginx |
+| SRC-09 | [POM ufficiale sf-monolith-docker](https://gitlab2.educ.di.unito.it/taass/taass2627/docker/sf-monolith-docker/-/blob/56f2af97cc03f231205e21f19da35d83cc1ceb5f/pom.xml) | POM letto: Java 25, Spring Boot 4.1.1, Web MVC, Data JPA, PostgreSQL. HEAD osservato 56f2af97cc03f231205e21f19da35d83cc1ceb5f; ultimo commit del POM 214a215e484d4b68a5b12eb63cbc47e4088a802d. Nessuna compilazione eseguita |
+| SRC-10 | [Sezione 11](https://informatica.i-learn.unito.it/course/view.php?id=3771&section=11), [sezione 12](https://informatica.i-learn.unito.it/course/view.php?id=3771&section=12), [sezione 13](https://informatica.i-learn.unito.it/course/view.php?id=3771&section=13) | RabbitMQ/Kafka; Redis, idempotenza, outbox, 2PC/saga; Kubernetes. Sono argomenti didattici, non componenti già implementati |
+| SRC-11 | Dispense originali: 05-Docker-parteA-stampa.pdf; 05-Docker-ParteB.pdf; 07 - Asynchronous Communication RabbitMQ - PartB.pdf | Docker A pp. 9-11 CLI/Desktop, pp. 18-21 PostgreSQL; Docker B pp. 6-15 reti; RabbitMQ B p. 2 management UI porta 15672. Originali nei materiali del corso e nelle fonti del progetto |
+
+La presenza nei materiali non prova che ogni dettaglio sia stato trattato oralmente o che ogni tecnologia sia obbligatoria nel verticale. Postman è una richiesta esplicita del team; non è stata trovata una risorsa dal titolo Postman nelle sezioni lette. Le guide su Drive sono fonti secondarie: le versioni storiche non sostituiscono il codice della fase selezionata.
+
+## Riferimenti agli strumenti
+- [Codex: AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
+- [Claude Code: istruzioni e importazioni](https://code.claude.com/docs/en/memory).
+- [Postman: esportare collection e ambienti](https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data).
+- [Postman: script di test](https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts).
+Documentazione consultata il 27 novembre 2026; il caricamento effettivo deve essere verificato nelle installazioni dei membri del team.
+
+## Autorità e aggiornamenti
+La fonte di un requisito del corso è la documentazione della docente. Le PR definiscono la proposta del team; gli ADR accettati ne registrano l'evoluzione.
+Il codice e le verifiche descrivono ciò che funziona effettivamente, non ciò che è soltanto previsto.
+Una differenza fra fonti va riportata e risolta esplicitamente; la data più recente da sola non dimostra che una presentazione sia stata approvata.
+Conservare su Drive gli originali; riportare qui link, versione consultata, sezione e data di controllo senza duplicare interi manuali.

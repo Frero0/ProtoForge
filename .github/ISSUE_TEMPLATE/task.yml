@@ -1,0 +1,17 @@
+name: Attività
+description: Collegare o discutere un'attività del registro condiviso.
+title: "[TSK-XX] "
+body:
+  - type: input
+    id: task
+    attributes:
+      label: Scheda attività
+      description: Indicare ID e percorso della scheda in docs/tasks/. Il registro BOARD.md conserva stato e assegnazione.
+      placeholder: "TSK-XX — docs/tasks/TSK-XX-titolo.md"
+    validations:
+      required: true
+  - type: textarea
+    id: discussion
+    attributes:
+      label: Discussione o blocco
+      description: Descrivere il punto da risolvere; dopo la decisione aggiornare la scheda o l'ADR autorevole senza duplicarne i criteri.
