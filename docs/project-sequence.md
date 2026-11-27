@@ -10,6 +10,16 @@ L'ordine è coerente con il [verbale della chiamata](meetings/2026-11-27-verbale
 
 Le tappe coprono il percorso progettuale e gli argomenti individuati nei materiali controllati il 27 novembre 2026. Non sono ancora l'elenco di ogni singola modifica al codice: suddivideremo ciascuna tappa in attività precise prima di iniziarla. Le registrazioni delle lezioni non sono state visionate integralmente, quindi la ricognizione non certifica ogni dettaglio spiegato oralmente. Eventuali nuovi materiali andranno confrontati con il piano.
 
+## La mappa delle fasi
+
+![Mappa di ProtoForge: preparazione, nucleo applicativo, flussi di dominio e consegna, con lavori trasversali ed esercitazioni del corso](assets/protoforge-project-map.svg)
+
+[Apri la mappa a piena dimensione](assets/protoforge-project-map.svg).
+
+I numeri indicano l'ordine delle fasi; i quattro rami aiutano a riconoscere i grandi momenti del progetto. La fascia azzurra raccoglie i lavori che ci accompagneranno durante lo sviluppo: interfaccia, sicurezza, verifiche e documentazione. In fondo sono separate le esercitazioni sugli altri argomenti del corso.
+
+La mappa riassume il piano del 27 novembre 2026 e il suo punto di partenza. Lo stato operativo aggiornato resta in [STATE](../context/STATE.md) e nel [registro delle attività](tasks/BOARD.md); le spiegazioni delle singole tappe continuano qui sotto.
+
 ## Prima di ogni attività: capire che cosa stiamo per fare
 
 Prima di proporre un prompt o avviare un lavoro, spieghiamo in modo discorsivo il problema da risolvere, perché è il momento di affrontarlo e che cosa dovrà essere visibile alla fine. Precisiamo anche che cosa deve essere già disponibile, chi se ne occupa e come verificheremo il risultato.
