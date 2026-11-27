@@ -1,0 +1,27 @@
+name: Segnalazione di errore
+description: Descrivere un comportamento errato e come riprodurlo.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Comportamento osservato
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passi per riprodurre il problema
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamento atteso
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Ambiente e dettagli utili
+      description: Indicare sistema, versioni e log pertinenti, rimuovendo credenziali e dati personali.

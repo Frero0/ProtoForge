@@ -1,0 +1,27 @@
+---
+stato: corrente
+aggiornato: 2026-11-27
+---
+# Indice operativo
+
+Leggere questo indice e [STATE](STATE.md) all'inizio di una sessione. Aprire poi solo le fonti necessarie al compito.
+
+| Attività | Documenti da leggere | Risultato da aggiornare |
+| --- | --- | --- |
+| Orientamento | [README](../README.md), [STATE](STATE.md) | STATE solo se cambia la situazione |
+| Requisiti e perimetro | [Requisiti](../docs/requirements/README.md), [US02](../docs/requirements/US02.md), [US03](../docs/requirements/US03.md) | Requisito interessato e matrice |
+| Lessico e regole di dominio | [Glossario](../docs/domain/glossary.md), user story pertinente | Glossario o requisito |
+| Confini e struttura backend | [Architettura](../docs/architecture.md), [ADR](../docs/adr/README.md) | ADR e sintesi architetturale |
+| Build, avvio e uso degli strumenti | [Sviluppo](../docs/development.md), [Collaborazione](../CONTRIBUTING.md) | Comandi riproducibili e convenzioni |
+| Pianificare un incremento | [Roadmap](../docs/roadmap.md), [Registro attività](../docs/tasks/BOARD.md), [Procedura](../docs/tasks/README.md) | Registro e scheda dell'attività |
+| Svolgere un'attività assegnata | [Procedura](../docs/tasks/README.md), scheda dal [registro](../docs/tasks/BOARD.md), requisito e ADR collegati | Piano, evidenze e stato |
+| Strumenti del corso e demo | [Ricognizione](../docs/course-tooling.md), [Postman](../docs/testing/postman.md) | Evidenze effettive, collection quando esistono API |
+| Cercare una fonte originale | [SOURCES](SOURCES.md) | Riferimento/versione consultata |
+| Chiamata di avvio | [Agenda](../docs/meetings/2026-11-27-agenda.md), [Verbale da compilare](../docs/meetings/2026-11-27-verbale.md) | Verbale, ADR e attività pertinenti |
+
+## Regole di navigazione
+README orienta; STATE conserva il presente; gli ADR conservano le ragioni delle decisioni.
+I requisiti descrivono risultati osservabili; i contratti, quando introdotti, descriveranno gli scambi tecnici.
+La roadmap ordina gli incrementi; il registro attività conserva stato e assegnazioni, le schede contengono dettagli e criteri. Le eventuali issue sono collegamenti e discussioni, non un secondo registro.
+Il verbale documenta ciò che viene effettivamente concordato e rimanda agli ADR, senza sostituirli.
+Gli esempi ufficiali del corso sono riferimenti didattici e non costituiscono requisiti automatici di ProtoForge.

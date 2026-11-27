@@ -1,0 +1,27 @@
+---
+stato: base-progettuale
+aggiornato: 2026-11-27
+fonti: [SRC-01, SRC-02, SRC-03]
+---
+# Glossario di dominio
+
+| Termine | Significato nel progetto | Responsabilità |
+| --- | --- | --- |
+| Commessa | Insieme di pezzi richiesti, riferimento alle specifiche e percorso produttivo | Produzione |
+| Lavorazione | Operazione pianificata/eseguita su uno o più pezzi della commessa | Produzione |
+| Assegnazione | Scelta di macchina, operatore e finestra temporale per una lavorazione | Produzione |
+| Manufatto | Singolo pezzo identificabile, anche quando viene rilavorato | Qualità per conformità; riferimento in Produzione |
+| Verifica qualità | Controllo registrato sul pezzo rispetto a criteri e revisione identificabili | Qualità |
+| Non conformità | Esito che impedisce di considerare il pezzo accettato | Qualità |
+| Rilavorazione | Nuova lavorazione decisa per il medesimo pezzo dopo un esito negativo | Produzione |
+| Giacenza | Quantità di materiale governata dal magazzino | Magazzino |
+| Prenotazione / riserva | Impegno di una quantità per una commessa | Magazzino |
+| Intervento | Attività manutentiva associata al macchinario | Manutenzione |
+| Fermo | Intervallo di indisponibilità manutentiva | Manutenzione |
+| Ripristino | Ritorno in disponibilità, senza avvio automatico dei lavori | Manutenzione |
+| Specifica tecnica | Requisiti del pezzo, materiale, tolleranze e revisione | Progettazione, simulata nel verticale |
+| Proiezione | Copia locale di informazioni ricevute da un altro servizio | Servizio consumatore |
+
+I nomi delle directory e delle API possono essere in inglese. Il significato rimane quello definito qui; scegliere un lessico coerente nei contratti.
+Macchinario ha viste diverse: capacità e assegnazioni in Produzione, guasti e fermi in Manutenzione. L'ownership dell'anagrafica deve essere precisata; le viste non impongono un modello persistente condiviso.
+La persona della manutenzione è nominata diversamente nelle versioni delle PR: la differenza non modifica il ruolo.
