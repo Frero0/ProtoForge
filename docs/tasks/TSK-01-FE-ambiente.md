@@ -44,5 +44,5 @@ Inventario revisionato e integrato; la decisione sulle versioni comuni si consol
 - L'albero remoto è stato controllato: nessun AGENTS.md aggiuntivo nelle directory interessate. Il backend esistente viene conservato integralmente.
 - Verifiche documentali: lettura dei file alla revisione di partenza, confronto POM/proprietà wrapper con le dichiarazioni dei documenti e controllo dei percorsi collegati.
 - Nessuna build, test applicativo, verifica del daemon Docker o prova GUI locale eseguita; nessuna dichiarazione di bootstrap verificato.
-- PR: da collegare dopo l'apertura della bozza; lavoro incompleto e non integrato. Revisione di Davide non ancora effettuata.
+- PR: [#1](https://github.com/Frero0/ProtoForge/pull/1), in bozza; lavoro incompleto e non integrato. Revisione di Davide non ancora effettuata.
 - Prossimo passo: riprendere il branch dal clone sul PC di Federico, controllando prima eventuali modifiche presenti, ed eseguire il rilievo locale. La decisione sulle versioni comuni resta a TSK-01.
