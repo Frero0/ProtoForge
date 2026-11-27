@@ -5,33 +5,26 @@ aggiornato: 2026-11-27
 # Stato corrente
 
 ## Fase
-Preparazione documentale completata per la chiamata del 27 novembre alle 14:30, Europe/Rome.
-La chiamata non è ancora verbalizzata. Non risultano implementazioni applicative, build, test automatici o ambienti di esecuzione.
+Verbale del 27 novembre [registrato](../docs/meetings/2026-11-27-verbale.md) da SRC-12. Avvio di TSK-01: inventario degli ambienti di entrambi.
+Non risultano ancora applicazioni, wrapper, Compose o test applicativi eseguiti.
 
-## Base di collaborazione
-main è il branch condiviso. Federico e Davide creano da main aggiornato branch dedicati alle attività e propongono l'integrazione su main tramite PR. Le modifiche al verbale già presenti su main restano la versione corrente.
+## Decisioni consolidate
+[ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
+[ADR-0002](../docs/adr/0002-struttura-backend-proposta.md): monorepo con Produzione, Magazzino, Qualità e Manutenzione; strati domain/application/infrastructure/api; Maven con Wrapper; PostgreSQL con quattro database e utenti distinti; REST e RabbitMQ; Nginx e Compose; Spring Security/JWT e disegno finale Keycloak/OIDC con Google e GitHub.
+PR2 di riferimento: ultima versione avanzata (SRC-03), Giovanni per manutenzione.
+Obiettivo: voto pieno per incrementi, prima i requisiti imprescindibili; addizionali da dettagliare. Outbox/SAGA restano plus successivi.
+Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/postman.md).
 
-## Decisioni già autorizzate
-Organizzazione del contesto nel repository e Codex come strumento principale; CLAUDE.md importa AGENTS.md per l'uso occasionale di Claude Code.
-È richiesto l'uso di Postman per verifiche e dimostrazioni delle API. Il lavoro individuale parte da attività assegnate e regole comuni, senza richiedere prompt preparati da un altro membro.
-Vedere [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md).
-
-## Base progettuale
-Il verticale descritto in PR2 comprende quattro servizi di dominio e US02/US03.
-Le scelte tecniche ancora proposte sono in [ADR-0002](../docs/adr/0002-struttura-backend-proposta.md).
-Riferimento indicato: ultima PR2 caricata, ProtoForge_PR2_avanzato.pptx (SRC-03); Giovanni è il riferimento di manutenzione in questa versione. SRC-01 resta storico.
-
-## Questioni da chiudere
-- Obiettivo di valutazione e sequenza di eventuali requisiti addizionali.
-- Versioni Java/Spring, build, persistenza, struttura dei servizi e scelta dell'ingresso alle API.
-- Confine del primo incremento, politica iniziale di autenticazione/autorizzazione e dati simulati necessari.
-- Disponibilità dei due ambienti locali e accesso di Davide alla repository.
-- Responsabili e revisori delle prime attività.
-
-## Verifica didattica
-Ricognizione Moodle autenticata del 27 novembre: Docker/Nginx, gRPC/Protobuf, RabbitMQ, Kafka, Redis, idempotenza, transazioni distribuite e Kubernetes sono presenti nei materiali. Il POM ufficiale della fase Docker dichiara Java 25 e Spring Boot 4.1.1; è il riferimento proposto da verificare sui due ambienti, non una build già provata. Dettagli e limiti in [ricognizione](../docs/course-tooling.md).
+## Questioni aperte
+- Versione Spring Boot: SRC-12 riporta 4.2; il POM verificato in SRC-09 riporta 4.1.1. TSK-01 deve confrontare la fonte della versione scelta e le installazioni locali; nessun pin automatico. Java 25 è la versione indicata nel verbale. Maven Wrapper e plugin vanno fissati dopo verifica.
+- La dicitura “gRPC/rabbit” nel verbale va precisata: RabbitMQ è già nel nucleo, mentre A01 richiede un meccanismo ulteriore. gRPC è il candidato da definire su un'interazione motivata.
+- A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak.
+- Strategia/tool delle migrazioni, framework frontend e dettagli dei contratti da decidere nei task pertinenti. Flyway non è stato deliberato.
+- Responsabile di TSK-02 e TSK-03, scadenze e data della verifica congiunta ancora da concordare.
+- Prima di TSK-02: versione del framework risolta e perimetro preciso della verifica di sicurezza concordato.
 
 ## Prossima azione
-Svolgere la chiamata usando l'[agenda](../docs/meetings/2026-11-27-agenda.md), compilare il verbale e registrare gli esiti negli ADR.
-Assegnare responsabili e revisori nel [registro](../docs/tasks/BOARD.md), completare le schede e rendere pronte solo le attività con dipendenze e scelte risolte. Ciascun incaricato può quindi pianificare con il proprio strumento.
-Non segnare le proposte come approvate soltanto perché il pacchetto documentale esiste.
+Entrambi svolgono la propria parte di TSK-01: [Federico](../docs/tasks/TSK-01-FE-ambiente.md), [Davide](../docs/tasks/TSK-01-DA-ambiente.md).
+Le evidenze locali sono separate per evitare sovrapposizioni; ciascuno revisiona quelle dell'altro. L'attività non richiede di installare o aggiornare subito gli strumenti.
+Confrontare poi i risultati, risolvere la versione Spring Boot e fissare il wrapper; assegnare e rendere pronto TSK-02.
+Il bootstrap autorizzato come prossimo traguardo dal verbale non equivale a un'attività già avviabile con parametri irrisolti.

@@ -19,8 +19,9 @@ Conservare gli originali su Drive e indicizzarli in context/SOURCES.md.
 Caricare sempre soltanto indice e stato oltre alle istruzioni; leggere gli approfondimenti in base all'attività.
 Usare main come base condivisa; creare da main aggiornato branch dedicati alle attività e integrare mediante PR su main. Usare GitHub per PR e discussioni. Il registro docs/tasks/BOARD.md conserva assegnazioni e stato; le schede collegate contengono obiettivi, dipendenze e accettazione, disponibili anche localmente. Le issue opzionali rimandano alle schede.
 Ciascun incaricato sviluppa il piano con il proprio strumento a partire dalle regole condivise; non sono necessari prompt predisposti da un altro membro. Questo dettaglio operativo è stato precisato il 27 novembre.
+Il responsabile di ciascun task ne coordina l'esecuzione; la revisione è reciproca, come registrato nel verbale del 27 novembre. Non è deliberato un coordinatore globale del progetto.
 STATE conserva la fase attuale, non una copia dell'intera cronologia di Git.
-L'autorizzazione alla preparazione documentale non costituisce approvazione delle proposte tecniche del backend.
+Le scelte tecniche registrate nella chiamata sono consolidate in ADR-0002; le questioni aperte restano distinte dalle decisioni accettate.
 
 ## Alternative
 Una cartella Drive contenente anche il codice renderebbe ambigua la sincronizzazione con Git.

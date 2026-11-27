@@ -13,11 +13,12 @@ Leggere questo indice e [STATE](STATE.md) all'inizio di una sessione. Aprire poi
 | Lessico e regole di dominio | [Glossario](../docs/domain/glossary.md), user story pertinente | Glossario o requisito |
 | Confini e struttura backend | [Architettura](../docs/architecture.md), [ADR](../docs/adr/README.md) | ADR e sintesi architetturale |
 | Build, avvio e uso degli strumenti | [Sviluppo](../docs/development.md), [Collaborazione](../CONTRIBUTING.md) | Comandi riproducibili e convenzioni |
+| Comprendere l'ordine del progetto | [Sequenza operativa](../docs/project-sequence.md), [Roadmap](../docs/roadmap.md) | Dipendenze e prossimo risultato |
 | Pianificare un incremento | [Roadmap](../docs/roadmap.md), [Registro attività](../docs/tasks/BOARD.md), [Procedura](../docs/tasks/README.md) | Registro e scheda dell'attività |
 | Svolgere un'attività assegnata | [Procedura](../docs/tasks/README.md), scheda dal [registro](../docs/tasks/BOARD.md), requisito e ADR collegati | Piano, evidenze e stato |
 | Strumenti del corso e demo | [Ricognizione](../docs/course-tooling.md), [Postman](../docs/testing/postman.md) | Evidenze effettive, collection quando esistono API |
 | Cercare una fonte originale | [SOURCES](SOURCES.md) | Riferimento/versione consultata |
-| Chiamata di avvio | [Agenda](../docs/meetings/2026-11-27-agenda.md), [Verbale da compilare](../docs/meetings/2026-11-27-verbale.md) | Verbale, ADR e attività pertinenti |
+| Esiti della chiamata di avvio | [Agenda](../docs/meetings/2026-11-27-agenda.md), [Verbale registrato](../docs/meetings/2026-11-27-verbale.md) | Verbale, ADR e attività pertinenti |
 
 ## Regole di navigazione
 README orienta; STATE conserva il presente; gli ADR conservano le ragioni delle decisioni.

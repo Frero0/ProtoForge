@@ -1,51 +1,54 @@
 ---
-stato: proposta
+stato: accettata
 aggiornato: 2026-11-27
-fonti: [SRC-02, SRC-03, SRC-04]
+fonti: [SRC-03, SRC-04, SRC-09, SRC-12]
 ---
 # ADR-0002 - Organizzazione del backend
 
-Stato: Proposta
+Stato: Accettata per le decisioni organizzative e tecniche elencate; parametri aperti indicati separatamente.
 Data: 2026-11-27
-Esito della chiamata: da registrare
+Esito: [verbale di avvio](../meetings/2026-11-27-verbale.md).
 
 ## Contesto
-Il verticale PR2 attraversa quattro bounded context. Servono un'organizzazione leggibile, esecuzione locale riproducibile e attività suddivisibili fra due persone.
+Il verticale PR2 comprende quattro bounded context e due sviluppatori. Servono responsabilità distinte e un ambiente riproducibile.
+La chiamata conferma ultima PR2 avanzata e Giovanni come riferimento per manutenzione.
 
-## Proposta
-Un monorepo con quattro applicazioni Spring Boot indipendenti per build ed esecuzione:
+## Decisione
+Un monorepo con quattro applicazioni autonome:
 - backend/services/production/
 - backend/services/inventory/
 - backend/services/quality/
 - backend/services/maintenance/
 
-Altre aree previste: frontend/, infra/, contracts/, tests/e2e/.
-Non creare queste directory come prova di funzionalità completate: verranno introdotte dai task di bootstrap.
+Dentro ogni servizio distinguere domain, application, infrastructure e api, senza imporre un modulo separato per ogni strato.
+Usare Maven e Maven Wrapper; fissare versione del wrapper e plugin dopo la verifica degli ambienti.
+Usare PostgreSQL con una sola istanza locale iniziale, quattro database e utenti distinti. Ogni servizio possiede i propri dati e le proprie transazioni; nessun accesso alle tabelle altrui.
+Usare REST per la riserva materiali e RabbitMQ per gli eventi di qualità e manutenzione.
+Adottare Nginx per ingresso HTTP/frontend e Docker Compose per un ambiente locale riproducibile, introducendo i componenti quando necessari ai task.
+Predisporre Spring Security come resource server JWT e i ruoli dal primo incremento pertinente. Il disegno finale usa Keycloak, OAuth2/OIDC, Google e GitHub.
+Progettazione e Commerciale forniscono dati simulati controllati. Solo endpoint tecnici esplicitamente previsti possono essere pubblici.
+Prima TSK-01 per ambienti/versioni, poi bootstrap di Produzione con build, avvio, verifica tecnica minima e sicurezza concordata; il risultato deve essere riproducibile su entrambe le macchine.
 
-Dentro ciascun servizio distinguere domain, application, infrastructure e api. Non imporre subito un modulo Maven separato per ogni strato.
-Le dipendenze dei meccanismi tecnici non devono penetrare senza necessità nelle regole del dominio.
-Usare Maven Wrapper e valutare un parent/aggregatore per uniformare le versioni, mantenendo autonomia dei servizi.
-Valutare un'unica istanza PostgreSQL locale con quattro database logici, utenti distinti e migrazioni possedute dai servizi.
-Mantenere REST per la riserva materiali ed eventi RabbitMQ per qualità e manutenzione.
-Definire i contratti in contracts/ quando vengono introdotti, senza condividere entità JPA o modelli di dominio.
-Prevedere dal primo servizio la configurazione della sicurezza; gli endpoint di business non devono risultare pubblici come scelta implicita.
-Separare build dell'artefatto e configurazione locale; la demo finale richiede production mode.
+## Conseguenze
+Servizi autonomi per responsabilità e dati; non condividere entità JPA o regole di dominio.
+Le aree frontend/, infra/, contracts/ e tests/e2e/ restano l'organizzazione documentata da introdurre con i task, non componenti già realizzati.
+Un eventuale parent/aggregatore Maven è ancora una scelta esecutiva da motivare nel bootstrap.
+Le migrazioni devono essere riproducibili; il verbale non seleziona Flyway o un altro prodotto.
+La sicurezza cresce per incrementi senza rendere pubbliche le API di business per omissione. La demo finale richiede Compose in production mode.
+Ogni responsabile coordina il proprio task; la revisione resta reciproca.
 
-## Alternative e compromessi
-Repository separati aumentano autonomia ma richiedono più coordinamento di contratti, versioni e infrastruttura.
-Un monolite modulare semplificherebbe l'avvio, ma non coincide con i quattro microservizi richiesti dal verticale.
-Quattro server database separati isolano maggiormente l'esecuzione, aumentando il consumo locale; quattro database nello stesso server non equivalgono a tabelle condivise.
-Una libreria di dominio comune ridurrebbe alcune ripetizioni ma introdurrebbe dipendenze fra contesti: non è proposta.
+## Alternative considerate
+Repository separati aumentano il coordinamento di versioni e contratti.
+Un monolite modulare semplifica l'avvio ma non coincide con i quattro servizi del verticale scelto.
+Quattro server database aumentano l'isolamento operativo e il consumo locale; quattro database nello stesso server mantengono la proprietà distinta dei dati.
 
-## Riferimento didattico verificato
-Il POM della fase Docker del corso dichiara Java 25 e Spring Boot 4.1.1 (SRC-09). La sezione Docker cita Nginx per il frontend. Questi riscontri orientano la proposta e sostituiscono le ipotesi ricavate dalle prime fasi Java 21; non attestano che il bootstrap sia già provato né accettano automaticamente tutte le scelte qui elencate.
-Vedere [ricognizione](../course-tooling.md) e [verifica ambienti](../tasks/TSK-01-ambiente.md).
+## Parametri ancora aperti
+- Java 25 è indicato nel verbale. Per Spring Boot, il verbale riporta 4.2 attribuendolo al POM Docker; SRC-09 documenta 4.1.1. Verificare la fonte/versione in TSK-01 e registrare l'esito prima del pin. Non correggere il verbale o installare una versione diversa implicitamente.
+- Versioni esatte di wrapper e plugin, framework frontend, strumento delle migrazioni.
+- Origine/forma dei dati simulati e perimetro esatto dello smoke di sicurezza del primo servizio.
+- Contratti REST/eventi, riserva/rilascio, fallimenti e idempotenza nei rispettivi task.
+- gRPC e Kubernetes sono obiettivi successivi da dettagliare; la dicitura “gRPC/rabbit” non aggiunge automaticamente una seconda comunicazione. Servizio terzo A03 da scegliere; outbox/SAGA non incluse automaticamente.
 
-## Da decidere
-Versioni Java/Spring e plugin, conferma Maven, database e migrazioni, tecnologia dell'ingresso alle API, strategia dei contratti e convenzioni di naming.
-Per la prima feature: origine dei dati simulati, controllo dei ruoli e gestione dei fallimenti.
-Prima degli scambi distribuiti: riserva/rilascio, consegna degli eventi e idempotenza.
-Valutare outbox solo con motivazione e impegno espliciti: non è implicitamente inclusa nel bootstrap.
-
-## Accettazione
-Registrare nella chiamata gli elementi accettati, quelli rinviati e le condizioni. Aggiornare questo ADR e la sintesi architetturale prima del prompt di bootstrap.
+## Verifica
+Inventari locali e versioni motivate in TSK-01; build e avvio reali in TSK-02; prima feature persistita e verifiche API/Postman in TSK-03.
+Un documento approvato non prova che software e ambiente siano già funzionanti.

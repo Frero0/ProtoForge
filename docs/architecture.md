@@ -2,9 +2,9 @@
 
 ## Perimetro
 
-Riferimenti: PR2 Semplice e PR2 avanzato, sezioni architettura, verticale e appendici A-E; versioni consultate e link sono in [SOURCES](../context/SOURCES.md). La versione definitiva va confermata dal team. Questo documento descrive il design da realizzare; non ci sono componenti applicativi.
+Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design da realizzare; non ci sono componenti applicativi.
 
-L'organizzazione tecnica proposta del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
+L'organizzazione tecnica accettata del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
 
 ## Servizi del prototipo
 
@@ -50,14 +50,14 @@ Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre 
 
 ## Avvio e decisioni da dettagliare
 
-Docker Compose dovrà avviare frontend, ingresso alle API, quattro servizi di dominio, persistenza, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
+Docker Compose dovrà avviare frontend, Nginx come ingresso alle API, quattro servizi di dominio, PostgreSQL con quattro database/utenti distinti, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
 
-Prima del bootstrap occorre concordare versioni degli strumenti, framework frontend, organizzazione dei moduli, gestione della persistenza e contratti iniziali. Le scelte saranno registrate negli [ADR](adr/README.md). Kubernetes e ulteriori estensioni rimangono fuori dal perimetro iniziale.
+Prima del bootstrap risolvere la versione Spring Boot (4.2 nel verbale, 4.1.1 in SRC-09), fissare wrapper/plugin e concordare perimetro dello smoke di sicurezza. Framework frontend, strumento delle migrazioni e contratti verranno decisi nei task pertinenti. Gli addizionali gRPC/Kubernetes e i plus outbox/SAGA restano successivi al nucleo; A03 è ancora da selezionare.
 
 ## Struttura futura e confini aperti
 
-La proposta usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. Le directory applicative non sono ancora create.
-La proposta degli strati api, application, domain e infrastructure e la scelta della persistenza sono da valutare in ADR-0002.
+La struttura accettata usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. Le directory applicative non sono ancora create.
+Gli strati api, application, domain e infrastructure e la proprietà distinta dei dati PostgreSQL sono confermati in ADR-0002; i parametri aperti sono indicati separatamente.
 
 Le questioni di riserva/rilascio, proprietà dei dati delle macchine, verifica dei singoli pezzi e ritardi delle proiezioni sono esplicitate in [US02](requirements/US02.md) e [US03](requirements/US03.md).
 I nomi degli eventi riportati sopra sono quelli della PR2; schema, versione e contratto definitivo vanno fissati nel task che introduce lo scambio.

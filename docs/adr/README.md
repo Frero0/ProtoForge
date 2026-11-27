@@ -11,7 +11,7 @@ Il modello non rappresenta una decisione adottata.
 | ADR | Argomento | Stato |
 | --- | --- | --- |
 | [0001](0001-contesto-e-collaborazione.md) | Contesto condiviso e strumenti | Accettata il 27 novembre 2026 |
-| [0002](0002-struttura-backend-proposta.md) | Organizzazione del backend | Proposta per la chiamata |
+| [0002](0002-struttura-backend-proposta.md) | Organizzazione del backend | Accettata il 27 novembre 2026; versioni e parametri aperti espliciti |
 
 La data e lo stato nel documento sono autorevoli. Il verbale registra gli esiti; le decisioni tecniche consolidate appartengono agli ADR. Non accettare automaticamente un ADR al termine di un task documentale.
 

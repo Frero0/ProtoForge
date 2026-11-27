@@ -34,6 +34,12 @@ La copia delle linee guida consultata indica fino a 26 per un nucleo imprescindi
 SAGA/outbox, streaming gRPC, osservabilità e altri plus sono estensioni distinte nelle linee guida: non si assumono già implementati né tutti necessari al bootstrap.
 Tutti i membri devono saper spiegare ciò che il team dichiara completato.
 
+## Esito della chiamata del 27 novembre
+Il team punta al voto pieno per incrementi. Il verbale cita “gRPC/rabbit” e Kubernetes/Minikube, con outbox/SAGA come plus.
+RabbitMQ è già previsto da R04: non soddisfa da solo A01. Precisare l'uso di gRPC o di un altro meccanismo ulteriore.
+A03 resta necessario rispetto alla copia delle linee guida consultata, ma il servizio terzo non è ancora scelto nel verbale. Questi punti non bloccano il rilievo degli ambienti e vanno chiusi nel piano degli addizionali.
+Nessun requisito passa a verificato per la sola registrazione di una decisione.
+
 ## Criterio di tracciabilità
-Ogni issue funzionale deve riferire almeno una US e i suoi criteri. Test, demo e documenti devono usare gli stessi identificativi.
+Ogni scheda funzionale deve riferire almeno una US e i suoi criteri. Test, demo e documenti devono usare gli stessi identificativi.
 Un requisito passa a verificato solo con evidenze riproducibili. Un servizio stub non va conteggiato come uno dei quattro servizi di dominio effettivi.

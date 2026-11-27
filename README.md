@@ -10,7 +10,7 @@ Progetto del corso **Tecniche e Architetture Avanzate per lo Sviluppo del Softwa
 
 Repository predisposta per avviare lo sviluppo collaborativo. La base iniziale contiene documentazione e convenzioni di lavoro. I componenti applicativi, i test e l'ambiente di esecuzione sono da realizzare.
 
-Il perimetro di riferimento è il design della Project Review 2. Le scelte descritte nei documenti sono obiettivi progettuali; lo stato di implementazione sarà aggiornato con lo sviluppo.
+Il riferimento è l'ultima Project Review 2 avanzata. Il verbale del 27 novembre conferma struttura e direzione tecnica; il prossimo passo è l'inventario degli ambienti di entrambi (TSK-01). Le decisioni non equivalgono a funzionalità già implementate.
 
 ## Obiettivo del prototipo
 
@@ -29,7 +29,7 @@ I quattro servizi di dominio previsti sono **Produzione**, **Qualità**, **Magaz
 - Keycloak per autenticazione OAuth2/OIDC, con Google e GitHub come provider esterni.
 - Docker Compose per l'avvio locale dei componenti.
 
-Il [documento di architettura](docs/architecture.md) riassume responsabilità e vincoli della PR2. Versioni degli strumenti, framework frontend e organizzazione del codice saranno concordati prima del bootstrap applicativo.
+Il [documento di architettura](docs/architecture.md) riassume responsabilità e vincoli della PR2. L'organizzazione del codice è confermata in ADR-0002. La versione Spring Boot presenta una discrepanza fra verbale e fonte didattica, da risolvere in TSK-01; framework frontend e altri parametri aperti restano da scegliere.
 
 ## Iniziare a collaborare
 
@@ -51,7 +51,7 @@ Al momento non è previsto un comando di avvio: verrà documentato insieme al pr
 
 Per riprendere il lavoro leggere [indice operativo](context/INDEX.md) e [stato corrente](context/STATE.md). Le regole comuni sono in [AGENTS.md](AGENTS.md); [CLAUDE.md](CLAUDE.md) le importa per Claude Code.
 
-Per la chiamata di avvio: [agenda decisionale del 27 novembre](docs/meetings/2026-11-27-agenda.md) e [verbale da compilare](docs/meetings/2026-11-27-verbale.md).
+Esiti della chiamata di avvio: [agenda decisionale del 27 novembre](docs/meetings/2026-11-27-agenda.md) e [verbale registrato](docs/meetings/2026-11-27-verbale.md).
 
 | Documento | Contenuto |
 | --- | --- |
@@ -63,4 +63,4 @@ Per la chiamata di avvio: [agenda decisionale del 27 novembre](docs/meetings/202
 | [docs/testing/postman.md](docs/testing/postman.md) | Verifiche e dimostrazioni delle API |
 | [docs/adr/README.md](docs/adr/README.md) | Registro delle decisioni architetturali |
 
-La struttura dei sorgenti verrà introdotta con il bootstrap, dopo aver concordato strumenti e confini dei componenti. La proposta tecnica è in [ADR-0002](docs/adr/0002-struttura-backend-proposta.md); non è ancora una decisione accettata.
+La struttura dei sorgenti verrà introdotta con il bootstrap. Le scelte accettate e i parametri ancora aperti sono distinti in [ADR-0002](docs/adr/0002-struttura-backend-proposta.md); TSK-02 attende verifica degli ambienti e assegnazione.
