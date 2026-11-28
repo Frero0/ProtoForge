@@ -46,7 +46,7 @@ Checkout iniziale pulito, file ignorati già presenti conservati. Modifiche limi
 
 Verifica della consegna: controllo del diff, `git diff --check`, verifica dei collegamenti locali e dell'ambito dei file. Nessuna build o prova applicativa eseguita.
 
-Consegna locale per revisione. Commit locale previsto con messaggio `docs: complete Davide environment inventory`; PR non aperta, push e integrazione non eseguiti. Revisione di Federico pendente: non dichiarare conclusa prima della revisione e dell'integrazione.
+Consegna locale per revisione. Inventario iniziale pubblicato sul branch dedicato nel commit `6ecda711b156b32693ee1f59993d043bf5522cf5`; integrazione non eseguita. Revisione di Federico pendente: non dichiarare conclusa prima della revisione e dell'integrazione.
 
 ## Riesame del 27 novembre 2026, 16:49 Europe/Rome
 
@@ -62,3 +62,11 @@ Controllo dei criteri di accettazione:
 | Decisione sulle versioni comuni nella chiusura TSK-01 | Provenienza POM/Wrapper/Boot e discrepanza documentate, configurazione comune invariata | Rinviata alla sintesi comune prevista |
 
 Controllati anche tutti i contenuti richiesti dalla scheda: presenti sistema/architettura/risorse, Java/javac/Git/Docker/Compose/Maven, IDE/Postman, comandi e risultati, problemi e passi successivi, fonte Boot con commit e distinzione dal plugin IDE, esito esplicito dell'inventario. La frase iniziale della scheda sull'assenza del POM è superata dall'evidenza versionata riportata nell'inventario; la discrepanza resta aperta per la sintesi comune. Non dichiarata alcuna build, prova applicativa o compatibilità complessiva.
+
+## Riesame individuale del 28 novembre 2026
+
+Aggiornato soltanto l'inventario per la presenza effettiva di Postman Desktop 12.38.6, verificata dall'eseguibile del processo locale. Conservato lo storico del rilievo precedente. Nessuna prova API o build eseguita.
+
+Tutti i contenuti individuali richiesti sono documentati: strumenti, risorse, comandi, risultati, limiti, problemi, provenienza Boot e situazione POM/Wrapper. Non rimangono lacune nel rilievo individuale; restano non soddisfatti i criteri finali di revisione da parte di Federico e integrazione. Lo stato rimane **In revisione**.
+
+Il confronto dei due ambienti, la riconciliazione della documentazione con POM/Wrapper presenti e la decisione comune sulla versione Spring Boot appartengono alla chiusura di TSK-01. Configurazione IDE e prove applicative non sono criteri di questo inventario. Nessuna modifica a configurazioni comuni, registro o attività successive.

@@ -2,7 +2,7 @@
 
 Rilievo: 27 novembre 2026, circa 16:38–16:39, Europe/Rome. Eseguito tramite PowerShell 7.6.9 sul computer Windows locale di Davide, nel clone ProtoForge; non in un container o servizio remoto.
 
-**Esito: inventario completo, da revisionare.** La disponibilità degli strumenti non certifica la compatibilità dell'intero progetto. Il motore Docker, inizialmente non raggiungibile, risponde alla nuova verifica delle 16:49; Postman non è stato rilevato nei controlli descritti sotto. Nessun programma installato o aggiornato e nessun bootstrap verificato.
+**Esito: inventario completo, da revisionare.** La disponibilità degli strumenti non certifica la compatibilità dell'intero progetto. Il motore Docker, inizialmente non raggiungibile, risponde alla nuova verifica delle 16:49; Postman non era stato rilevato il 27 novembre; il controllo successivo del 28 novembre conferma Desktop 12.38.6. Nessun programma installato o aggiornato e nessun bootstrap verificato.
 
 ## Base e conservazione del lavoro
 
@@ -46,7 +46,7 @@ La RAM libera è una fotografia del momento: prima di una prova con più servizi
 | VS Code | Registro ed eseguibile: **1.148.0**; comando `code` presente, processo `Code` rilevato | Estensioni Java/Spring non verificate |
 | Altri IDE | Registro: PyCharm **2026.2.3**, build **262.10968.92**; directory DataGrip **2024.3.2** e WebStorm **2024.2.1** rilevate | Non aperti o collaudati; directory da sole non provano il funzionamento |
 | Eclipse / Spring Tools | Nessun comando `eclipse` o voce applicazione corrispondente rilevata | Ricerca limitata al PATH e al registro applicazioni |
-| Postman | Non trovato nel PATH, nel registro applicazioni, nel menu Start o nei percorsi standard controllati; nessun processo `Postman` rilevato | Da considerare mancante per la preparazione operativa; un'eventuale copia portatile o accesso web non è stato escluso |
+| Postman (rilievo del 27 novembre) | Non trovato nel PATH, nel registro applicazioni, nel menu Start o nei percorsi standard controllati; nessun processo `Postman` rilevato | Da considerare mancante per la preparazione operativa; un'eventuale copia portatile o accesso web non è stato escluso |
 
 ### Primo rilievo Docker — 16:38–16:39
 
@@ -135,9 +135,15 @@ Non eseguiti: Maven Wrapper, build, test applicativi, avvio backend, API/Postman
 | --- | --- | --- |
 | Errore iniziale Docker risolto | Motore raggiungibile alle 16:49 dopo avvio manuale; prove di container e stack restano ai task pertinenti | Nessun ulteriore intervento richiesto per questo inventario |
 | Memoria libera ridotta | Liberare memoria prima della prova e ricontrollare risorse e allocazione Docker | Davide, insieme alla prova Docker |
-| Postman non rilevato | Se già disponibile in altra posizione o sul web, indicarlo e verificarlo; altrimenti predisporlo in un intervento successivo, prima delle prove API | Davide; nessuna installazione eseguita |
+| Postman: assenza iniziale superata | Desktop 12.38.6 rilevato il 28 novembre; prove API non eseguite | Nessun intervento richiesto per questo inventario |
 | IDE Java disponibile, configurazione non verificata | Aprire il progetto in IntelliJ e verificare SDK 25 e riconoscimento Maven nel task pertinente | Davide, prima del lavoro applicativo |
 | Documenti e backend versionato divergono | Confrontare il POM locale con la fonte didattica, consolidare la scelta Boot e verificare Wrapper/plugin; aggiornare i documenti autorevoli nella sintesi comune | Federico e Davide, chiusura TSK-01 |
 | Revisione e integrazione pendenti | Federico revisiona inventario ed evidenze; portare le modifiche su `main` tramite PR | Revisione reciproca, prima di dichiarare conclusa la sottoattività |
 
 Le assenze e gli errori sono risultati del rilievo e non ne impediscono la consegna. L'ambiente operativo completo resta da verificare; TSK-01 comune e TSK-02 non vengono dichiarati conclusi o pronti da questo inventario.
+
+## Aggiornamento Postman — 28 novembre 2026, Europe/Rome
+
+Postman Desktop presente e in esecuzione sul computer locale di Davide. `Get-Process Postman` ha individuato l'eseguibile nella directory locale Postman, sottodirectory `app-12.38.6`. La lettura con `Get-Item` e `VersionInfo` dello stesso eseguibile restituisce **ProductVersion 12.38.6** e **FileVersion 12.38.6**. Non è stata dedotta la versione dal solo nome della directory. Nessuna installazione o modifica del programma eseguita durante il controllo.
+
+Comandi determinanti: `Get-Process Postman | Select-Object -First 1 Path` e lettura delle proprietà `ProductVersion,FileVersion` di `(Get-Item <eseguibile individuato>).VersionInfo`. Il percorso personale completo è omesso. Il precedente rilievo negativo del 27 novembre è conservato come storico e non descrive la disponibilità attuale. Nessuna richiesta API, collection o autenticazione verificata.
