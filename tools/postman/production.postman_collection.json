@@ -97,7 +97,7 @@
             },
             {
               "key": "authUrl",
-              "value": "{{issuer}}/protocol/openid-connect/auth",
+              "value": "{{issuer}}/protocol/openid-connect/auth?prompt=login",
               "type": "string"
             },
             {
@@ -137,8 +137,13 @@
             },
             {
               "key": "tokenName",
-              "value": "Keycloak locale",
+              "value": "production-demo",
               "type": "string"
+            },
+            {
+              "key": "useBrowser",
+              "value": true,
+              "type": "boolean"
             }
           ]
         },
@@ -173,7 +178,7 @@
             },
             {
               "key": "authUrl",
-              "value": "{{issuer}}/protocol/openid-connect/auth",
+              "value": "{{issuer}}/protocol/openid-connect/auth?prompt=login",
               "type": "string"
             },
             {
@@ -213,8 +218,13 @@
             },
             {
               "key": "tokenName",
-              "value": "Keycloak locale",
+              "value": "viewer-demo",
               "type": "string"
+            },
+            {
+              "key": "useBrowser",
+              "value": true,
+              "type": "boolean"
             }
           ]
         },
