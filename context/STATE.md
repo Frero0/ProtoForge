@@ -1,12 +1,11 @@
 ---
 stato: corrente
-aggiornato: 2026-11-27
+aggiornato: 2026-12-01
 ---
 # Stato corrente
 
 ## Fase
-Verbale del 27 novembre [registrato](../docs/meetings/2026-11-27-verbale.md) da SRC-12. Avvio di TSK-01: inventario degli ambienti di entrambi.
-Non risultano ancora applicazioni, wrapper, Compose o test applicativi eseguiti.
+Sintesi comune [TSK-01](../docs/tasks/TSK-01-ambiente.md) In corso. Inventari individuali revisionati e integrati tramite PR #1 e #2; sottoattività Concluse nel registro. Backend iniziale, POM, wrapper e test sorgente presenti; nessuna build o prova applicativa attestata nelle attività svolte.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
@@ -16,7 +15,7 @@ Obiettivo: voto pieno per incrementi, prima i requisiti imprescindibili; addizio
 Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/postman.md).
 
 ## Questioni aperte
-- Versione Spring Boot: SRC-12 riporta 4.2; il POM verificato in SRC-09 riporta 4.1.1. TSK-01 deve confrontare la fonte della versione scelta e le installazioni locali; nessun pin automatico. Java 25 è la versione indicata nel verbale. Maven Wrapper e plugin vanno fissati dopo verifica.
+- Versioni comuni: nuova lettura della fonte corso e fonti ufficiali registrata in [SOURCES](SOURCES.md#verifica-delle-versioni-del-1-dicembre-2026). Il confronto è svolto; scelta e applicazione restano aperte in [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md), Proposta non accettata. Nessun pin modificato.
 - La dicitura “gRPC/rabbit” nel verbale va precisata: RabbitMQ è già nel nucleo, mentre A01 richiede un meccanismo ulteriore. gRPC è il candidato da definire su un'interazione motivata.
 - A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak.
 - Strategia/tool delle migrazioni, framework frontend e dettagli dei contratti da decidere nei task pertinenti. Flyway non è stato deliberato.
@@ -24,7 +23,5 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - Prima di TSK-02: versione del framework risolta e perimetro preciso della verifica di sicurezza concordato.
 
 ## Prossima azione
-Entrambi svolgono la propria parte di TSK-01: [Federico](../docs/tasks/TSK-01-FE-ambiente.md), [Davide](../docs/tasks/TSK-01-DA-ambiente.md).
-Le evidenze locali sono separate per evitare sovrapposizioni; ciascuno revisiona quelle dell'altro. L'attività non richiede di installare o aggiornare subito gli strumenti.
-Confrontare poi i risultati, risolvere la versione Spring Boot e fissare il wrapper; assegnare e rendere pronto TSK-02.
-Il bootstrap autorizzato come prossimo traguardo dal verbale non equivale a un'attività già avviabile con parametri irrisolti.
+Davide revisiona la sintesi preparata da Federico. Il team deve decidere la configurazione comune e come applicarla/verificarla, poi completare la chiusura TSK-01. Condizioni puntuali nella [scheda](../docs/tasks/TSK-01-ambiente.md#decisioni-e-passi-necessari-alla-chiusura).
+TSK-02 resta Bloccata: definire incaricato, scheda, trattamento del backend esistente e prova di sicurezza prima di renderla Pronta. Nessuna nuova assegnazione o avvio di sviluppo.

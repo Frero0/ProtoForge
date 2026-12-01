@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-11-27
+aggiornato: 2026-12-01
 ---
 # Fonti e riferimenti
 
@@ -41,3 +41,20 @@ La fonte di un requisito del corso è la documentazione della docente. Le PR def
 Il codice e le verifiche descrivono ciò che funziona effettivamente, non ciò che è soltanto previsto.
 Una differenza fra fonti va riportata e risolta esplicitamente; la data più recente da sola non dimostra che una presentazione sia stata approvata.
 Conservare su Drive gli originali; riportare qui link, versione consultata, sezione e data di controllo senza duplicare interi manuali.
+
+## Verifica delle versioni del 1 dicembre 2026
+
+Nuove letture per la sintesi [TSK-01](../docs/tasks/TSK-01-ambiente.md). Gli inventari restano rilievi del 27–28 novembre: non sono stati rieseguiti. Le evidenze seguenti verificano file e pubblicazioni, non la costruzione del progetto.
+
+| ID | Fonte letta ora | Risultato e limite |
+| --- | --- | --- |
+| SRC-13 | SRC-09, [POM raw alla stessa revisione](https://gitlab2.educ.di.unito.it/taass/taass2627/docker/sf-monolith-docker/-/raw/56f2af97cc03f231205e21f19da35d83cc1ceb5f/pom.xml) | GET riuscita; XML letto: parent Boot 4.1.1, Java 25; Web MVC, DevTools, JPA, PostgreSQL, plugin Boot senza versione esplicita. Conferma indipendente del valore già riportato in SRC-09. Non riletta la versione corrente di altri branch del corso |
+| SRC-14 | Spring: [requisiti](https://docs.spring.io/spring-boot/system-requirements.html), [parent 4.2.0](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-parent/4.2.0/spring-boot-starter-parent-4.2.0.pom), [dipendenze 4.2.0](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-dependencies/4.2.0/spring-boot-dependencies-4.2.0.pom), [plugin 4.2.0](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-maven-plugin/4.2.0/spring-boot-maven-plugin-4.2.0.pom) | Pagina corrente: Boot 4.2.0 stabile, Java 17–27, Maven ≥3.6.3, Spring Framework ≥7.1.0. I tre POM rispondono HTTP 200; il BOM gestisce il plugin Boot a 4.2.0. Nessun effective POM o plugin eseguito |
+| SRC-15 | Apache Maven: [download e requisiti](https://maven.apache.org/download.cgi), [URL ZIP dichiarato nel wrapper](https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip) | Pagina corrente: 3.10.2 raccomandata, JDK ≥8 per eseguire Maven 3.10+. HEAD sullo ZIP: HTTP 200, application/zip. Archivio non scaricato; checksum, firma, contenuto ed esecuzione non verificati |
+| SRC-16 | Apache Wrapper: [distribuzione](https://maven.apache.org/tools/wrapper/download.cgi), [funzionamento](https://maven.apache.org/tools/wrapper/), [POM distribuzione 3.3.4](https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper-distribution/3.3.4/maven-wrapper-distribution-3.3.4.pom) | 3.3.4 indicata come stabile; POM HTTP 200. `only-script` usa curl/wget su Unix e PowerShell su Windows per recuperare Maven; shell POSIX necessaria su Unix. La prima esecuzione può scaricare software. Integrità degli script locali rispetto alla distribuzione e funzionamento non collaudati |
+
+Accesso e metodo: il lettore web non ha aperto il POM del corso e alcuni URL Central; il successivo accesso HTTP diretto ha restituito il POM raw XML, la pagina blob e i POM Central con successo. Nessuna fonte primaria necessaria è rimasta inaccessibile dopo il tentativo diretto. La pagina versionata `/spring-boot/4.2/maven-plugin/getting-started.html` nel lettore web mostrava ancora 4.2.0-RC2: non è stata usata per dichiarare stabile 4.2.0; la verifica si basa sulla pagina corrente dei requisiti, riletta direttamente, e sugli artefatti finali. Le pagine non fissate a commit possono cambiare dopo questa data.
+
+Comandi/metodo riproducibili: GET HTTPS tramite curl o `urllib.request.urlopen` per XML e pagine; parsing XML con `xml.etree.ElementTree` per parent, proprietà Java e gestione plugin; richiesta HEAD per la distribuzione ZIP. Nessun Maven, wrapper o build eseguito. Il commit storico del POM didattico `214a215...` resta quello della ricognizione SRC-09: la nuova lettura è ancorata al commit completo del repository nel link, senza una nuova verifica della storia Git del corso.
+
+Conclusione fattuale: la fonte del corso citata dichiara 4.1.1; il POM ProtoForge dichiara 4.2.0. Non è confermata l'attribuzione storica di 4.2 al POM Docker del corso contenuta in SRC-12. Il verbale storico resta intatto; la scelta di versione comune richiede una decisione esplicita del team.
