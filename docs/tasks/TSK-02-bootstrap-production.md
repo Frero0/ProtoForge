@@ -114,7 +114,7 @@ Sistema effettivo: Ubuntu/Linux x86_64, Temurin 25.0.4.1+1. Revisione applicativ
 | `java -jar target/production-0.0.1-SNAPSHOT.jar` | Artefatto avviato su 127.0.0.1:8080, Boot 4.2.0; avvio successivo mantenuto in sessione tmux dedicata per le prove interattive |
 | `python3 tools/testing/production-smoke.py` dalla radice | Token reali ottenuti con Authorization Code + PKCE: health 200; assente/malformato 401; production-demo 200; viewer-demo 403; percorso non previsto con token valido 403 |
 | Collection con Newman 6.2.1, richieste 01–05 | 5 richieste, 7 asserzioni, zero fallimenti. Harness temporaneo: token ottenuti dallo stesso client PKCE e sostituiti alle auth OAuth2 solo in memoria; non è una prova del dialogo grafico Get New Access Token. Richiesta 06 non eseguita dal runner |
-| Postman desktop Linux | 12.39.2 installato nell'account utente e avviato. Federico ha confermato manualmente GET /health: 200 con status UP |
+| Postman desktop Linux | 12.39.2 installato nell'account utente e avviato. Federico ha confermato manualmente GET /health: 200 con status UP e richiesta 04 con login production-demo: 200 dopo Use Token/Send |
 | Arresto Java tramite SIGTERM del processo della prova | Uscita 143 e graceful shutdown completato, senza interrompere processi altrui |
 
 I 15 test avviano HTTP reale e un server JWKS locale, senza mock del decoder. Provano health/diagnostica, token assente/malformato, ruolo ammesso/assente/malformato, impossibilità di usare scope come ruolo, firma errata con stesso kid, scadenza, nbf futuro, issuer errato, audience errata/assente, richiesta non prevista e metodo non consentito. Ogni token negativo mantiene valide le altre caratteristiche pertinenti.
@@ -139,7 +139,7 @@ Durante lo sviluppo sono stati corretti l'import dell'annotazione LocalServerPor
 
 ### Verifiche ancora pendenti e consegna a Davide
 
-Sul PC di Federico: controllo manuale Project SDK/JVM Maven nell'IDE; completamento delle prove grafiche Postman 02–06 e login browser, oltre al solo health già confermato. Arresto/ripartenza Compose da attestare prima della consegna definitiva.
+Sul PC di Federico: controllo manuale Project SDK/JVM Maven nell'IDE; completamento delle prove grafiche Postman 02/03/05/06; health e login/token della richiesta 04 già confermati. Arresto/ripartenza Compose da attestare prima della consegna definitiva.
 
 Sul PC di Davide **nessuna prova applicativa TSK-02 è stata eseguita da questa attività**. Dal branch della PR deve:
 

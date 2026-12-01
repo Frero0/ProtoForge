@@ -27,6 +27,10 @@ Gli URL seguono `issuer` nell'ambiente; nell’export Auth URL aggiunge `?prompt
 
 Accedere con `production-demo` / `demo-local-only`, poi **Use Token** e inviare la richiesta: atteso 200 e `{"service":"production"}`. Non abilitare condivisione/sincronizzazione del token. Le credenziali sono solo per la fixture locale.
 
+### Se il client non viene trovato
+
+In Postman 12 l'importazione può trasformare il Client ID in un riferimento `{{auth_secret_...}}`. Se la variabile non viene risolta, Keycloak mostra “Client not found”. Nel pannello Authorization scorrere fino a Client ID e sostituire il riferimento con `protoforge-postman` in chiaro; lasciare Client Secret vuoto e richiedere un nuovo token. Il Client ID è un identificativo pubblico, non una password. Controllare anche che l'ambiente selezionato sia quello importato, non un precedente ambiente con nome simile.
+
 ## Login senza ruolo
 
 Nella richiesta **05 - Utente senza ruolo** ottenere un nuovo token con gli stessi parametri e utente `viewer-demo` / `demo-local-only`. Per evitare che il browser riusi il primo account, usare nell'Auth URL `.../auth?prompt=login`, oppure uscire dalla sessione Keycloak prima del nuovo login. Premere Use Token e inviare: atteso 403. Entrambi i token hanno audience corretta; cambia il ruolo.
