@@ -38,7 +38,7 @@ Inventario revisionato e integrato; la decisione sulle versioni comuni si consol
 5. Distinguere versioni dichiarate nei file da software installato; non eseguire wrapper, installazioni, build o avvio per questo rilievo.
 6. Aggiornare inventario, questa scheda e soltanto la riga TSK-01-FE del registro. Completato il rilievo, richiedere revisione a Davide tramite PR verso main.
 
-## Evidenze
+## Evidenze del rilievo (prima della revisione)
 - Rilievo locale del 27 novembre 2026 completato: [inventario, comandi, risultati e limiti](../environments/federico.md). Il precedente blocco di accesso al PC è superato.
 - Inventariati sistema, risorse, versioni installate, Docker CLI/Compose e accesso al daemon sul PC; rilevati IDE dai comandi e dai metadati, registrata la mancata individuazione di Postman nei canali controllati. Prove GUI e JDK dell'IDE restano non verificati.
 - Confermate separatamente le dichiarazioni POM/wrapper; discrepanze documentali e questioni di versione restano alla sintesi TSK-01, senza modifiche alla configurazione comune.
@@ -46,3 +46,9 @@ Inventario revisionato e integrato; la decisione sulle versioni comuni si consol
 - Verifiche documentali: diff circoscritto ai tre file previsti, controllo collegamenti locali e `git diff --check`. Nessuna build, test applicativo, installazione, aggiornamento o esecuzione del wrapper.
 - PR: [#1](https://github.com/Frero0/ProtoForge/pull/1), verso main, aggiornata per la revisione. Revisione di Davide e integrazione ancora pendenti; task non concluso.
 - Prossimo passo: Davide revisiona il rilievo; confrontare poi i due inventari nella chiusura di TSK-01. Gli eventuali controlli manuali dell'IDE e la disponibilità di Postman sono indicati nell'inventario.
+
+## Chiusura individuale — 1 dicembre 2026
+
+Il criterio di inventario leggibile, locale, revisionato e integrato è soddisfatto: [PR #1](https://github.com/Frero0/ProtoForge/pull/1), approvazione di Davide del 28 novembre sul commit `0fc6a35bc170d4c5a5612a9a1cc64050ff3aa0af`, squash merge del 1 dicembre `eee373fb5384818df4b1294a7e7e2667c8a35c68`. Il contenuto integrato di inventario e scheda è stato confrontato con la revisione approvata. Le indicazioni di revisione pendente sopra descrivono lo stato storico della consegna.
+
+Stato aggiornato a **Conclusa** nel registro. Limiti di IDE, compatibilità e prove applicative restano quelli dell’inventario, senza impedirne la chiusura documentale. La decisione sulle versioni è distinta e resta a [TSK-01 comune](TSK-01-ambiente.md), In corso. Nessuna nuova prova sul PC svolta in questa sintesi.

@@ -52,3 +52,9 @@ Quattro server database aumentano l'isolamento operativo e il consumo locale; qu
 ## Verifica
 Inventari locali e versioni motivate in TSK-01; build e avvio reali in TSK-02; prima feature persistita e verifiche API/Postman in TSK-03.
 Un documento approvato non prova che software e ambiente siano già funzionanti.
+
+## Riscontro del 1 dicembre 2026
+
+La sintesi TSK-01 ha riletto la fonte originale: l'attribuzione storica di 4.2 al POM didattico non è confermata alla revisione citata. Risultati e limiti sono in [SOURCES](../../context/SOURCES.md#verifica-delle-versioni-del-1-dicembre-2026). Il backend iniziale esiste già, ma non costituisce bootstrap verificato e la sua struttura non sostituisce la decisione sui quattro servizi.
+
+La scelta dei parametri è ora formulata in [ADR-0003](0003-versioni-bootstrap-proposta.md), **Proposta**. Nessuna decisione di questo ADR viene superata o estesa automaticamente; verbale storico e parametri aperti restano distinti dall'accettazione futura.
