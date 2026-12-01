@@ -1,5 +1,5 @@
 ---
-stato_documento: incarico-concordato
+stato_documento: consegna-parziale-in-verifica
 aggiornato: 2026-12-01
 ---
 # TSK-02 - Primo servizio di Produzione avviabile e protetto
@@ -90,4 +90,64 @@ Le operazioni di accesso nel browser, scelta del JDK nell'IDE e ripetizione su W
 ## Evidenze
 Presa in carico di Federico il 1 dicembre 2026. Base main aggiornata: `ec27d1b6a4169df7a4e77dac67e84e68f7092aac`. Branch `chore/production-bootstrap`, checkout separato `/tmp/protoforge-tsk02`; checkout originario pulito, worktree preesistente conservato.
 
-Piano esecutivo: ricollocare lo scheletro e verificarne wrapper/provenienza; eseguire prima build ed effective POM; introdurre Keycloak locale e configurazione JWT con ruolo esplicito; verificare matrice degli accessi e artefatto; consegnare collection, istruzioni e prove distinte. Login grafico/Postman, scelta JDK nell'IDE e ripetizione Windows restano operazioni della persona sul proprio PC. Nessuna installazione globale prevista.
+Piano esecutivo: ricollocare lo scheletro e verificarne wrapper/provenienza; eseguire prima build ed effective POM; introdurre Keycloak locale e configurazione JWT con ruolo esplicito; verificare matrice degli accessi e artefatto; consegnare collection, istruzioni e prove distinte. Login grafico/Postman, scelta JDK nell'IDE e ripetizione Windows restano operazioni della persona sul proprio PC. Nessuna installazione globale del backend. Durante le prove è stata autorizzata anche l’installazione locale di Postman; Newman è stato usato solo in una directory temporanea esterna al progetto.
+
+
+### Incrementi consegnati
+
+- `0625e74`: riuso e ricollocazione del backend iniziale, identità/package production, bit eseguibile Unix e checksum distribuzione Maven. Nessuna seconda applicazione lasciata in backend/.
+- `2b0aa81`: endpoint tecnici, resource server JWT con ruolo realm esplicito, Keycloak locale, test HTTP e collection. La sola dipendenza applicativa aggiunta è lo starter OAuth2 resource server gestito dal parent: porta Spring Security, verifica JWT e supporto JOSE necessari alla prova. Nessun parent aggregatore, database di Produzione o contenuto fittizio negli strati ancora inutilizzati.
+- Documentazione di consegna sullo stesso branch. PR verso main da collegare dopo la pubblicazione; nessun merge autorizzato in questo incarico.
+
+### Prove sul PC di Federico — 1 dicembre 2026
+
+Sistema effettivo: Ubuntu/Linux x86_64, Temurin 25.0.4.1+1. Revisione applicativa verificata: contenuti di `2b0aa81` (build e prove eseguite prima del commit, senza modifiche successive ai sorgenti Java). Provenienza e checksum sono in [SOURCES](../../context/SOURCES.md#verifica-esecutiva-del-bootstrap-tsk-02); istruzioni riproducibili in [sviluppo](../development.md) e [Postman](../../tools/postman/README.md).
+
+| Prova realmente svolta | Esito e limite |
+| --- | --- |
+| `./mvnw -version` nel servizio | Maven 3.10.2, Temurin 25.0.4.1, uscita 0 |
+| `MAVEN_USER_HOME=/tmp/tsk02-maven-fresh ./mvnw -version` | Download da cache nuova e controllo SHA-256 riusciti; uscita 0 |
+| `./mvnw -B verify help:effective-pom -Doutput=target/effective-pom.xml` | Prima build/effective POM riusciti; ripetuti dopo l'introduzione del resource server |
+| `./mvnw -B verify` sulla versione con test degli accessi | BUILD SUCCESS; 15 test, zero errori/fallimenti/saltati; JAR eseguibile prodotto |
+| `docker compose -f infra/compose.yaml config --quiet` | Configurazione valida, uscita 0 |
+| `docker compose -f infra/compose.yaml up -d --wait --wait-timeout 180` | Immagine 26.8.2 scaricata, realm importato e container healthy; porte libere controllate, nessun container preesistente modificato |
+| `java -jar target/production-0.0.1-SNAPSHOT.jar` | Artefatto avviato su 127.0.0.1:8080, Boot 4.2.0; avvio successivo mantenuto in sessione tmux dedicata per le prove interattive |
+| `python3 tools/testing/production-smoke.py` dalla radice | Token reali ottenuti con Authorization Code + PKCE: health 200; assente/malformato 401; production-demo 200; viewer-demo 403; percorso non previsto con token valido 403 |
+| Collection con Newman 6.2.1, richieste 01–05 | 5 richieste, 7 asserzioni, zero fallimenti. Harness temporaneo: token ottenuti dallo stesso client PKCE e sostituiti alle auth OAuth2 solo in memoria; non è una prova del dialogo grafico Get New Access Token. Richiesta 06 non eseguita dal runner |
+| Postman desktop Linux | 12.39.2 installato nell'account utente e avviato. Federico ha confermato manualmente GET /health: 200 con status UP |
+| Arresto Java tramite SIGTERM del processo della prova | Uscita 143 e graceful shutdown completato, senza interrompere processi altrui |
+
+I 15 test avviano HTTP reale e un server JWKS locale, senza mock del decoder. Provano health/diagnostica, token assente/malformato, ruolo ammesso/assente/malformato, impossibilità di usare scope come ruolo, firma errata con stesso kid, scadenza, nbf futuro, issuer errato, audience errata/assente, richiesta non prevista e metodo non consentito. Ogni token negativo mantiene valide le altre caratteristiche pertinenti.
+
+Versioni osservate nell'effective POM, senza override:
+
+| Plugin | Versione |
+| --- | --- |
+| spring-boot-maven-plugin | 4.2.0 |
+| maven-clean-plugin | 3.5.0 |
+| maven-resources-plugin | 3.5.0 |
+| maven-compiler-plugin | 3.16.0 |
+| maven-surefire-plugin | 3.6.1 |
+| maven-jar-plugin | 3.5.1 |
+| maven-install-plugin | 3.2.0 |
+| maven-deploy-plugin | 3.2.0 |
+| maven-site-plugin | 3.22.0 |
+
+Il goal `help:effective-pom` ha risolto maven-help-plugin 3.5.2; non è un pin aggiunto al progetto. Presenza nell'effective POM non significa esecuzione dei goal deploy/install/site/clean, non richiesti in questa prova.
+
+Durante lo sviluppo sono stati corretti l'import dell'annotazione LocalServerPort nei test e la gestione dei cookie/redirect nel client PKCE di prova. Il primo JAR è stato fermato e rilanciato dopo la ricostruzione: le prove finali riguardano il nuovo artefatto, non il processo che aveva aperto il vecchio JAR. Nessun pin di ADR-0003 è stato sostituito.
+
+### Verifiche ancora pendenti e consegna a Davide
+
+Sul PC di Federico: controllo manuale Project SDK/JVM Maven nell'IDE; completamento delle prove grafiche Postman 02–06 e login browser, oltre al solo health già confermato. Arresto/ripartenza Compose da attestare prima della consegna definitiva.
+
+Sul PC di Davide **nessuna prova applicativa TSK-02 è stata eseguita da questa attività**. Dal branch della PR deve:
+
+1. Leggere AGENTS/INDEX/STATE e questa scheda; annotare SHA e versioni Java effettive.
+2. Verificare JDK/JVM Maven nell'IDE e ripetere `mvnw.cmd -version`, build/test ed effective POM con i comandi PowerShell di sviluppo. Confrontare plugin e checksum; non cambiare pin per aggirare un errore.
+3. Avviare Docker Desktop, controllare le porte, eseguire Compose e il JAR costruito localmente.
+4. Importare gli export Postman e ripetere health e accessi, compreso login con entrambi gli utenti. Distinguere le prove automatiche JWT dalle richieste grafiche realmente eseguite; token scaduto da provare con causa isolata.
+5. Arrestare Java e Compose e registrare esiti, limiti ed eventuali differenze Windows nella scheda.
+6. Revisionare la PR. Il task potrà diventare Concluso solo dopo prove richieste, revisione e integrazione su main.
+
+Le eventuali cartelle `.postman/` e `postman/` create localmente nel checkout originale durante l'uso grafico sono conservate, non incluse nei commit di questo task. I file versionati per le verifiche sono soltanto quelli in `tools/postman/`.
