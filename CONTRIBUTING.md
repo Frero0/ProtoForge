@@ -52,6 +52,6 @@ Le decisioni che incidono su più componenti vanno discusse in un'issue e regist
 Codex è lo strumento principale del team. Claude Code usa le stesse regole tramite CLAUDE.md e AGENTS.md.
 Ogni persona lavora nel proprio clone; attività simultanee usano checkout/worktree separati e branch distinti.
 Il registro indica un esecutore, un revisore e lo stato; la scheda collegata indica i criteri di completamento. Le eventuali issue rimandano alla scheda. Il revisore verifica le modifiche e deve saperle spiegare.
-Il responsabile di ciascun task ne coordina l'esecuzione; revisione reciproca. Il verbale assegna TSK-01 a entrambi; le sue sottoattività separano gli inventari per macchina. TSK-02 e TSK-03 attendono ancora un incaricato.
+Il responsabile di ciascun task ne coordina l'esecuzione; revisione reciproca. Il verbale assegna TSK-01 a entrambi; le sue sottoattività separano gli inventari per macchina. TSK-02 è assegnata a Federico, con revisione di Davide; TSK-03 attende ancora un incaricato.
 Prima di passare il lavoro, aggiornare il documento autorevole interessato e, se cambia il punto raggiunto, context/STATE.md.
 Per il lavoro autonomo vedere [procedura attività](docs/tasks/README.md); per la verifica degli ambienti vedere [docs/development.md](docs/development.md).

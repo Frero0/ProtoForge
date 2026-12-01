@@ -1,13 +1,13 @@
 ---
-stato: sintesi-ambienti
+stato: bootstrap-pronto
 aggiornato: 2026-12-01
 ---
 # Ambiente di sviluppo e uso degli strumenti
 
 ## Situazione reale
-La repository contiene documentazione e un backend iniziale in `backend/`: POM, wrapper Unix/Windows, sorgente applicativo e test iniziale. Il POM dichiara parent Boot 4.2.0 e Java 25; il wrapper dichiara versione 3.3.4 e distribuzione Maven 3.10.2. Sono file già versionati, non una configurazione comune automaticamente accettata. Non esiste un Compose tracciato e non risultano build, test applicativi o avvio verificati nelle attività di inventario/sintesi.
+La repository contiene documentazione e un backend iniziale in `backend/`: POM, wrapper Unix/Windows, sorgente applicativo e test iniziale. Il POM dichiara parent Boot 4.2.0 e Java 25; il wrapper dichiara versione 3.3.4 e distribuzione Maven 3.10.2. La configurazione è stata accettata in ADR-0003; presenza e approvazione dei file non provano ancora il funzionamento. Non esiste un Compose tracciato e non risultano build, test applicativi o avvio verificati nelle attività di inventario/sintesi.
 
-Gli inventari [Federico](environments/federico.md) e [Davide](environments/davide.md) sono le fonti dei dati delle macchine; restano fotografie del 27–28 novembre, senza un nuovo rilievo in questa sintesi. La revisione e l'integrazione dei due lavori sono registrate nelle rispettive schede; le frasi di consegna ancora presenti negli inventari sono storiche. TSK-01 comune resta In corso.
+Gli inventari [Federico](environments/federico.md) e [Davide](environments/davide.md) sono le fonti dei dati delle macchine; restano fotografie del 27–28 novembre, senza un nuovo rilievo in questa sintesi. La revisione e l'integrazione dei due lavori sono registrate nelle rispettive schede; le frasi di consegna ancora presenti negli inventari sono storiche. TSK-01 comune è Conclusa; sintesi integrata tramite PR #3. TSK-02 è Pronta per Federico, con revisione di Davide.
 
 ## Confronto operativo degli inventari
 
@@ -38,9 +38,10 @@ Ogni persona usa il proprio clone. Attività contemporanee richiedono branch e c
 Il cambio di strumento riparte dai file condivisi.
 
 ## Passaggio al bootstrap
-Gli inventari sono integrati; la configurazione è accettata, con applicazione e prova del Wrapper in TSK-02. Occorre integrare la sintesi comune. L'elenco preciso di decisioni e condizioni è nella [scheda TSK-01](tasks/TSK-01-ambiente.md#decisioni-e-passi-necessari-alla-chiusura). TSK-02 resta Bloccata: incaricato, scheda e confine della verifica di sicurezza non sono ancora concordati.
-
-Le prove successive distingueranno ciò che si esegue nel clone (wrapper, build, test e avvio autorizzati) dai controlli manuali del JDK nell'IDE e dalle configurazioni di servizi esterni. Nessun comando applicativo viene presentato come già validato. Il controllo congiunto previsto dal verbale avviene al completamento del bootstrap; data e scadenze restano da fissare.
+Gli inventari e la sintesi sono integrati; configurazione accettata in ADR-0003 e TSK-01 conclusa.
+[TSK-02](tasks/TSK-02-bootstrap-production.md) è Pronta: Federico esegue, Davide revisiona e ripete le prove su Windows. Riutilizzare il backend iniziale in backend/services/production/, verificare il Wrapper e realizzare le prove tecniche e di accesso indicate nella scheda.
+Le verifiche richiedono download di distribuzioni/dipendenze e immagine Keycloak locale. Le operazioni manuali IDE, browser/Postman e sul secondo PC sono spiegate prima dell'esecuzione; risultati distinti per macchina.
+Non esistono ancora comandi applicativi verificati da consegnare come risultati. Data della ripetizione congiunta e scadenza da concordare.
 
 ## Lavorare per attività
 Il [registro](tasks/BOARD.md) contiene incaricati e stato. La [procedura](tasks/README.md) descrive selezione, piano, sviluppo e revisione; ogni scheda usa il [modello](tasks/TEMPLATE.md).

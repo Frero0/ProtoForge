@@ -2,7 +2,7 @@
 
 ## Perimetro
 
-Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design da realizzare; non ci sono componenti applicativi.
+Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design da realizzare; è presente uno scheletro applicativo in backend/, non ancora verificato come servizio del verticale.
 
 L'organizzazione tecnica accettata del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
 
@@ -52,7 +52,7 @@ Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre 
 
 Docker Compose dovrà avviare frontend, Nginx come ingresso alle API, quattro servizi di dominio, PostgreSQL con quattro database/utenti distinti, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
 
-Prima del bootstrap risolvere la versione Spring Boot (4.2 nel verbale, 4.1.1 in SRC-09), fissare wrapper/plugin e concordare perimetro dello smoke di sicurezza. Framework frontend, strumento delle migrazioni e contratti verranno decisi nei task pertinenti. Gli addizionali gRPC/Kubernetes e i plus outbox/SAGA restano successivi al nucleo; A03 è ancora da selezionare.
+Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Framework frontend, strumento delle migrazioni e contratti verranno decisi nei task pertinenti. Gli addizionali gRPC/Kubernetes e i plus outbox/SAGA restano successivi al nucleo; A03 è ancora da selezionare.
 
 ## Struttura futura e confini aperti
 

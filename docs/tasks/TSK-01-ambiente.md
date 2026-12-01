@@ -60,3 +60,10 @@ Responsabile TSK-02 e data della verifica congiunta restano da concordare; nessu
 ## Accordo del 1 dicembre 2026
 
 Federico e Davide accettano ADR-0003, incluso Boot 4.2.0 come scelta di ProtoForge distinta dal corso. Mantenute inizialmente le patch Java rilevate; aggiornamenti soggetti a verifica e revisione. Applicazione e prova del Wrapper demandate a TSK-02. I punti 1 e 2 precedenti sono risolti sul piano decisionale; prove reali, revisione e integrazione restano pendenti. Nessuna nuova assegnazione o avvio di TSK-02.
+
+## Chiusura e passaggio a TSK-02 - 1 dicembre 2026
+Stato corrente: **Conclusa**. Le indicazioni In corso e pendenti nelle sezioni precedenti descrivono le revisioni storiche.
+La [PR #3](https://github.com/Frero0/ProtoForge/pull/3), approvata da Davide sulla revisione 18ada70a1da3ee6b93aef5debe4edc35c5359048, è integrata con squash in 30c3d2cedb5569dd6c840707321b66cfc0203433. Inventari e sintesi sono integrati; ADR-0003 è accettata.
+Federico prende in carico TSK-02, con Davide revisore; riuso del backend in backend/services/production/ e prima prova degli accessi con Keycloak locale concordati.
+La [scheda TSK-02](TSK-02-bootstrap-production.md) definisce endpoint, token, esiti, build e prove su entrambi i PC. Le verifiche wrapper e applicative sono consegne di quel task, non risultati già ottenuti da TSK-01.
+La data del controllo congiunto si concorderà per la ripetizione delle prove; non impedisce la presa in carico.

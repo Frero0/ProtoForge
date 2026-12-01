@@ -5,7 +5,7 @@ aggiornato: 2026-12-01
 # Stato corrente
 
 ## Fase
-Sintesi comune [TSK-01](../docs/tasks/TSK-01-ambiente.md) In corso. Inventari individuali revisionati e integrati tramite PR #1 e #2; sottoattività Concluse nel registro. Backend iniziale, POM, wrapper e test sorgente presenti; nessuna build o prova applicativa attestata nelle attività svolte.
+[TSK-01](../docs/tasks/TSK-01-ambiente.md) Conclusa: inventari revisionati e integrati tramite PR #1/#2; sintesi comune approvata e integrata tramite PR #3 in 30c3d2cedb5569dd6c840707321b66cfc0203433. [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) Pronta, esecutore Federico e revisore Davide. Backend iniziale, POM, wrapper e test sorgente presenti; nessuna build o prova applicativa attestata nelle attività svolte.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
@@ -19,9 +19,10 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - La dicitura “gRPC/rabbit” nel verbale va precisata: RabbitMQ è già nel nucleo, mentre A01 richiede un meccanismo ulteriore. gRPC è il candidato da definire su un'interazione motivata.
 - A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak.
 - Strategia/tool delle migrazioni, framework frontend e dettagli dei contratti da decidere nei task pertinenti. Flyway non è stato deliberato.
-- Responsabile di TSK-02 e TSK-03, scadenze e data della verifica congiunta ancora da concordare.
-- Prima di TSK-02: versione del framework risolta e perimetro preciso della verifica di sicurezza concordato.
+- Responsabile di TSK-03, scadenze e data della ripetizione congiunta delle prove ancora da concordare. TSK-02 è assegnata e il perimetro degli accessi è definito nella scheda.
+- Versione dell'immagine Keycloak locale e porte da fissare/verificare nell'implementazione di TSK-02, senza cambiare servizi già in uso.
 
 ## Prossima azione
-Accordo registrato in ADR-0003. Completare revisione e integrazione della sintesi TSK-01; applicazione e prova del Wrapper demandate a TSK-02. Condizioni puntuali nella [scheda](../docs/tasks/TSK-01-ambiente.md#decisioni-e-passi-necessari-alla-chiusura).
-TSK-02 resta Bloccata: definire incaricato, scheda, trattamento del backend esistente e prova di sicurezza prima di renderla Pronta. Nessuna nuova assegnazione o avvio di sviluppo.
+Federico avvia TSK-02 in una sessione dedicata, dal clone aggiornato e su chore/production-bootstrap. Davide revisiona e ripete build, avvio e accessi sul proprio PC.
+La scheda definisce riuso del backend, Keycloak locale, endpoint pubblico/protetto e risposte attese; applicazione/verifica del Wrapper e plugin restano da eseguire.
+Nessuna nuova prova applicativa viene dichiarata da questa preparazione documentale. TSK-03 resta Bloccata fino al completamento del bootstrap.
