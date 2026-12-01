@@ -88,4 +88,6 @@ Download delle distribuzioni e delle immagini sono necessari a queste verifiche;
 Le operazioni di accesso nel browser, scelta del JDK nell'IDE e ripetizione su Windows richiedono la persona sul proprio PC. Non certificare quelle attività da un ambiente remoto diverso.
 
 ## Evidenze
-Da compilare durante l'esecuzione: revisione di partenza, piano dell'incaricato, commit/PR, risultati dei due PC e punti aperti.
+Presa in carico di Federico il 1 dicembre 2026. Base main aggiornata: `ec27d1b6a4169df7a4e77dac67e84e68f7092aac`. Branch `chore/production-bootstrap`, checkout separato `/tmp/protoforge-tsk02`; checkout originario pulito, worktree preesistente conservato.
+
+Piano esecutivo: ricollocare lo scheletro e verificarne wrapper/provenienza; eseguire prima build ed effective POM; introdurre Keycloak locale e configurazione JWT con ruolo esplicito; verificare matrice degli accessi e artefatto; consegnare collection, istruzioni e prove distinte. Login grafico/Postman, scelta JDK nell'IDE e ripetizione Windows restano operazioni della persona sul proprio PC. Nessuna installazione globale prevista.

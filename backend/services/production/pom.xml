@@ -9,23 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>it.protoforge</groupId>
-	<artifactId>protoforge</artifactId>
+	<artifactId>production</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+	<name>ProtoForge Production</name>
+	<description>Servizio di Produzione ProtoForge</description>
 	<properties>
 		<java.version>25</java.version>
 	</properties>

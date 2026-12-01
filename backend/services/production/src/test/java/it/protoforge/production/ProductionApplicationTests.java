@@ -1,10 +1,10 @@
-package it.protoforge;
+package it.protoforge.production;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ProtoforgeApplicationTests {
+class ProductionApplicationTests {
 
 	@Test
 	void contextLoads() {

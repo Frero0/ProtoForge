@@ -1,5 +1,5 @@
 ---
-stato: bootstrap-pronto
+stato: bootstrap-in-corso
 aggiornato: 2026-12-01
 ---
 # Registro delle attività
@@ -13,7 +13,7 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 | TSK-01 | Confronto ambienti e versioni | Federico e Davide | Reciproca | Conclusa | Inventari e sintesi integrati; verifiche applicative trasferite a TSK-02 | [Scheda comune](TSK-01-ambiente.md) |
 | TSK-01-FE | Inventario ambiente Federico | Federico | Davide | Conclusa | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-FE-ambiente.md) |
 | TSK-01-DA | Inventario ambiente Davide | Davide | Federico | Conclusa | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-DA-ambiente.md) |
-| TSK-02 | Bootstrap Produzione | Federico | Davide | Pronta | TSK-01 conclusa; ADR-0003; riuso e prova accessi concordati | [Scheda](TSK-02-bootstrap-production.md) |
+| TSK-02 | Bootstrap Produzione | Federico | Davide | In corso | TSK-01 conclusa; ADR-0003; riuso e prova accessi concordati | [Scheda](TSK-02-bootstrap-production.md) |
 | TSK-03 | Prima commessa persistita e Postman | Da concordare | Altro componente, dopo assegnazione | Bloccata | TSK-02; contratto e dati iniziali concordati | Da completare prima della presa in carico |
 | TSK-04 | Riserva materiali REST | Da assegnare | Da assegnare | Bloccata | Contratto Produzione/Magazzino e persistenza | Da creare |
 

@@ -1,13 +1,13 @@
-package it.protoforge;
+package it.protoforge.production;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class ProtoforgeApplication {
+public class ProductionApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(ProtoforgeApplication.class, args);
+		SpringApplication.run(ProductionApplication.class, args);
 	}
 
 }
