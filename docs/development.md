@@ -20,11 +20,11 @@ Gli inventari [Federico](environments/federico.md) e [Davide](environments/david
 
 Le differenze non impediscono la chiusura degli inventari e non provano incompatibilità. Prove GUI, build, avvio e sicurezza devono avere comandi e risultati nei task applicativi.
 
-## Versioni comuni: proposta da discutere
+## Versioni comuni accettate
 
 La nuova lettura del POM didattico conferma la divergenza dal backend locale; fonti, disponibilità e requisiti ufficiali sono registrati una sola volta in [SOURCES](../context/SOURCES.md#verifica-delle-versioni-del-1-dicembre-2026). Non è stata corretta retroattivamente la fonte del verbale.
 
-La configurazione raccomandata e le alternative sono in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md), ancora **Proposta**. [ADR-0002](adr/0002-struttura-backend-proposta.md) resta autorevole per l'organizzazione accettata. Non esiste ancora un comando di build/avvio del progetto verificato da consegnare al team.
+La configurazione accettata e le alternative considerate sono in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md), **Accettata** il 1 dicembre 2026; applicazione e prova del Wrapper demandate a TSK-02. [ADR-0002](adr/0002-struttura-backend-proposta.md) resta autorevole per l'organizzazione accettata. Non esiste ancora un comando di build/avvio del progetto verificato da consegnare al team.
 
 ## Preparazione di ciascuna macchina
 1. Accettare l'invito e clonare la repository fuori dalle cartelle sincronizzate con Drive.
@@ -38,7 +38,7 @@ Ogni persona usa il proprio clone. Attività contemporanee richiedono branch e c
 Il cambio di strumento riparte dai file condivisi.
 
 ## Passaggio al bootstrap
-Gli inventari sono integrati; occorre ora accettare o modificare la proposta di versioni, concordarne applicazione e verifiche e integrare la sintesi comune. L'elenco preciso di decisioni e condizioni è nella [scheda TSK-01](tasks/TSK-01-ambiente.md#decisioni-e-passi-necessari-alla-chiusura). TSK-02 resta Bloccata: incaricato, scheda e confine della verifica di sicurezza non sono ancora concordati.
+Gli inventari sono integrati; la configurazione è accettata, con applicazione e prova del Wrapper in TSK-02. Occorre integrare la sintesi comune. L'elenco preciso di decisioni e condizioni è nella [scheda TSK-01](tasks/TSK-01-ambiente.md#decisioni-e-passi-necessari-alla-chiusura). TSK-02 resta Bloccata: incaricato, scheda e confine della verifica di sicurezza non sono ancora concordati.
 
 Le prove successive distingueranno ciò che si esegue nel clone (wrapper, build, test e avvio autorizzati) dai controlli manuali del JDK nell'IDE e dalle configurazioni di servizi esterni. Nessun comando applicativo viene presentato come già validato. Il controllo congiunto previsto dal verbale avviene al completamento del bootstrap; data e scadenze restano da fissare.
 

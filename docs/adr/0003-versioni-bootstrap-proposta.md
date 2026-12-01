@@ -1,11 +1,11 @@
 ---
-stato: proposta
+stato: accettata
 aggiornato: 2026-12-01
 fonti: [SRC-13, SRC-14, SRC-15, SRC-16]
 ---
 # ADR-0003 — Versioni comuni per il bootstrap
 
-Stato: **Proposta**, da discutere e accettare esplicitamente da Federico e Davide.
+Stato: **Accettata** da Federico e Davide il 1 dicembre 2026.
 Data: 2026-12-01.
 Attività: [TSK-01](../tasks/TSK-01-ambiente.md); base della proposta `01572623f6ac615462e6f5cd6cf17da6c3c2958f`.
 
@@ -21,7 +21,7 @@ Le [nuove letture](../../context/SOURCES.md#verifica-delle-versioni-del-1-dicemb
 - Mantenere Boot 4.2.0 del backend iniziale: release stabile disponibile e requisiti dichiarati compatibili con Java 25/Maven proposti; riduce cambi del pin e richiede di accettare esplicitamente lo scostamento dal corso. Compatibilità dei casi applicativi ancora da provare.
 - Rinviare i pin o usare Maven installato liberamente: lascia le build dipendenti dalle macchine e non risolve TSK-01. Non raccomandato.
 
-## Configurazione proposta, non ancora deliberata
+## Configurazione accettata
 
 | Elemento | Proposta | Motivo e limite |
 | --- | --- | --- |
@@ -36,8 +36,8 @@ Non si propone di uniformare versioni esatte di Git, Docker, Compose o IDE: gli 
 
 ## Conseguenze e condizioni
 
-Questa proposta non modifica né rende approvati i pin già presenti. POM e wrapper restano invariati durante la sintesi; non si esegue build. I requisiti ufficiali permettono di ritenere plausibile la combinazione, non di dichiararla funzionante.
+La configurazione è approvata; nessun pin viene modificato o dichiarato verificato da questo accordo. POM e wrapper restano invariati durante la sintesi; non si esegue build. I requisiti ufficiali permettono di ritenere plausibile la combinazione, non di dichiararla funzionante.
 
-Dopo accettazione: concordare il task che applica/verifica la configurazione, controllare provenienza degli script e integrità del download, gestire il bit eseguibile mancante di `backend/mvnw` su Linux e provare wrapper/build sui due PC nel bootstrap autorizzato. Non è necessario installare Maven globale identico. Il pin del plugin gestito va confermato dall'effective POM nella prova reale.
+Applicazione e verifica demandate a TSK-02: controllare provenienza degli script e integrità del download, gestire il bit eseguibile mancante di `backend/mvnw` su Linux e provare wrapper/build sui due PC nel bootstrap autorizzato. Non è necessario installare Maven globale identico. Il pin del plugin gestito va confermato dall'effective POM nella prova reale.
 
-La decisione definitiva va registrata qui con data e stato, dopo confronto del team. Le responsabilità di TSK-02, la sua scheda e la prova di sicurezza restano da concordare; l'accettazione di questo ADR da sola non rende il bootstrap Pronto.
+Le patch Java rilevate restano inizialmente in uso; gli aggiornamenti richiedono verifica e revisione. Le responsabilità di TSK-02, la sua scheda e la prova di sicurezza restano da concordare; l'accettazione di questo ADR da sola non rende il bootstrap Pronto.

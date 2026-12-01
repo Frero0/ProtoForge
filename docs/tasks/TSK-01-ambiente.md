@@ -44,7 +44,7 @@ Piano: verificare revisioni e merge degli inventari; confrontare disponibilità 
 - [Sviluppo](../development.md): confronto operativo degli inventari e situazione effettiva del backend.
 - Lettura locale: POM e proprietà wrapper provengono dal commit `71d40a3bd95051de3fe3fa38cd7daf4eb78507b5`; confermati parent Boot, proprietà Java, plugin senza override esplicito, versione e URL wrapper. Rispetto al POM didattico, il POM locale include Web MVC e relativo starter di test, ma non JPA/PostgreSQL/DevTools: non è una copia equivalente dell’esempio né una prova dei quattro servizi. `backend/mvnw` resta versionato con modo `100644`.
 - [SOURCES](../../context/SOURCES.md#verifica-delle-versioni-del-1-dicembre-2026): nuove letture esterne, URL, risultati e limiti; fonte corso riletta alla revisione fissata, non ricognizione precedente riciclata.
-- [ADR-0003](../adr/0003-versioni-bootstrap-proposta.md): proposta motivata delle versioni; non decisione accettata. ADR-0002 conserva le decisioni già consolidate.
+- [ADR-0003](../adr/0003-versioni-bootstrap-proposta.md): configurazione accettata il 1 dicembre 2026; prove del Wrapper demandate a TSK-02. ADR-0002 conserva le decisioni già consolidate.
 - Controlli di consegna: `git diff --check`, collegamenti locali e ambito documentale; POM, wrapper, inventari e verbale conservati. Nessun test applicativo o download di distribuzioni eseguito.
 
 ## Decisioni e passi necessari alla chiusura
@@ -56,3 +56,7 @@ Piano: verificare revisioni e merge degli inventari; confrontare disponibilità 
 5. Definire le prove riproducibili di build, test e avvio sui due PC nel bootstrap e le eventuali operazioni manuali IDE. Postman di Federico è da rendere disponibile prima delle API pertinenti; memoria Docker da ricontrollare sotto carico. Questi limiti di inventario non sono prove applicative fallite né obbligo di uniformare tutti gli IDE.
 
 Responsabile TSK-02 e data della verifica congiunta restano da concordare; nessuna assegnazione nuova introdotta. Le scelte frontend/migrazioni e gli addizionali restano ai task pertinenti.
+
+## Accordo del 1 dicembre 2026
+
+Federico e Davide accettano ADR-0003, incluso Boot 4.2.0 come scelta di ProtoForge distinta dal corso. Mantenute inizialmente le patch Java rilevate; aggiornamenti soggetti a verifica e revisione. Applicazione e prova del Wrapper demandate a TSK-02. I punti 1 e 2 precedenti sono risolti sul piano decisionale; prove reali, revisione e integrazione restano pendenti. Nessuna nuova assegnazione o avvio di TSK-02.

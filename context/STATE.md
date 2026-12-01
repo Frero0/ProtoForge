@@ -15,7 +15,7 @@ Obiettivo: voto pieno per incrementi, prima i requisiti imprescindibili; addizio
 Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/postman.md).
 
 ## Questioni aperte
-- Versioni comuni: nuova lettura della fonte corso e fonti ufficiali registrata in [SOURCES](SOURCES.md#verifica-delle-versioni-del-1-dicembre-2026). Il confronto è svolto; scelta e applicazione restano aperte in [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md), Proposta non accettata. Nessun pin modificato.
+- Versioni comuni: nuova lettura della fonte corso e fonti ufficiali registrata in [SOURCES](SOURCES.md#verifica-delle-versioni-del-1-dicembre-2026). Il confronto è svolto; configurazione accettata, con applicazione/verifica in TSK-02, registrata in [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md), Accettata il 1 dicembre. Patch Java rilevate mantenute; aggiornamenti da verificare e revisionare. Nessun pin modificato.
 - La dicitura “gRPC/rabbit” nel verbale va precisata: RabbitMQ è già nel nucleo, mentre A01 richiede un meccanismo ulteriore. gRPC è il candidato da definire su un'interazione motivata.
 - A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak.
 - Strategia/tool delle migrazioni, framework frontend e dettagli dei contratti da decidere nei task pertinenti. Flyway non è stato deliberato.
@@ -23,5 +23,5 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - Prima di TSK-02: versione del framework risolta e perimetro preciso della verifica di sicurezza concordato.
 
 ## Prossima azione
-Davide revisiona la sintesi preparata da Federico. Il team deve decidere la configurazione comune e come applicarla/verificarla, poi completare la chiusura TSK-01. Condizioni puntuali nella [scheda](../docs/tasks/TSK-01-ambiente.md#decisioni-e-passi-necessari-alla-chiusura).
+Accordo registrato in ADR-0003. Completare revisione e integrazione della sintesi TSK-01; applicazione e prova del Wrapper demandate a TSK-02. Condizioni puntuali nella [scheda](../docs/tasks/TSK-01-ambiente.md#decisioni-e-passi-necessari-alla-chiusura).
 TSK-02 resta Bloccata: definire incaricato, scheda, trattamento del backend esistente e prova di sicurezza prima di renderla Pronta. Nessuna nuova assegnazione o avvio di sviluppo.
