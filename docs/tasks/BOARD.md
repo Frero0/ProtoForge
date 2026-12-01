@@ -12,7 +12,7 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 | --- | --- | --- | --- | --- | --- | --- |
 | TSK-01 | Confronto ambienti e versioni | Federico e Davide | Reciproca | Pronta per gli inventari; sintesi finale da chiudere | TSK-01-FE e TSK-01-DA per la chiusura | [Scheda comune](TSK-01-ambiente.md) |
 | TSK-01-FE | Inventario ambiente Federico | Federico | Davide | In revisione | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-FE-ambiente.md) |
-| TSK-01-DA | Inventario ambiente Davide | Davide | Federico | Pronta | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-DA-ambiente.md) |
+| TSK-01-DA | Inventario ambiente Davide | Davide | Federico | In revisione | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-DA-ambiente.md) |
 | TSK-02 | Bootstrap Produzione | Da concordare | Altro componente, dopo assegnazione | Bloccata | Chiusura TSK-01; versione Spring risolta; smoke di sicurezza definito | Da completare prima della presa in carico |
 | TSK-03 | Prima commessa persistita e Postman | Da concordare | Altro componente, dopo assegnazione | Bloccata | TSK-02; contratto e dati iniziali concordati | Da completare prima della presa in carico |
 | TSK-04 | Riserva materiali REST | Da assegnare | Da assegnare | Bloccata | Contratto Produzione/Magazzino e persistenza | Da creare |
