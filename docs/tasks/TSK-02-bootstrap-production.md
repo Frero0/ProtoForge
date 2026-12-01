@@ -1,5 +1,5 @@
 ---
-stato_documento: consegna-parziale-in-verifica
+stato_documento: in-revisione-con-prove-pendenti
 aggiornato: 2026-12-01
 ---
 # TSK-02 - Primo servizio di Produzione avviabile e protetto
@@ -97,7 +97,7 @@ Piano esecutivo: ricollocare lo scheletro e verificarne wrapper/provenienza; ese
 
 - `0625e74`: riuso e ricollocazione del backend iniziale, identità/package production, bit eseguibile Unix e checksum distribuzione Maven. Nessuna seconda applicazione lasciata in backend/.
 - `2b0aa81`: endpoint tecnici, resource server JWT con ruolo realm esplicito, Keycloak locale, test HTTP e collection. La sola dipendenza applicativa aggiunta è lo starter OAuth2 resource server gestito dal parent: porta Spring Security, verifica JWT e supporto JOSE necessari alla prova. Nessun parent aggregatore, database di Produzione o contenuto fittizio negli strati ancora inutilizzati.
-- Documentazione di consegna sullo stesso branch. PR verso main da collegare dopo la pubblicazione; nessun merge autorizzato in questo incarico.
+- Documentazione di consegna sullo stesso branch. [PR #4](https://github.com/Frero0/ProtoForge/pull/4) in bozza verso main; nessun merge autorizzato in questo incarico.
 
 ### Prove sul PC di Federico — 1 dicembre 2026
 

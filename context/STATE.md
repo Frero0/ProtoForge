@@ -5,7 +5,7 @@ aggiornato: 2026-12-01
 # Stato corrente
 
 ## Fase
-[TSK-01](../docs/tasks/TSK-01-ambiente.md) Conclusa, integrata tramite PR #1/#2/#3. [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) consegna del bootstrap tecnico di Produzione, in revisione: Federico esegue, Davide revisiona. Prove reali Linux e verifiche ancora pendenti sono nella scheda. Nessuna funzione di dominio ancora realizzata.
+[TSK-01](../docs/tasks/TSK-01-ambiente.md) Conclusa, integrata tramite PR #1/#2/#3. [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) bootstrap tecnico di Produzione nella [PR #4](https://github.com/Frero0/ProtoForge/pull/4) in bozza, in revisione: Federico esegue, Davide revisiona. Prove reali Linux e verifiche ancora pendenti sono nella scheda. Nessuna funzione di dominio ancora realizzata.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
