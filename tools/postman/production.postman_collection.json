@@ -1,0 +1,276 @@
+{
+  "info": {
+    "name": "ProtoForge - Produzione bootstrap",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "TSK-02: endpoint tecnici e accessi. Login Authorization Code con PKCE S256, client pubblico. Credenziali demo solo locali. Vedere README.md."
+  },
+  "item": [
+    {
+      "name": "01 - Health pubblico",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/health",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON minimale\", () => pm.expect(pm.response.json()).to.eql({\"status\": \"UP\"}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Diagnostica senza token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/production/diagnostics",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Token malformato",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "not-a-jwt",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/production/diagnostics",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Ruolo production",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "oauth2",
+          "oauth2": [
+            {
+              "key": "grant_type",
+              "value": "authorization_code_with_pkce",
+              "type": "string"
+            },
+            {
+              "key": "authUrl",
+              "value": "{{issuer}}/protocol/openid-connect/auth",
+              "type": "string"
+            },
+            {
+              "key": "accessTokenUrl",
+              "value": "{{issuer}}/protocol/openid-connect/token",
+              "type": "string"
+            },
+            {
+              "key": "clientId",
+              "value": "protoforge-postman",
+              "type": "string"
+            },
+            {
+              "key": "redirect_uri",
+              "value": "https://oauth.pstmn.io/v1/browser-callback",
+              "type": "string"
+            },
+            {
+              "key": "scope",
+              "value": "openid",
+              "type": "string"
+            },
+            {
+              "key": "challengeAlgorithm",
+              "value": "S256",
+              "type": "string"
+            },
+            {
+              "key": "client_authentication",
+              "value": "body",
+              "type": "string"
+            },
+            {
+              "key": "addTokenTo",
+              "value": "header",
+              "type": "string"
+            },
+            {
+              "key": "tokenName",
+              "value": "Keycloak locale",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/production/diagnostics",
+        "description": "Authorization > Get New Access Token. Login production-demo / demo-local-only. Use Token. Token solo locale, non esportare."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON minimale\", () => pm.expect(pm.response.json()).to.eql({\"service\": \"production\"}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Utente senza ruolo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "oauth2",
+          "oauth2": [
+            {
+              "key": "grant_type",
+              "value": "authorization_code_with_pkce",
+              "type": "string"
+            },
+            {
+              "key": "authUrl",
+              "value": "{{issuer}}/protocol/openid-connect/auth",
+              "type": "string"
+            },
+            {
+              "key": "accessTokenUrl",
+              "value": "{{issuer}}/protocol/openid-connect/token",
+              "type": "string"
+            },
+            {
+              "key": "clientId",
+              "value": "protoforge-postman",
+              "type": "string"
+            },
+            {
+              "key": "redirect_uri",
+              "value": "https://oauth.pstmn.io/v1/browser-callback",
+              "type": "string"
+            },
+            {
+              "key": "scope",
+              "value": "openid",
+              "type": "string"
+            },
+            {
+              "key": "challengeAlgorithm",
+              "value": "S256",
+              "type": "string"
+            },
+            {
+              "key": "client_authentication",
+              "value": "body",
+              "type": "string"
+            },
+            {
+              "key": "addTokenTo",
+              "value": "header",
+              "type": "string"
+            },
+            {
+              "key": "tokenName",
+              "value": "Keycloak locale",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/production/diagnostics",
+        "description": "Ottenere un NUOVO token con viewer-demo / demo-local-only. Uscire dalla sessione precedente o usare prompt=login nell\u2019Auth URL. Verificare che non sia riusato il token production-demo."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Token scaduto",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{expiredToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/production/diagnostics",
+        "description": "Inserire solo localmente expiredToken con un token prima valido e attendere exp + 60 secondi (tolleranza Spring). Non usare token vuoto o malformato per dichiarare questa prova."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get(\"expiredToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare expiredToken localmente prima della prova\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
