@@ -31,6 +31,8 @@ Accedere con `production-demo` / `demo-local-only`, poi **Use Token** e inviare 
 
 Se Firefox mostra la conferma di autenticazione e il banner di popup bloccato, usare **Preferences** nel banner per consentire i popup del solo `oauth.pstmn.io`, poi ricaricare. Accettare l’apertura di Postman se richiesta. Se il tentativo nel frattempo è scaduto, annullare l’autenticazione in Postman e richiedere un nuovo token. Un callback riuscito nel browser non attesta ancora l’invio della richiesta API.
 
+Se il ritorno resta bloccato, annullare il tentativo e in **Configure New Token** deselezionare **Authorize using browser**; impostare Callback URL a `https://oauth.pstmn.io/v1/callback`. Richiedere un nuovo token e accedere nella finestra interna di Postman, poi **Use Token → Send**. Questa alternativa mantiene Authorization Code con PKCE ed è stata provata sul PC Linux di Federico con la richiesta 04 (200). Entrambi i callback HTTPS sono già autorizzati nel realm locale.
+
 ### Se il client non viene trovato
 
 In Postman 12 l'importazione può trasformare il Client ID in un riferimento `{{auth_secret_...}}`. Se la variabile non viene risolta, Keycloak mostra “Client not found”. Nel pannello Authorization scorrere fino a Client ID e sostituire il riferimento con `protoforge-postman` in chiaro; lasciare Client Secret vuoto e richiedere un nuovo token. Il Client ID è un identificativo pubblico, non una password. Controllare anche che l'ambiente selezionato sia quello importato, non un precedente ambiente con nome simile.
