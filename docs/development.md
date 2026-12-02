@@ -28,7 +28,7 @@ Su PowerShell, dalla stessa directory, usare `.\mvnw.cmd` al posto di `./mvnw`, 
 
 ```powershell
 .\mvnw.cmd -version
-.\mvnw.cmd -B verify help:effective-pom -Doutput=target/effective-pom.xml
+.\mvnw.cmd -B verify help:effective-pom '-Doutput=target/effective-pom.xml'
 ```
 
 Questi due comandi Windows sono la procedura da provare sul PC di Davide: non sono stati eseguiti su Linux. Non ricostruire il JAR mentre è in esecuzione: arrestarlo, costruire e poi riavviarlo.
