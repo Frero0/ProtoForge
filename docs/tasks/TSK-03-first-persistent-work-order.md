@@ -128,23 +128,23 @@ Tentato accesso web a Moodle TAASS 3771: URL non accessibile dallo strumento, ne
 
 ### Matrice dei criteri
 
-Le prove automatiche e JAR sotto si riferiscono al codice `9237f9a`; il runner e gli export al contenuto `f877edf`. La documentazione successiva non modifica quel codice. Windows resta da provare da Davide.
+Le prove automatiche e JAR sotto si riferiscono al codice `9237f9a`; il runner e gli export al contenuto `f877edf`. I login_hint della collection sono stati aggiornati in `fba7b3c`; le successive prove grafiche usano quelle impostazioni con login interno. Il codice del JAR resta quello indicato. Windows resta da provare da Davide.
 
 | Criterio | Evidenza Linux effettiva | Esito e limite |
 | --- | --- | --- |
 | AC03-01 | Suite HTTP PostgreSQL e script Keycloak reale: POST 201, Location, ID, GET 200 identico | Superato automatico/terminale; GUI Linux 07/08 confermate 201/200, test verdi |
-| AC03-02 | Due ID sotto, arresto JAR con SIGTERM, stop/up PostgreSQL con volume conservato, secondo avvio dello stesso JAR e confronto integrale | Superato Linux da terminale; Windows pendente |
+| AC03-02 | Due ID sotto, arresto JAR con SIGTERM, stop/up PostgreSQL con volume conservato, secondo avvio dello stesso JAR e confronto integrale | Superato Linux da terminale e GUI dopo riavvio JAR/DB; Windows pendente |
 | AC03-03 | Migrazione su DB vuoto Testcontainers e volume locale nuovo; secondo avvio JAR: Flyway “Schema public is up to date”, Hibernate validate | Superato Linux |
-| AC03-04 | Tipi, null/obbligatori/sconosciuti, limiti int32, formati, prerequisiti assenti/rifiutati/incoerenti; conteggio invariato. Vincolo temporaneo sulla tabella lavorazioni forza un errore reale e verifica rollback della commessa | Superato automatico, incluso 500 imprevisto non mascherato da 503 |
+| AC03-04 | Tipi, null/obbligatori/sconosciuti, limiti int32, formati, prerequisiti assenti/rifiutati/incoerenti; conteggio invariato. Vincolo temporaneo sulla tabella lavorazioni forza un errore reale e verifica rollback della commessa | Superato automatico, incluso 500 imprevisto non mascherato da 503; casi GUI 400/422 verdi |
 | AC03-05 | POST duplicato 409; due richieste concorrenti sincronizzate: una 201, una 409; una riga e due lavorazioni nel DB | Superato PostgreSQL; GUI Linux 09 confermata 409, test verdi |
-| AC03-06 | UUID malformato 400, valido assente 404, text/plain 415 con Problem | Superato automatico e script reale |
-| AC03-07 | 15 regressioni TSK-02 più JWT reali sulle nuove rotte; diniego diretto dei metodi senza autenticazione e con viewer; login PKCE production/viewer sul JAR | Superato automatico/terminale; GUI Linux 04 production 200, 05 viewer 403 e due rifiuti 403 sulle nuove API confermati |
+| AC03-06 | UUID malformato 400, valido assente 404, text/plain 415 con Problem | Superato automatico, script reale e GUI 400/404/415 verde |
+| AC03-07 | 15 regressioni TSK-02 più JWT reali sulle nuove rotte; diniego diretto dei metodi senza autenticazione e con viewer; login PKCE production/viewer sul JAR | Superato automatico/terminale; GUI Linux 04 production 200, 05 viewer 403 e due rifiuti 403 sulle nuove API confermati; GUI 401 senza token e JWT scaduti verdi |
 | AC03-08 | Adattatore restituisce nuova specifica alle creazioni successive; GET dell’ID precedente conserva tutti i valori originari | Superato automatico con PostgreSQL, solo prerequisiti simulati |
-| AC03-09 | Container Testcontainers in pausa e poi ripristinato; GET e POST 503, attesa complessiva <11s; health 200, 400/401/403/422 preservati. JAR reale con stop/up PostgreSQL: 503, poi 200 identico | Superato Linux; corpo senza SQL/credenziali/stack |
+| AC03-09 | Container Testcontainers in pausa e poi ripristinato; GET e POST 503, attesa complessiva <11s; health 200, 400/401/403/422 preservati. JAR reale con stop/up PostgreSQL: 503, poi 200 identico | Superato Linux automatico/terminale e GUI 503/ripristino; corpo senza SQL/credenziali/stack |
 | AC03-10 | Creazione e rilettura quantità 5, revisione 2, altre fixture rifiutate; più commesse possono usare lo stesso preventivo | Superato; GUI Linux 10/11 confermate 201/200, test verdi |
 | AC03-11 | Runtime e test usano production_app: rolsuper/rolcreatedb/rolcreaterole false; CREATE DATABASE/ROLE e lettura pg_authid negate nei test. Volume e connessione configurabili | Superato valori Linux provati; personalizzazioni non certificate |
 | AC03-12 | Verify: 25 test, 0 errori/fallimenti/saltati, JAR da /tmp e effective POM. Fonte dataset identica ai byte nel JAR | Linux superato; Windows/IDE da attestare |
-| AC03-13 | JSON ispezionati senza segreti, token/cookie/risposte salvate; Newman 20 richieste e 36 asserzioni, 0 errori. Federico conferma importazione grafica di entrambi gli export e ambiente selezionato | Runner/import Linux verificati; richieste grafiche e Windows pendenti |
+| AC03-13 | JSON ispezionati senza segreti, token/cookie/risposte salvate; Newman 20 richieste e 36 asserzioni, 0 errori. Federico conferma importazione grafica di entrambi gli export e ambiente selezionato | Runner e percorso grafico Linux confermati verdi; Windows pendente |
 
 Nella prima suite sono emersi 415 mascherato da 403 nel dispatch errore e rollback su connessione chiusa non tradotto in 503. Correzioni verificate dalla suite completa sopra. I dispatch ERROR interni sono permessi per rendere gli errori; richieste dirette a rotte non previste restano negate. Il 503 classifica solo indisponibilità/connessione, non violazioni di integrità generiche.
 
@@ -163,8 +163,29 @@ Ricevuta solo locale, senza token. PostgreSQL fermato a JAR attivo: `--unavailab
 
 Il runner Newman 6.2.3 è stato installato solo in `/tmp/protoforge-tsk03-newman`; non è una dipendenza del progetto. Ha eseguito la cartella normale escludendo i due casi JWT scaduto, che richiedono un token prima valido lasciato scadere, e la cartella di guasto, eseguita separatamente con lo script reale. Token demo ottenuti con PKCE e passati al runner solo in memoria, nessun export di ambiente valorizzato. Il runner non certifica la GUI.
 
+### Prove grafiche Linux di Federico
+
+Importati i due export e selezionato l’ambiente demo locale. Login PKCE nella finestra interna di Postman, con Authorize using browser disattivato e callback HTTPS `/v1/callback`: questa modalità evita il ritorno da Firefox rimasto in attesa. I token sono rimasti nei valori locali dell’ambiente; nessun export valorizzato acquisito nel repository.
+
+| Percorso GUI | Esiti confermati |
+| --- | --- |
+| 04 production / 05 viewer | 200 / 403 |
+| 07 creazione / 08 rilettura / 09 duplicato | 201 / 200 / 409, test verdi |
+| 10 secondo esempio / 11 rilettura quantità 5 | 201 / 200, test verdi |
+| Casi 400/422/404/415 e 401 senza token | Stati attesi e test verdi |
+| Due casi 403 sulle nuove API | 403, test verdi |
+| JWT realmente scaduto POST/GET | 401, test verdi; token prima valido lasciato scadere e tolleranza superata |
+| PostgreSQL fermato a JAR attivo / health | 503 / 200, test verdi |
+| Ripristino database e riavvio JAR / 08 / 11 | 200 / 200 / 200, test verdi, ID conservati |
+
+ID creati dalla GUI e riletti dopo il riavvio: `b8639c3e-4d7a-4437-b5be-46017d2deb7f` (quantità 20) e `ae417d61-24d9-4d65-8dae-217da6f9eba2` (quantità 5). Per la prova finale è stato fermato il solo PostgreSQL, mantenendo Keycloak e JAR; dopo il 503 grafico il JAR è stato arrestato ordinatamente e riavviato sul database ripristinato, senza ricostruire l’artefatto o cancellare il volume. Il caso di ripristino e 08 confrontano lo snapshot con quello conservato nell’ambiente. Log tecnico locale del nuovo avvio: `/tmp/tsk03-jar-gui-restart.log`.
+
+Durante la diagnosi della 05 un token etichettato viewer-demo conteneva in realtà preferred_username production-demo e ruolo production: il 200 non rappresentava un errore nei permessi. Ripetizione autonoma PKCE dei due utenti: 200 production / 403 viewer. I login_hint distinti precompilano il login, senza assegnare ruoli. Durata access token demo misurata: 300 secondi. Le prime richieste con copie scadute o variabili vuote sono state rifiutate/saltate; dopo aggiornamento delle variabili locali i casi sopra sono stati ripetuti e confermati verdi. Una prova saltata non è conteggiata come riuscita.
+
 ### Consegna a Davide e operazioni residue
 
-Seguire i comandi e le quotature PowerShell in [sviluppo](../development.md#ripetizione-windows--da-eseguire-da-davide) e la [procedura Postman](../../tools/postman/README.md#prima-commessa--tsk-03). Importazione grafica Linux dei due export e ambiente selezionato confermati da Federico. Richiesta 04 production confermata 200 dopo login PKCE nella finestra interna di Postman, con Authorize using browser disattivato e callback HTTPS /v1/callback; il ritorno da Firefox rimaneva in attesa. Richiesta 05 viewer confermata 403 dopo nuovo login con login_hint viewer-demo; Richiesta grafica 07 di creazione commessa confermata 201 dopo impostazione locale di productionToken; Richieste 08/09/10/11 confermate rispettivamente 200/409/201/200, con tutti i test verdi. Confermati anche i due casi grafici 403 sulle nuove API dopo impostazione locale di viewerToken. Gli altri rifiuti sono stati ripetuti dopo rinnovo di productionToken (durata demo misurata: 300 secondi); il riepilogo completo dei test verdi resta da confermare, come i casi JWT scaduto e guasto grafico. Durante la diagnosi della 05, il token etichettato viewer-demo conteneva in realtà preferred_username production-demo e ruolo production: il 200 non prova un errore nei permessi. Ripetizione autonoma PKCE dei due utenti conferma ancora 200 production / 403 viewer. Aggiunti login_hint distinti agli export per ridurre lo scambio di account; questo suggerimento precompila il login e non assegna ruoli. Davide deve ripetere verify/effective POM con Docker, avvio JAR, login, POST/GET/errori, riavvio e guasto/ripristino con volume mantenuto, poi revisionare codice e contratto. Annotare SHA provato, esiti e limiti qui; non segnare Conclusa prima di review e integrazione.
+Consegna disponibile nella [PR draft #9](https://github.com/Frero0/ProtoForge/pull/9), da `feat/production-work-orders` verso main. Il registro è In revisione; nessun merge effettuato. Le prove Linux automatiche, da terminale e grafiche sono completate nei limiti distinti sopra.
 
-Consegna disponibile nella [PR draft #9](https://github.com/Frero0/ProtoForge/pull/9), da `feat/production-work-orders` verso main. Il registro è In revisione; nessun merge effettuato. Restano le prove indicate sopra prima di rendere pronta la PR e chiedere la revisione finale a Davide.
+Davide deve ripetere verify/effective POM con Docker, avvio JAR, login, POST/GET/errori, riavvio e guasto/ripristino con volume mantenuto, poi revisionare codice e contratto. Usare [sviluppo e quotature PowerShell](../development.md#ripetizione-windows--da-eseguire-da-davide) e [procedura Postman](../../tools/postman/README.md#prima-commessa--tsk-03). Windows e la relativa configurazione IDE non sono attestati da Linux. Annotare SHA provato, esiti e limiti qui; non segnare Conclusa prima di review e integrazione.
+
+Resta da ricontrollare Moodle con accesso autenticato per confrontare eventuali nuove pubblicazioni. La PR rimane draft per le verifiche di consegna Windows ancora necessarie. Il JAR e lo stack locale sono lasciati attivi dopo il ripristino, con il volume conservato; non esportare i token usati durante le prove.

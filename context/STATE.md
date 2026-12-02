@@ -6,7 +6,7 @@ aggiornato: 2026-12-02
 
 ## Fase
 [TSK-01](../docs/tasks/TSK-01-ambiente.md) conclusa tramite PR #1/#2/#3; [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) conclusa e verificata Linux/Windows tramite PR #4. Roadmap e sequenza integrate con PR #5; preparazione TSK-03 approvata e integrata con PR #7.
-[TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md) In revisione: prima commessa persistente realizzata su `feat/production-work-orders`, da main `16fa818601ad37dc8fe15f9bfd74e6612f8a85d2`. Test PostgreSQL/JWT e prova reale di persistenza Linux superati; evidenze, revisioni e limiti nella scheda. Consegna nella [PR draft #9](https://github.com/Frero0/ProtoForge/pull/9) per verifiche grafiche/Windows residue; nessun merge.
+[TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md) In revisione: prima commessa persistente realizzata su `feat/production-work-orders`, da main `16fa818601ad37dc8fe15f9bfd74e6612f8a85d2`. Test PostgreSQL/JWT, persistenza reale e percorso grafico Postman Linux superati; evidenze, revisioni e limiti nella scheda. Consegna nella [PR draft #9](https://github.com/Frero0/ProtoForge/pull/9) per verifiche Windows e review residue; nessun merge.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
@@ -21,7 +21,7 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - La dicitura “gRPC/rabbit” nel verbale va precisata: RabbitMQ è già nel nucleo, mentre A01 richiede un meccanismo ulteriore. gRPC è il candidato da definire su un'interazione motivata.
 - A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak.
 - Framework frontend ancora da scegliere nel task pertinente. La CI va delimitata e pianificata separatamente.
-- TSK-03: completare prove grafiche Linux e ripetizione Windows/review di Davide; ricontrollare eventuali nuove pubblicazioni Moodle con accesso autenticato. Nessuna scadenza fissata.
+- TSK-03: completare ripetizione Windows/review di Davide; ricontrollare eventuali nuove pubblicazioni Moodle con accesso autenticato. Nessuna scadenza fissata.
 
 ## Prossima azione
-Federico completa il percorso Postman grafico; Davide ripete le prove Windows e revisiona la consegna seguendo [scheda](../docs/tasks/TSK-03-first-persistent-work-order.md), [sviluppo](../docs/development.md) e [Postman](../tools/postman/README.md). Il registro resta autorevole; TSK-03 non è conclusa. PR #8 riguarda il piano futuro e non è una dipendenza.
+Federico ha completato il percorso Postman grafico; Davide ripete le prove Windows e revisiona la consegna seguendo [scheda](../docs/tasks/TSK-03-first-persistent-work-order.md), [sviluppo](../docs/development.md) e [Postman](../tools/postman/README.md). Il registro resta autorevole; TSK-03 non è conclusa. PR #8 riguarda il piano futuro e non è una dipendenza.
