@@ -1,11 +1,11 @@
 ---
 stato: corrente
-aggiornato: 2026-12-01
+aggiornato: 2026-12-02
 ---
 # Stato corrente
 
 ## Fase
-[TSK-01](../docs/tasks/TSK-01-ambiente.md) Conclusa, integrata tramite PR #1/#2/#3. [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) bootstrap tecnico di Produzione nella [PR #4](https://github.com/Frero0/ProtoForge/pull/4) in bozza, in revisione: Federico esegue, Davide revisiona. Prove reali Linux e verifiche ancora pendenti sono nella scheda. Nessuna funzione di dominio ancora realizzata.
+[TSK-01](../docs/tasks/TSK-01-ambiente.md) Conclusa, integrata tramite PR #1/#2/#3. [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) bootstrap tecnico di Produzione nella [PR #4](https://github.com/Frero0/ProtoForge/pull/4), in revisione: Federico esegue, Davide revisiona. Prove reali Linux e verifiche ancora pendenti sono nella scheda. Nessuna funzione di dominio ancora realizzata.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
@@ -20,7 +20,7 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak.
 - Strategia/tool delle migrazioni, framework frontend e dettagli dei contratti da decidere nei task pertinenti. Flyway non è stato deliberato.
 - Responsabile di TSK-03, scadenze e data della ripetizione congiunta delle prove ancora da concordare. TSK-02 è assegnata e il perimetro degli accessi è definito nella scheda.
-- Restano da ripetere build, avvio e accessi sul PC Windows di Davide; prove grafiche/IDE di Federico ancora da completare secondo la scheda TSK-02.
+- Prove sul PC Linux di Federico completate, incluse VS Code e accessi Postman (01–05 manuali, 06 automatica). Restano build, avvio e accessi sul PC Windows di Davide, oltre alla sua revisione. Evidenze e limiti nella scheda TSK-02.
 
 ## Prossima azione
-Completare le prove manuali pendenti di TSK-02 e la ripetizione Windows, poi revisione di Davide e integrazione tramite PR verso main. Il bootstrap si avvia con la [guida](../docs/development.md); export e login in [Postman](../tools/postman/README.md). TSK-03 resta Bloccata fino al completamento del bootstrap. Nessun merge eseguito in questo incarico.
+Davide ripete le prove Windows di TSK-02 e revisiona la PR #4 prima dell’integrazione su main. Il bootstrap si avvia con la [guida](../docs/development.md); export e login in [Postman](../tools/postman/README.md). TSK-03 resta Bloccata fino al completamento del bootstrap. Nessun merge eseguito in questo incarico.

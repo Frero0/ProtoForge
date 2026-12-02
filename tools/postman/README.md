@@ -35,6 +35,8 @@ In Postman 12 l'importazione può trasformare il Client ID in un riferimento `{{
 
 Nella richiesta **05 - Utente senza ruolo** ottenere un nuovo token con gli stessi parametri e utente `viewer-demo` / `demo-local-only`. Per evitare che il browser riusi il primo account, usare nell'Auth URL `.../auth?prompt=login`, oppure uscire dalla sessione Keycloak prima del nuovo login. Premere Use Token e inviare: atteso 403. Entrambi i token hanno audience corretta; cambia il ruolo.
 
+Se la richiesta 05 restituisce 200, non è un esito riuscito della prova: controllare di avere ottenuto e applicato il nuovo token di viewer-demo, anziché riusare quello di production-demo. Dare nomi distinti ai token (production-demo e viewer-demo) nel gestore Postman; cambiare richiesta non cambia automaticamente il token selezionato.
+
 Le prove 04/05 richiedono il login interattivo, non sono automatizzate dal Collection Runner grafico. Non copiare token nei file JSON/YAML del repository. Se Postman propone di collegare la cartella Git o sincronizzarla, controllare che le variabili sensibili restino locali.
 
 ## Token scaduto

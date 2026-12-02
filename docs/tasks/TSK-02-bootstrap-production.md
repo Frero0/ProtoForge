@@ -1,6 +1,6 @@
 ---
 stato_documento: in-revisione-con-prove-pendenti
-aggiornato: 2026-12-01
+aggiornato: 2026-12-02
 ---
 # TSK-02 - Primo servizio di Produzione avviabile e protetto
 
@@ -97,7 +97,7 @@ Piano esecutivo: ricollocare lo scheletro e verificarne wrapper/provenienza; ese
 
 - `0625e74`: riuso e ricollocazione del backend iniziale, identità/package production, bit eseguibile Unix e checksum distribuzione Maven. Nessuna seconda applicazione lasciata in backend/.
 - `2b0aa81`: endpoint tecnici, resource server JWT con ruolo realm esplicito, Keycloak locale, test HTTP e collection. La sola dipendenza applicativa aggiunta è lo starter OAuth2 resource server gestito dal parent: porta Spring Security, verifica JWT e supporto JOSE necessari alla prova. Nessun parent aggregatore, database di Produzione o contenuto fittizio negli strati ancora inutilizzati.
-- Documentazione di consegna sullo stesso branch. [PR #4](https://github.com/Frero0/ProtoForge/pull/4) in bozza verso main; nessun merge autorizzato in questo incarico.
+- Documentazione di consegna sullo stesso branch. [PR #4](https://github.com/Frero0/ProtoForge/pull/4) verso main, pronta per la revisione di Davide dopo le prove locali; nessun merge autorizzato in questo incarico.
 
 ### Prove sul PC di Federico — 1 dicembre 2026
 
@@ -137,9 +137,25 @@ Il goal `help:effective-pom` ha risolto maven-help-plugin 3.5.2; non è un pin a
 
 Durante lo sviluppo sono stati corretti l'import dell'annotazione LocalServerPort nei test e la gestione dei cookie/redirect nel client PKCE di prova. Il primo JAR è stato fermato e rilanciato dopo la ricostruzione: le prove finali riguardano il nuovo artefatto, non il processo che aveva aperto il vecchio JAR. Nessun pin di ADR-0003 è stato sostituito.
 
+### Ripresa sul PC di Federico — 2 dicembre 2026
+
+Ripresa da `fd502a1`, branch locale allineato al remoto dopo fetch. Conservata la modifica locale della guida Postman iniziata prima della pausa; nessuna modifica applicativa intervenuta. PR #4 ancora aperta verso main; checkout originale e file locali Postman conservati.
+
+Verificata la procedura di arresto e ricreazione: Ctrl+C al solo Java della sessione dedicata, con graceful shutdown completato; `docker compose -f infra/compose.yaml down` terminato con uscita 0 e porte 8080/8180 libere. Quindi `docker compose -f infra/compose.yaml up -d --wait --wait-timeout 180`: nuovo container healthy e realm ricreato dalla fixture. Riavviato il JAR esistente con lo stesso comando già provato, senza ricostruzioni o cambio dei pin.
+
+Dopo il riavvio, `python3 tools/testing/production-smoke.py` ha nuovamente completato il flusso reale PKCE: health 200; assente/malformato 401; production-demo 200; viewer-demo 403; percorso non previsto con token valido 403. Non sono stati salvati token nei file versionati. La nuova importazione invalida i token precedenti.
+
+La prima prova grafica della richiesta 05 del 1 dicembre aveva restituito 200 e non viene registrata come esito conforme. Il 2 dicembre Federico ha ripetuto login viewer-demo e selezione del nuovo token in Postman, confermando 403 Forbidden. La distinzione grafica fra ruolo ammesso (richiesta 04, 200) e ruolo assente (richiesta 05, 403) è quindi verificata.
+
+Federico ha inoltre eseguito graficamente le richieste 02 (token assente) e 03 (token malformato), confermando 401 Unauthorized per entrambe. È stato indicato VS Code come ambiente di lavoro: CLI delle estensioni rileva redhat.java 1.58.0 e supporto Maven 0.46.0 già installati. Nella vista Project Settings → Classpath → JDK Runtime, il progetto production mostra JavaSE-25 con JDK 25.0.4.1+1. Federico ha inoltre eseguito `./mvnw -version` nel terminale integrato di VS Code, confermando Maven 3.10.2 e Java 25.0.4.1. La cartella inizialmente aperta in Restricted Mode è stata resa attendibile per abilitare l’importazione Java; nessuna impostazione personale è versionata.
+
+La richiesta 06 della collection è stata eseguita automaticamente con Newman 6.2.1: ottenuto un nuovo token Keycloak production-demo, verificato prima il 200 sul servizio, mantenuto lo stesso token solo in memoria fino a exp + 61 secondi, poi passato come expiredToken al runner. Risultato: 1 richiesta, 1 asserzione, zero fallimenti; 401 Unauthorized dopo la scadenza. Nessun riavvio di Keycloak fra le due richieste: la causa isolata è il tempo di validità, non firma/emittente/audience diversi. L’harness di prova temporaneo ha usato il client PKCE dello script versionato e la richiesta 06 dell’export senza salvare il token. La procedura grafica equivalente è descritta nella guida Postman; questa specifica esecuzione della 06 è automatica, non una prova grafica manuale.
+
+A fine prove Produzione è stato arrestato con Ctrl+C e graceful shutdown completato; eseguito nuovamente Compose down con uscita 0 e porte 8080/8180 libere. I servizi dimostrativi sono spenti; fixture, file locali e applicazioni di sviluppo sono conservati.
+
 ### Verifiche ancora pendenti e consegna a Davide
 
-Sul PC di Federico: controllo manuale Project SDK/JVM Maven nell'IDE; completamento delle prove grafiche Postman 02/03/05/06; health e login/token della richiesta 04 già confermati. Arresto/ripartenza Compose da attestare prima della consegna definitiva.
+Sul PC di Federico le verifiche richieste sono completate: build/test/Wrapper del 1 dicembre; VS Code e terminale integrato, richieste Postman 01–05 manuali, richiesta 06 automatica con token realmente scaduto, arresto e ripartenza dello stack del 2 dicembre. La richiesta 06 non è stata rieseguita manualmente nella GUI. Restano le prove Windows e la revisione di Davide, quindi il task resta In revisione e TSK-03 non viene sbloccata.
 
 Sul PC di Davide **nessuna prova applicativa TSK-02 è stata eseguita da questa attività**. Dal branch della PR deve:
 

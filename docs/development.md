@@ -1,6 +1,6 @@
 ---
 stato: bootstrap-in-verifica
-aggiornato: 2026-12-01
+aggiornato: 2026-12-02
 ---
 # Ambiente di sviluppo
 
@@ -10,7 +10,7 @@ Il primo servizio è in `backend/services/production/`. I comandi seguenti sono 
 
 Le versioni comuni sono quelle di [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Servono Temurin Java 25, Docker con daemon attivo, Compose v2 e accesso HTTPS ai repository delle distribuzioni. Maven viene richiamato dal Wrapper: non occorre uniformare il Maven globale. Il primo avvio può scaricare distribuzione e dipendenze. Provenienza e checksum sono in [SOURCES](../context/SOURCES.md#verifica-esecutiva-del-bootstrap-tsk-02).
 
-Ogni persona usa il proprio clone. Leggere AGENTS, INDEX, STATE e la scheda assegnata; aggiornare main e creare un branch dedicato. Lavori simultanei richiedono checkout separati. Nell'IDE aprire il POM del servizio e verificare manualmente Project SDK Java 25 e JVM Maven Java 25; il Java del terminale non certifica queste impostazioni. Non versionare la configurazione personale dell'IDE.
+Ogni persona usa il proprio clone. Leggere AGENTS, INDEX, STATE e la scheda assegnata; aggiornare main e creare un branch dedicato. Lavori simultanei richiedono checkout separati. Nell’IDE aprire il servizio e verificare manualmente il JDK del progetto e la JVM usata da Maven: entrambi Java 25. In VS Code aprire la cartella che contiene il POM del servizio e usare **Ctrl+Shift+P → Java: Configure Java Runtime**, controllando la riga production; il comando è descritto nella [guida ufficiale](https://code.visualstudio.com/docs/java/java-project#_configure-runtime-for-projects). Se la finestra è in Restricted Mode, aprire la gestione della fiducia e rendere attendibile la sola cartella del servizio conosciuta: il supporto Java deve poter importare il progetto. Nel terminale integrato verificare anche `./mvnw -version`. Il Java rilevato da un terminale esterno non certifica la configurazione dell’editor. Non versionare impostazioni personali dell’IDE.
 
 ## Costruzione e test
 
