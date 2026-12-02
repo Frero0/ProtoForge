@@ -58,7 +58,7 @@ Produzione è in `backend/services/production/`. Espone soltanto GET `/health` p
 
 Docker Compose dovrà avviare frontend, Nginx come ingresso alle API, quattro servizi di dominio, PostgreSQL con quattro database/utenti distinti, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
 
-Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Per la prima commessa sono disponibili [ADR-0004 proposto](adr/0004-persistenza-prima-commessa-proposta.md) e [contratto proposto](../contracts/production/README.md), ancora da concordare. Framework frontend e contratti successivi verranno decisi nei task pertinenti. Gli addizionali gRPC/Kubernetes e i plus outbox/SAGA restano successivi al nucleo; A03 è ancora da selezionare.
+Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Per la prima commessa sono accettati [ADR-0004](adr/0004-persistenza-prima-commessa-proposta.md) e [contratto](../contracts/production/README.md), da applicare e verificare in TSK-03. Framework frontend e contratti successivi verranno decisi nei task pertinenti. Gli addizionali gRPC/Kubernetes e i plus outbox/SAGA restano successivi al nucleo; A03 è ancora da selezionare.
 
 ## Struttura futura e confini aperti
 

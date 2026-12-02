@@ -1,5 +1,5 @@
 ---
-stato_documento: proposta-completa-per-accordo
+stato_documento: preparazione-concordata
 aggiornato: 2026-12-02
 ---
 # TSK-03 — Prima commessa persistita e Postman
@@ -12,8 +12,8 @@ Il task corrisponde alla fase **04 · Gestire la commessa** della [sequenza](../
 
 Riferimenti:
 - [ADR-0002](../adr/0002-struttura-backend-proposta.md) e [ADR-0003](../adr/0003-versioni-bootstrap-proposta.md), accettati.
-- [ADR-0004](../adr/0004-persistenza-prima-commessa-proposta.md), proposta da concordare.
-- [Contratto, semantica e dataset](../../contracts/production/README.md), proposti e da concordare.
+- [ADR-0004](../adr/0004-persistenza-prima-commessa-proposta.md), accettato il 2 dicembre 2026.
+- [Contratto, semantica e dataset](../../contracts/production/README.md), concordati il 2 dicembre 2026.
 - [Convenzioni Postman](../testing/postman.md) e [avvio corrente](../development.md).
 - [Ricognizione del corso del 2 dicembre](../course-updates/2026-12-02.md): permessi delle nuove API, PostgreSQL reale e coordinamento con una futura CI.
 
@@ -21,13 +21,15 @@ Riferimenti:
 
 TSK-02 è conclusa e integrata; roadmap e sequenza sono su main tramite PR #5. L'assegnazione di TSK-03 è confermata nel registro il 2 dicembre.
 
-La scheda, il contratto e il dataset sono ora concreti e revisionabili, ma **TSK-03 resta Bloccata**: manca l'accordo tecnico su ADR-0004 e contratto, seguito dalla revisione e integrazione della preparazione. Nessuna API, migrazione, configurazione PostgreSQL o test applicativo viene realizzato dalla sola preparazione.
+Scheda, contratto, dataset e ADR-0004 sono concordati. L'accordo esplicito è registrato nell'ADR; la review della PR #7 ha richiesto due correzioni di navigazione, affrontate nella revisione successiva senza cambiare la sostanza tecnica.
 
-Per rendere Pronta l'attività:
-1. Concordare esplicitamente le proposte di ADR-0004, contratto e dati iniziali; riportare persone, data ed esito.
-2. Aggiornare lo stato dei documenti e il registro senza trasformare la proposta in decisione per implicazione.
-3. Far revisionare e integrare la preparazione verso main.
-4. Alla presa in carico verificare main aggiornato e annotare la base applicativa effettiva.
+**TSK-03 è Pronta per la presa in carico dal main contenente la preparazione approvata e integrata.** Finché la PR #7 rimane aperta, non avviare l'implementazione dal suo branch documentale. Nessuna API, migrazione, configurazione PostgreSQL o test applicativo viene realizzato dalla sola preparazione.
+
+Prima di iniziare:
+1. Verificare che la revisione finale della preparazione abbia ottenuto esito positivo e sia integrata su main.
+2. Aggiornare in sicurezza il clone locale, conservando modifiche e worktree esistenti.
+3. Creare il branch applicativo da quel main e annotarne la base effettiva.
+4. Registrare il piano e portare l'attività In corso alla presa in carico.
 
 Una nuova pubblicazione del corso richiede un confronto mirato; non cambia automaticamente le versioni accettate. Se emerge un problema di compatibilità durante l'esecuzione, registrarlo e risolverlo nel perimetro del task prima di dichiarare la consegna verificata.
 
@@ -99,7 +101,7 @@ Nessun nuovo comando di avvio è dichiarato eseguibile da questa scheda: i coman
 
 ## Evidenze e passaggio di consegne
 
-Preparazione basata su main `75335489a7c2e0358a81750d499d2e8e30986492`. Assegnazione confermata; nessuna implementazione, migrazione o prova applicativa TSK-03 eseguita.
+Preparazione basata su main `75335489a7c2e0358a81750d499d2e8e30986492`. Accordo tecnico registrato nell'ADR-0004; correzioni documentali e stato Pronta richiedono la revisione finale e l'integrazione della PR #7 prima dell'avvio. Nessuna implementazione, migrazione o prova applicativa TSK-03 eseguita.
 
 Alla consegna annotare:
 - branch, SHA di partenza e revisioni provate;
@@ -107,4 +109,4 @@ Alla consegna annotare:
 - tabella dei criteri con evidenze Linux/Windows e automatiche/manuali distinte;
 - PR, revisione finale approvata, commit integrato ed eventuali limiti residui.
 
-Il passo immediato è l'accordo sulla proposta tecnica, seguito dalla revisione/integrazione della preparazione. Il branch applicativo e la nuova sessione TSK-03 si aprono soltanto dopo questo passaggio.
+Il passo immediato è verificare revisione finale e integrazione della preparazione. Il branch applicativo e la nuova sessione TSK-03 si aprono soltanto dopo questo passaggio.

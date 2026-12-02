@@ -1,14 +1,14 @@
 ---
-stato: proposta
+stato: concordato
 aggiornato: 2026-12-02
 ---
-# Prima commessa: contratto proposto per TSK-03
+# Prima commessa: contratto concordato per TSK-03
 
-Il contratto descrive il primo passo di [US02](../../docs/requirements/US02.md), limitato a creare e rileggere una commessa. Non descrive un'API già disponibile. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md); il task è ancora Bloccato fino all'accordo e all'integrazione della preparazione.
+Il contratto descrive il primo passo di [US02](../../docs/requirements/US02.md), limitato a creare e rileggere una commessa. Non descrive un'API già disponibile. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md); l'accordo tecnico è registrato nell'ADR-0004. La presa in carico richiede il main contenente la preparazione approvata e integrata.
 
 - [OpenAPI 3.1](work-orders-v1.openapi.json): rotte, campi, vincoli e codici HTTP.
 - [Dataset di accettazione](work-orders-demo-data.json): specifiche e preventivi inventati, con esempi coerenti.
-- [ADR-0004 proposto](../../docs/adr/0004-persistenza-prima-commessa-proposta.md): persistenza, migrazioni e dati simulati.
+- [ADR-0004 accettato](../../docs/adr/0004-persistenza-prima-commessa-proposta.md): persistenza, migrazioni e dati simulati.
 
 ## Risultato osservabile
 
@@ -21,7 +21,7 @@ Il responsabile della produzione fornisce codice della commessa, quantità e rif
 
 Il percorso usa il ruolo realm `production`, già presente nel bootstrap. Il nome inglese work order indica la commessa governata da Produzione. Elenco, filtri, modifica e cancellazione non fanno parte di questo primo contratto: il frontend futuro potrà richiederli con un incremento concordato.
 
-## Dati e regole proposte
+## Dati e regole concordate
 
 La richiesta contiene soltanto `code`, `quantity`, `specificationId`, `specificationRevision` e `quoteId`, tutti obbligatori e non null. Campi sconosciuti sono rifiutati. Il codice ha da 1 a 32 caratteri, solo maiuscole ASCII, cifre e trattini, e inizia con una lettera o cifra; non viene convertito, troncato o ripulito automaticamente. Un codice identifica una sola commessa ed è protetto da un vincolo univoco nel database. Quantità e revisione sono interi positivi nei limiti dichiarati dall'OpenAPI.
 

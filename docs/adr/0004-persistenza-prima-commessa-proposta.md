@@ -1,10 +1,10 @@
 ---
-stato: proposta
+stato: accettata
 aggiornato: 2026-12-02
 ---
 # ADR-0004 — Persistenza e dati simulati della prima commessa
 
-Stato: **Proposta**, da concordare esplicitamente; non è una decisione accettata.
+Stato: **Accettata** da Federico e Davide il 2 dicembre 2026. L'accordo riguarda le scelte progettuali; le prove esecutive restano in TSK-03.
 Attività: [TSK-03](../tasks/TSK-03-first-persistent-work-order.md).
 Base della preparazione: main `75335489a7c2e0358a81750d499d2e8e30986492`.
 
@@ -12,11 +12,11 @@ Base della preparazione: main `75335489a7c2e0358a81750d499d2e8e30986492`.
 
 TSK-02 ha reso Produzione costruibile e protetta da JWT, senza persistenza di dominio. La fase 04 della [sequenza](../project-sequence.md) introduce una commessa creabile e rileggibile. [US02, AC02-01](../requirements/US02.md) richiede specifiche e revisione, quantità e lavorazioni identificabili; Progettazione e Commerciale sono simulati.
 
-[ADR-0002](0002-struttura-backend-proposta.md) ha già scelto PostgreSQL e proprietà distinta dei dati. Non ha scelto lo strumento delle migrazioni. Questa proposta non estende il dominio ad assegnazioni, materiali, singoli manufatti o verifiche qualità.
+[ADR-0002](0002-struttura-backend-proposta.md) ha già scelto PostgreSQL e proprietà distinta dei dati. Non ha scelto lo strumento delle migrazioni. Questa decisione non estende il dominio ad assegnazioni, materiali, singoli manufatti o verifiche qualità.
 
-## Configurazione proposta
+## Configurazione accettata
 
-| Tema | Proposta | Motivo e limite |
+| Tema | Scelta | Motivo e limite |
 | --- | --- | --- |
 | Database | PostgreSQL 18.7 per l'ambiente locale e la stessa versione nei test di integrazione | Linea supportata, documentazione Flyway con PostgreSQL 18 verificato; non serve adottare la major appena uscita. Tag candidato `postgres:18.7`: disponibilità dell'immagine, digest e funzionamento da verificare in esecuzione |
 | Accesso ai dati | Spring Data JPA e driver PostgreSQL; mapping nel servizio Produzione, dominio e DTO HTTP separati dalle entità persistenti | Coerente con il percorso didattico; non condividere entità o repository con gli altri servizi |
@@ -28,7 +28,7 @@ TSK-02 ha reso Produzione costruibile e protetta da JWT, senza persistenza di do
 | Stabilità della commessa | Copia persistita della specifica/revisione, del preventivo accettato e delle lavorazioni descrittive al momento della creazione | Una rilettura usa i dati salvati; non ricalcola il passato dalla fixture cambiata |
 | Accesso alle nuove operazioni | Ruolo realm `production`, con controllo delle rotte e autorizzazione di metodo | Riusa il ruolo già verificato. Non introduce un nuovo modello di identità né provider esterni |
 
-La versione 18.7 è una scelta proposta per ProtoForge, non un vincolo imposto dal corso. Se il pull o una prova di compatibilità falliscono, riportare l'evidenza e proporre un pin supportato; non cambiare silenziosamente major o stack. Patch successive nella stessa major richiedono un aggiornamento motivato e verificato.
+La versione 18.7 è una scelta accettata per ProtoForge, non un vincolo imposto dal corso. Se il pull o una prova di compatibilità falliscono, riportare l'evidenza e proporre un pin supportato; non cambiare silenziosamente major o stack. Patch successive nella stessa major richiedono un aggiornamento motivato e verificato.
 
 ## Dati e separazione
 
@@ -42,7 +42,7 @@ Le migrazioni di schema non creano automaticamente la commessa PF-026. La prova 
 
 ## Alternative considerate
 
-- Liquibase: alternativa valida per la gestione delle migrazioni, ma il primo schema non richiede un changelog articolato; proponiamo SQL Flyway per mantenere visibile ciò che viene applicato a PostgreSQL.
+- Liquibase: alternativa valida per la gestione delle migrazioni, ma il primo schema non richiede un changelog articolato; è scelto SQL Flyway per mantenere visibile ciò che viene applicato a PostgreSQL.
 - DDL generato o aggiornato da Hibernate: rapido per una prova, ma non fornisce la storia controllata delle migrazioni richiesta dal progetto.
 - Solo database in memoria nei test: riduce la dipendenza da Docker ma non verifica il comportamento PostgreSQL.
 - Specifica completa liberamente inviata dal client: evita fixture, ma non dimostra i prerequisiti di approvazione e accettazione.
@@ -56,11 +56,13 @@ L'integrazione Testcontainers richiede Docker raggiungibile. Le prove persistent
 
 La documentazione rende plausibile la scelta; non certifica la compatibilità della combinazione applicativa. Download, build, migrazioni, test e avvio su Linux/Windows appartengono all'esecuzione di TSK-03.
 
-## Accordo e passaggio a decisione
+## Accordo del 2 dicembre 2026
 
-Federico ha confermato il 2 dicembre 2026 la configurazione proposta, il [contratto API](../../contracts/production/work-orders-v1.openapi.json) e il dataset, comprese unicità del codice e verifica dei preventivi. Resta da raccogliere l'accordo di Davide sulla sostanza della proposta e la revisione della preparazione. Lo stato rimane Proposta fino alla registrazione dell'accordo completo.
+Federico ha confermato configurazione, [contratto API](../../contracts/production/work-orders-v1.openapi.json) e dataset. Davide ha espresso lo stesso accordo tecnico nella [review della PR #7](https://github.com/Frero0/ProtoForge/pull/7#pullrequestreview-6150574517) sulla revisione `91d72c7ebf44361dcbf3548a95a315677de902c1`, distinguendolo dalla richiesta di due correzioni documentali alle tabelle degli indici.
 
-Dopo l'accordo del team, registrare persone/data/esito, aggiornare stato di ADR e contratto e rendere coerenti scheda, registro e STATE. La semplice preparazione dei documenti o una review limitata alla forma non equivalgono ad accettare le scelte. La preparazione deve poi essere revisionata e integrata prima della creazione del branch applicativo.
+L'accordo comprende codice univoco nel database, verifica di specifica/preventivo e quantità, snapshot persistenti, perimetro delle due API, permessi, errori e configurazione di persistenza qui descritta. Per questo la decisione e il contratto sono registrati come accettati; non si tratta di un'accettazione automatica al termine della preparazione.
+
+Le correzioni documentali e questa registrazione richiedono il controllo della revisione finale prima dell'integrazione della PR #7. Il branch applicativo deve partire dal main che contiene la preparazione approvata e integrata. Nessun accordo documentale certifica build, migrazioni, pull dell'immagine o funzionamento delle API non ancora realizzate.
 
 ## Fonti tecniche lette il 2 dicembre 2026
 
