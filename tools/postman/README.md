@@ -23,7 +23,7 @@ Nella richiesta **04 - Ruolo production**, aprire Authorization, tipo **OAuth 2.
 | Code Challenge Method | SHA-256 / S256 |
 | Client Authentication | Send client credentials in body (senza secret) |
 
-Gli URL seguono `issuer` nell'ambiente; nell’export Auth URL aggiunge `?prompt=login` per scegliere esplicitamente l’utente a ogni prova. Il callback alternativo Postman `https://oauth.pstmn.io/v1/callback` è autorizzato nel realm; il callback HTTP loopback è riservato allo script locale. Non scegliere password grant.
+Gli URL seguono `issuer` nell'ambiente; nell’export Auth URL aggiunge `prompt=login` e un `login_hint` distinto per precompilare l’utente della prova. Verificare sempre il nome effettivo nel modulo di login: il nome assegnato al token nel gestore Postman è soltanto un’etichetta, non identifica l’utente autenticato. Il callback alternativo Postman `https://oauth.pstmn.io/v1/callback` è autorizzato nel realm; il callback HTTP loopback è riservato allo script locale. Non scegliere password grant.
 
 Accedere con `production-demo` / `demo-local-only`, poi **Use Token** e inviare la richiesta: atteso 200 e `{"service":"production"}`. Non abilitare condivisione/sincronizzazione del token. Le credenziali sono solo per la fixture locale.
 

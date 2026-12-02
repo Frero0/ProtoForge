@@ -97,7 +97,7 @@
             },
             {
               "key": "authUrl",
-              "value": "{{issuer}}/protocol/openid-connect/auth?prompt=login",
+              "value": "{{issuer}}/protocol/openid-connect/auth?prompt=login&login_hint=production-demo",
               "type": "string"
             },
             {
@@ -178,7 +178,7 @@
             },
             {
               "key": "authUrl",
-              "value": "{{issuer}}/protocol/openid-connect/auth?prompt=login",
+              "value": "{{issuer}}/protocol/openid-connect/auth?prompt=login&login_hint=viewer-demo",
               "type": "string"
             },
             {
