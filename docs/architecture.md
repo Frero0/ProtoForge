@@ -2,7 +2,7 @@
 
 ## Perimetro
 
-Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design da realizzare; è presente il bootstrap tecnico di Produzione; le funzioni del verticale restano da realizzare.
+Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design da realizzare; sono presenti il bootstrap tecnico e il primo incremento persistente di Produzione; il resto del verticale rimane da realizzare.
 
 L'organizzazione tecnica accettata del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
 
@@ -50,9 +50,17 @@ Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre 
 
 ## Bootstrap tecnico realizzato
 
-Produzione è in `backend/services/production/`. Espone soltanto GET `/health` pubblico e GET `/api/production/diagnostics` con ruolo realm `production`; le altre richieste vengono negate. Spring Security verifica il JWT con chiavi dell'emittente, tempi e audience configurata, poi converte esplicitamente `realm_access.roles` in autorità. Non sono introdotti dati o API di dominio.
+Produzione è in `backend/services/production/`. Il bootstrap espone GET `/health` pubblico e GET `/api/production/diagnostics` con ruolo realm `production`; le altre richieste vengono negate. Spring Security verifica il JWT con chiavi dell'emittente, tempi e audience configurata, poi converte esplicitamente `realm_access.roles` in autorità. TSK-02 non introduce dati o API di dominio; l’incremento seguente è descritto sotto.
 
-`infra/compose.yaml` avvia solo il Keycloak dimostrativo locale, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva le prove completate su Linux e Windows. Il deploy completo descritto sotto rimane da realizzare.
+`infra/compose.yaml` avvia Keycloak dimostrativo e il PostgreSQL di Produzione, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva le prove completate su Linux e Windows. Il deploy completo descritto sotto rimane da realizzare.
+
+## Prima commessa persistente
+
+TSK-03 aggiunge POST `/api/production/work-orders` e GET `/api/production/work-orders/{orderId}`, entrambi con ruolo `production` alle rotte e ai metodi applicativi. I controlli JWT del bootstrap restano attivi. Il contratto e gli errori sono in `contracts/production/`; nessun elenco, modifica o cancellazione viene introdotto.
+
+L’API valida tipi e campi senza conversioni implicite; l’applicazione risolve i prerequisiti attraverso una porta implementata dall’adattatore locale. Il dominio conserva valori immutabili; DTO HTTP ed entità JPA sono distinti. Un collaboratore transazionale persiste commessa, specifica, preventivo e lavorazioni descrittive in un’unica transazione, dopo la risoluzione dei prerequisiti. GET ricostruisce il risultato dai dati salvati, senza consultare l’adattatore. Il vincolo univoco database risolve anche i conflitti concorrenti sul codice.
+
+PostgreSQL 18.7 conserva il database di Produzione su volume. Il ruolo applicativo può migrare il proprio schema ma non è amministratore del server. Flyway è l’autorità dello schema e Hibernate lo valida; le migrazioni non creano commesse. Il dataset viene confezionato nel JAR dalla fonte di contratto. Comandi, limiti e verifica dei timeout sono nella guida di sviluppo; evidenze Linux e verifiche Windows/grafiche pendenti sono distinte nella scheda TSK-03.
 
 ## Avvio e decisioni da dettagliare
 

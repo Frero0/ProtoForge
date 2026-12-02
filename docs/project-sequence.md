@@ -24,7 +24,7 @@ La mappa descrive un percorso previsto. Il [registro delle attività](tasks/BOAR
 | --- | --- |
 | 00–02 · Preparare le basi | Contesto condiviso, TSK-01, ADR-0001/0002/0003 |
 | 03 · Avviare Produzione | [TSK-02](tasks/TSK-02-bootstrap-production.md) |
-| 04 · Gestire la commessa | TSK-03, scheda da completare prima dell'avvio; attività frontend da delimitare |
+| 04 · Gestire la commessa | [TSK-03](tasks/TSK-03-first-persistent-work-order.md), primo incremento persistente; attività frontend da delimitare |
 | 05 · Riservare i materiali | TSK-04; contratto Produzione/Magazzino |
 | 06–07 · Completare i flussi | Attività Qualità e Manutenzione da preparare |
 | 08 · Usare tutta la webapp | Integrazione e verifica del verticale completo |
@@ -69,7 +69,7 @@ Prima di costruire il frontend scegliamo framework, organizzazione delle pagine,
 
 Prepariamo anche il modo di integrare il lavoro: branch brevi, revisione reciproca e controlli automatici. La CI è il processo che costruisce e verifica una modifica quando viene proposta. GitHub Actions è la soluzione proposta per questa repository; la configurazione concreta richiede un'attività dedicata.
 
-**Risultato:** le persone possono lavorare su servizi e schermate senza dover interpretare accordi sottintesi. Framework frontend e prodotto per le migrazioni restano da scegliere nelle rispettive schede.
+**Risultato:** le persone possono lavorare su servizi e schermate senza dover interpretare accordi sottintesi. Framework frontend resta da scegliere; Flyway è stato accettato in ADR-0004 per TSK-03.
 
 ## 03 · Avviare Produzione
 
@@ -87,13 +87,13 @@ Proponiamo di introdurre qui, o al più tardi all'avvio della fase 04, la prima 
 
 **Riferimento nel disegno: riga 04. Backend: TSK-03; interfaccia: task frontend coordinato.**
 
-Realizziamo la prima funzione utile: creare una commessa e leggerne i dati. Produzione riceve una richiesta, applica le regole, salva o recupera i dati e restituisce una risposta comprensibile. PostgreSQL conserva i dati; JPA collega gli oggetti Java alle tabelle. Le migrazioni descrivono come ricostruire e aggiornare lo schema: lo strumento va scelto esplicitamente.
+Realizziamo la prima funzione utile: creare una commessa e leggerne i dati. Produzione riceve una richiesta, applica le regole, salva o recupera i dati e restituisce una risposta comprensibile. PostgreSQL conserva i dati; JPA collega gli oggetti Java alle tabelle. Le migrazioni descrivono come ricostruire e aggiornare lo schema: lo strumento accettato è Flyway (ADR-0004).
 
 Il frontend comprende il modulo di inserimento, la vista delle commesse e il dettaglio nei limiti del requisito concordato. Deve mostrare caricamento, assenza di dati, errori dei campi, accesso negato e conferma del salvataggio. Si può costruire su risposte simulate del contratto e poi collegarlo alle API reali. Chiudiamo il percorso verificando dal browser che una commessa creata sia rileggibile.
 
 Qui definiamo anche i permessi delle operazioni di dominio. Le linee guida richiedono ruoli differenziati e annotazioni di autorizzazione: inserirle e verificarle nel compito pertinente, mantenendo i controlli del servizio anche quando un pulsante è nascosto nell'interfaccia.
 
-**Risultato:** un primo percorso utilizzabile. TSK-03 conserva il proprio perimetro di backend/persistenza/Postman; la consegna della fase completa comprende anche il lavoro frontend assegnato. Ai test delle regole e delle API affianchiamo una prova su PostgreSQL reale isolato; Testcontainers è la proposta da valutare. Restano le richieste Postman riproducibili.
+**Risultato:** un primo percorso utilizzabile. TSK-03 conserva il proprio perimetro di backend/persistenza/Postman; la consegna della fase completa comprende anche il lavoro frontend assegnato. Ai test delle regole e delle API affianchiamo una prova su PostgreSQL reale isolato; Testcontainers con PostgreSQL 18.7 è accettato in ADR-0004. Restano le richieste Postman riproducibili.
 
 ## 05 · Riservare i materiali
 
@@ -204,4 +204,4 @@ Prima di una nuova attività leggiamo STATE, registro e scheda, aggiorniamo il c
 
 Dopo nuove lezioni e prima del task successivo controlliamo Moodle e registriamo data, materiali letti e conseguenze. L'ultima ricognizione è del 2 dicembre: sono ancora da ricontrollare la sintesi CI/CD promessa dalla docente, gli approfondimenti sull'osservabilità e gli slot delle review. Il monitoraggio non è automatico.
 
-La conclusione verificata di TSK-02 soddisfa la dipendenza dal bootstrap. Per iniziare TSK-03 restano da concordare incaricato, revisore, scheda, contratto iniziale, dati simulati, migrazioni e criteri di accettazione. La riscrittura di questo piano non sblocca da sola il task.
+La conclusione verificata di TSK-02 soddisfa la dipendenza dal bootstrap. TSK-03 è stata preparata e concordata tramite PR #7; il registro e la scheda riportano l’esecuzione corrente. La riscrittura di questo piano non sblocca da sola il task.

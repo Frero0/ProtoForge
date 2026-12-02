@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione-concordata
+stato_documento: consegna-in-revisione
 aggiornato: 2026-12-02
 ---
 # TSK-03 — Prima commessa persistita e Postman
@@ -17,7 +17,7 @@ Riferimenti:
 - [Convenzioni Postman](../testing/postman.md) e [avvio corrente](../development.md).
 - [Ricognizione del corso del 2 dicembre](../course-updates/2026-12-02.md): permessi delle nuove API, PostgreSQL reale e coordinamento con una futura CI.
 
-## Stato della preparazione e dipendenze
+## Preparazione del 2 dicembre e dipendenze (storico)
 
 TSK-02 è conclusa e integrata; roadmap e sequenza sono su main tramite PR #5. L'assegnazione di TSK-03 è confermata nel registro il 2 dicembre.
 
@@ -49,7 +49,7 @@ Riserve materiali, Magazzino, Qualità, Manutenzione, broker/eventi, frontend, N
 | Uso | Branch/base | Operazione |
 | --- | --- | --- |
 | Preparazione documentale | `docs/tsk-03-preparazione`, da main `75335489a7c2e0358a81750d499d2e8e30986492` | PR verso main; niente codice applicativo |
-| Esecuzione di TSK-03 | Nome previsto `feat/production-work-orders`, da main aggiornato dopo l'integrazione della preparazione | Da creare soltanto alla presa in carico; PR verso main |
+| Esecuzione di TSK-03 | `feat/production-work-orders`, da main aggiornato dopo PR #7 | Creato alla presa in carico; PR verso main senza merge |
 | Base applicativa effettiva | `16fa818601ad37dc8fe15f9bfd74e6612f8a85d2` | origin/main aggiornato il 2 dicembre; worktree isolato `/tmp/protoforge-tsk03`, branch `feat/production-work-orders`; PR #8 esclusa |
 
 L'incaricato può scegliere un altro nome coerente registrandolo qui. Prima di ogni cambio di branch controllare stato, branch, remote e worktree. Aggiornare i riferimenti e un main locale pulito con avanzamento lineare; se diverge o contiene lavoro, conservarlo e risolvere la situazione senza reset distruttivi o push forzati. Non certificare il clone di un'altra persona.
@@ -101,12 +101,70 @@ Nessun nuovo comando di avvio è dichiarato eseguibile da questa scheda: i coman
 
 ## Evidenze e passaggio di consegne
 
-Preparazione basata su main `75335489a7c2e0358a81750d499d2e8e30986492`. Accordo tecnico registrato nell'ADR-0004; correzioni documentali e stato Pronta richiedono la revisione finale e l'integrazione della PR #7 prima dell'avvio. Nessuna implementazione, migrazione o prova applicativa TSK-03 eseguita.
+### Revisioni e ambiente Linux
 
-Alla consegna annotare:
-- branch, SHA di partenza e revisioni provate;
-- dipendenze risolte, immagine/digest effettivo e provenienza del pin;
-- tabella dei criteri con evidenze Linux/Windows e automatiche/manuali distinte;
-- PR, revisione finale approvata, commit integrato ed eventuali limiti residui.
+Presa in carico e piano in `58d632a`; infrastruttura in `07b3b11`; implementazione e test in `9237f9aaca9c1099fdef9dbac36ec389c09db90b`; script PKCE ed export in `f877edff96e4e1a0ca88c41362c7dce1578d0f09`. Base completa nella tabella sopra. I vecchi riferimenti alla preparazione non sono blocchi correnti: PR #7 integrata, PR #8 esclusa dalla base e dalle dipendenze.
 
-Il passo immediato è verificare revisione finale e integrazione della preparazione. Il branch applicativo e la nuova sessione TSK-03 si aprono soltanto dopo questo passaggio.
+Il checkout originale su main contieneva directory `.postman/` e `postman/` non tracciate: conservate. Esecuzione nel worktree isolato `/tmp/protoforge-tsk03`. Prima dell’avvio nessun container attivo e porte 8080/8180/5433 libere; usato progetto Compose `protoforge-tsk03`. Java Temurin 25.0.4.1+1, Maven Wrapper 3.10.2, Docker Engine 29.1.3. Nessun servizio altrui fermato e nessun volume cancellato.
+
+### Verifica tecnica iniziale
+
+Letta la documentazione ufficiale [Boot 4.2, inizializzazione](https://docs.spring.io/spring-boot/4.2/how-to/data-initialization.html), [Testcontainers](https://docs.spring.io/spring-boot/4.2/reference/testing/testcontainers.html) e [coordinate gestite](https://docs.spring.io/spring-boot/4.2/appendix/dependency-versions/coordinates.html), che identifica la linea 4.2.0. Aggiunti starter JPA/Flyway, modulo PostgreSQL Flyway, driver runtime, Testcontainers e supporto test Security; tutti senza override di versione. Il dataset è incluso tramite risorse Maven, senza nuova dipendenza di runtime dedicata.
+
+Effective POM generato con `./mvnw -B verify help:effective-pom -Doutput=target/effective-pom.xml`:
+
+| Componente | Versione risolta |
+| --- | --- |
+| Spring Data JPA | 4.2.0 |
+| Hibernate ORM | 7.4.15.Final |
+| Jakarta Persistence API | 3.2.0 |
+| PostgreSQL JDBC | 42.7.14 |
+| Flyway core / PostgreSQL | 12.11.0 |
+| Testcontainers PostgreSQL / JUnit Jupiter | 2.0.5 |
+
+`docker pull postgres:18.7` riuscito. Digest effettivo `sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328`. Server avviato realmente: `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)` su x86_64. Nessun pin sostituito. Compose mantiene il tag accettato; il digest qui identifica l’immagine provata.
+
+Tentato accesso web a Moodle TAASS 3771: URL non accessibile dallo strumento, nessun accesso autenticato attestato in questa esecuzione. Non è stato possibile confrontare nuove pubblicazioni con la ricognizione del 2 dicembre; controllo corso pendente, senza modifiche dedotte allo stack.
+
+### Matrice dei criteri
+
+Le prove automatiche e JAR sotto si riferiscono al codice `9237f9a`; il runner e gli export al contenuto `f877edf`. La documentazione successiva non modifica quel codice. Windows resta da provare da Davide.
+
+| Criterio | Evidenza Linux effettiva | Esito e limite |
+| --- | --- | --- |
+| AC03-01 | Suite HTTP PostgreSQL e script Keycloak reale: POST 201, Location, ID, GET 200 identico | Superato automatico/terminale; GUI in corso |
+| AC03-02 | Due ID sotto, arresto JAR con SIGTERM, stop/up PostgreSQL con volume conservato, secondo avvio dello stesso JAR e confronto integrale | Superato Linux da terminale; Windows pendente |
+| AC03-03 | Migrazione su DB vuoto Testcontainers e volume locale nuovo; secondo avvio JAR: Flyway “Schema public is up to date”, Hibernate validate | Superato Linux |
+| AC03-04 | Tipi, null/obbligatori/sconosciuti, limiti int32, formati, prerequisiti assenti/rifiutati/incoerenti; conteggio invariato. Vincolo temporaneo sulla tabella lavorazioni forza un errore reale e verifica rollback della commessa | Superato automatico, incluso 500 imprevisto non mascherato da 503 |
+| AC03-05 | POST duplicato 409; due richieste concorrenti sincronizzate: una 201, una 409; una riga e due lavorazioni nel DB | Superato PostgreSQL |
+| AC03-06 | UUID malformato 400, valido assente 404, text/plain 415 con Problem | Superato automatico e script reale |
+| AC03-07 | 15 regressioni TSK-02 più JWT reali sulle nuove rotte; diniego diretto dei metodi senza autenticazione e con viewer; login PKCE production/viewer sul JAR | Superato automatico/terminale; GUI nuova da completare |
+| AC03-08 | Adattatore restituisce nuova specifica alle creazioni successive; GET dell’ID precedente conserva tutti i valori originari | Superato automatico con PostgreSQL, solo prerequisiti simulati |
+| AC03-09 | Container Testcontainers in pausa e poi ripristinato; GET e POST 503, attesa complessiva <11s; health 200, 400/401/403/422 preservati. JAR reale con stop/up PostgreSQL: 503, poi 200 identico | Superato Linux; corpo senza SQL/credenziali/stack |
+| AC03-10 | Creazione e rilettura quantità 5, revisione 2, altre fixture rifiutate; più commesse possono usare lo stesso preventivo | Superato |
+| AC03-11 | Runtime e test usano production_app: rolsuper/rolcreatedb/rolcreaterole false; CREATE DATABASE/ROLE e lettura pg_authid negate nei test. Volume e connessione configurabili | Superato valori Linux provati; personalizzazioni non certificate |
+| AC03-12 | Verify: 25 test, 0 errori/fallimenti/saltati, JAR da /tmp e effective POM. Fonte dataset identica ai byte nel JAR | Linux superato; Windows/IDE da attestare |
+| AC03-13 | JSON ispezionati senza segreti, token/cookie/risposte salvate; Newman 20 richieste e 36 asserzioni, 0 errori. Federico conferma importazione grafica di entrambi gli export e ambiente selezionato | Runner/import Linux verificati; richieste grafiche e Windows pendenti |
+
+Nella prima suite sono emersi 415 mascherato da 403 nel dispatch errore e rollback su connessione chiusa non tradotto in 503. Correzioni verificate dalla suite completa sopra. I dispatch ERROR interni sono permessi per rendere gli errori; richieste dirette a rotte non previste restano negate. Il 503 classifica solo indisponibilità/connessione, non violazioni di integrità generiche.
+
+### Prova reale di persistenza Linux
+
+JAR costruito prima del primo avvio, nessuna ricostruzione mentre attivo. SHA256 artefatto `9e8a4abbd16c948aaa83948c4517d9b5bcd9f9403bfc0f134f47fca9f8d0c694`; dataset JAR/fonte identico SHA256 `ceabd443265f93118aeb32403be8e3fa042eeb7c0ba53085da88ebc290647daf`. Avvio da `/tmp`, con percorso assoluto al JAR, senza dipendere dalla directory contracts esterna.
+
+`production-smoke.py` supera health, diagnostica 401/malformato/200 production/403 viewer e diniego altra rotta con Keycloak reale. `work-orders-smoke.py --receipt /tmp/tsk03-receipt.json` crea e rilegge:
+
+| Quantità | ID | Codice demo |
+| --- | --- | --- |
+| 20 | `8394a2d0-0f16-4205-8c87-c280ee0cc5e6` | `SMOKE-398915AB753A40DA89E2` |
+| 5 | `4d7eb387-cb3d-4a2c-ae1d-dab6a461af3b` | `SMOKE-BEFAB882E8B945CFA9EC` |
+
+Ricevuta solo locale, senza token. PostgreSQL fermato a JAR attivo: `--unavailable` restituisce due 503 e health 200. Ripristino: `--read` restituisce due 200 con confronto integrale. Poi JAR arrestato ordinatamente, PostgreSQL nuovamente stop/up sul volume `protoforge-tsk03_production-data`, stesso JAR riavviato: `--read` nuovamente 200 e snapshot identici. Log locali `/tmp/tsk03-jar-first.log` e `/tmp/tsk03-jar-restart.log`; suite in `/tmp/tsk03-final-tests.log`, runner in `/tmp/tsk03-newman.log`. Non si versionano log contenenti dettagli tecnici o ricevute.
+
+Il runner Newman 6.2.3 è stato installato solo in `/tmp/protoforge-tsk03-newman`; non è una dipendenza del progetto. Ha eseguito la cartella normale escludendo i due casi JWT scaduto, che richiedono un token prima valido lasciato scadere, e la cartella di guasto, eseguita separatamente con lo script reale. Token demo ottenuti con PKCE e passati al runner solo in memoria, nessun export di ambiente valorizzato. Il runner non certifica la GUI.
+
+### Consegna a Davide e operazioni residue
+
+Seguire i comandi e le quotature PowerShell in [sviluppo](../development.md#ripetizione-windows--da-eseguire-da-davide) e la [procedura Postman](../../tools/postman/README.md#prima-commessa--tsk-03). Richieste grafiche Linux ancora da attestare; importazione già confermata da Federico. Davide deve ripetere verify/effective POM con Docker, avvio JAR, login, POST/GET/errori, riavvio e guasto/ripristino con volume mantenuto, poi revisionare codice e contratto. Annotare SHA provato, esiti e limiti qui; non segnare Conclusa prima di review e integrazione.
+
+PR verso main da aprire draft per le verifiche necessarie residue. Nessun merge autorizzato.
