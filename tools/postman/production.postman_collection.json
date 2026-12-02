@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "ProtoForge - Produzione bootstrap",
+    "name": "ProtoForge - Produzione",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "TSK-02: endpoint tecnici e accessi. Login Authorization Code con PKCE S256, client pubblico. Credenziali demo solo locali. Vedere README.md."
+    "description": "TSK-02 e TSK-03: endpoint tecnici, JWT e prima commessa persistente. Login PKCE e variabili sensibili solo locali; vedere README.md."
   },
   "item": [
     {
@@ -229,7 +229,7 @@
           ]
         },
         "url": "{{baseUrl}}/api/production/diagnostics",
-        "description": "Ottenere un NUOVO token con viewer-demo / demo-local-only. Uscire dalla sessione precedente o usare prompt=login nell\u2019Auth URL. Verificare che non sia riusato il token production-demo."
+        "description": "Ottenere un NUOVO token con viewer-demo / demo-local-only. Uscire dalla sessione precedente o usare prompt=login nell’Auth URL. Verificare che non sia riusato il token production-demo."
       },
       "event": [
         {
@@ -279,6 +279,1051 @@
               "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "Commessa - percorso e rifiuti",
+      "item": [
+        {
+          "name": "07 - Crea commessa 20",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "pm.environment.set(\"orderCode\", \"PM-\" + pm.variables.replaceIn(\"{{$guid}}\").slice(0,20).toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { const o=pm.response.json(); pm.environment.set(\"orderId\",o.id); pm.environment.set(\"orderSnapshot\",JSON.stringify(o)); pm.test(\"Snapshot e Location\",()=>{ pm.expect(o.quantity).to.eql(20); pm.expect(o.status).to.eql(\"CREATED\"); pm.expect(o.specification.revision).to.eql(1); pm.expect(o.specification.operations.length).to.eql(2); pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/production/work-orders/\"+o.id); }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 - Rileggi snapshot",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Snapshot invariato\",()=>pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"orderSnapshot\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 - Codice duplicato",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(409); pm.expect(p.code).to.eql(\"ORDER_CODE_CONFLICT\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - Crea commessa 5",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{secondOrderCode}}\", \"quantity\": 5, \"specificationId\": \"SPEC-DEMO-005\", \"specificationRevision\": 2, \"quoteId\": \"QUOTE-DEMO-005\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "pm.environment.set(\"secondOrderCode\", \"PM5-\" + pm.variables.replaceIn(\"{{$guid}}\").slice(0,20).toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if(pm.response.code===201) { pm.environment.set(\"secondOrderId\",pm.response.json().id); pm.test(\"Quantità 5\",()=>pm.expect(pm.response.json().quantity).to.eql(5)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 - Rileggi commessa 5",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Quantità 5\",()=>pm.expect(pm.response.json().quantity).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Quantità zero",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 0, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(400); pm.expect(p.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Campo sconosciuto",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\", \"approved\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(400); pm.expect(p.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Codice senza normalizzazione",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \" pf-026 \", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(400); pm.expect(p.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Tipo quantità stringa",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": \"20\", \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(400); pm.expect(p.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 - Preventivo rifiutato",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-REJECTED\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(422); pm.expect(p.code).to.eql(\"REFERENCE_NOT_USABLE\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 - Specifica non approvata",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-DRAFT\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-DRAFT\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(422); pm.expect(p.code).to.eql(\"REFERENCE_NOT_USABLE\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 - Riferimento assente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"UNKNOWN\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(422); pm.expect(p.code).to.eql(\"REFERENCE_NOT_USABLE\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 - Quantità incoerente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 5, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(422); pm.expect(p.code).to.eql(\"REFERENCE_NOT_USABLE\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - UUID malformato",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/not-a-uuid",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(400); pm.expect(p.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - UUID assente",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{$guid}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(404); pm.expect(p.code).to.eql(\"ORDER_NOT_FOUND\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "415 - Testo semplice",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(415); pm.expect(p.code).to.eql(\"UNSUPPORTED_MEDIA_TYPE\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - POST senza token",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - GET senza token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/not-a-uuid",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - POST viewer prima della validazione",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - GET viewer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/not-a-uuid",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - JWT scaduto POST",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{expiredToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"expiredToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare expiredToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - JWT scaduto GET",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{expiredToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"expiredToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare expiredToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Guasto controllato - eseguire separatamente",
+      "item": [
+        {
+          "name": "503 - Database fermato",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"Problema contrattuale\", () => { const p=pm.response.json(); pm.expect(p.type).to.eql(\"about:blank\"); pm.expect(p.status).to.eql(503); pm.expect(p.code).to.eql(\"DATABASE_UNAVAILABLE\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "200 - Database ripristinato",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Snapshot invariato\",()=>pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"orderSnapshot\"))));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

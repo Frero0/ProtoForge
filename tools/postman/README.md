@@ -48,3 +48,19 @@ I test Maven isolano anche firma errata, issuer errato, audience errata/assente,
 ## Pulizia
 
 Eliminare i token e il valore locale `expiredToken` dopo le prove. Prima di esportare nuovamente rimuovere token, cookie, header Authorization e variabili valorizzate. Arresto e ricreazione dei dati dimostrativi sono descritti in sviluppo. Una nuova importazione del realm cambia le chiavi: ottenere nuovi token.
+
+## Prima commessa — TSK-03
+
+Importare entrambi i JSON aggiornati da `tools/postman/` con **Import → Files**, conservando come copia eventuali collection precedenti. Selezionare l'ambiente demo appena importato. Il percorso corrente su Linux è nel worktree della scheda TSK-03; da un selettore file Linux si può usare Ctrl+L per incollare il percorso completo.
+
+1. Ottenere i token delle richieste 04/05 come sopra. Copiare ciascun access token nel solo valore locale/sensibile di `productionToken` e `viewerToken` nell'ambiente. Non modificarne il valore condiviso, non sincronizzarli e non esportarli. Se scadono, ripetere i due login.
+2. Nella cartella **Commessa - percorso e rifiuti** eseguire 07: genera un codice nuovo e salva localmente `orderId`, `orderCode` e `orderSnapshot`. Attesi 201, Location e snapshot. Non rieseguire 07 prima del caso duplicato 09.
+3. Eseguire 08 (200 e snapshot identico), 09 (409), 10 e 11 (201/200 e quantità 5). Non serve cancellare dati per ripetere il percorso: 07 e 10 generano altri codici.
+4. Eseguire i casi 400/422/404/415 e 401/403 della stessa cartella. I rifiuti viewer usano contenuto/ID non valido per provare che il permesso venga controllato prima della validazione.
+5. I due casi **JWT scaduto** richiedono `expiredToken` locale con token prima valido, dopo `exp + 60s`; con variabile vuota vengono saltati e non valgono come prova. Eseguirli separatamente, oppure deselezionarli nel Runner.
+6. Per la persistenza conservare `orderId`/`orderSnapshot`, fermare e riavviare JAR e PostgreSQL come nella guida e ripetere 08/11. Non inviare una nuova 07 per questa verifica.
+7. La cartella **Guasto controllato** si esegue separatamente: con JAR attivo fermare soltanto il PostgreSQL del progetto demo, inviare il caso 503, ripristinare il container e inviare il caso 200. I comandi esatti sono in sviluppo. Non includere questa cartella in un normale Run dell'intera collection.
+
+Le prove Maven coprono i casi concorrenti e il cambio fixture; la GUI non li dimostra da sola. Lo script `work-orders-smoke.py` ripete il percorso con Keycloak reale da terminale, senza esportare token. Un runner automatico della collection resta distinto dall'importazione e dall'uso grafico. Risultati separati nella scheda TSK-03.
+
+Prima di esportare svuotare anche `productionToken`, `viewerToken`, `expiredToken`, ID/codici e snapshot creati dalle prove; rimuovere cookie, token OAuth memorizzati e risposte salvate. Gli export versionati lasciano tutte queste variabili vuote e non contengono esempi di risposte catturate. Gli esempi di dominio pubblici restano nel dataset di contratto.
