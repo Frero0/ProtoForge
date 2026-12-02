@@ -58,7 +58,7 @@ La documentazione rende plausibile la scelta; non certifica la compatibilità de
 
 ## Accordo e passaggio a decisione
 
-Sono da concordare esplicitamente questa configurazione, il [contratto API](../../contracts/production/work-orders-v1.openapi.json) e il dataset, comprese unicità del codice e verifica dei preventivi. Il registro conserva l'assegnazione già confermata.
+Federico ha confermato il 2 dicembre 2026 la configurazione proposta, il [contratto API](../../contracts/production/work-orders-v1.openapi.json) e il dataset, comprese unicità del codice e verifica dei preventivi. Resta da raccogliere l'accordo di Davide sulla sostanza della proposta e la revisione della preparazione. Lo stato rimane Proposta fino alla registrazione dell'accordo completo.
 
 Dopo l'accordo del team, registrare persone/data/esito, aggiornare stato di ADR e contratto e rendere coerenti scheda, registro e STATE. La semplice preparazione dei documenti o una review limitata alla forma non equivalgono ad accettare le scelte. La preparazione deve poi essere revisionata e integrata prima della creazione del branch applicativo.
 
