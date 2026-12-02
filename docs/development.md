@@ -1,62 +1,103 @@
 ---
-stato: bootstrap-pronto
-aggiornato: 2026-12-01
+stato: bootstrap-verificato
+aggiornato: 2026-12-02
 ---
-# Ambiente di sviluppo e uso degli strumenti
+# Ambiente di sviluppo
 
-## Situazione reale
-La repository contiene documentazione e un backend iniziale in `backend/`: POM, wrapper Unix/Windows, sorgente applicativo e test iniziale. Il POM dichiara parent Boot 4.2.0 e Java 25; il wrapper dichiara versione 3.3.4 e distribuzione Maven 3.10.2. La configurazione è stata accettata in ADR-0003; presenza e approvazione dei file non provano ancora il funzionamento. Non esiste un Compose tracciato e non risultano build, test applicativi o avvio verificati nelle attività di inventario/sintesi.
+## Punto di partenza
 
-Gli inventari [Federico](environments/federico.md) e [Davide](environments/davide.md) sono le fonti dei dati delle macchine; restano fotografie del 27–28 novembre, senza un nuovo rilievo in questa sintesi. La revisione e l'integrazione dei due lavori sono registrate nelle rispettive schede; le frasi di consegna ancora presenti negli inventari sono storiche. TSK-01 comune è Conclusa; sintesi integrata tramite PR #3. TSK-02 è Pronta per Federico, con revisione di Davide.
+Il primo servizio è in `backend/services/production/`. Build, avvio e verifiche degli accessi sono stati eseguiti sul PC Linux di Federico e sul PC Windows di Davide; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva revisioni provate, comandi, esiti e limiti distinti. Gli [inventari](environments/federico.md) restano fotografie storiche, distinte dalle prove applicative.
 
-## Confronto operativo degli inventari
+Le versioni comuni sono quelle di [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Servono Temurin Java 25, Docker con daemon attivo, Compose v2 e accesso HTTPS ai repository delle distribuzioni. Maven viene richiamato dal Wrapper: non occorre uniformare il Maven globale. Il primo avvio può scaricare distribuzione e dipendenze. Provenienza e checksum sono in [SOURCES](../context/SOURCES.md#verifica-esecutiva-del-bootstrap-tsk-02).
 
-| Aspetto | Confronto e conseguenza |
-| --- | --- |
-| Java e Maven | Entrambi su Temurin Java 25, con patch diverse. Maven installato diverso fra i due PC; usare una distribuzione fissata dal wrapper eviterebbe dipendenza dal Maven globale. Non è stato eseguito il wrapper |
-| Docker e Compose | Disponibili su entrambi, con versioni e sistemi operativi diversi. Federico: daemon raggiungibile fuori dal sandbox; Davide: raggiungibile dopo avvio manuale di Desktop. Nessuna prova del futuro stack o dei container |
-| Risorse | Memoria disponibile inferiore sul PC di Davide al rilievo; ricontrollarla prima delle prove con più servizi. Non dedurre dai totali il consumo reale del sistema futuro |
-| IDE e Postman | IDE presenti, JDK selezionato e importazione Maven non verificati. Postman rilevato da Davide il 28 novembre; non rilevato da Federico nei canali controllati. Organizzare la sua disponibilità prima delle API pertinenti, senza installazioni in questa sintesi |
+Ogni persona usa il proprio clone. Leggere AGENTS, INDEX, STATE e la scheda assegnata; aggiornare main e creare un branch dedicato. Lavori simultanei richiedono checkout separati. Nell’IDE aprire il servizio e verificare manualmente il JDK del progetto e la JVM usata da Maven: entrambi Java 25. In VS Code aprire la cartella che contiene il POM del servizio e usare **Ctrl+Shift+P → Java: Configure Java Runtime**, controllando la riga production; il comando è descritto nella [guida ufficiale](https://code.visualstudio.com/docs/java/java-project#_configure-runtime-for-projects). Se la finestra è in Restricted Mode, aprire la gestione della fiducia e rendere attendibile la sola cartella del servizio conosciuta: il supporto Java deve poter importare il progetto. Nel terminale integrato verificare anche `./mvnw -version`. Il Java rilevato da un terminale esterno non certifica la configurazione dell’editor. Non versionare impostazioni personali dell’IDE.
 
-Le differenze non impediscono la chiusura degli inventari e non provano incompatibilità. Prove GUI, build, avvio e sicurezza devono avere comandi e risultati nei task applicativi.
+## Costruzione e test
 
-## Versioni comuni accettate
+Dalla radice del clone:
 
-La nuova lettura del POM didattico conferma la divergenza dal backend locale; fonti, disponibilità e requisiti ufficiali sono registrati una sola volta in [SOURCES](../context/SOURCES.md#verifica-delle-versioni-del-1-dicembre-2026). Non è stata corretta retroattivamente la fonte del verbale.
+```bash
+cd backend/services/production
+./mvnw -version
+./mvnw -B verify help:effective-pom -Doutput=target/effective-pom.xml
+```
 
-La configurazione accettata e le alternative considerate sono in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md), **Accettata** il 1 dicembre 2026; applicazione e prova del Wrapper demandate a TSK-02. [ADR-0002](adr/0002-struttura-backend-proposta.md) resta autorevole per l'organizzazione accettata. Non esiste ancora un comando di build/avvio del progetto verificato da consegnare al team.
+`verify` esegue i test HTTP e produce `target/production-0.0.1-SNAPSHOT.jar`, eseguibile con Java. L'effective POM resta un file generato in target, non va versionato. I test avviano un server HTTP per le chiavi pubbliche di prova e firmano JWT RSA: non richiedono Docker, Keycloak o credenziali esterne e usano i controlli reali del resource server.
 
-## Preparazione di ciascuna macchina
-1. Accettare l'invito e clonare la repository fuori dalle cartelle sincronizzate con Drive.
-2. Configurare la propria identità Git e verificare accesso in lettura/scrittura.
-3. Leggere AGENTS, INDEX e STATE.
-4. Aprire Codex dalla radice e chiedere di riepilogare istruzioni, fase e documenti necessari, senza modifiche.
-5. Confrontare il riepilogo con i file effettivi. In Claude Code verificare anche l'importazione di AGENTS tramite CLAUDE.md.
-6. Consultare gli inventari conclusi nelle sottoattività TSK-01: [Federico](tasks/TSK-01-FE-ambiente.md) o [Davide](tasks/TSK-01-DA-ambiente.md), per i dati rilevati. Eventuali nuovi rilievi dovranno distinguere data, macchina e cambiamenti senza sovrascrivere la provenienza delle prove precedenti.
+Su PowerShell, dalla stessa directory, usare `.\mvnw.cmd` al posto di `./mvnw`, per esempio:
 
-Ogni persona usa il proprio clone. Attività contemporanee richiedono branch e checkout/worktree separati.
-Il cambio di strumento riparte dai file condivisi.
+```powershell
+.\mvnw.cmd -version
+.\mvnw.cmd -B verify help:effective-pom '-Doutput=target/effective-pom.xml'
+```
 
-## Passaggio al bootstrap
-Gli inventari e la sintesi sono integrati; configurazione accettata in ADR-0003 e TSK-01 conclusa.
-[TSK-02](tasks/TSK-02-bootstrap-production.md) è Pronta: Federico esegue, Davide revisiona e ripete le prove su Windows. Riutilizzare il backend iniziale in backend/services/production/, verificare il Wrapper e realizzare le prove tecniche e di accesso indicate nella scheda.
-Le verifiche richiedono download di distribuzioni/dipendenze e immagine Keycloak locale. Le operazioni manuali IDE, browser/Postman e sul secondo PC sono spiegate prima dell'esecuzione; risultati distinti per macchina.
-Non esistono ancora comandi applicativi verificati da consegnare come risultati. Data della ripetizione congiunta e scadenza da concordare.
+Questi comandi PowerShell, con l'argomento di output quotato, sono stati provati con successo sul PC Windows di Davide; i comandi Bash sono stati provati sul PC Linux di Federico. Non ricostruire il JAR mentre è in esecuzione: arrestarlo, costruire e poi riavviarlo.
 
-## Lavorare per attività
-Il [registro](tasks/BOARD.md) contiene incaricati e stato. La [procedura](tasks/README.md) descrive selezione, piano, sviluppo e revisione; ogni scheda usa il [modello](tasks/TEMPLATE.md).
-Ciascun responsabile formula la propria richiesta naturale e costruisce il piano con il proprio strumento, nel perimetro delle decisioni accettate. Non occorre ricevere un prompt da un altro membro.
-La scheda deve rendere disponibili localmente obiettivo, fonti, ambito, dipendenze, base del branch e criteri di accettazione. Le eventuali issue rimandano alla scheda.
-Per API effettivamente introdotte, seguire le [verifiche Postman](testing/postman.md).
+## Keycloak locale
 
-## Scelta del ragionamento
-- Medio: documentazione e configurazione con scelte già fissate.
-- Alto: bootstrap applicativo, contratti, logica di dominio e integrazioni.
-- Molto alto: problemi distribuiti specifici, concorrenza o revisione di fallimenti complessi.
-- Ultra: solo per una difficoltà eccezionale concreta.
+Dalla radice, verificare che 8180 (Keycloak) e 8080 (Produzione) siano libere. Su Linux è stato usato `ss -ltn`; su Windows controllare con `Get-NetTCPConnection -State Listen`. Non arrestare servizi altrui per liberare porte.
 
-Un'attività deve coprire un incremento verificabile; l'intera architettura non è un singolo task.
+```bash
+docker compose -f infra/compose.yaml config --quiet
+docker compose -f infra/compose.yaml up -d --wait --wait-timeout 180
+docker compose -f infra/compose.yaml ps
+```
 
-## Informazioni da aggiungere con il bootstrap
-Versioni esatte, wrapper, comandi di build e test per servizio, avvio delle dipendenze, configurazione dimostrativa, migrazioni, seed, arresto e reset esplicito dei dati.
-Documentare i comandi dopo verifica reale, con prerequisiti e risultati attesi.
+Compose avvia solo Keycloak; `--wait` attende il controllo di disponibilità. Il servizio Java si avvia separatamente. La pagina locale è `http://localhost:8180`, il realm è `protoforge-local`, l'emittente atteso `http://localhost:8180/realms/protoforge-local`. L'immagine fissata è `quay.io/keycloak/keycloak:26.8.2`, scelta dalla pagina ufficiale e scaricata realmente: non usare latest.
+
+Sono dati pubblici di dimostrazione: amministratore `admin-local` / `admin-local-only`; utenti `production-demo` e `viewer-demo`, entrambi con password `demo-local-only`. Solo il primo ha il ruolo realm `production`. Il client pubblico `protoforge-postman` usa Authorization Code con PKCE S256, senza client secret, password grant, implicit flow o service account. Il mapper aggiunge audience `protoforge-production` agli access token di entrambi gli utenti: l'assenza del ruolo deve dare 403, non un errore di audience.
+
+Questa configurazione usa start-dev, HTTP e database H2 interno al container; è destinata soltanto al PC locale. La porta è pubblicata su loopback; non introduce il database applicativo né il deploy finale. Le credenziali dimostrative non vanno riutilizzate per account reali.
+
+## Avvio e arresto di Produzione
+
+Dalla directory `backend/services/production/`:
+
+```bash
+java -jar target/production-0.0.1-SNAPSHOT.jar
+```
+
+Attendere `Started ProductionApplication`. Il servizio ascolta su `127.0.0.1:8080`. Da un altro terminale:
+
+```bash
+curl http://127.0.0.1:8080/health
+```
+
+La risposta è `200` con `{"status":"UP"}`. Non descrive la disponibilità di Keycloak o di dipendenze future. La diagnostica è `GET /api/production/diagnostics`: richiede un JWT con firma, tempi, issuer e audience validi e ruolo `production` in `realm_access.roles`. L'esito ammesso è `200` con `{"service":"production"}`. La [scheda](tasks/TSK-02-bootstrap-production.md#risultati-da-verificare) definisce l'intera matrice; la [procedura Postman](../tools/postman/README.md) permette di ripeterla. Le altre richieste vengono negate per impostazione predefinita. Il servizio non crea token e non usa sessioni o login form.
+
+Per arrestare Java in primo piano usare Ctrl+C; è stato verificato anche SIGTERM con arresto ordinato sul PC Linux. Dalla radice, fermare e rimuovere soltanto lo stack dimostrativo:
+
+```bash
+docker compose -f infra/compose.yaml down
+```
+
+Non ci sono volumi persistenti del database Keycloak: `down` rimuove i dati demo contenuti nel container. Al successivo `up` il realm viene ricreato dal JSON versionato. Per applicare modifiche al JSON a un realm già importato serve ricreare lo stack; un semplice restart non sovrascrive il realm. I token ottenuti prima della ricreazione vanno sostituiti.
+
+## Porte e configurazione personale
+
+`infra/.env.example` elenca le variabili Compose. Per personalizzarle copiare il file in `infra/.env` (ignorato da Git) e passarlo esplicitamente con `docker compose --env-file infra/.env -f infra/compose.yaml ...`. Le alternative di porta vanno concordate localmente e provate: non sono comprese nella prova dei valori predefiniti.
+
+| Variabile | Valore predefinito | Dove si applica |
+| --- | --- | --- |
+| KEYCLOAK_PORT | 8180 | Compose: porta esterna e hostname emittente |
+| KEYCLOAK_ADMIN_USER / KEYCLOAK_ADMIN_PASSWORD | Valori dimostrativi sopra | Bootstrap amministratore Keycloak |
+| PRODUCTION_ADDRESS | 127.0.0.1 | Ambiente del processo Java |
+| PRODUCTION_PORT | 8080 | Ambiente del processo Java |
+| KEYCLOAK_ISSUER | http://localhost:8180/realms/protoforge-local | Ambiente Java; cambiare insieme alla porta Keycloak |
+| PRODUCTION_AUDIENCE | protoforge-production | Ambiente Java; deve corrispondere al mapper del realm |
+
+Le variabili in `.env` Compose non vengono automaticamente esportate nel terminale Java. Se si cambia porta, aggiornare anche issuer/baseUrl nell'ambiente Postman e negli argomenti della prova da terminale. Conservare `localhost` nell'issuer: `127.0.0.1` identifica lo stesso PC ma è una stringa issuer diversa.
+
+## Prova riproducibile da terminale
+
+Con Keycloak e il JAR avviati, dalla radice:
+
+```bash
+python3 tools/testing/production-smoke.py
+```
+
+Richiede Python 3 con sola libreria standard; su Windows usare l'interprete Python 3 disponibile (per esempio `py -3`). Questo requisito serve solo alla prova facoltativa da terminale, non a build o avvio Java. Lo script effettua il normale flusso Authorization Code con PKCE e login dei due utenti demo, controlla il parametro state e usa token reali solo in memoria. Gestisce i cookie Secure su localhost come un browser; non modifica Keycloak o i controlli JWT. Non usa password grant. Per porte diverse vedere `--help`. La prova grafica Postman rimane distinta.
+
+## Passaggio di consegne
+
+TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. Frontend, database di Produzione, migrazioni e login esterni restano alle attività successive. TSK-03 richiede ancora scheda, assegnazione e decisioni pertinenti prima della presa in carico.

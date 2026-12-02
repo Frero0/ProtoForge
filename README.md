@@ -8,9 +8,9 @@ Progetto del corso **Tecniche e Architetture Avanzate per lo Sviluppo del Softwa
 
 ## Stato del progetto
 
-Repository predisposta per avviare lo sviluppo collaborativo. La base iniziale contiene documentazione e convenzioni di lavoro. I componenti applicativi, i test e l'ambiente di esecuzione sono da realizzare.
+Il bootstrap tecnico di Produzione è in `backend/services/production/`, con test degli accessi e Keycloak locale. Le funzioni di dominio del prototipo restano da realizzare. Per avviare il servizio seguire [sviluppo](docs/development.md); per il punto operativo e le prove pendenti leggere [STATE](context/STATE.md) e la [scheda TSK-02](docs/tasks/TSK-02-bootstrap-production.md).
 
-Il riferimento è l'ultima Project Review 2 avanzata. Il verbale del 27 novembre conferma struttura e direzione tecnica; il prossimo passo è l'inventario degli ambienti di entrambi (TSK-01). Le decisioni non equivalgono a funzionalità già implementate.
+Il riferimento è l'ultima Project Review 2 avanzata; struttura e direzione tecnica sono registrate negli ADR.
 
 ## Obiettivo del prototipo
 
@@ -29,7 +29,7 @@ I quattro servizi di dominio previsti sono **Produzione**, **Qualità**, **Magaz
 - Keycloak per autenticazione OAuth2/OIDC, con Google e GitHub come provider esterni.
 - Docker Compose per l'avvio locale dei componenti.
 
-Il [documento di architettura](docs/architecture.md) riassume responsabilità e vincoli della PR2. L'organizzazione del codice è confermata in ADR-0002. La versione Spring Boot presenta una discrepanza fra verbale e fonte didattica, da risolvere in TSK-01; framework frontend e altri parametri aperti restano da scegliere.
+Il [documento di architettura](docs/architecture.md) riassume responsabilità e vincoli della PR2. L'organizzazione del codice è confermata in ADR-0002. Le versioni del bootstrap sono accettate in [ADR-0003](docs/adr/0003-versioni-bootstrap-proposta.md); framework frontend e altri parametri aperti restano da scegliere.
 
 ## Iniziare a collaborare
 
@@ -45,7 +45,7 @@ Il [documento di architettura](docs/architecture.md) riassume responsabilità e 
 4. Concordare l'attività nel [registro](docs/tasks/BOARD.md) e seguire la [procedura](docs/tasks/README.md) dal proprio clone.
 5. Aggiornare `main`, creare da lì un branch dedicato e proporre una pull request verso `main`.
 
-Al momento non è previsto un comando di avvio: verrà documentato insieme al primo componente eseguibile.
+Build, avvio, arresto e prove riproducibili sono in [docs/development.md](docs/development.md).
 
 ## Documentazione
 
@@ -63,4 +63,4 @@ Esiti della chiamata di avvio: [agenda decisionale del 27 novembre](docs/meeting
 | [docs/testing/postman.md](docs/testing/postman.md) | Verifiche e dimostrazioni delle API |
 | [docs/adr/README.md](docs/adr/README.md) | Registro delle decisioni architetturali |
 
-La struttura dei sorgenti verrà introdotta con il bootstrap. Le scelte accettate e i parametri ancora aperti sono distinti in [ADR-0002](docs/adr/0002-struttura-backend-proposta.md); TSK-02 attende verifica degli ambienti e assegnazione.
+Le scelte accettate e i parametri ancora aperti sono distinti in [ADR-0002](docs/adr/0002-struttura-backend-proposta.md). Il bootstrap tecnico non equivale ai quattro servizi di dominio completati.

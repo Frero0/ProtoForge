@@ -1,6 +1,6 @@
 ---
-stato: avvio-ambienti
-aggiornato: 2026-11-27
+stato: bootstrap-concluso
+aggiornato: 2026-12-02
 ---
 # Piano degli incrementi
 
@@ -9,9 +9,9 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 | Incremento | Obiettivo | Criterio di uscita | Stato |
 | --- | --- | --- | --- |
 | T00 | Contesto documentale condiviso | Istruzioni, indice, requisiti, fonti, ADR e agenda disponibili | Completato come documentazione |
-| T01 | Decisioni di avvio | Esito della chiamata registrato, versioni verificate, ADR-0002 aggiornato, primo task concordato | Verbale registrato; verifica versioni in TSK-01 |
-| T02 | Primo servizio costruibile | Produzione con build ripetibile, configurazione minima, sicurezza prevista e avvio verificato su entrambe le macchine | Confermato come prossimo traguardo; attende TSK-01 e assegnazione |
-| T03 | Primo caso d'uso locale | Creazione/lettura della commessa con persistenza, migrazioni e verifiche dei permessi concordati | Confermato dopo bootstrap; incaricato da concordare |
+| T01 | Decisioni di avvio | Esito della chiamata registrato, versioni verificate, ADR-0002 aggiornato, primo task concordato | Decisioni e sintesi TSK-01 integrate |
+| T02 | Primo servizio costruibile | Produzione con build ripetibile, configurazione minima, sicurezza prevista e avvio verificato su entrambe le macchine | Completato tramite TSK-02; prove sui due PC, revisione e integrazione registrate nella scheda |
+| T03 | Primo caso d'uso locale | Creazione/lettura della commessa con persistenza, migrazioni e verifiche dei permessi concordati | Bootstrap concluso; TSK-03 resta bloccata in attesa di assegnazione e preparazione della scheda |
 | T04 | Riserva materiali REST | Produzione e Magazzino collaborano; conflitti e fallimenti trattati; contratto esplicito | Proposto |
 | T05 | Completamento e qualità | Produzione e Qualità scambiano eventi; rilavorazione dello stesso pezzo e deduplicazione verificate | Proposto |
 | T06 | Fermo e ripristino | Manutenzione e Produzione realizzano US03 con decisioni umane e gestione di eventi vecchi/duplicati | Proposto |
@@ -20,10 +20,12 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 
 La configurazione della sicurezza inizia con T02 e cresce nei task successivi; T07 chiude l'integrazione completa. Frontend e infrastruttura possono procedere in attività parallele con contratti stabili, ciascuna su un checkout separato.
 
-## Condizioni prima del primo prompt applicativo
-Chiudere TSK-01 con gli inventari separati, la versione Spring Boot e il wrapper verificati; completare assegnazione, ambito e comportamento di autenticazione/autorizzazione atteso per TSK-02. Le decisioni già accettate restano il riferimento, senza riaprirle a ogni task.
-Un prompt non deve costruire in un unico passaggio tutti i servizi e il frontend.
-T02 può includere le dipendenze minime concordate per avviare e verificare il primo servizio; non deve presentare il verticale come già realizzato.
+## Condizioni per il prossimo incremento applicativo
+TSK-01 e TSK-02 sono concluse secondo il [registro](tasks/BOARD.md). Le versioni comuni e le verifiche del bootstrap restano documentate nelle schede e negli ADR; non occorre ripeterne la scelta per iniziare la preparazione di TSK-03.
+
+Prima della presa in carico di TSK-03 servono incaricato e revisore concordati, scheda, contratto della prima commessa, dati simulati iniziali, scelta delle migrazioni e criteri di verifica della persistenza e dei permessi. Il solo completamento del bootstrap non rende pronta la nuova attività.
+
+Ogni task realizza un risultato circoscritto; frontend, CI e altri servizi richiedono le rispettive attività concordate.
 
 ## Verifica progressiva
 Per ogni incremento: criterio osservabile nella scheda, verifiche appropriate, istruzioni riproducibili e revisione dell'altro membro.
@@ -38,5 +40,4 @@ Il frontend cresce durante gli incrementi: percorsi e mockup nelle fasi 00–02;
 
 Dalle fasi 03–04 proponiamo build/test automatici sulle PR e su main, con GitHub Actions, e prove PostgreSQL reale per il primo caso persistente, valutando Testcontainers. Immagini e avvio integrato crescono con i componenti disponibili; l'integrazione non attende la fine di tutto il dominio. Le scelte concrete richiedono le attività pertinenti.
 
-La [ricognizione del corso](course-updates/2026-12-02.md) documenta Kubernetes completo, CI/CD, livelli di test e osservabilità. Questa resta un possibile plus da concordare. TSK-03 richiede conclusione verificata di TSK-02 e scheda con incaricato, revisore, dati, contratto, migrazioni e permessi; il piano documentale non la sblocca.
-
+La [ricognizione del corso](course-updates/2026-12-02.md) documenta Kubernetes completo, CI/CD, livelli di test e osservabilità. Questa resta un possibile plus da concordare. La dipendenza di TSK-03 dal bootstrap è soddisfatta; restano scheda, incaricato, revisore, dati, contratto, migrazioni e permessi da concordare. Il piano documentale non la sblocca.

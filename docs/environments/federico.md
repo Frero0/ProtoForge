@@ -53,8 +53,8 @@ Lettura del contenuto locale conservato alla ripresa:
 
 | File o fonte | Riscontro | Limite |
 | --- | --- | --- |
-| [POM](../../backend/pom.xml) | Parent Spring Boot `4.2.0`; proprietà Java `25`; plugin Spring Boot senza versione esplicita | Dichiarazioni, non versione installata o dipendenze risolte. Ultimo commit del POM: `71d40a3bd95051de3fe3fa38cd7daf4eb78507b5` |
-| [Proprietà wrapper](../../backend/.mvn/wrapper/maven-wrapper.properties) | `wrapperVersion=3.3.4`, distribuzione Maven `3.10.2`, tipo `only-script` | Wrapper non eseguito; Maven 3.10.2 non rilevato come installazione. Download e compatibilità non verificati |
+| [POM](https://github.com/Frero0/ProtoForge/blob/71d40a3bd95051de3fe3fa38cd7daf4eb78507b5/backend/pom.xml) | Parent Spring Boot `4.2.0`; proprietà Java `25`; plugin Spring Boot senza versione esplicita | Dichiarazioni, non versione installata o dipendenze risolte. Ultimo commit del POM: `71d40a3bd95051de3fe3fa38cd7daf4eb78507b5` |
+| [Proprietà wrapper](https://github.com/Frero0/ProtoForge/blob/71d40a3bd95051de3fe3fa38cd7daf4eb78507b5/backend/.mvn/wrapper/maven-wrapper.properties) | `wrapperVersion=3.3.4`, distribuzione Maven `3.10.2`, tipo `only-script` | Wrapper non eseguito; Maven 3.10.2 non rilevato come installazione. Download e compatibilità non verificati |
 | `git ls-files -s backend/mvnw` | Modo Git `100644` | Bit eseguibile assente nel file versionato; nessuna correzione effettuata |
 | [SRC-12 e SRC-09](../../context/SOURCES.md) | Verbale: Boot 4.2; ricognizione del corso: Boot 4.1.1 / Java 25 al commit `56f2af97cc03f231205e21f19da35d83cc1ceb5f` | Evidenze documentali precedenti; originali esterni non riesaminati |
 

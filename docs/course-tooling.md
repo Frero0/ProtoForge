@@ -49,4 +49,3 @@ Non aggiungere Kafka, Redis o un'altra comunicazione al flusso principale solo p
 
 ## Evidenze ancora da produrre
 Al 27 novembre nessuna collection reale, esecuzione di laboratorio o demo applicativa era stata verificata. Per gli esiti successivi consultare il [registro](tasks/BOARD.md) e le schede: l'inventario storico non sostituisce le evidenze di TSK-02 nella relativa PR. Pianificare le relative attività nel [registro](tasks/BOARD.md), con fonte, obiettivo e criteri osservabili.
-

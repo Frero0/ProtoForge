@@ -2,7 +2,7 @@
 
 ## Perimetro
 
-Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design da realizzare; è presente uno scheletro applicativo in backend/, non ancora verificato come servizio del verticale.
+Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design da realizzare; è presente il bootstrap tecnico di Produzione; le funzioni del verticale restano da realizzare.
 
 L'organizzazione tecnica accettata del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
 
@@ -48,6 +48,12 @@ Il design prevede frontend web, ingresso alle API e servizi Spring con Spring Se
 
 Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre ai ruoli e ai permessi sulla risorsa. I ruoli previsti riguardano produzione, operatore, qualità, manutenzione e magazzino.
 
+## Bootstrap tecnico realizzato
+
+Produzione è in `backend/services/production/`. Espone soltanto GET `/health` pubblico e GET `/api/production/diagnostics` con ruolo realm `production`; le altre richieste vengono negate. Spring Security verifica il JWT con chiavi dell'emittente, tempi e audience configurata, poi converte esplicitamente `realm_access.roles` in autorità. Non sono introdotti dati o API di dominio.
+
+`infra/compose.yaml` avvia solo il Keycloak dimostrativo locale, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) distingue prove Linux e verifiche Windows pendenti. Il deploy completo descritto sotto rimane da realizzare.
+
 ## Avvio e decisioni da dettagliare
 
 Docker Compose dovrà avviare frontend, Nginx come ingresso alle API, quattro servizi di dominio, PostgreSQL con quattro database/utenti distinti, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
@@ -56,7 +62,7 @@ Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md
 
 ## Struttura futura e confini aperti
 
-La struttura accettata usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. Le directory applicative non sono ancora create.
+La struttura accettata usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. È presente Produzione; le altre directory applicative verranno introdotte nei task pertinenti.
 Gli strati api, application, domain e infrastructure e la proprietà distinta dei dati PostgreSQL sono confermati in ADR-0002; i parametri aperti sono indicati separatamente.
 
 Le questioni di riserva/rilascio, proprietà dei dati delle macchine, verifica dei singoli pezzi e ritardi delle proiezioni sono esplicitate in [US02](requirements/US02.md) e [US03](requirements/US03.md).

@@ -1,0 +1,86 @@
+{
+  "realm": "protoforge-local",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "production"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "protoforge-postman",
+      "name": "Prova locale Produzione",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "https://oauth.pstmn.io/v1/browser-callback",
+        "https://oauth.pstmn.io/v1/callback",
+        "http://127.0.0.1:18080/callback"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "production-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "protoforge-production",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "production-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "production-demo",
+      "email": "production-demo@example.invalid",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-local-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "production"
+      ]
+    },
+    {
+      "username": "viewer-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "viewer-demo",
+      "email": "viewer-demo@example.invalid",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-local-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": []
+    }
+  ]
+}

@@ -49,3 +49,7 @@ tmp/
 # Preferenze personali degli strumenti
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Script di verifica Python
+__pycache__/
+*.py[cod]

@@ -57,4 +57,4 @@ Un documento approvato non prova che software e ambiente siano già funzionanti.
 
 La sintesi TSK-01 ha riletto la fonte originale: l'attribuzione storica di 4.2 al POM didattico non è confermata alla revisione citata. Risultati e limiti sono in [SOURCES](../../context/SOURCES.md#verifica-delle-versioni-del-1-dicembre-2026). Il backend iniziale esiste già, ma non costituisce bootstrap verificato e la sua struttura non sostituisce la decisione sui quattro servizi.
 
-La scelta dei parametri è ora formulata in [ADR-0003](0003-versioni-bootstrap-proposta.md), **Proposta**. Nessuna decisione di questo ADR viene superata o estesa automaticamente; verbale storico e parametri aperti restano distinti dall'accettazione futura.
+La scelta dei parametri è formalizzata in [ADR-0003](0003-versioni-bootstrap-proposta.md), **Accettata** da Federico e Davide il 1 dicembre 2026. Le prove del bootstrap sono registrate in TSK-02; le altre decisioni di questo ADR e il verbale storico restano conservati.

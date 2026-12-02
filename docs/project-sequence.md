@@ -75,7 +75,7 @@ Prepariamo anche il modo di integrare il lavoro: branch brevi, revisione recipro
 
 **Riferimento nel disegno: riga 03. Backend: TSK-02; frontend: attività distinta da assegnare.**
 
-Il bootstrap crea il primo servizio costruibile e avviabile. TSK-02 riusa lo scheletro iniziale, verifica Wrapper e plugin e prepara i due endpoint tecnici con sicurezza JWT e Keycloak locale. Le prove sul secondo PC e la revisione precedono la sua conclusione.
+Il bootstrap crea il primo servizio costruibile e avviabile. TSK-02 riusa lo scheletro iniziale, verifica Wrapper e plugin e prepara i due endpoint tecnici con sicurezza JWT e Keycloak locale. Le prove Linux/Windows e la revisione sono state completate; TSK-02 è conclusa e integrata su main, con evidenze nella [scheda](tasks/TSK-02-bootstrap-production.md).
 
 In parallelo, dopo la scelta della fase 02, potremo costruire la base del frontend: struttura delle pagine, navigazione, componenti comuni e un unico punto in cui gestire le chiamate HTTP. Prepariamo l'accesso e le schermate previste senza fingere che esistano già API di dominio. Questo lavoro non viene aggiunto retroattivamente al bootstrap backend: avrà ambito, responsabile e verifiche propri.
 
@@ -204,5 +204,4 @@ Prima di una nuova attività leggiamo STATE, registro e scheda, aggiorniamo il c
 
 Dopo nuove lezioni e prima del task successivo controlliamo Moodle e registriamo data, materiali letti e conseguenze. L'ultima ricognizione è del 2 dicembre: sono ancora da ricontrollare la sintesi CI/CD promessa dalla docente, gli approfondimenti sull'osservabilità e gli slot delle review. Il monitoraggio non è automatico.
 
-Per iniziare TSK-03 resta necessaria la conclusione verificata di TSK-02, oltre alla scheda con incaricato, revisore, contratto iniziale, migrazioni e criteri di accettazione. La riscrittura di questo piano non sblocca da sola il task.
-
+La conclusione verificata di TSK-02 soddisfa la dipendenza dal bootstrap. Per iniziare TSK-03 restano da concordare incaricato, revisore, scheda, contratto iniziale, dati simulati, migrazioni e criteri di accettazione. La riscrittura di questo piano non sblocca da sola il task.

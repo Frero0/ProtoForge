@@ -1,28 +1,25 @@
 ---
 stato: corrente
-aggiornato: 2026-12-01
+aggiornato: 2026-12-02
 ---
 # Stato corrente
 
 ## Fase
-[TSK-01](../docs/tasks/TSK-01-ambiente.md) Conclusa: inventari revisionati e integrati tramite PR #1/#2; sintesi comune approvata e integrata tramite PR #3 in 30c3d2cedb5569dd6c840707321b66cfc0203433. [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) Pronta, esecutore Federico e revisore Davide. Backend iniziale, POM, wrapper e test sorgente presenti; nessuna build o prova applicativa attestata nelle attività svolte.
+[TSK-01](../docs/tasks/TSK-01-ambiente.md) Conclusa, integrata tramite PR #1/#2/#3. [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) Conclusa: bootstrap tecnico di Produzione verificato sul PC Linux di Federico e sul PC Windows di Davide; [PR #4](https://github.com/Frero0/ProtoForge/pull/4) approvata da Davide e integrata su main. Revisione approvata, commit di integrazione ed evidenze distinte sono nella scheda. Nessuna funzione di dominio ancora realizzata.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
 [ADR-0002](../docs/adr/0002-struttura-backend-proposta.md): monorepo con Produzione, Magazzino, Qualità e Manutenzione; strati domain/application/infrastructure/api; Maven con Wrapper; PostgreSQL con quattro database e utenti distinti; REST e RabbitMQ; Nginx e Compose; Spring Security/JWT e disegno finale Keycloak/OIDC con Google e GitHub.
 PR2 di riferimento: ultima versione avanzata (SRC-03), Giovanni per manutenzione.
 Obiettivo: voto pieno per incrementi, prima i requisiti imprescindibili; addizionali da dettagliare. Outbox/SAGA restano plus successivi.
+[ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md): versioni comuni applicate senza variazioni arbitrarie; Wrapper, integrità della distribuzione e plugin effettivi verificati sui due PC in TSK-02. Le patch Java effettive restano documentate nelle evidenze.
 Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/postman.md).
 
 ## Questioni aperte
-- Versioni comuni: nuova lettura della fonte corso e fonti ufficiali registrata in [SOURCES](SOURCES.md#verifica-delle-versioni-del-1-dicembre-2026). Il confronto è svolto; configurazione accettata, con applicazione/verifica in TSK-02, registrata in [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md), Accettata il 1 dicembre. Patch Java rilevate mantenute; aggiornamenti da verificare e revisionare. Nessun pin modificato.
 - La dicitura “gRPC/rabbit” nel verbale va precisata: RabbitMQ è già nel nucleo, mentre A01 richiede un meccanismo ulteriore. gRPC è il candidato da definire su un'interazione motivata.
 - A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak.
 - Strategia/tool delle migrazioni, framework frontend e dettagli dei contratti da decidere nei task pertinenti. Flyway non è stato deliberato.
-- Responsabile di TSK-03, scadenze e data della ripetizione congiunta delle prove ancora da concordare. TSK-02 è assegnata e il perimetro degli accessi è definito nella scheda.
-- Versione dell'immagine Keycloak locale e porte da fissare/verificare nell'implementazione di TSK-02, senza cambiare servizi già in uso.
+- TSK-03: assegnazione, scheda, contratto della prima commessa, dati iniziali e scelte di persistenza da concordare; scadenze non fissate. Il completamento di TSK-02 rimuove la dipendenza dal bootstrap, ma non rende automaticamente Pronta l'attività successiva.
 
 ## Prossima azione
-Federico avvia TSK-02 in una sessione dedicata, dal clone aggiornato e su chore/production-bootstrap. Davide revisiona e ripete build, avvio e accessi sul proprio PC.
-La scheda definisce riuso del backend, Keycloak locale, endpoint pubblico/protetto e risposte attese; applicazione/verifica del Wrapper e plugin restano da eseguire.
-Nessuna nuova prova applicativa viene dichiarata da questa preparazione documentale. TSK-03 resta Bloccata fino al completamento del bootstrap.
+Preparare TSK-03 con assegnazione e scheda complete prima della presa in carico; stato autorevole nel [registro](../docs/tasks/BOARD.md). Aggiornare i clone locali da main conservando modifiche e worktree esistenti: l'integrazione remota non ne certifica l'allineamento. Il bootstrap si avvia con la [guida](../docs/development.md); export e login in [Postman](../tools/postman/README.md).
