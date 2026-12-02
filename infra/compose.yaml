@@ -18,3 +18,24 @@ services:
       timeout: 3s
       retries: 30
       start_period: 30s
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-postgres_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-admin-db-local-only}
+      POSTGRES_DB: postgres
+      PRODUCTION_DB_NAME: ${PRODUCTION_DB_NAME:-production}
+      PRODUCTION_DB_USER: ${PRODUCTION_DB_USER:-production_app}
+      PRODUCTION_DB_PASSWORD: ${PRODUCTION_DB_PASSWORD:-production-local-only}
+    ports:
+      - "127.0.0.1:${PRODUCTION_DB_PORT:-5433}:5432"
+    volumes:
+      - production-data:/var/lib/postgresql
+      - ./postgres/10-production.sh:/docker-entrypoint-initdb.d/10-production.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d postgres"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+volumes:
+  production-data:
