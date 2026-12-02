@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-01
+aggiornato: 2026-12-02
 ---
 # Indice operativo
 
@@ -17,6 +17,7 @@ Leggere questo indice e [STATE](STATE.md) all'inizio di una sessione. Aprire poi
 | Comprendere l'ordine del progetto | [Sequenza operativa](../docs/project-sequence.md), [Roadmap](../docs/roadmap.md) | Dipendenze e prossimo risultato |
 | Pianificare un incremento | [Roadmap](../docs/roadmap.md), [Registro attività](../docs/tasks/BOARD.md), [Procedura](../docs/tasks/README.md) | Registro e scheda dell'attività |
 | Svolgere un'attività assegnata | [Procedura](../docs/tasks/README.md), scheda dal [registro](../docs/tasks/BOARD.md), requisito e ADR collegati | Piano, evidenze e stato |
+| Aggiornamenti Moodle e impatto sui task | [Ultima ricognizione: 2 dicembre](../docs/course-updates/2026-12-02.md) | Nuove fonti, proposte e limiti del controllo |
 | Strumenti del corso e demo | [Ricognizione](../docs/course-tooling.md), [Postman](../docs/testing/postman.md) | Evidenze effettive, collection quando esistono API |
 | Cercare una fonte originale | [SOURCES](SOURCES.md) | Riferimento/versione consultata |
 | Esiti della chiamata di avvio | [Agenda](../docs/meetings/2026-11-27-agenda.md), [Verbale registrato](../docs/meetings/2026-11-27-verbale.md) | Verbale, ADR e attività pertinenti |
@@ -27,3 +28,4 @@ I requisiti descrivono risultati osservabili; i contratti, quando introdotti, de
 La roadmap ordina gli incrementi; il registro attività conserva stato e assegnazioni, le schede contengono dettagli e criteri. Le eventuali issue sono collegamenti e discussioni, non un secondo registro.
 Il verbale documenta ciò che viene effettivamente concordato e rimanda agli ADR, senza sostituirli.
 Gli esempi ufficiali del corso sono riferimenti didattici e non costituiscono requisiti automatici di ProtoForge.
+
