@@ -5,7 +5,7 @@ aggiornato: 2026-11-27
 # Verificare e dimostrare le API con Postman
 
 Postman è richiesto per verifiche manuali riproducibili e preparazione alla discussione del progetto.
-Non esistono ancora API implementate o collection reali: introdurre gli export insieme agli endpoint effettivi, senza inventare risposte o percorsi.
+La prima collection riguarda gli endpoint tecnici del bootstrap di Produzione: [export e procedura](../../tools/postman/README.md). Introdurre gli export successivi insieme alle API effettive; esiti e limiti di questa prova sono registrati in TSK-02.
 
 ## Consegna per un'attività API
 - Collection esportata in tools/postman/ con nome del componente e richieste organizzate per caso d'uso.

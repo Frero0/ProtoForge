@@ -12,7 +12,7 @@ Leggere questo indice e [STATE](STATE.md) all'inizio di una sessione. Aprire poi
 | Requisiti e perimetro | [Requisiti](../docs/requirements/README.md), [US02](../docs/requirements/US02.md), [US03](../docs/requirements/US03.md) | Requisito interessato e matrice |
 | Lessico e regole di dominio | [Glossario](../docs/domain/glossary.md), user story pertinente | Glossario o requisito |
 | Confini e struttura backend | [Architettura](../docs/architecture.md), [ADR](../docs/adr/README.md) | ADR e sintesi architetturale |
-| Primo servizio di Produzione | [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md), [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md) | Servizio, prove sui due PC e documentazione |
+| Primo servizio di Produzione | [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md), [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md), [avvio](../docs/development.md), [prove Postman](../tools/postman/README.md) | Servizio, prove sui due PC e documentazione |
 | Build, avvio e uso degli strumenti | [Sviluppo](../docs/development.md), [Collaborazione](../CONTRIBUTING.md) | Comandi riproducibili e convenzioni |
 | Comprendere l'ordine del progetto | [Sequenza operativa](../docs/project-sequence.md), [Roadmap](../docs/roadmap.md) | Dipendenze e prossimo risultato |
 | Pianificare un incremento | [Roadmap](../docs/roadmap.md), [Registro attività](../docs/tasks/BOARD.md), [Procedura](../docs/tasks/README.md) | Registro e scheda dell'attività |

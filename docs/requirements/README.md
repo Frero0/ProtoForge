@@ -20,7 +20,7 @@ Le fonti sono in [SOURCES](../../context/SOURCES.md).
 | R04 | Comunicazione asincrona RabbitMQ o Kafka | Eventi di qualità e manutenzione su RabbitMQ | Da implementare |
 | R05 | Separazione coerente con DDD e low coupling | Dati privati, aggregati e confini documentati | Da dettagliare |
 | R06 | Frontend, ingress e deploy completo Compose in production mode | Avvio riproducibile sul portatile del team | Da implementare |
-| R07 | Spring Security, JWT/OAuth2, due provider e più ruoli | Endpoint protetti, accessi consentiti e negati, login esterni | Da implementare |
+| R07 | Spring Security, JWT/OAuth2, due provider e più ruoli | Endpoint protetti, accessi consentiti e negati, login esterni | Primo controllo tecnico JWT/ruolo in [TSK-02](../tasks/TSK-02-bootstrap-production.md#evidenze); requisito complessivo ancora da realizzare |
 | R08 | Presentazione aggiornata, UML essenziale e topologia messaggi | Coerenza fra sistema eseguito e documentazione | PR2 disponibile; allineamento finale da svolgere |
 
 La copia delle linee guida consultata indica fino a 26 per un nucleo imprescindibile realizzato bene. Per mirare al 30 richiede tutti gli addizionali seguenti, oltre alla qualità del lavoro e alla discussione. Non è una garanzia di voto.

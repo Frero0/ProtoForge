@@ -1,6 +1,6 @@
 ---
-stato: avvio-ambienti
-aggiornato: 2026-11-27
+stato: bootstrap-in-verifica
+aggiornato: 2026-12-01
 ---
 # Piano degli incrementi
 
@@ -9,8 +9,8 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 | Incremento | Obiettivo | Criterio di uscita | Stato |
 | --- | --- | --- | --- |
 | T00 | Contesto documentale condiviso | Istruzioni, indice, requisiti, fonti, ADR e agenda disponibili | Completato come documentazione |
-| T01 | Decisioni di avvio | Esito della chiamata registrato, versioni verificate, ADR-0002 aggiornato, primo task concordato | Verbale registrato; verifica versioni in TSK-01 |
-| T02 | Primo servizio costruibile | Produzione con build ripetibile, configurazione minima, sicurezza prevista e avvio verificato su entrambe le macchine | Confermato come prossimo traguardo; attende TSK-01 e assegnazione |
+| T01 | Decisioni di avvio | Esito della chiamata registrato, versioni verificate, ADR-0002 aggiornato, primo task concordato | Decisioni e sintesi TSK-01 integrate |
+| T02 | Primo servizio costruibile | Produzione con build ripetibile, configurazione minima, sicurezza prevista e avvio verificato su entrambe le macchine | Bootstrap in verifica tramite TSK-02; prove sui due PC e revisione richieste |
 | T03 | Primo caso d'uso locale | Creazione/lettura della commessa con persistenza, migrazioni e verifiche dei permessi concordati | Confermato dopo bootstrap; incaricato da concordare |
 | T04 | Riserva materiali REST | Produzione e Magazzino collaborano; conflitti e fallimenti trattati; contratto esplicito | Proposto |
 | T05 | Completamento e qualità | Produzione e Qualità scambiano eventi; rilavorazione dello stesso pezzo e deduplicazione verificate | Proposto |
