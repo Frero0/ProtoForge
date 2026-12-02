@@ -5,7 +5,7 @@ aggiornato: 2026-12-02
 # Stato corrente
 
 ## Fase
-[TSK-01](../docs/tasks/TSK-01-ambiente.md) Conclusa, integrata tramite PR #1/#2/#3. [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) Conclusa: bootstrap tecnico di Produzione verificato sul PC Linux di Federico e sul PC Windows di Davide; [PR #4](https://github.com/Frero0/ProtoForge/pull/4) approvata da Davide e integrata su main. Revisione approvata, commit di integrazione ed evidenze distinte sono nella scheda. Nessuna funzione di dominio ancora realizzata.
+[TSK-01](../docs/tasks/TSK-01-ambiente.md) Conclusa, integrata tramite PR #1/#2/#3. [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) Conclusa: bootstrap tecnico di Produzione verificato sul PC Linux di Federico e sul PC Windows di Davide; [PR #4](https://github.com/Frero0/ProtoForge/pull/4) approvata da Davide e integrata su main. Revisione approvata, commit di integrazione ed evidenze distinte sono nella scheda. Nessuna funzione di dominio ancora realizzata. Roadmap, mappa e sequenza completa integrate tramite [PR #5](https://github.com/Frero0/ProtoForge/pull/5). Preparazione di [TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md) concordata: il passaggio a Pronta diventa operativo sul main contenente la [PR #7](https://github.com/Frero0/ProtoForge/pull/7) approvata e integrata. Esecuzione non ancora iniziata.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
@@ -13,13 +13,14 @@ aggiornato: 2026-12-02
 PR2 di riferimento: ultima versione avanzata (SRC-03), Giovanni per manutenzione.
 Obiettivo: voto pieno per incrementi, prima i requisiti imprescindibili; addizionali da dettagliare. Outbox/SAGA restano plus successivi.
 [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md): versioni comuni applicate senza variazioni arbitrarie; Wrapper, integrità della distribuzione e plugin effettivi verificati sui due PC in TSK-02. Le patch Java effettive restano documentate nelle evidenze.
+[ADR-0004](../docs/adr/0004-persistenza-prima-commessa-proposta.md): accettati persistenza PostgreSQL/JPA, migrazioni Flyway, Testcontainers e [contratto/dataset della prima commessa](../contracts/production/README.md). Accordo esplicito del team registrato nella decisione; compatibilità e funzionamento da verificare in TSK-03.
 Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/postman.md).
 
 ## Questioni aperte
 - La dicitura “gRPC/rabbit” nel verbale va precisata: RabbitMQ è già nel nucleo, mentre A01 richiede un meccanismo ulteriore. gRPC è il candidato da definire su un'interazione motivata.
 - A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak.
-- Strategia/tool delle migrazioni, framework frontend e dettagli dei contratti da decidere nei task pertinenti. Flyway non è stato deliberato.
-- TSK-03: assegnazione, scheda, contratto della prima commessa, dati iniziali e scelte di persistenza da concordare; scadenze non fissate. Il completamento di TSK-02 rimuove la dipendenza dal bootstrap, ma non rende automaticamente Pronta l'attività successiva.
+- Framework frontend ancora da scegliere nel task pertinente. La CI va delimitata e pianificata separatamente.
+- TSK-03: dati e scelte progettuali concordati; immagine/digest effettivo, dipendenze risolte e prove applicative da verificare nell'esecuzione. Nessuna scadenza fissata.
 
 ## Prossima azione
-Preparare TSK-03 con assegnazione e scheda complete prima della presa in carico; stato autorevole nel [registro](../docs/tasks/BOARD.md). Aggiornare i clone locali da main conservando modifiche e worktree esistenti: l'integrazione remota non ne certifica l'allineamento. Il bootstrap si avvia con la [guida](../docs/development.md); export e login in [Postman](../tools/postman/README.md).
+Verificare che la PR #7 sia approvata e integrata, poi prendere in carico TSK-03 dal main aggiornato e annotare nella scheda la base effettiva e il piano. Il [registro](../docs/tasks/BOARD.md) resta autorevole; non usare il branch della preparazione come base applicativa. Aggiornare i clone locali da main conservando modifiche e worktree esistenti: l'integrazione remota non ne certifica l'allineamento. Il bootstrap si avvia con la [guida](../docs/development.md); export e login in [Postman](../tools/postman/README.md).

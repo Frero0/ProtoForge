@@ -52,13 +52,13 @@ Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre 
 
 Produzione è in `backend/services/production/`. Espone soltanto GET `/health` pubblico e GET `/api/production/diagnostics` con ruolo realm `production`; le altre richieste vengono negate. Spring Security verifica il JWT con chiavi dell'emittente, tempi e audience configurata, poi converte esplicitamente `realm_access.roles` in autorità. Non sono introdotti dati o API di dominio.
 
-`infra/compose.yaml` avvia solo il Keycloak dimostrativo locale, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) distingue prove Linux e verifiche Windows pendenti. Il deploy completo descritto sotto rimane da realizzare.
+`infra/compose.yaml` avvia solo il Keycloak dimostrativo locale, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva le prove completate su Linux e Windows. Il deploy completo descritto sotto rimane da realizzare.
 
 ## Avvio e decisioni da dettagliare
 
 Docker Compose dovrà avviare frontend, Nginx come ingresso alle API, quattro servizi di dominio, PostgreSQL con quattro database/utenti distinti, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
 
-Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Framework frontend, strumento delle migrazioni e contratti verranno decisi nei task pertinenti. Gli addizionali gRPC/Kubernetes e i plus outbox/SAGA restano successivi al nucleo; A03 è ancora da selezionare.
+Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Per la prima commessa sono accettati [ADR-0004](adr/0004-persistenza-prima-commessa-proposta.md) e [contratto](../contracts/production/README.md), da applicare e verificare in TSK-03. Framework frontend e contratti successivi verranno decisi nei task pertinenti. Gli addizionali gRPC/Kubernetes e i plus outbox/SAGA restano successivi al nucleo; A03 è ancora da selezionare.
 
 ## Struttura futura e confini aperti
 

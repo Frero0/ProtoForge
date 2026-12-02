@@ -1,0 +1,138 @@
+{
+  "status": "accepted",
+  "purpose": "Dataset di accettazione TSK-03; dati inventati, non seed operativo già eseguibile.",
+  "specifications": [
+    {
+      "id": "SPEC-DEMO-026",
+      "revision": 1,
+      "title": "Supporto dimostrativo",
+      "materialCode": "MAT-DEMO-AL",
+      "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata.",
+      "approved": true,
+      "operations": [
+        {
+          "sequence": 1,
+          "code": "CUT",
+          "description": "Taglio del grezzo"
+        },
+        {
+          "sequence": 2,
+          "code": "DRILL",
+          "description": "Foratura"
+        }
+      ]
+    },
+    {
+      "id": "SPEC-DEMO-005",
+      "revision": 2,
+      "title": "Piastra dimostrativa",
+      "materialCode": "MAT-DEMO-ST",
+      "tolerances": "Esempio didattico: ±0,2 mm sulla quota indicata nella specifica simulata.",
+      "approved": true,
+      "operations": [
+        {
+          "sequence": 1,
+          "code": "MILL",
+          "description": "Fresatura"
+        }
+      ]
+    },
+    {
+      "id": "SPEC-DEMO-DRAFT",
+      "revision": 1,
+      "title": "Specifica non approvata",
+      "materialCode": "MAT-DEMO-AL",
+      "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata.",
+      "approved": false,
+      "operations": [
+        {
+          "sequence": 1,
+          "code": "CUT",
+          "description": "Taglio del grezzo"
+        },
+        {
+          "sequence": 2,
+          "code": "DRILL",
+          "description": "Foratura"
+        }
+      ]
+    }
+  ],
+  "quotes": [
+    {
+      "id": "QUOTE-DEMO-026",
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "quantity": 20,
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "QUOTE-DEMO-005",
+      "specificationId": "SPEC-DEMO-005",
+      "specificationRevision": 2,
+      "quantity": 5,
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "QUOTE-DEMO-REJECTED",
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "quantity": 20,
+      "status": "REJECTED"
+    },
+    {
+      "id": "QUOTE-DEMO-DRAFT",
+      "specificationId": "SPEC-DEMO-DRAFT",
+      "specificationRevision": 1,
+      "quantity": 20,
+      "status": "ACCEPTED"
+    }
+  ],
+  "examples": {
+    "create": {
+      "code": "PF-026",
+      "quantity": 20,
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "quoteId": "QUOTE-DEMO-026"
+    },
+    "createdResponse": {
+      "id": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "code": "PF-026",
+      "quantity": 20,
+      "status": "CREATED",
+      "createdAt": "2026-12-02T12:00:00Z",
+      "specification": {
+        "id": "SPEC-DEMO-026",
+        "revision": 1,
+        "title": "Supporto dimostrativo",
+        "materialCode": "MAT-DEMO-AL",
+        "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata.",
+        "operations": [
+          {
+            "sequence": 1,
+            "code": "CUT",
+            "description": "Taglio del grezzo"
+          },
+          {
+            "sequence": 2,
+            "code": "DRILL",
+            "description": "Foratura"
+          }
+        ]
+      },
+      "quote": {
+        "id": "QUOTE-DEMO-026",
+        "status": "ACCEPTED",
+        "quantity": 20
+      }
+    },
+    "secondCreate": {
+      "code": "PF-DEMO-005",
+      "quantity": 5,
+      "specificationId": "SPEC-DEMO-005",
+      "specificationRevision": 2,
+      "quoteId": "QUOTE-DEMO-005"
+    }
+  }
+}
