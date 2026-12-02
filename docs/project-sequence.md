@@ -1,155 +1,207 @@
 ---
 stato: piano-operativo
-aggiornato: 2026-11-27
+aggiornato: 2026-12-02
 ---
 # Come costruiremo ProtoForge
 
-Questa guida racconta il percorso che seguiremo, dalla preparazione dei computer fino alla dimostrazione finale. Serve a capire dove siamo, perché affrontiamo un certo lavoro e quale risultato ci permette di proseguire.
+Questo documento spiega il percorso della webapp, dalla preparazione dei computer alla dimostrazione finale. Per ogni fase descrive il problema affrontato, il lavoro sui servizi, quello sulle schermate e il risultato da verificare insieme.
 
-L'ordine è coerente con il [verbale della chiamata](meetings/2026-11-27-verbale.md), con i [requisiti del progetto](requirements/README.md) e con la [ricognizione dei materiali del corso](course-tooling.md). Il [registro delle attività](tasks/BOARD.md) indica chi svolge ciascun compito e a che punto è; la [roadmap](roadmap.md) ne conserva gli obiettivi generali.
+Il piano segue il [verbale](meetings/2026-11-27-verbale.md), gli [ADR accettati](adr/README.md) e i [requisiti](requirements/README.md). Integra la [ricognizione Moodle del 2 dicembre](course-updates/2026-12-02.md): Kubernetes completo, integrazione continua, livelli di test e osservabilità. Le registrazioni non sono state visionate; il corso può aggiungere altri materiali.
 
-Le tappe coprono il percorso progettuale e gli argomenti individuati nei materiali controllati il 27 novembre 2026. Non sono ancora l'elenco di ogni singola modifica al codice: suddivideremo ciascuna tappa in attività precise prima di iniziarla. Le registrazioni delle lezioni non sono state visionate integralmente, quindi la ricognizione non certifica ogni dettaglio spiegato oralmente. Eventuali nuovi materiali andranno confrontati con il piano.
+## Come leggere la mappa
 
-## La mappa delle fasi
-
-![Mappa di ProtoForge: preparazione, nucleo applicativo, flussi di dominio e consegna, con lavori trasversali ed esercitazioni del corso](assets/protoforge-project-map.svg)
+![Percorso di ProtoForge: fasi 00–10 con backend, frontend e verifiche affiancati](assets/protoforge-project-map.svg)
 
 [Apri la mappa a piena dimensione](assets/protoforge-project-map.svg).
 
-I numeri indicano l'ordine delle fasi; i quattro rami aiutano a riconoscere i grandi momenti del progetto. La fascia azzurra raccoglie i lavori che ci accompagneranno durante lo sviluppo: interfaccia, sicurezza, verifiche e documentazione. In fondo sono separate le esercitazioni sugli altri argomenti del corso.
+**Ogni riga è una fase, identificata da 00 a 10.** Le tre corsie mostrano che cosa cresce insieme: il backend realizza le regole e conserva i dati; il frontend è l'interfaccia usata nel browser; verifiche e consegna rendono il risultato riproducibile. I titoli delle sezioni qui sotto riprendono gli stessi numeri e nomi del disegno.
 
-La mappa riassume il piano del 27 novembre 2026 e il suo punto di partenza. Lo stato operativo aggiornato resta in [STATE](../context/STATE.md) e nel [registro delle attività](tasks/BOARD.md); le spiegazioni delle singole tappe continuano qui sotto.
+La linea a sinistra suggerisce l'ordine generale. Dentro una fase alcuni lavori possono avanzare in parallelo, quando sono chiari i contratti e le dipendenze. Prima di collegarsi a un'API ancora in costruzione, il frontend può usare dati dimostrativi conformi al contratto: il collegamento reale deve poi essere provato.
+
+La mappa descrive un percorso previsto. Il [registro delle attività](tasks/BOARD.md) e [STATE](../context/STATE.md) conservano avanzamento e assegnazioni; le schede stabiliscono ciò che è autorizzato nel singolo incarico. **Una fase può richiedere più task: il numero 04 della mappa non è TSK-04.**
+
+| Riferimento del disegno | Collegamento operativo |
+| --- | --- |
+| 00–02 · Preparare le basi | Contesto condiviso, TSK-01, ADR-0001/0002/0003 |
+| 03 · Avviare Produzione | [TSK-02](tasks/TSK-02-bootstrap-production.md) |
+| 04 · Gestire la commessa | TSK-03, scheda da completare prima dell'avvio; attività frontend da delimitare |
+| 05 · Riservare i materiali | TSK-04; contratto Produzione/Magazzino |
+| 06–07 · Completare i flussi | Attività Qualità e Manutenzione da preparare |
+| 08 · Usare tutta la webapp | Integrazione e verifica del verticale completo |
+| 09 · Realizzare gli addizionali | Estensioni per l'obiettivo di voto pieno |
+| 10 · Dimostrare e spiegare | Prova finale e documentazione del risultato |
 
 ## Prima di ogni attività: capire che cosa stiamo per fare
 
-Prima di proporre un prompt o avviare un lavoro, spieghiamo in modo discorsivo il problema da risolvere, perché è il momento di affrontarlo e che cosa dovrà essere visibile alla fine. Precisiamo anche che cosa deve essere già disponibile, chi se ne occupa e come verificheremo il risultato.
+Presentiamo con parole concrete il problema, il motivo per cui lo affrontiamo ora, il risultato visibile e le verifiche necessarie. Spieghiamo termini nuovi e operazioni manuali nel momento in cui servono. Quando proponiamo un prompt indichiamo il livello di ragionamento e le precauzioni pertinenti.
 
-Se sono necessarie operazioni manuali, come aprire una pagina di configurazione o provare una richiesta in Postman, le presentiamo nel momento in cui servono, con indicazioni concrete. I termini tecnici vengono introdotti spiegandone il significato. Quando proponiamo un prompt indichiamo anche il livello di ragionamento consigliato e le precauzioni pertinenti.
+Il responsabile concordato sviluppa il proprio piano entro i vincoli condivisi; l'altro revisiona. Per lavorare contemporaneamente servono branch e checkout separati, basati su main aggiornato. Le scelte di contratto o di architettura che coinvolgono entrambi vanno concordate prima di essere applicate.
 
-Ciascun responsabile può formulare la propria richiesta e costruire il piano con il proprio strumento. Non serve ricevere un prompt preparato dall'altro componente. Le normali scelte esecutive rientrano nell'attività autorizzata; le decisioni che cambiano il progetto condiviso richiedono coordinamento.
+Le novità del corso diventano prima fonti e proposte. La loro presenza in una slide non autorizza automaticamente un ampliamento del task in corso.
 
-## Il percorso, una tappa alla volta
+## 00 · Condividere il progetto
 
-### 0. Mettere in comune le decisioni
+**Riferimento nel disegno: riga 00, tutte le corsie.**
 
-La base documentale è disponibile su main: contiene il verbale, le regole di lavoro e le decisioni già concordate. Questa fase serve a far trovare a entrambi lo stesso punto di partenza, anche aprendo una sessione nuova.
+Mettiamo in comune le due storie da realizzare, il lessico del laboratorio e le responsabilità di Produzione, Magazzino, Qualità e Manutenzione. Progettazione e Commerciale forniranno i dati simulati previsti. Il requisito racconta che cosa deve accadere; un ADR spiega perché abbiamo scelto una soluzione.
 
-Il codice verrà realizzato nelle tappe successive. Un documento che descrive un comportamento non dimostra ancora che quel comportamento funzioni.
+Per il frontend ripartiamo dai percorsi e dai mockup della PR2: quali persone usano la webapp, quali informazioni devono vedere e quali azioni possono compiere. Prepariamo un elenco delle schermate necessarie alle storie, evitando di inventare funzioni estranee al prototipo.
 
-### 1. Capire che cosa abbiamo sui nostri computer
+**Risultato:** entrambi sanno spiegare il percorso dell'utente e trovare requisiti, decisioni e fonti. GitHub conserva il contesto operativo vicino al codice; Drive conserva materiali didattici e originali delle review, con collegamenti alla repository.
 
-Il primo lavoro è osservare i due ambienti: sistema operativo, Java, Git, Docker e gli altri strumenti disponibili. Registriamo anche ciò che manca o non funziona. Questo evita di cominciare a sviluppare e scoprire dopo che uno dei due non riesce a eseguire il progetto.
+## 01 · Verificare i due computer
 
-L'attività comune è TSK-01. Le schede di [Federico](tasks/TSK-01-FE-ambiente.md) e [Davide](tasks/TSK-01-DA-ambiente.md) separano i risultati in due documenti, uno per macchina. Ciascuno controlla il proprio ambiente e l'altro ne revisiona il resoconto.
+**Riferimento nel disegno: riga 01.**
 
-In questa tappa raccogliamo informazioni: non è necessario installare subito tutto. Il lavoro si svolge sul computer della persona interessata; un controllo svolto su un ambiente remoto non descrive automaticamente il suo PC.
+Gli inventari TSK-01 descrivono che cosa è disponibile sui due PC e ciò che resta da verificare: Git, Java, IDE, Docker e strumenti per interrogare le API. Le evidenze sono distinte per persona; una prova su Ubuntu non certifica Windows.
 
-### 2. Scegliere una configurazione comune
+Consideriamo anche la futura interfaccia: browser e strumenti di sviluppo, eventuale runtime JavaScript e gestore dei pacchetti richiesto dal framework che sceglieremo. La scelta del frontend non è già implicita nella disponibilità di Node: prima si decide lo strumento, poi si fissano versioni e comandi nel task pertinente.
 
-Confrontiamo i due inventari e fissiamo le versioni da usare. Dobbiamo risolvere la differenza fra Spring Boot 4.2 riportato nel verbale e 4.1.1 riportato nel POM del corso usato come riferimento. Il POM è il file che dichiara le dipendenze e la configurazione di costruzione di un'applicazione Maven.
+**Risultato:** un punto di partenza conosciuto, con assenze e differenze annotate. Non serve installare subito tutte le tecnologie del corso.
 
-Definiamo anche il Maven Wrapper: sono i file che permettono al progetto di richiamare una versione precisa di Maven, rendendo la costruzione più riproducibile sulle due macchine. Registriamo fonti, versioni scelte ed eventuali problemi.
+## 02 · Fissare strumenti e contratti
 
-Prima di passare al codice, controlliamo che le responsabilità dei quattro servizi e la proprietà dei dati siano comprensibili. È il legame con DDD: l'organizzazione del software deve riflettere attività e concetti del laboratorio. Le decisioni condivise restano negli ADR, i documenti che ne spiegano motivazioni e conseguenze.
+**Riferimento nel disegno: riga 02.**
 
-### 3. Avviare il primo servizio di Produzione
+Le versioni backend accettate sono in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md): Temurin Java 25, Spring Boot 4.2.0 e Maven 3.10.2 tramite Wrapper 3.3.4. La differenza rispetto al POM didattico è stata esaminata; gli esempi successivi non cambiano questi valori senza una decisione motivata.
 
-Qui comincia il primo sviluppo applicativo, previsto da TSK-02. Prepariamo una base di Produzione che si possa costruire e avviare seguendo istruzioni ripetibili. Questo passaggio viene chiamato bootstrap.
+Prima di costruire il frontend scegliamo framework, organizzazione delle pagine, navigazione e convenzioni grafiche. Definiamo come l'interfaccia parlerà con le API: campi, risposte, errori e permessi. Non occorre progettare in dettaglio tutte le schermate future: bastano accordi chiari sul primo percorso.
 
-Stabiliamo quale verifica tecnica eseguire e quale comportamento di sicurezza osservare. Gli accessi pubblici devono essere intenzionali; le future funzioni di business non diventano pubbliche per una configurazione dimenticata.
+Prepariamo anche il modo di integrare il lavoro: branch brevi, revisione reciproca e controlli automatici. La CI è il processo che costruisce e verifica una modifica quando viene proposta. GitHub Actions è la soluzione proposta per questa repository; la configurazione concreta richiede un'attività dedicata.
 
-Il risultato atteso è piccolo ma concreto: entrambi devono riuscire a riprodurre costruzione e avvio. L'incaricato va ancora concordato; il task diventa pronto quando le questioni della tappa precedente e il perimetro della verifica sono risolti.
+**Risultato:** le persone possono lavorare su servizi e schermate senza dover interpretare accordi sottintesi. Framework frontend e prodotto per le migrazioni restano da scegliere nelle rispettive schede.
 
-### 4. Realizzare una prima funzione utile: la commessa
+## 03 · Avviare Produzione
 
-Una volta avviato il servizio, realizziamo la creazione e la lettura di una commessa. È il primo percorso completo all'interno di Produzione: una richiesta entra, viene controllata, produce o legge dati e restituisce una risposta.
+**Riferimento nel disegno: riga 03. Backend: TSK-02; frontend: attività distinta da assegnare.**
 
-Qui entrano PostgreSQL e il collegamento fra oggetti Java e dati persistenti tramite JPA. Definiamo le migrazioni, cioè le modifiche versionate che permettono di ricostruire lo schema del database. Il prodotto da usare per gestirle non è ancora stato scelto: Flyway resta una proposta.
+Il bootstrap crea il primo servizio costruibile e avviabile. TSK-02 riusa lo scheletro iniziale, verifica Wrapper e plugin e prepara i due endpoint tecnici con sicurezza JWT e Keycloak locale. Le prove Linux/Windows e la revisione sono state completate; TSK-02 è conclusa e integrata su main, con evidenze nella [scheda](tasks/TSK-02-bootstrap-production.md).
 
-Proviamo le API anche con Postman, preparando richieste riutilizzabili e controllando risultati corretti, errori e permessi. Le API sono i punti attraverso cui un altro programma può chiedere un'operazione al servizio. La tappa corrisponde a TSK-03.
+In parallelo, dopo la scelta della fase 02, potremo costruire la base del frontend: struttura delle pagine, navigazione, componenti comuni e un unico punto in cui gestire le chiamate HTTP. Prepariamo l'accesso e le schermate previste senza fingere che esistano già API di dominio. Questo lavoro non viene aggiunto retroattivamente al bootstrap backend: avrà ambito, responsabile e verifiche propri.
 
-### 5. Far collaborare Produzione e Magazzino
+Proponiamo di introdurre qui, o al più tardi all'avvio della fase 04, la prima pipeline di build e test. Deve richiamare le versioni e i comandi effettivi del progetto. L'esempio Java 21 nelle slide CI/CD illustra il processo e non sostituisce Java 25 accettato.
 
-Introduciamo Magazzino e la riserva dei materiali. Produzione invia una richiesta REST e attende un esito: deve sapere se la prenotazione è stata accettata oppure se esiste un conflitto.
+**Risultato:** il primo servizio è riproducibile sui due PC. La base dell'interfaccia e la CI, quando assegnate, hanno una consegna separata. Il controllo /health indica che il processo risponde; non attesta la disponibilità di database o servizi esterni.
 
-La verifica della disponibilità e la prenotazione devono rispettare richieste concorrenti. Chiariamo anche come rilasciare una riserva se il lavoro successivo fallisce e come comportarci quando un servizio non risponde.
+## 04 · Gestire la commessa
 
-Questa fase, collegata a TSK-04, dimostra la prima collaborazione fra due servizi, ciascuno proprietario dei propri dati. Il contratto descrive quali richieste, risposte ed errori possono scambiarsi.
+**Riferimento nel disegno: riga 04. Backend: TSK-03; interfaccia: task frontend coordinato.**
 
-### 6. Aggiungere i controlli di Qualità tramite eventi
+Realizziamo la prima funzione utile: creare una commessa e leggerne i dati. Produzione riceve una richiesta, applica le regole, salva o recupera i dati e restituisce una risposta comprensibile. PostgreSQL conserva i dati; JPA collega gli oggetti Java alle tabelle. Le migrazioni descrivono come ricostruire e aggiornare lo schema: lo strumento va scelto esplicitamente.
 
-Quando una lavorazione è completata, altri componenti devono poterne conoscere l'esito senza dipendere tutti da una chiamata immediata. RabbitMQ distribuisce questi messaggi, che descrivono fatti avvenuti.
+Il frontend comprende il modulo di inserimento, la vista delle commesse e il dettaglio nei limiti del requisito concordato. Deve mostrare caricamento, assenza di dati, errori dei campi, accesso negato e conferma del salvataggio. Si può costruire su risposte simulate del contratto e poi collegarlo alle API reali. Chiudiamo il percorso verificando dal browser che una commessa creata sia rileggibile.
 
-Costruiamo il percorso fra completamento, verifica della qualità, conformità ed eventuale rilavorazione. La rilavorazione riguarda lo stesso pezzo: una nuova verifica non deve aumentare il numero di manufatti.
+Qui definiamo anche i permessi delle operazioni di dominio. Le linee guida richiedono ruoli differenziati e annotazioni di autorizzazione: inserirle e verificarle nel compito pertinente, mantenendo i controlli del servizio anche quando un pulsante è nascosto nell'interfaccia.
 
-Definiamo prima dell'integrazione che cosa succede se un messaggio arriva due volte, non viene elaborato o viene pubblicato dopo il salvataggio dei dati. Un'operazione idempotente gestisce una ripetizione senza ripetere indebitamente l'effetto. Anche la conferma di elaborazione, chiamata ACK, deve avere un momento preciso.
+**Risultato:** un primo percorso utilizzabile. TSK-03 conserva il proprio perimetro di backend/persistenza/Postman; la consegna della fase completa comprende anche il lavoro frontend assegnato. Ai test delle regole e delle API affianchiamo una prova su PostgreSQL reale isolato; Testcontainers è la proposta da valutare. Restano le richieste Postman riproducibili.
 
-### 7. Gestire fermo e ripristino delle macchine
+## 05 · Riservare i materiali
 
-Introduciamo Manutenzione e completiamo US03. Un fermo impedisce nuove assegnazioni alla macchina e segnala i lavori da ripianificare. Il ripristino consente al responsabile di prendere nuove decisioni, senza riavviare automaticamente le lavorazioni.
+**Riferimento nel disegno: riga 05. Backend: TSK-04.**
 
-Proviamo anche messaggi duplicati o ricevuti in un ordine diverso da quello atteso. Il risultato deve rispettare le regole del laboratorio anche quando le comunicazioni non arrivano nel caso ideale.
+Produzione e Magazzino collaborano per riservare i materiali richiesti dalla commessa. Una chiamata REST attende un esito: riserva accettata, disponibilità insufficiente o conflitto. Leggere una quantità disponibile non equivale a prenotarla: le richieste concorrenti devono rispettare una regola consistente.
 
-### 8. Completare l'esperienza d'uso e l'avvio dell'intero sistema
+Nel frontend aggiungiamo al percorso concordato l'azione di riserva e la visualizzazione del suo esito. Se il materiale non basta o Magazzino non risponde, la schermata deve spiegare che cosa è accaduto e quali azioni sono ammesse. Non mostrare una conferma mentre il backend sta ancora decidendo; evitare che un doppio clic generi effetti indebiti.
 
-L'obiettivo è utilizzare il progetto dal frontend, cioè l'interfaccia nel browser, passando attraverso Nginx e raggiungendo i servizi corretti. Completiamo login, ruoli e accessi alle risorse. Il disegno concordato usa Spring Security, JWT e Keycloak con Google e GitHub come provider esterni.
+Definiamo contratto, tempi di attesa e recupero dei fallimenti, compreso l'eventuale rilascio di una riserva. Prima della consegna proviamo i due servizi con i propri dati e verifichiamo il primo avvio integrato dei componenti disponibili.
 
-Il JWT è un token che il servizio verifica per riconoscere identità e autorizzazioni. Keycloak gestisce il percorso di autenticazione previsto; il servizio deve comunque applicare i propri controlli.
+**Risultato:** una riserva reale e osservabile dall'interfaccia, con conflitti riproducibili. I test del contratto entrano quando esiste uno scambio concreto da proteggere; non serve adottare in anticipo tutte le librerie mostrate nel corso.
 
-Completiamo anche Docker Compose, che descrive come avviare insieme i componenti necessari. La dimostrazione finale richiede la configurazione prevista per l'esecuzione del progetto, distinta dalle comodità usate solo durante lo sviluppo.
+## 06 · Aggiungere la Qualità
 
-Questa tappa conclude l'integrazione: frontend, sicurezza e infrastruttura iniziano già prima, con attività circoscritte. Non si rimandano tutti a quando i quattro servizi saranno terminati.
+**Riferimento nel disegno: riga 06.**
 
-### 9. Realizzare gli addizionali concordati
+Il completamento di una lavorazione produce un evento che Qualità può ricevere tramite RabbitMQ. Definiamo messaggi, stati e transizioni prima di collegare i servizi. Ogni servizio conserva i propri dati e deve gestire messaggi ripetuti e fallimenti.
 
-Dopo un nucleo stabile, definiamo le estensioni per l'obiettivo di valutazione. La voce “gRPC/rabbit” del verbale va precisata: RabbitMQ è già usato nel nucleo. Un'eventuale integrazione gRPC deve introdurre una comunicazione ulteriore e utile. Protocol Buffers ne descrive i messaggi tramite file .proto.
+L'interfaccia mostra lavorazioni da controllare ed esiti e permette le azioni previste per il ruolo pertinente. Il responsabile della produzione mantiene la decisione sulla rilavorazione. Più controlli sullo stesso pezzo non creano nuovi manufatti: l'identità va conservata anche nelle schermate.
 
-Affrontiamo Kubernetes, che gestisce l'esecuzione di applicazioni in container, e Minikube come ambiente locale per esercitarlo. Va ancora scelto anche il servizio terzo A03 richiesto dalle linee guida consultate; Keycloak non si conta automaticamente per questo requisito.
+Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; una notifica push o WebSocket sarebbe una scelta ulteriore da valutare. Stabiliamo quindi come aggiornare la vista senza rappresentare come immediatamente conclusa un'operazione asincrona.
 
-Outbox e SAGA restano plus da concordare. L'outbox aiuta a collegare il salvataggio locale alla successiva pubblicazione di un evento. Una SAGA coordina una sequenza di operazioni distribuite e le eventuali compensazioni. Sceglierle richiede un caso concreto e verifiche dei fallimenti.
+**Risultato:** completamento, controllo ed eventuale rilavorazione sono dimostrabili. Proviamo duplicati, conferme di elaborazione e casi di errore. Un'eventuale outbox richiede una decisione motivata sulla finestra di guasto fra salvataggio e pubblicazione.
 
-### 10. Preparare la dimostrazione e la discussione
+## 07 · Gestire fermi e ripristini
 
-Ripercorriamo le due storie, i casi di errore, gli accessi negati e l'avvio sull'altra macchina. Aggiorniamo presentazione, schemi e documenti affinché descrivano ciò che il software fa realmente.
+**Riferimento nel disegno: riga 07, percorso US03.**
 
-Entrambi devono saper spiegare responsabilità, dati e comunicazioni e usare gli strumenti della demo. La preparazione all'orale accompagna lo sviluppo, mentre questa tappa serve a controllare insieme la coerenza dell'intero lavoro.
+Manutenzione registra il fermo e comunica a Produzione il cambiamento. La macchina non deve ricevere nuove assegnazioni incompatibili; i lavori interessati diventano visibili per la ripianificazione. Il ripristino permette nuove decisioni del responsabile, senza avviare automaticamente le lavorazioni.
 
-## Come copriremo gli altri argomenti del corso
+Il frontend mostra lo stato della macchina, il motivo del fermo e i lavori coinvolti secondo il contratto. Offre segnalazione, ripristino e decisioni consentite al ruolo effettivo. Dopo un evento, la vista deve distinguere fra informazione ricevuta, intervento ancora necessario ed esito finale.
 
-Il progetto usa molte tecnologie viste a lezione, ma alcuni argomenti richiedono esercitazioni dedicate quando non hanno un ruolo utile nel percorso principale.
+**Risultato:** entrambi sanno seguire il percorso dal guasto alla decisione umana e spiegare i casi di eventi duplicati o vecchi. Le prove attraversano API, messaggi, persistenza e schermate coinvolte.
 
-Per Kafka prepareremo un'attività sugli esempi ufficiali che permetta di seguire il flusso degli eventi e capire come vengono consumati. Per Redis useremo la combinazione corretta indicata nei materiali: gli esempi lo associano alle versioni Kafka di Ordini e Pass. Queste esercitazioni devono ancora essere definite e assegnate.
+## 08 · Usare tutta la webapp
 
-Lo streaming gRPC richiede una prova specifica, perché riguarda uno scambio di più messaggi nel tempo. Studieremo inoltre 2PC, il coordinamento di una transazione in due fasi, e lo confronteremo con le strategie affrontate per le operazioni distribuite. La loro presenza nel programma non equivale a una decisione di usarli tutti nel backend.
+**Riferimento nel disegno: riga 08. Questa fase completa lavori già iniziati nelle righe 02–07.**
 
-Anche gli esempi monolitici e la successiva separazione in servizi servono a comprendere le scelte architetturali. Li useremo come riferimenti didattici; ProtoForge segue il disegno a quattro servizi già concordato.
+Colleghiamo i percorsi delle due storie in una webapp coerente: navigazione, login, ruoli e schermate dei quattro servizi. Completiamo gli stati di attesa ed errore, la leggibilità su schermi diversi e l'uso da tastiera delle azioni principali. Verifichiamo che informazioni e permessi siano coerenti passando da una pagina all'altra.
 
-La copertura prevista può essere letta così:
+Il disegno finale prevede Keycloak con Google e GitHub come provider esterni. Definiamo e proviamo scadenza del token, uscita e rinnovo della sessione applicativa nel task di autenticazione del frontend. Il browser non custodisce segreti di client riservati; la gestione concreta del token richiede una scelta esplicita, senza presumere una modalità di memorizzazione.
 
-| Argomento | Dove lo affrontiamo |
+Nginx fornisce l'ingresso HTTP e il frontend; Compose descrive l'avvio completo in modalità production. Gli indirizzi loopback e Keycloak start-dev del bootstrap sono comodità locali da adattare al deploy. Configurazioni, reti e dati persistenti devono sopravvivere ai riavvii previsti.
+
+**Risultato:** il team avvia il verticale completo e percorre le due storie dal browser, compresi conflitti e accessi negati. I test end-to-end verificano l'intero percorso; build delle immagini, versioni e istruzioni di arresto sono riproducibili.
+
+## 09 · Realizzare gli addizionali
+
+**Riferimento nel disegno: riga 09.**
+
+Per l'obiettivo di voto pieno dettagliamo i tre addizionali delle linee guida: un ulteriore meccanismo di comunicazione, Kubernetes/Minikube e un servizio di terze parti non visto a lezione. RabbitMQ appartiene già al nucleo: gRPC è il candidato ulteriore da motivare su uno scambio utile. Il servizio terzo A03 è ancora da scegliere e Keycloak non viene contato automaticamente.
+
+Kubernetes deve conservare le stesse funzioni e gli stessi permessi del verticale, anche se la dimostrazione locale usa il sottoinsieme ammesso dalle linee guida. Prepariamo manifest, configurazione, persistenza e verifiche di sostituzione dei Pod. Minikube è esplicitamente usato nel corso; impariamo kubectl e l'ispezione del cluster, anche tramite Headlamp se utile.
+
+Il frontend continua a funzionare dall'indirizzo di ingresso previsto. Gli addizionali non giustificano nuove schermate prive di un caso d'uso: integriamo solo ciò che serve a mostrare l'estensione scelta.
+
+**Risultato:** evidenze separate dei tre addizionali. Outbox/SAGA, streaming gRPC, Redis con repliche, WebSocket e osservabilità restano plus da concordare. Per l'osservabilità valutiamo log, metriche e tracce con OpenTelemetry su un caso concreto; citarlo nel piano non equivale ad averlo realizzato.
+
+## 10 · Dimostrare e spiegare
+
+**Riferimento nel disegno: riga 10.**
+
+Ripetiamo l'avvio da istruzioni condivise, le due storie, gli errori e i permessi su entrambe le macchine secondo le verifiche assegnate. Dal browser mostriamo il risultato, con Postman isoliamo le API e dagli strumenti infrastrutturali spieghiamo che cosa accade dietro la schermata.
+
+Aggiorniamo presentazione, diagrammi UML, comunicazioni RabbitMQ e istruzioni affinché descrivano l'implementazione reale. Distinguiamo ciò che è completo, simulato o fuori perimetro. La pipeline deve consentire di risalire dal risultato verificato alla versione del codice e dell'immagine usata nella demo.
+
+**Risultato:** entrambi sanno ripetere e spiegare il percorso, compresi configurazione, guasti e compromessi. Gli slot delle review e le scadenze derivano dagli avvisi ufficiali aggiornati.
+
+## Verifiche e consegna accompagnano tutte le fasi
+
+Le slide del 30 novembre distinguono più livelli di prova. Usiamoli in base al comportamento da verificare:
+- test delle regole isolate, per esempio un vincolo della commessa;
+- test del servizio con collaboratori simulati, per controllare API e permessi;
+- integrazione con infrastruttura reale isolata, per esempio PostgreSQL e poi RabbitMQ;
+- verifica dei contratti quando due componenti devono continuare a capirsi;
+- prove complete dal browser dopo il collegamento dei percorsi.
+
+Postman rende ripetibile la verifica manuale delle API. Le librerie del corso — JUnit, Mockito, Spring Boot Test/MockMvc, WireMock, H2, Testcontainers, Pact e Spring Cloud Contract — hanno scopi diversi: le introduciamo quando necessarie. H2 non dimostra da solo che migrazioni e query funzionino su PostgreSQL.
+
+La pipeline cresce con l'applicazione: prima build/test, poi immagini versionate e infine eventuale ambiente di prova integrato. Una consegna pronta al rilascio può mantenere una decisione umana; il deploy automatico production non è stato deliberato. Niente token reali nei log o negli export.
+
+## Gli altri argomenti del corso
+
+Gli esempi ufficiali servono anche a esercitare tecnologie che non hanno un ruolo utile nel verticale. Queste attività richiedono obiettivo, fonte e verifica distinti.
+
+| Argomento | Dove prepararlo |
 | --- | --- |
-| Requisiti, DDD, confini e modelli del dominio | Preparazione e progettazione dei casi d'uso; documenti aggiornati durante lo sviluppo |
-| Java, Spring Boot, Maven e Wrapper | Verifica degli ambienti, configurazione comune e primo servizio |
-| PostgreSQL, JPA e migrazioni | Prima commessa e poi dati privati dei singoli servizi |
-| REST e Postman | Prime API, riserva materiali e verifiche successive |
-| RabbitMQ, messaggi duplicati e idempotenza | Qualità e Manutenzione; prove dei fallimenti |
-| Docker, Compose, reti, volumi e log | Introduzione progressiva delle dipendenze e avvio dell'intero sistema |
-| Nginx e frontend | Attività parallele dopo i primi contratti; integrazione completa |
-| Spring Security, JWT, OAuth2/OIDC e Keycloak | Sicurezza progressiva, ruoli e login esterni; requisiti del progetto e disegno PR2 |
-| gRPC, Protocol Buffers e streaming | Addizionale da definire per gRPC; esercitazione dedicata per lo streaming |
-| Kafka e Redis | Esercitazioni sugli esempi ufficiali, ancora da organizzare |
-| Outbox, SAGA e 2PC | Analisi delle operazioni distribuite; plus o esercitazioni secondo la scelta esplicita |
-| Kubernetes e Minikube | Estensione dopo un nucleo stabile |
-| Documentazione, schemi, deploy e discussione | Aggiornamento continuo e verifica finale |
+| Monolite, split, DDD e contratti REST | Fasi 00–05 e confronto con gli spike ufficiali |
+| Java, Maven, Wrapper e Spring Boot | Fasi 01–04; versioni accettate negli ADR |
+| PostgreSQL, JPA e migrazioni | Fase 04, poi dati privati dei servizi |
+| RabbitMQ, eventi, idempotenza e fallimenti | Fasi 06–07 e verifica finale |
+| Frontend, strumenti del browser e accessibilità | Fasi 00–10, con primo percorso reale alla 04 |
+| Sicurezza, JWT, OAuth2/OIDC e provider esterni | Fasi 03–08, con permessi verificati a ogni nuova API |
+| Docker, reti, volumi, Compose e Nginx | Introduzione progressiva; integrazione prima di completare tutto il dominio e chiusura alla 08 |
+| CI/CD, test, immagini e infrastruttura versionata | Dalle fasi 03–04 alla consegna; strategie di rilascio anche come studio |
+| gRPC e Protocol Buffers | Fase 09 se confermato; streaming come plus o esercitazione |
+| Kafka e Redis | Laboratori sugli esempi correttamente abbinati; Redis Sala richiede Ordini/Pass in versione Kafka |
+| 2PC, SAGA e outbox | Studio delle transazioni distribuite; eventuale plus motivato |
+| Kubernetes, Minikube, kubectl e Headlamp | Fase 09 e pratica di ispezione |
+| Log, metriche, tracce e OpenTelemetry | Studio nelle verifiche operative; possibile plus alla 09 |
 
-Questa tabella indica dove preparare ciascun argomento, non certifica una competenza già verificata. I dettagli delle fonti e le distinzioni fra materiali del corso e scelte del team restano in [course-tooling.md](course-tooling.md).
+Questa tabella è un piano di preparazione, non una certificazione di competenze già dimostrate. La [ricognizione](course-tooling.md) distingue fonti del corso e scelte del team.
 
-## Strumenti pratici, controlli e lavoro in parallelo
+## Riprendere il lavoro e controllare nuovi materiali
 
-Oltre al codice, useremo Postman per inviare richieste e osservare le risposte, l'interfaccia di gestione di RabbitMQ per seguire code e messaggi e la CLI Docker per controllare container, reti e log. Docker Desktop compare negli esempi e può offrire un'interfaccia grafica. Un client SQL e gli strumenti di rete del browser aiutano a ispezionare dati e richieste; il prodotto preciso va scelto dal team.
+Prima di una nuova attività leggiamo STATE, registro e scheda, aggiorniamo il clone e verifichiamo le dipendenze. Si torna al coordinamento quando cambiano un contratto condiviso, il perimetro o una decisione; non serve interrompere ogni normale scelta esecutiva.
 
-Prima di chiudere un incremento, verifichiamo il comportamento previsto, gli errori pertinenti, i permessi e le istruzioni per ripetere la prova. Per gli scambi fra servizi aggiungiamo le verifiche su indisponibilità e duplicati necessarie al caso. Test e documentazione crescono insieme al codice.
+Dopo nuove lezioni e prima del task successivo controlliamo Moodle e registriamo data, materiali letti e conseguenze. L'ultima ricognizione è del 2 dicembre: sono ancora da ricontrollare la sintesi CI/CD promessa dalla docente, gli approfondimenti sull'osservabilità e gli slot delle review. Il monitoraggio non è automatico.
 
-Le attività possono procedere in parallelo quando confini e contratti sono chiari. Ciascuno usa il proprio clone e un branch dedicato creato da main aggiornato. Il responsabile coordina il proprio compito e l'altro revisiona le modifiche prima dell'integrazione.
-
-Le operazioni manuali future, come installare ciò che manca, configurare i provider esterni o importare una collection Postman, saranno spiegate nelle schede pertinenti. Per iniziare adesso bastano le due schede di inventario: ragionamento medio per il rilievo, alto se emerge un problema di compatibilità che richiede analisi.
+La conclusione verificata di TSK-02 soddisfa la dipendenza dal bootstrap. Per iniziare TSK-03 restano da concordare incaricato, revisore, scheda, contratto iniziale, dati simulati, migrazioni e criteri di accettazione. La riscrittura di questo piano non sblocca da sola il task.

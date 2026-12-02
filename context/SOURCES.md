@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-01
+aggiornato: 2026-12-02
 ---
 # Fonti e riferimenti
 
@@ -28,6 +28,17 @@ Le PR2 contengono numerose schermate del mockup: usare titolo della sezione e ve
 | SRC-11 | Dispense originali: 05-Docker-parteA-stampa.pdf; 05-Docker-ParteB.pdf; 07 - Asynchronous Communication RabbitMQ - PartB.pdf | Docker A pp. 9-11 CLI/Desktop, pp. 18-21 PostgreSQL; Docker B pp. 6-15 reti; RabbitMQ B p. 2 management UI porta 15672. Originali nei materiali del corso e nelle fonti del progetto |
 
 La presenza nei materiali non prova che ogni dettaglio sia stato trattato oralmente o che ogni tecnologia sia obbligatoria nel verticale. Postman è una richiesta esplicita del team; non è stata trovata una risorsa dal titolo Postman nelle sezioni lette. Le guide su Drive sono fonti secondarie: le versioni storiche non sostituiscono il codice della fase selezionata.
+
+## Ricognizione del corso del 2 dicembre 2026
+
+La [nota datata](../docs/course-updates/2026-12-02.md) documenta metodo, PDF effettivamente letti, indicazioni per i task e limiti. Integra SRC-07/SRC-10 senza sostituire le date delle letture precedenti.
+
+- Kubernetes: [risorsa 308062](https://informatica.i-learn.unito.it/mod/resource/view.php?id=308062), file completo “09 - Kubernetes.pdf”, 31 pagine, aggiornamento indicato al 30/11. [Copia corrente su Drive](https://drive.google.com/file/d/1630C7f2-V5X_5vman55QqtCfMvyUYPyH/view). SHA-256 `c6c3cfa8326bb62f4d504bc7945af0559b43443f27769c5a4672fa6bac75aec1`.
+- CI/CD: [risorsa 308328](https://informatica.i-learn.unito.it/mod/resource/view.php?id=308328), slide 30/11, “10 - Continuous Integration_Delivery.pdf”, 27 pagine. [Copia su Drive](https://drive.google.com/file/d/1JNCc-nJrPuSz8MmZrttJylnRubf46Hsi/view). SHA-256 `554b24ff3958eec63372a50c90040fb171eae6633b352b7039f8acf1f53b4a65`.
+- [Linee guida 9 CFU originali](https://docs.google.com/document/d/1gO4TD3zfiVLTq7z8gQInRWR7OafDf_5VB5zYmm5Fhmo/edit), rilette dal collegamento Moodle; ultimo aggiornamento Drive indicato 2/11/2026. Non emerge un nuovo requisito imprescindibile che sostituisca le decisioni accettate.
+- [Annuncio del 2/12](https://informatica.i-learn.unito.it/mod/forum/discuss.php?d=48692): lezione 7/12 annullata e termine previsto l'11 gennaio salvo cambiamenti.
+
+Le registrazioni non sono state visionate. La sintesi CI/CD promessa dalla docente non è ancora visibile nella sezione controllata. La copertura del manuale su Drive rimane v6: acquisire una fonte e indicizzarla non significa averne già scritto il capitolo. Gli hash descrivono i PDF scaricati e caricati su Drive in questa verifica.
 
 ## Riferimenti agli strumenti
 - [Codex: AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).

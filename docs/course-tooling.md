@@ -1,8 +1,12 @@
 ---
 stato: ricognizione
-aggiornato: 2026-11-27
+aggiornato: 2026-12-02
 ---
 # Tecnologie del corso e strumenti per la dimostrazione
+
+## Aggiornamento del 2 dicembre
+
+La [nuova ricognizione](course-updates/2026-12-02.md) integra questo inventario storico con le slide Kubernetes complete e la nuova sezione CI/CD: livelli di test, GitHub Actions, Testcontainers, rilascio e osservabilità. Contiene l'impatto proposto su TSK-03 e i limiti del controllo; non modifica gli stati dei task né le decisioni accettate.
 
 ## Metodo e limiti
 Verificati il 27 novembre: contenuti delle sezioni Moodle TAASS 3771, POM ufficiale della fase Docker e dispense originali indicate in [SOURCES](../context/SOURCES.md), SRC-07–11.
@@ -23,7 +27,11 @@ Distinguere obblighi delle linee guida, scelte della PR2 e strumenti presenti ne
 | Kafka | Sezione 11: codice di esempio logger e materiali Kafka | Conoscere topic, partizioni, offset e consumer group; decidere eventuale laboratorio separato o requisito addizionale utile |
 | Redis | Sezione 12: esempio abbinato a versioni Kafka di Ordini e Pass | Studiare stato e deduplicazione nell'esempio corretto; non mischiare automaticamente branch RabbitMQ e Kafka |
 | Idempotenza, outbox, 2PC/saga | Sezione 12, dispense e registrazioni indicate | Spiegare failure window e compromessi; usare le garanzie necessarie al verticale, concordando esplicitamente eventuale outbox |
-| Kubernetes | Sezione 13: introduzione e parte A aggiornata al 26 novembre | Preparare concetti e dimostrazione pratica proporzionata; integrazione finale dipende dall'obiettivo di valutazione |
+| Kubernetes, Minikube, kubectl e Headlamp | Sezione 13 riletta il 2/12: PDF completo, 31 pagine, aggiornamento 30/11 | Manifest, configurazione, storage persistente, rete, Ingress e ispezione; addizionale del progetto da dettagliare |
+| CI/CD e GitHub Actions | Nuova sezione 14, slide del 30/11 pp. 7–12 e 22–26 | Proporre build/test su PR e main con versioni accettate; immagini versionate e rilascio progressivi. Nessun workflow dichiarato già presente |
+| JUnit, Mockito, Spring Boot Test/MockMvc, WireMock, H2, Testcontainers | Slide CI/CD pp. 13–19 | Distinguere regole isolate, servizio e infrastruttura reale; proporre Testcontainers/PostgreSQL per TSK-03. Non introdurre tutte le dipendenze in blocco |
+| Pact e Spring Cloud Contract | Slide CI/CD pp. 20–21 | Valutare test dei contratti quando esiste uno scambio concreto fra componenti |
+| Log, metriche, tracce e OpenTelemetry | Slide CI/CD p. 27; osservabilità nei plus delle linee guida | Preparazione didattica e possibile plus motivato, ancora da concordare |
 | Postman | Richiesta esplicita del team; non trovata una risorsa dedicata nelle sezioni lette | Usare collection riproducibili per le API effettive; [criteri](testing/postman.md). Non viene dichiarato confermato l'uso orale da parte della docente |
 | Spring Security, JWT, OAuth2 / provider esterni | Linee guida progetto SRC-04; PR2 | Trattare autenticazione e autorizzazione fin dall'incremento pertinente. Keycloak è la scelta progettuale della PR2, non verificata come strumento mostrato dalla docente |
 | Migrazioni DB, eventuale Flyway | Proposta di organizzazione del progetto | Scegliere e motivare; Flyway non risulta dal POM Docker ispezionato e non viene presentato come tecnologia del corso confermata |
@@ -40,4 +48,4 @@ Postman, interfaccia RabbitMQ e CLI Docker accompagnano la demo del verticale. U
 Non aggiungere Kafka, Redis o un'altra comunicazione al flusso principale solo per elencare più dipendenze: l'eventuale adozione deve soddisfare un requisito concordato. Lo studio pratico può usare esempi separati.
 
 ## Evidenze ancora da produrre
-Nessuna collection reale, esecuzione di laboratorio o demo applicativa è ancora stata verificata. Pianificare le relative attività nel [registro](tasks/BOARD.md), con fonte, obiettivo e criteri osservabili.
+Al 27 novembre nessuna collection reale, esecuzione di laboratorio o demo applicativa era stata verificata. Per gli esiti successivi consultare il [registro](tasks/BOARD.md) e le schede: l'inventario storico non sostituisce le evidenze di TSK-02 nella relativa PR. Pianificare le relative attività nel [registro](tasks/BOARD.md), con fonte, obiettivo e criteri osservabili.
