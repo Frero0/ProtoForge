@@ -1,10 +1,10 @@
 ---
-stato: bootstrap-concluso
+stato: preparazione-tsk-03
 aggiornato: 2026-12-02
 ---
 # Registro delle attività
 
-Fonte delle assegnazioni: [verbale](../meetings/2026-11-27-verbale.md). TSK-01 è assegnato a entrambi; le due sottoattività separano le evidenze locali senza introdurre ruoli globali.
+Fonte iniziale delle assegnazioni: [verbale](../meetings/2026-11-27-verbale.md). TSK-01 è assegnato a entrambi; le due sottoattività separano le evidenze locali. Accordo operativo del 2 dicembre 2026: Federico realizza le attività di sviluppo e Davide le revisiona, salvo diverso accordo registrato nella riga pertinente. Per TSK-03 l'assegnazione è confermata; non equivale all'accettazione delle proposte tecniche.
 Questo registro è autorevole per responsabilità e stato; le schede contengono obiettivi, dipendenze e verifiche.
 Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi.
 
@@ -14,7 +14,7 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 | TSK-01-FE | Inventario ambiente Federico | Federico | Davide | Conclusa | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-FE-ambiente.md) |
 | TSK-01-DA | Inventario ambiente Davide | Davide | Federico | Conclusa | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-DA-ambiente.md) |
 | TSK-02 | Bootstrap Produzione | Federico | Davide | Conclusa | Prove Linux/Windows completate; PR #4 approvata e integrata su main; evidenze nella scheda | [Scheda](TSK-02-bootstrap-production.md) |
-| TSK-03 | Prima commessa persistita e Postman | Da concordare | Altro componente, dopo assegnazione | Bloccata | TSK-02 conclusa; da concordare assegnazione, contratto e dati iniziali, persistenza e scheda | Da completare prima della presa in carico |
+| TSK-03 | Prima commessa persistita e Postman | Federico | Davide | Bloccata | TSK-02 conclusa; proposta completa disponibile; accordo su ADR-0004, contratto e dati iniziali, revisione e integrazione della preparazione ancora necessari | [Scheda](TSK-03-first-persistent-work-order.md) |
 | TSK-04 | Riserva materiali REST | Da assegnare | Da assegnare | Bloccata | Contratto Produzione/Magazzino e persistenza | Da creare |
 
 Le scadenze non sono ancora fissate. Qualità, manutenzione, frontend, sicurezza e infrastruttura restano nella roadmap; assegnare attività circoscritte quando le dipendenze sono note.

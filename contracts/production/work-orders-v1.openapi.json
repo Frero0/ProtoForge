@@ -1,0 +1,576 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProtoForge — prima commessa di Produzione",
+    "version": "0.1.0",
+    "description": "Proposta TSK-03, non API già implementata. Ambito: creazione e lettura per ID della commessa con snapshot persistenti. La semantica completa e i prerequisiti simulati sono in README.md."
+  },
+  "x-protoforge-status": "proposed",
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "Avvio locale diretto; ingresso finale non ancora introdotto."
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Work orders",
+      "description": "Commessa di Produzione, primo incremento di US02."
+    }
+  ],
+  "paths": {
+    "/api/production/work-orders": {
+      "post": {
+        "tags": [
+          "Work orders"
+        ],
+        "operationId": "createWorkOrder",
+        "summary": "Crea una commessa dai prerequisiti simulati",
+        "description": "Richiede ruolo realm production. Verifica specifica approvata e preventivo accettato, riferimenti e quantità coerenti; persiste atomicamente gli snapshot. Code univoco e confronto esatto, nessuna normalizzazione implicita. Nessun avvio lavorazioni, riserva materiali o pubblicazione evento.",
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkOrder"
+              },
+              "example": {
+                "code": "PF-026",
+                "quantity": 20,
+                "specificationId": "SPEC-DEMO-026",
+                "specificationRevision": 1,
+                "quoteId": "QUOTE-DEMO-026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Commessa salvata. La risposta arriva dopo il commit locale.",
+            "headers": {
+              "Location": {
+                "required": true,
+                "description": "Percorso relativo /api/production/work-orders/{id} con l'ID restituito.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrder"
+                },
+                "example": {
+                  "id": "1e230650-4da9-4c06-9647-f41fd5062001",
+                  "code": "PF-026",
+                  "quantity": 20,
+                  "status": "CREATED",
+                  "createdAt": "2026-12-02T12:00:00Z",
+                  "specification": {
+                    "id": "SPEC-DEMO-026",
+                    "revision": 1,
+                    "title": "Supporto dimostrativo",
+                    "materialCode": "MAT-DEMO-AL",
+                    "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata.",
+                    "operations": [
+                      {
+                        "sequence": 1,
+                        "code": "CUT",
+                        "description": "Taglio del grezzo"
+                      },
+                      {
+                        "sequence": 2,
+                        "code": "DRILL",
+                        "description": "Foratura"
+                      }
+                    ]
+                  },
+                  "quote": {
+                    "id": "QUOTE-DEMO-026",
+                    "status": "ACCEPTED",
+                    "quantity": 20
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Richiesta non valida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Richiesta non valida",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o non valido: controlli del resource server preservati. Corpo non contrattualizzato in questo incremento."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo production. Corpo non contrattualizzato in questo incremento."
+          },
+          "409": {
+            "description": "Codice commessa già presente",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Codice commessa già presente",
+                  "status": 409,
+                  "code": "ORDER_CODE_CONFLICT"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipo di contenuto non supportato",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Tipo di contenuto non supportato",
+                  "status": 415,
+                  "code": "UNSUPPORTED_MEDIA_TYPE"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Prerequisiti simulati non utilizzabili o incoerenti",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Prerequisiti simulati non utilizzabili o incoerenti",
+                  "status": 422,
+                  "code": "REFERENCE_NOT_USABLE"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database temporaneamente non disponibile",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Database temporaneamente non disponibile",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/production/work-orders/{orderId}": {
+      "parameters": [
+        {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "UUID della commessa restituito da POST."
+        }
+      ],
+      "get": {
+        "tags": [
+          "Work orders"
+        ],
+        "operationId": "getWorkOrder",
+        "summary": "Legge una commessa persistita",
+        "description": "Richiede ruolo realm production. Legge snapshot dal database, senza dipendere dalla versione corrente delle fixture.",
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "responses": {
+          "200": {
+            "description": "Commessa trovata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrder"
+                },
+                "example": {
+                  "id": "1e230650-4da9-4c06-9647-f41fd5062001",
+                  "code": "PF-026",
+                  "quantity": 20,
+                  "status": "CREATED",
+                  "createdAt": "2026-12-02T12:00:00Z",
+                  "specification": {
+                    "id": "SPEC-DEMO-026",
+                    "revision": 1,
+                    "title": "Supporto dimostrativo",
+                    "materialCode": "MAT-DEMO-AL",
+                    "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata.",
+                    "operations": [
+                      {
+                        "sequence": 1,
+                        "code": "CUT",
+                        "description": "Taglio del grezzo"
+                      },
+                      {
+                        "sequence": 2,
+                        "code": "DRILL",
+                        "description": "Foratura"
+                      }
+                    ]
+                  },
+                  "quote": {
+                    "id": "QUOTE-DEMO-026",
+                    "status": "ACCEPTED",
+                    "quantity": 20
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Richiesta non valida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Richiesta non valida",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o non valido: controlli del resource server preservati. Corpo non contrattualizzato in questo incremento."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo production. Corpo non contrattualizzato in questo incremento."
+          },
+          "404": {
+            "description": "Commessa non trovata",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Commessa non trovata",
+                  "status": 404,
+                  "code": "ORDER_NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database temporaneamente non disponibile",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Database temporaneamente non disponibile",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Token Keycloak valido per audience protoforge-production; è richiesto il ruolo realm production. L'annotazione HTTP bearer non esprime da sola il vincolo di ruolo."
+      }
+    },
+    "schemas": {
+      "CreateWorkOrder": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}$"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "specificationId": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$",
+            "maxLength": 64
+          },
+          "specificationRevision": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "quoteId": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "code",
+          "quantity",
+          "specificationId",
+          "specificationRevision",
+          "quoteId"
+        ]
+      },
+      "OperationSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "sequence",
+          "code",
+          "description"
+        ]
+      },
+      "SpecificationSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$",
+            "maxLength": 64
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "materialCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "tolerances": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "operations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/OperationSnapshot"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "title",
+          "materialCode",
+          "tolerances",
+          "operations"
+        ]
+      },
+      "QuoteSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$",
+            "maxLength": 64
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "quantity"
+        ]
+      },
+      "WorkOrder": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}$"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Istante assegnato dal servizio, serializzato in UTC con suffisso Z."
+          },
+          "specification": {
+            "$ref": "#/components/schemas/SpecificationSnapshot"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/QuoteSnapshot"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "quantity",
+          "status",
+          "createdAt",
+          "specification",
+          "quote"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "example": "about:blank"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "REFERENCE_NOT_USABLE",
+              "ORDER_CODE_CONFLICT",
+              "ORDER_NOT_FOUND",
+              "DATABASE_UNAVAILABLE",
+              "UNSUPPORTED_MEDIA_TYPE"
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}
