@@ -1,8 +1,10 @@
 ---
-stato_documento: in-revisione-con-prove-pendenti
+stato_documento: concluso
 aggiornato: 2026-12-02
 ---
 # TSK-02 - Primo servizio di Produzione avviabile e protetto
+
+TSK-02 conclusa il 2 dicembre 2026: prove richieste completate su entrambi i PC, revisione di Davide e PR #4 integrata su main. La [chiusura](#chiusura-del-2-dicembre-2026) riporta i riferimenti finali; i resoconti precedenti conservano la cronologia delle verifiche e delle pendenze poi risolte.
 
 ## Perché affrontiamo questo lavoro
 Abbiamo verificato i due computer e concordato le versioni. Ora realizziamo il primo risultato applicativo: un servizio di Produzione che entrambi possano costruire, avviare e interrogare, osservando anche accessi consentiti e negati.
@@ -153,7 +155,9 @@ La richiesta 06 della collection è stata eseguita automaticamente con Newman 6.
 
 A fine prove Produzione è stato arrestato con Ctrl+C e graceful shutdown completato; eseguito nuovamente Compose down con uscita 0 e porte 8080/8180 libere. I servizi dimostrativi sono spenti; fixture, file locali e applicazioni di sviluppo sono conservati.
 
-### Verifiche ancora pendenti e consegna a Davide
+### Consegna a Davide prima della revisione Windows
+
+Situazione storica alla consegna iniziale, superata dalle evidenze Windows e dalla chiusura riportate sotto.
 
 Sul PC di Federico le verifiche richieste sono completate: build/test/Wrapper del 1 dicembre; VS Code e terminale integrato, richieste Postman 01–05 manuali, richiesta 06 automatica con token realmente scaduto, arresto e ripartenza dello stack del 2 dicembre. La richiesta 06 non è stata rieseguita manualmente nella GUI. Restano le prove Windows e la revisione di Davide, quindi il task resta In revisione e TSK-03 non viene sbloccata.
 
@@ -216,3 +220,15 @@ Valutazione dei criteri al termine delle prove Windows:
 - Avvio/arresto, fixture locale ed export senza token: verificati; nessuna configurazione personale versionata. Pulizia manuale confermata da Davide il 2 dicembre: eliminati entrambi i token OAuth locali; Available Tokens mostra No Tokens Available. Collection e configurazione OAuth inalterate. La variabile expiredToken non è stata usata dalla prova automatica, che conservava il token solo in memoria; nessun ulteriore controllo delle variabili personali viene dedotto dalla schermata Available Tokens.
 - Completezza della guida Windows: non soddisfatta finché non viene corretta la riga 31 di development; riferimento remoto ancora 160e302 alla verifica delle 12:18.
 - Approvazione e integrazione: pendenti. Revisione già pubblicata con richiesta di correzione; nessun merge o stato Conclusa. Evidenze Windows consegnate nella scheda sul branch della PR; revisione applicativa provata invariata, 160e302.
+
+### Chiusura del 2 dicembre 2026
+
+La correzione PowerShell è stata pubblicata nel commit `77e7140d296389cc7a07f34b115d85252e31b83f`: l'argomento `'-Doutput=target/effective-pom.xml'` è quotato e coincide con il comando già provato con successo da Davide su Windows. Il commit cambia soltanto la riga della guida; backend, infra e tools restano invariati rispetto alla revisione applicativa `160e302fe44f7beae52cc0ac7fdc6889d68988e2` provata sui due PC.
+
+Davide ha risolto il thread della correzione e pubblicato APPROVE sulla revisione `77e7140d296389cc7a07f34b115d85252e31b83f` nella [PR #4](https://github.com/Frero0/ProtoForge/pull/4). La revisione finale conferma le prove Windows e l'assenza di ulteriori blocchi; per la sola correzione documentale non è stata ripetuta una build identica.
+
+PR #4 integrata con squash su main nel commit `08e315a3cacbc6125dc078cff3e04718b2e6b97e`. Verificata l'identità dell'albero Git fra revisione approvata e commit integrato (`9c108c5080f7b0d6d6bfadfefe4d4ce9ea00ba10`): il contenuto consegnato coincide con quello approvato. Nessuno stato CI aggiuntivo è stato restituito dalla verifica su GitHub; non si attribuiscono alla CI le prove eseguite localmente.
+
+I criteri applicativi sono soddisfatti dalle evidenze distinte Linux/Windows riportate sopra: Wrapper/integrità, build/test e JAR, plugin effettivi, endpoint e controlli JWT, percorso reale Keycloak con entrambi gli utenti, IDE/Postman e arresto. La scadenza reale è stata verificata automaticamente sui due PC; la richiesta 06 non viene dichiarata eseguita graficamente. Stato autorevole: Conclusa nel registro. L'allineamento dei clone locali dopo il merge resta da effettuare e non viene dedotto dall'integrazione remota.
+
+TSK-03 non viene avviata né assegnata da questa chiusura: la dipendenza da TSK-02 è soddisfatta, mentre scheda, incarico e decisioni pertinenti vanno completati prima di renderla Pronta.

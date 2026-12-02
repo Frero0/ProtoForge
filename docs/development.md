@@ -1,12 +1,12 @@
 ---
-stato: bootstrap-in-verifica
+stato: bootstrap-verificato
 aggiornato: 2026-12-02
 ---
 # Ambiente di sviluppo
 
 ## Punto di partenza
 
-Il primo servizio è in `backend/services/production/`. I comandi seguenti sono stati eseguiti sul PC Linux di Federico; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva revisione provata, esiti e prove ancora necessarie su Windows. Gli [inventari](environments/federico.md) restano fotografie storiche, distinte dalle prove applicative.
+Il primo servizio è in `backend/services/production/`. Build, avvio e verifiche degli accessi sono stati eseguiti sul PC Linux di Federico e sul PC Windows di Davide; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva revisioni provate, comandi, esiti e limiti distinti. Gli [inventari](environments/federico.md) restano fotografie storiche, distinte dalle prove applicative.
 
 Le versioni comuni sono quelle di [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Servono Temurin Java 25, Docker con daemon attivo, Compose v2 e accesso HTTPS ai repository delle distribuzioni. Maven viene richiamato dal Wrapper: non occorre uniformare il Maven globale. Il primo avvio può scaricare distribuzione e dipendenze. Provenienza e checksum sono in [SOURCES](../context/SOURCES.md#verifica-esecutiva-del-bootstrap-tsk-02).
 
@@ -31,7 +31,7 @@ Su PowerShell, dalla stessa directory, usare `.\mvnw.cmd` al posto di `./mvnw`, 
 .\mvnw.cmd -B verify help:effective-pom '-Doutput=target/effective-pom.xml'
 ```
 
-Questi due comandi Windows sono la procedura da provare sul PC di Davide: non sono stati eseguiti su Linux. Non ricostruire il JAR mentre è in esecuzione: arrestarlo, costruire e poi riavviarlo.
+Questi comandi PowerShell, con l'argomento di output quotato, sono stati provati con successo sul PC Windows di Davide; i comandi Bash sono stati provati sul PC Linux di Federico. Non ricostruire il JAR mentre è in esecuzione: arrestarlo, costruire e poi riavviarlo.
 
 ## Keycloak locale
 
@@ -100,4 +100,4 @@ Richiede Python 3 con sola libreria standard; su Windows usare l'interprete Pyth
 
 ## Passaggio di consegne
 
-Per TSK-02 Davide deve ripetere su Windows Wrapper, build, effective POM, avvio del JAR, login e accessi Postman, poi arresto di Java e Compose. Registrare risultati e revisione nella scheda prima di concludere il task. Frontend, database di Produzione, migrazioni e login esterni restano alle attività successive. TSK-03 rimane bloccata dal completamento del bootstrap.
+TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. Frontend, database di Produzione, migrazioni e login esterni restano alle attività successive. TSK-03 richiede ancora scheda, assegnazione e decisioni pertinenti prima della presa in carico.
