@@ -167,3 +167,52 @@ Sul PC di Davide **nessuna prova applicativa TSK-02 è stata eseguita da questa 
 6. Revisionare la PR. Il task potrà diventare Concluso solo dopo prove richieste, revisione e integrazione su main.
 
 Le eventuali cartelle `.postman/` e `postman/` create localmente nel checkout originale durante l'uso grafico sono conservate, non incluse nei commit di questo task. I file versionati per le verifiche sono soltanto quelli in `tools/postman/`.
+
+### Revisione e prove Windows di Davide — 2 dicembre 2026
+
+Revisione PR #4 esaminata e provata: `160e302fe44f7beae52cc0ac7fdc6889d68988e2`, confermata sia dalla PR GitHub sia dal riferimento remoto al momento della presa in carico. Checkout originale sul branch `docs/tsk-01-sintesi`, inizialmente pulito, conservato insieme ai branch e ai file ignorati. Creato un worktree separato `protoforge-pr4-review`, branch locale `review/davide-tsk02`, direttamente dalla revisione consegnata: nessuna nuova implementazione da main.
+
+Sistema: Windows 11 Home 10.0.26300, 64 bit; PowerShell; Temurin Java 25.0.5.1+2-LTS. Docker client/server 28.3.2, Compose v2.38.2-desktop.1. Il motore era inizialmente spento e successivamente raggiungibile dopo avvio di Desktop. Nessuna versione o controllo di sicurezza modificato.
+
+Revisione statica: letti AGENTS, INDEX, STATE, registro/procedura/scheda, ADR-0001/0002/0003, architettura, guida sviluppo, convenzioni Postman, sorgenti e test pertinenti. Un solo servizio in backend/services/production; endpoint tecnici minimi; denyAll predefinito; JWT con issuer/audience configurati e ruoli realm convertiti esplicitamente; client pubblico PKCE S256 senza password grant, fixture soltanto locale e porte loopback. Test HTTP con decoder reale e chiavi locali isolano i casi negativi della scheda. Nessun bypass o funzione di dominio aggiunta durante la revisione.
+
+| Comando / verifica automatica su Windows | Esito |
+| --- | --- |
+| `java -version` e `.\mvnw.cmd -version` | Java 25.0.5.1; Maven 3.10.2, uscita 0 |
+| `$env:MAVEN_USER_HOME` impostato solo nel processo a una cache temporanea nuova, poi `.\mvnw.cmd -version` | Download e controllo SHA-256 Wrapper riusciti; Maven 3.10.2/Java 25.0.5.1, uscita 0 |
+| Download HTTPS ZIP Maven e checksum ufficiale `.sha512`; `Get-FileHash` SHA512/SHA256 | SHA512 ufficiale corrispondente; SHA256 `7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df`, identico alle proprietà Wrapper; non eseguita verifica PGP |
+| ZIP ufficiale Wrapper 3.3.4 only-script e SHA256 dei due script | Entrambi coincidenti con gli script del checkout; hash uguali a quelli registrati in SOURCES; mvnw versionato 100755 |
+| Comando PowerShell copiato da development, riga 31 della revisione esaminata | Fallisce con `Unknown lifecycle phase ".xml"`: argomento `-Doutput=target/effective-pom.xml` non quotato; verify/test e JAR erano già riusciti, output scritto erroneamente in target/effective-pom |
+| `.\mvnw.cmd -B verify help:effective-pom '-Doutput=target/effective-pom.xml'` | BUILD SUCCESS, uscita 0; 15 test, zero fallimenti/errori/saltati; JAR ed effective-pom.xml prodotti |
+| Effective POM | Boot plugin 4.2.0; clean 3.5.0, resources 3.5.0, compiler 3.16.0, surefire 3.6.1, jar 3.5.1, install/deploy 3.2.0, site 3.22.0; help eseguito 3.5.2. Nessun override aggiunto |
+| Porte 8080/8180 e container del progetto Compose controllati prima dell'avvio | Nessun servizio preesistente rilevato sulle porte e nessuno stack omonimo da conservare |
+| `docker compose -f infra/compose.yaml config --quiet` e `up -d --wait --wait-timeout 180` | Uscita 0; Keycloak healthy, realm importato; immagine 26.8.2, digest indice `sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3` |
+| `java -jar target/production-0.0.1-SNAPSHOT.jar` | JAR Windows avviato su 127.0.0.1:8080, Boot 4.2.0; SHA256 artefatto `3f7ec289c1b77fbf193b57d13a4ba767aea0da7a50024b5e3a54d05418f82992` |
+| `python tools/testing/production-smoke.py` | Uscita 0: health 200; assente/malformato 401; token production-demo 200; viewer-demo 403; percorso non previsto con token valido 403. Token reali PKCE mantenuti solo in memoria |
+
+Problema da correggere per Federico: quotare l'argomento `'-Doutput=target/effective-pom.xml'` nel blocco PowerShell di docs/development.md:31. La correzione di sintassi è stata provata senza modificare il file della PR o i pin. Warning di Mockito/Byte Buddy sul caricamento dinamico dell'agent Java osservati durante i test; non hanno causato fallimenti e non sono stati nascosti con opzioni JVM.
+
+Prova automatica del token realmente scaduto: lo stesso access token Keycloak production-demo ha prima ottenuto 200; conservato soltanto in memoria fino a exp + 61 secondi (attesa osservata circa 360 secondi), ha poi ottenuto 401. Nessun riavvio di Keycloak fra le due richieste, nessuna alterazione del token o dei controlli; uscita 0. Esecuzione mediante harness Python temporaneo via stdin che richiama get_token/check dello script versionato: non è una prova grafica Postman della richiesta 06 e non è un'esecuzione Newman.
+
+Prove manuali Postman confermate da Davide il 2 dicembre, con environment ProtoForge locale (demo):
+
+| Richiesta | Esito manuale confermato |
+| --- | --- |
+| 01 - Health pubblico | 200 OK |
+| 02 - Diagnostica senza token | 401 Unauthorized |
+| 03 - Token malformato | 401 Unauthorized |
+| 04 - Ruolo production | 200 OK, login production-demo |
+| 05 - Utente senza ruolo | 403 Forbidden, login viewer-demo |
+
+Inizialmente il callback OAuth non completava il percorso; Davide riferisce un apparente blocco dei popup di Edge. Dopo aver consentito i popup, autenticazione e richieste sono riuscite. Causa riportata come osservazione della persona, non come difetto accertato del codice. Non sono stati acquisiti token o esportate configurazioni personali.
+
+Verifica manuale VS Code confermata da Davide nel checkout separato: progetto production riconosciuto, JavaSE-25, Eclipse Adoptium 25.0.5, stato Java Ready; eseguito mvnw.cmd -version nel terminale integrato. Output del terminale integrato confermato da Davide: Apache Maven 3.10.2; Java version 25.0.5.1, vendor Eclipse Adoptium. Entrambi i controlli manuali VS Code completati. Arresto finale eseguito il 2 dicembre alle 12:18 Europe/Rome: Ctrl+C nella sola sessione Java della prova, graceful shutdown complete; Compose down con uscita 0 e porte 8080/8180 libere. Nessun servizio preesistente interrotto. Resta la correzione documentale PowerShell richiesta a Federico. Revisione REQUEST_CHANGES pubblicata sulla PR #4, ID 6149175439, ancorata a 160e302; nessuna approvazione o integrazione. TSK-02 rimane In revisione e non è dichiarata conclusa.
+
+Valutazione dei criteri al termine delle prove Windows:
+
+- Servizio unico, Wrapper/checksum, build/JAR, plugin effettivi: verificati automaticamente sulla revisione 160e302.
+- Endpoint e matrice JWT: 15 test automatici superati, percorso reale con due utenti e token scaduto verificato automaticamente; Postman 01–05 confermate manualmente. Richiesta Postman 06 non eseguita graficamente, distinta dalla prova automatica equivalente di scadenza.
+- IDE: progetto production Java Ready, JavaSE-25/Eclipse Adoptium 25.0.5 e terminale integrato Maven 3.10.2/Java 25.0.5.1 confermati manualmente da Davide; criterio soddisfatto.
+- Avvio/arresto, fixture locale ed export senza token: verificati; nessuna configurazione personale versionata. Dopo le prove eliminare localmente i token dal gestore Postman e svuotare expiredToken se valorizzata; questa pulizia grafica non è attestata.
+- Completezza della guida Windows: non soddisfatta finché non viene corretta la riga 31 di development; riferimento remoto ancora 160e302 alla verifica delle 12:18.
+- Approvazione e integrazione: pendenti. Revisione già pubblicata con richiesta di correzione; nessun merge o stato Conclusa. Evidenze Windows consegnate nella scheda sul branch della PR; revisione applicativa provata invariata, 160e302.
