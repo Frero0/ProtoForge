@@ -50,7 +50,7 @@ Riserve materiali, Magazzino, Qualità, Manutenzione, broker/eventi, frontend, N
 | --- | --- | --- |
 | Preparazione documentale | `docs/tsk-03-preparazione`, da main `75335489a7c2e0358a81750d499d2e8e30986492` | PR verso main; niente codice applicativo |
 | Esecuzione di TSK-03 | Nome previsto `feat/production-work-orders`, da main aggiornato dopo l'integrazione della preparazione | Da creare soltanto alla presa in carico; PR verso main |
-| Base applicativa effettiva | Da annotare qui alla presa in carico | SHA completo letto dopo l'allineamento; non usare il commit della proposta come base per comodità |
+| Base applicativa effettiva | `16fa818601ad37dc8fe15f9bfd74e6612f8a85d2` | origin/main aggiornato il 2 dicembre; worktree isolato `/tmp/protoforge-tsk03`, branch `feat/production-work-orders`; PR #8 esclusa |
 
 L'incaricato può scegliere un altro nome coerente registrandolo qui. Prima di ogni cambio di branch controllare stato, branch, remote e worktree. Aggiornare i riferimenti e un main locale pulito con avanzamento lineare; se diverge o contiene lavoro, conservarlo e risolvere la situazione senza reset distruttivi o push forzati. Non certificare il clone di un'altra persona.
 
@@ -78,7 +78,7 @@ Il numero di test non è fissato in anticipo. Devono dimostrare i comportamenti 
 
 ## Piano dell'incaricato
 
-Da sviluppare e annotare alla presa in carico, mantenendo proporzionata l'esecuzione. La sequenza suggerita:
+Presa in carico Federico, 2 dicembre 2026. Piano esecutivo: verificare BOM e immagine; aggiungere database/ruolo e migrazioni; implementare dominio, adattatore, transazione e API protette; testare contratto e guasti su PostgreSQL; provare JAR e persistenza Linux; aggiornare Postman e istruzioni Windows; commit e PR draft verso main per le verifiche manuali residue. Sequenza:
 1. Verificare istruzioni, accordi accettati, clone e base; spiegare il percorso e registrare il piano.
 2. Controllare dipendenze gestite dal BOM e immagine PostgreSQL, poi preparare database isolato e migrazioni.
 3. Realizzare regole, adattatore dei prerequisiti simulati e salvataggio atomico; proteggere il codice con vincolo univoco.
