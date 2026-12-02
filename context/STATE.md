@@ -6,7 +6,7 @@ aggiornato: 2026-12-02
 
 ## Fase
 [TSK-01](../docs/tasks/TSK-01-ambiente.md) conclusa tramite PR #1/#2/#3; [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) conclusa e verificata Linux/Windows tramite PR #4. Roadmap e sequenza integrate con PR #5; preparazione TSK-03 approvata e integrata con PR #7.
-[TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md) In revisione: prima commessa persistente realizzata su `feat/production-work-orders`, da main `16fa818601ad37dc8fe15f9bfd74e6612f8a85d2`. Test PostgreSQL/JWT e prova reale di persistenza Linux superati; evidenze, revisioni e limiti nella scheda. Consegna draft per verifiche grafiche/Windows residue; nessun merge.
+[TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md) In revisione: prima commessa persistente realizzata su `feat/production-work-orders`, da main `16fa818601ad37dc8fe15f9bfd74e6612f8a85d2`. Test PostgreSQL/JWT e prova reale di persistenza Linux superati; evidenze, revisioni e limiti nella scheda. Consegna nella [PR draft #9](https://github.com/Frero0/ProtoForge/pull/9) per verifiche grafiche/Windows residue; nessun merge.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.

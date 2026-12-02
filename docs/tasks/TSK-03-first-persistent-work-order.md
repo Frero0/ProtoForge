@@ -167,4 +167,4 @@ Il runner Newman 6.2.3 è stato installato solo in `/tmp/protoforge-tsk03-newman
 
 Seguire i comandi e le quotature PowerShell in [sviluppo](../development.md#ripetizione-windows--da-eseguire-da-davide) e la [procedura Postman](../../tools/postman/README.md#prima-commessa--tsk-03). Richieste grafiche Linux ancora da attestare; importazione già confermata da Federico. Davide deve ripetere verify/effective POM con Docker, avvio JAR, login, POST/GET/errori, riavvio e guasto/ripristino con volume mantenuto, poi revisionare codice e contratto. Annotare SHA provato, esiti e limiti qui; non segnare Conclusa prima di review e integrazione.
 
-PR verso main da aprire draft per le verifiche necessarie residue. Nessun merge autorizzato.
+Consegna disponibile nella [PR draft #9](https://github.com/Frero0/ProtoForge/pull/9), da `feat/production-work-orders` verso main. Il registro è In revisione; nessun merge effettuato. Restano le prove indicate sopra prima di rendere pronta la PR e chiedere la revisione finale a Davide.

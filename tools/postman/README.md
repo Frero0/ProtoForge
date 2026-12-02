@@ -27,6 +27,10 @@ Gli URL seguono `issuer` nell'ambiente; nell’export Auth URL aggiunge `?prompt
 
 Accedere con `production-demo` / `demo-local-only`, poi **Use Token** e inviare la richiesta: atteso 200 e `{"service":"production"}`. Non abilitare condivisione/sincronizzazione del token. Le credenziali sono solo per la fixture locale.
 
+### Se il browser resta sulla conferma senza tornare a Postman
+
+Se Firefox mostra la conferma di autenticazione e il banner di popup bloccato, usare **Preferences** nel banner per consentire i popup del solo `oauth.pstmn.io`, poi ricaricare. Accettare l’apertura di Postman se richiesta. Se il tentativo nel frattempo è scaduto, annullare l’autenticazione in Postman e richiedere un nuovo token. Un callback riuscito nel browser non attesta ancora l’invio della richiesta API.
+
 ### Se il client non viene trovato
 
 In Postman 12 l'importazione può trasformare il Client ID in un riferimento `{{auth_secret_...}}`. Se la variabile non viene risolta, Keycloak mostra “Client not found”. Nel pannello Authorization scorrere fino a Client ID e sostituire il riferimento con `protoforge-postman` in chiaro; lasciare Client Secret vuoto e richiedere un nuovo token. Il Client ID è un identificativo pubblico, non una password. Controllare anche che l'ambiente selezionato sia quello importato, non un precedente ambiente con nome simile.
