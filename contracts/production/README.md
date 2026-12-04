@@ -4,7 +4,7 @@ aggiornato: 2026-12-02
 ---
 # Prima commessa: contratto concordato per TSK-03
 
-Il contratto descrive il primo passo di [US02](../../docs/requirements/US02.md), limitato a creare e rileggere una commessa. Non descrive un'API già disponibile. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md); l'accordo tecnico è registrato nell'ADR-0004. La presa in carico richiede il main contenente la preparazione approvata e integrata.
+Il contratto descrive il primo passo di [US02](../../docs/requirements/US02.md), limitato a creare e rileggere una commessa. L’implementazione delle due API e le verifiche di consegna sono registrate in TSK-03. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md); l'accordo tecnico è registrato nell'ADR-0004. La presa in carico richiede il main contenente la preparazione approvata e integrata.
 
 - [OpenAPI 3.1](work-orders-v1.openapi.json): rotte, campi, vincoli e codici HTTP.
 - [Dataset di accettazione](work-orders-demo-data.json): specifiche e preventivi inventati, con esempi coerenti.
@@ -47,7 +47,7 @@ L'unicità riguarda il codice commessa. Non si introduce l'esclusività o il con
 
 Il caso PF-026 di US02 è un esempio; il dataset non crea 19 pezzi accettati né il pezzo P-020 da rilavorare. Le lavorazioni sono descrizioni ordinate della specifica, senza assegnazioni di macchine/operatori, prenotazioni o avanzamento.
 
-Il JSON è il dataset di accettazione, non un seed o un comando già funzionante. TSK-03 deve renderlo disponibile nell'artefatto Java con una fonte mantenuta coerente e verificabile; la tecnica di confezionamento è una scelta esecutiva. Non deve essere necessaria una directory esterna non documentata per avviare il JAR.
+Il JSON è il dataset di accettazione, non un seed. Il POM di Produzione include questa stessa fonte nell’artefatto sotto `demo/work-orders-demo-data.json`; non mantenere una copia parallela in `src/main/resources`. La verifica JAR/fonte e il suo hash sono nella scheda TSK-03. Non deve essere necessaria una directory esterna non documentata per avviare il JAR.
 
 ## Esiti e precedenza dei controlli
 
