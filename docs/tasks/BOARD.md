@@ -20,7 +20,7 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 Le scadenze non sono ancora fissate. Qualità, manutenzione, frontend, sicurezza e infrastruttura restano nella roadmap; assegnare attività circoscritte quando le dipendenze sono note.
 Il responsabile coordina il proprio compito; la revisione è reciproca.
 
-Il prerequisito di avvio di TSK-03 è stato soddisfatto con la PR #7. La PR #9 è ora approvata e integrata: la riga Conclusa sopra è la registrazione proposta dal branch `docs/tsk-03-chiusura`. Questa chiusura documentale resta In revisione e non è ancora integrata su main; richiede una propria review prima del merge. Commit effettivo, parent, contenuti ed evidenze sono nella scheda TSK-03. La PR #8 sul piano futuro rimane separata e non è una dipendenza di TSK-03; TSK-04 resta Bloccata.
+Il prerequisito di avvio di TSK-03 è stato soddisfatto con la PR #7. La PR #9 è ora approvata e integrata: la riga Conclusa sopra è la registrazione proposta dal branch `docs/tsk-03-chiusura`. La [chiusura documentale PR #10](https://github.com/Frero0/ProtoForge/pull/10) resta In revisione e non è ancora integrata su main; richiede una propria review prima del merge. Commit effettivo, parent, contenuti ed evidenze sono nella scheda TSK-03. La PR #8 sul piano futuro rimane separata e non è una dipendenza di TSK-03; TSK-04 resta Bloccata.
 
 ## Stati
 - Proposta: ambito o assegnazione incompleti.

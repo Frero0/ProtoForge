@@ -6,7 +6,7 @@ aggiornato: 2026-12-04
 
 ## Fase
 [TSK-01](../docs/tasks/TSK-01-ambiente.md) conclusa tramite PR #1/#2/#3; [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) conclusa e verificata Linux/Windows tramite PR #4. Roadmap e sequenza integrate con PR #5; preparazione TSK-03 approvata e integrata con PR #7.
-[TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md): applicativo e consolidamento approvati e integrati tramite [PR #9](https://github.com/Frero0/ProtoForge/pull/9) su main nel commit `cde258bf430dafb60efe96b0edeee51f60d67800`. Il branch `docs/tsk-03-chiusura`, nato da quel main, propone la registrazione **Conclusa** nel registro; la PR separata di chiusura documentale è ancora In revisione e richiede il controllo di Davide. Le evidenze Linux/Windows e la verifica di albero e parent sono nella scheda.
+[TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md): applicativo e consolidamento approvati e integrati tramite [PR #9](https://github.com/Frero0/ProtoForge/pull/9) su main nel commit `cde258bf430dafb60efe96b0edeee51f60d67800`. Il branch `docs/tsk-03-chiusura`, nato da quel main, propone la registrazione **Conclusa** nel registro; la [PR di chiusura documentale #10](https://github.com/Frero0/ProtoForge/pull/10) è ancora In revisione e richiede il controllo di Davide. Le evidenze Linux/Windows e la verifica di albero e parent sono nella scheda.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
