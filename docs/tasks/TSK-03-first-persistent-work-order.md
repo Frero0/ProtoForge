@@ -1,5 +1,5 @@
 ---
-stato_documento: consegna-in-revisione
+stato_documento: chiusura-documentale-in-revisione
 aggiornato: 2026-12-04
 ---
 # TSK-03 — Prima commessa persistita e Postman
@@ -215,11 +215,13 @@ Gli script `production-smoke.py` e `work-orders-smoke.py` sono stati eseguiti co
 
 I tentativi preliminari con autenticazione da correggere o token scaduti non sono conteggiati come riusciti. I due 400 iniziali menzionati durante quei tentativi non sono stati diagnosticati separatamente e non attestano un rifiuto viewer: tale rifiuto è provato dai successivi 403 confermati. I casi richiesti sono stati ripetuti con gli esiti attesi.
 
-### Consolidamento documentale del 4 dicembre e prossimo controllo
+<a id="consolidamento-documentale-del-4-dicembre-e-prossimo-controllo"></a>
 
-La [PR #9](https://github.com/Frero0/ProtoForge/pull/9) resta draft e TSK-03 In revisione. L’approvazione sopra riguarda `60043621e3c5732ec2daa961ae8ce97f6b1607a0`: il nuovo head di consolidamento deve ottenere esito positivo prima del merge. Nessuna chiusura o integrazione è dichiarata da questo recepimento.
+### Consolidamento documentale del 4 dicembre (storico precedente al merge)
 
-Piano autorizzato: consolidare le evidenze e correggere solo la documentazione corrente; pubblicare il nuovo SHA e diff per il controllo finale. Dopo approvazione su quello SHA, ricontrollare remoto, review/thread, controlli e compatibilità con main, rendere la PR pronta e fare squash vincolato allo SHA controllato. Verificare contenuti integrati e parent, registrando il commit effettivo di main. Solo allora aprire la chiusura documentale; PR #8 resta separata e non è una dipendenza. Le fasi successive di allineamento e preparazione TSK-04 attendono le review e integrazioni previste.
+Alla consegna del consolidamento, la [PR #9](https://github.com/Frero0/ProtoForge/pull/9) era draft e TSK-03 In revisione. L’approvazione allora disponibile riguardava `60043621e3c5732ec2daa961ae8ce97f6b1607a0`; il nuovo head `a1ddfd36148539e8cdf690b0bf94f55aefe542fc` richiedeva ancora controllo positivo. Questa era la condizione precedente all’approvazione finale e al merge registrati sotto.
+
+Piano del consolidamento, conservato come storico: consolidare le evidenze e correggere solo la documentazione corrente; pubblicare il nuovo SHA e diff per il controllo finale. Dopo approvazione su quello SHA, ricontrollare remoto, review/thread, controlli e compatibilità con main, rendere la PR pronta e fare squash vincolato allo SHA controllato. Verificare contenuti integrati e parent, registrando il commit effettivo di main. Solo allora aprire la chiusura documentale; PR #8 resta separata e non è una dipendenza. Le fasi successive di allineamento e preparazione TSK-04 attendono le review e integrazioni previste.
 
 Il checkout originale conserva le directory Postman non tracciate. Il worktree temporaneo di esecuzione non esiste più; per il consolidamento è usato `/tmp/protoforge-tsk03-consolidamento`, senza rimuovere le vecchie registrazioni Git. I riferimenti ai log temporanei sopra restano evidenze storiche: non se ne attesta la disponibilità attuale. Nessuna operazione su JAR, servizi o volumi in questo consolidamento.
 
@@ -235,3 +237,29 @@ Verifica di invarianza rispetto all’applicativo approvato: modifiche ammesse s
 Controllo documentale eseguito: diff limitato ai sette Markdown previsti, invarianza dei percorsi applicativi ed export, 83 collegamenti locali/anchor e 15 tabelle verificati, blocchi codice chiusi e diff senza errori di whitespace. Il confronto degli alberi Git viene confermato sul commit pubblicato. Nessuna nuova build o prova applicativa: il cambiamento è esclusivamente documentale.
 
 Il controllo Moodle autenticato resta aperto, distinto dall’accettazione applicativa: nessuna nuova ricognizione attestata oltre quella del 2 dicembre. Prima di proporre Pronta la futura TSK-04 occorre valutarne esplicitamente l’effetto sulle dipendenze; le proposte non diventano decisioni accettate automaticamente.
+
+### Integrazione applicativa verificata il 4 dicembre
+
+La [review finale APPROVED di Davide](https://github.com/Frero0/ProtoForge/pull/9#pullrequestreview-6187417324) riguarda `a1ddfd36148539e8cdf690b0bf94f55aefe542fc`, coincidente con l’head effettivo della PR al controllo prima del merge. Approva il solo consolidamento rispetto all’applicativo già approvato, conserva la cronologia delle due review Windows e conferma l’identità di tutti gli altri blob e modi file. Non aggiunge nuove prove applicative.
+
+Ricontrollati sul remoto: PR aperta, review riferita allo SHA corretto, nessun thread di review, main invariato alla base attesa, compatibilità CLEAN. Main non aveva protezione né regole attive e non risultavano check obbligatori; il controllo disponibile GitGuardian Security Checks era completato SUCCESS sullo stesso head. Nessun blocco aggirato. La PR è stata resa pronta e le condizioni sono state ricontrollate prima dello squash, eseguito con expected_head_sha uguale allo SHA approvato. Nessuna eliminazione di branch o worktree.
+
+| Riscontro | Valore verificato |
+| --- | --- |
+| PR applicativa | [#9 integrata con squash](https://github.com/Frero0/ProtoForge/pull/9) |
+| Head finale approvato e integrato | `a1ddfd36148539e8cdf690b0bf94f55aefe542fc` |
+| Commit effettivo su main | `cde258bf430dafb60efe96b0edeee51f60d67800` |
+| Unico parent del commit di main | `16fa818601ad37dc8fe15f9bfd74e6612f8a85d2` |
+| Tree dell’head approvato e del commit integrato | `d8dd7bb1ddb0e5013ce7b22ebc4dd16a5087dccb` |
+
+Dopo il merge, fetch di main e confronto integrale dei contenuti: alberi identici e diff vuoto tra commit integrato e head approvato. Verificato anche l’unico parent; lo stato merged della PR non è stato usato da solo come prova dell’integrazione. Codice, configurazioni, migrazioni, fixture, contratti, script ed export restano quelli verificati e approvati. Nessuna build ripetuta né intervento su JAR, servizi o volumi per questa integrazione.
+
+### Chiusura documentale proposta e consegna a Davide
+
+Base effettiva del branch `docs/tsk-03-chiusura`: main aggiornato `cde258bf430dafb60efe96b0edeee51f60d67800`, dopo verifica del merge. Checkout separato `/tmp/protoforge-tsk03-chiusura`; conservati clone principale, directory Postman locali, branch e worktree precedenti.
+
+Questa PR propone nel registro e in STATE la registrazione Conclusa di TSK-03, avendo criteri soddisfatti, review e integrazione applicativa verificate. La registrazione di chiusura è un aggiornamento documentale separato, ancora In revisione e non ancora integrato su main. Le matrici e le evidenze sopra restano valide e distinte: Linux/Windows, test automatici, runner e conferme personali; il confronto integrale del secondo snapshot appartiene al runner Python e non alla sola richiesta grafica 11. Nessun Newman attribuito a Windows.
+
+Ambito della chiusura: solo Markdown di BOARD, STATE, scheda, indice, sviluppo e architettura per registrare review/merge e correggere i riferimenti correnti. Controlli documentali eseguiti: diff limitato ai sei Markdown previsti, 78 collegamenti locali/anchor, 15 tabelle, blocchi codice e whitespace senza errori. Invarianza dei percorsi applicativi rispetto alla base; il controllo di tutti i blob e modi file viene confermato sul commit consegnato. Nessuna nuova prova applicativa necessaria o eseguita. Davide controlla il nuovo head e la coerenza con il main integrato; questa PR non viene integrata senza la review pertinente.
+
+PR #8 resta separata: la sua review e integrazione seguiranno nel piano, senza bloccare TSK-03. TSK-04 non è iniziata né dichiarata Pronta; il controllo Moodle autenticato resta aperto e distinto, senza nuova esecuzione attestata. L’allineamento dell’altro PC dovrà essere verificato da chi lo esegue, non è certificato qui.

@@ -100,7 +100,7 @@ Richiede Python 3 con sola libreria standard; su Windows usare l'interprete Pyth
 
 ## Passaggio di consegne
 
-TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. TSK-03 realizza le due API di commessa, con evidenze e limiti nella propria scheda. Frontend e login esterni restano successivi. Le prove Windows del 2 dicembre e le conferme manuali del 3 dicembre sono recepite nella scheda TSK-03; l’applicativo è approvato alla revisione indicata, mentre il consolidamento documentale richiede controllo sul nuovo head prima del merge.
+TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. TSK-03 realizza le due API di commessa, con evidenze e limiti nella propria scheda. Frontend e login esterni restano successivi. Le prove Windows del 2 dicembre e le conferme manuali del 3 dicembre sono recepite nella scheda TSK-03; l’applicativo e il consolidamento sono approvati e integrati tramite PR #9. La scheda registra il commit effettivo e la verifica dei contenuti; la PR separata che propone la chiusura documentale richiede ancora review e integrazione.
 
 ## PostgreSQL e prima commessa — TSK-03
 
