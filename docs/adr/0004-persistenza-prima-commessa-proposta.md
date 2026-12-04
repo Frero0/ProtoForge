@@ -10,7 +10,7 @@ Base della preparazione: main `75335489a7c2e0358a81750d499d2e8e30986492`.
 
 ## Contesto
 
-TSK-02 ha reso Produzione costruibile e protetta da JWT, senza persistenza di dominio. La fase 04 della [sequenza](../project-sequence.md) introduce una commessa creabile e rileggibile. [US02, AC02-01](../requirements/US02.md) richiede specifiche e revisione, quantità e lavorazioni identificabili; Progettazione e Commerciale sono simulati.
+TSK-02 ha reso Produzione costruibile e protetta da JWT, senza persistenza di dominio. La fase della [sequenza](../project-sequence.md) dedicata alla prima commessa introduce una commessa creabile e rileggibile. [US02, AC02-01](../requirements/US02.md) richiede specifiche e revisione, quantità e lavorazioni identificabili; Progettazione e Commerciale sono simulati.
 
 [ADR-0002](0002-struttura-backend-proposta.md) ha già scelto PostgreSQL e proprietà distinta dei dati. Non ha scelto lo strumento delle migrazioni. Questa decisione non estende il dominio ad assegnazioni, materiali, singoli manufatti o verifiche qualità.
 
