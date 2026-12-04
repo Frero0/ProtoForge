@@ -258,6 +258,6 @@ Questa tabella è un piano di preparazione, non una certificazione di competenze
 
 Prima di una nuova attività leggiamo STATE, registro e scheda, aggiorniamo il clone e verifichiamo le dipendenze. Si torna al coordinamento quando cambiano un contratto condiviso, il perimetro o una decisione; non serve interrompere ogni normale scelta esecutiva.
 
-Dopo nuove lezioni e prima del task successivo controlliamo Moodle e registriamo data, materiali letti e conseguenze. L'ultima ricognizione è del 2 dicembre: sono ancora da ricontrollare la sintesi CI/CD promessa dalla docente, gli approfondimenti sull'osservabilità e gli slot delle review. Il monitoraggio non è automatico.
+Dopo nuove lezioni e prima del task successivo controlliamo Moodle e registriamo data, materiali letti e conseguenze. L'ultima [ricognizione](course-updates/2026-12-04.md) è del 4 dicembre: restano da ricontrollare la sintesi CI/CD promessa dalla docente e gli approfondimenti sull'osservabilità. Il monitoraggio non è automatico.
 
 Lo schema e questo documento non cambiano da soli lo stato dei task: per avviare un'attività fanno fede il registro e la scheda approvata.

@@ -20,7 +20,7 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 Le scadenze non sono ancora fissate. Qualità, manutenzione, frontend, sicurezza e infrastruttura restano nella roadmap; assegnare attività circoscritte quando le dipendenze sono note.
 Il responsabile coordina il proprio compito; la revisione è reciproca.
 
-Il prerequisito di avvio di TSK-03 è stato soddisfatto con la PR #7. Le PR #9 e [#10](https://github.com/Frero0/ProtoForge/pull/10) sono approvate e integrate: la registrazione Conclusa di TSK-03 è effettiva su main. Commit, parent, contenuti ed evidenze sono nella scheda. PR #8 rimane separata e non è una dipendenza di TSK-03; TSK-04 resta Bloccata. Moodle autenticato resta una questione aperta distinta.
+Il prerequisito di avvio di TSK-03 è stato soddisfatto con la PR #7. Le PR #9 e [#10](https://github.com/Frero0/ProtoForge/pull/10) sono approvate e integrate: la registrazione Conclusa di TSK-03 è effettiva su main. Commit, parent, contenuti ed evidenze sono nella scheda. Il piano delle fasi successive è nella [sequenza](../project-sequence.md) (PR #12, che sostituisce la PR #8 chiusa): TSK-05–TSK-20 vi compaiono come scomposizione pianificata e diventano righe del registro solo quando vengono definite. TSK-04 resta Bloccata fino a incaricato, revisore e scheda.
 
 ## Stati
 - Proposta: ambito o assegnazione incompleti.

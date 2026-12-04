@@ -11,7 +11,7 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 | T00 | Contesto documentale condiviso | Istruzioni, indice, requisiti, fonti, ADR e agenda disponibili | Completato come documentazione |
 | T01 | Decisioni di avvio | Esito della chiamata registrato, versioni verificate, ADR-0002 aggiornato, primo task concordato | Decisioni e sintesi TSK-01 integrate |
 | T02 | Primo servizio costruibile | Produzione con build ripetibile, configurazione minima, sicurezza prevista e avvio verificato su entrambe le macchine | Completato tramite TSK-02; prove sui due PC, revisione e integrazione registrate nella scheda |
-| T03 | Primo caso d'uso locale | Creazione/lettura della commessa con persistenza, migrazioni e verifiche dei permessi concordati | Bootstrap concluso; TSK-03 resta bloccata in attesa di assegnazione e preparazione della scheda |
+| T03 | Primo caso d'uso locale | Creazione/lettura della commessa con persistenza, migrazioni e verifiche dei permessi concordati | Completato tramite TSK-03; PR #9 e #10 integrate, evidenze Linux/Windows nella scheda |
 | T04 | Riserva materiali REST | Produzione e Magazzino collaborano; conflitti e fallimenti trattati; contratto esplicito | Proposto |
 | T05 | Completamento e qualità | Produzione e Qualità scambiano eventi; rilavorazione dello stesso pezzo e deduplicazione verificate | Proposto |
 | T06 | Fermo e ripristino | Manutenzione e Produzione realizzano US03 con decisioni umane e gestione di eventi vecchi/duplicati | Proposto |
@@ -21,9 +21,9 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 La configurazione della sicurezza inizia con T02 e cresce nei task successivi; T07 chiude l'integrazione completa. Frontend e infrastruttura possono procedere in attività parallele con contratti stabili, ciascuna su un checkout separato.
 
 ## Condizioni per il prossimo incremento applicativo
-TSK-01 e TSK-02 sono concluse secondo il [registro](tasks/BOARD.md). Le versioni comuni e le verifiche del bootstrap restano documentate nelle schede e negli ADR; non occorre ripeterne la scelta per iniziare la preparazione di TSK-03.
+TSK-01, TSK-02 e TSK-03 sono concluse secondo il [registro](tasks/BOARD.md). Versioni, persistenza e permessi restano documentati nelle schede e negli ADR; non occorre ripeterne la scelta per preparare TSK-04.
 
-Prima della presa in carico di TSK-03 servono incaricato e revisore concordati, scheda, contratto della prima commessa, dati simulati iniziali, scelta delle migrazioni e criteri di verifica della persistenza e dei permessi. Il solo completamento del bootstrap non rende pronta la nuova attività.
+Prima della presa in carico di TSK-04 servono incaricato e revisore concordati, scheda, contratto REST fra Produzione e Magazzino, persistenza e dati simulati del Magazzino, criteri per conflitti, fallimenti e permessi. La conclusione di TSK-03 non rende pronta da sola la nuova attività.
 
 Ogni task realizza un risultato circoscritto; frontend, CI e altri servizi richiedono le rispettive attività concordate.
 

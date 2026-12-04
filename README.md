@@ -8,7 +8,7 @@ Progetto del corso **Tecniche e Architetture Avanzate per lo Sviluppo del Softwa
 
 ## Stato del progetto
 
-Il bootstrap tecnico di Produzione è in `backend/services/production/`, con test degli accessi e Keycloak locale. Le funzioni di dominio del prototipo restano da realizzare. Per avviare il servizio seguire [sviluppo](docs/development.md); per il punto operativo e le prove pendenti leggere [STATE](context/STATE.md) e la [scheda TSK-02](docs/tasks/TSK-02-bootstrap-production.md).
+Il servizio Produzione è in `backend/services/production/`: crea e rilegge una commessa persistita su PostgreSQL, con permessi per ruolo e Keycloak locale (TSK-03). Magazzino, Qualità, Manutenzione e frontend restano da realizzare. Per avviare il servizio seguire [sviluppo](docs/development.md); per il punto operativo leggere [STATE](context/STATE.md) e, per l'ordine dei lavori, la [sequenza delle fasi](docs/project-sequence.md).
 
 Il riferimento è l'ultima Project Review 2 avanzata; struttura e direzione tecnica sono registrate negli ADR.
 
