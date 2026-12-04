@@ -34,9 +34,9 @@ Allineare [matrice requisiti](requirements/README.md), architettura e presentazi
 
 ## Integrazione del piano — 2 dicembre 2026
 
-La [sequenza illustrata](project-sequence.md) dettaglia il percorso con fasi 00–10. Questi numeri descrivono il disegno; T00–T08 restano gli incrementi generali della tabella e TSK identifica i task assegnati. Stato e responsabilità correnti appartengono al registro, anche mentre una PR è ancora in revisione.
+La [sequenza illustrata](project-sequence.md) dettaglia il percorso in dieci fasi, numerate da 1 a 10, con i task TSK-01–TSK-20 nell'ordine di lavoro. I numeri delle fasi descrivono lo schema; T00–T08 restano gli incrementi generali della tabella e TSK identifica i task. Stato e responsabilità correnti appartengono al registro, anche mentre una PR è ancora in revisione.
 
-Il frontend cresce durante gli incrementi: percorsi e mockup nelle fasi 00–02; struttura di pagine, layout, navigazione e client API nella 03; modulo/elenco/dettaglio commessa nella 04; esiti materiali nella 05; qualità e manutenzione nelle 06–07. La fase 08 completa login esterni, percorsi e verifiche dell'intera webapp. Ogni attività frontend deve avere una propria scheda: non amplia implicitamente un task backend già assegnato.
+Il frontend cresce durante gli incrementi: percorsi e mockup nella fase 1; base React, commessa e riserva nel browser nella fase 5, dopo le rispettive API; lavorazioni, qualità e macchine nelle fasi 6–7. La fase 8 completa login esterni, percorsi e verifiche dell'intera webapp. Ogni attività frontend deve avere una propria scheda: non amplia implicitamente un task backend già assegnato.
 
 Dalle fasi 03–04 proponiamo build/test automatici sulle PR e su main, con GitHub Actions, e prove PostgreSQL reale per il primo caso persistente, valutando Testcontainers. Immagini e avvio integrato crescono con i componenti disponibili; l'integrazione non attende la fine di tutto il dominio. Le scelte concrete richiedono le attività pertinenti.
 

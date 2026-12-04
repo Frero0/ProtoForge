@@ -8,7 +8,7 @@ aggiornato: 2026-12-04
 
 Dopo il bootstrap tecnico realizziamo il primo comportamento utile: il responsabile della produzione crea una commessa e la rilegge tramite ID. Il salvataggio sopravvive al riavvio del servizio e del database locale con volume conservato. Le specifiche, la loro revisione, le quantità e le lavorazioni descrittive sono identificabili.
 
-Il task corrisponde alla fase **04 · Gestire la commessa** della [sequenza](../project-sequence.md) e all'incremento T03 della [roadmap](../roadmap.md). Copre il primo passo di [US02, AC02-01](../requirements/US02.md), non l'intera storia. Assegnazione e stato esecutivo sono nel [registro](BOARD.md).
+Il task corrisponde alla fase **3 · Prima commessa** della [sequenza](../project-sequence.md) e all'incremento T03 della [roadmap](../roadmap.md). Copre il primo passo di [US02, AC02-01](../requirements/US02.md), non l'intera storia. Assegnazione e stato esecutivo sono nel [registro](BOARD.md).
 
 Riferimenti:
 - [ADR-0002](../adr/0002-struttura-backend-proposta.md) e [ADR-0003](../adr/0003-versioni-bootstrap-proposta.md), accettati.
