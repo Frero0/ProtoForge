@@ -1,5 +1,5 @@
 ---
-stato_documento: chiusura-documentale-in-revisione
+stato_documento: chiusura-registrata
 aggiornato: 2026-12-04
 ---
 # TSK-03 — Prima commessa persistita e Postman
@@ -254,7 +254,9 @@ Ricontrollati sul remoto: PR aperta, review riferita allo SHA corretto, nessun t
 
 Dopo il merge, fetch di main e confronto integrale dei contenuti: alberi identici e diff vuoto tra commit integrato e head approvato. Verificato anche l’unico parent; lo stato merged della PR non è stato usato da solo come prova dell’integrazione. Codice, configurazioni, migrazioni, fixture, contratti, script ed export restano quelli verificati e approvati. Nessuna build ripetuta né intervento su JAR, servizi o volumi per questa integrazione.
 
-### Chiusura documentale proposta e consegna a Davide
+<a id="chiusura-documentale-proposta-e-consegna-a-davide"></a>
+
+### Proposta di chiusura documentale (storico prima del merge #10)
 
 Base effettiva del branch `docs/tsk-03-chiusura`: main aggiornato `cde258bf430dafb60efe96b0edeee51f60d67800`, dopo verifica del merge. Checkout separato `/tmp/protoforge-tsk03-chiusura`; conservati clone principale, directory Postman locali, branch e worktree precedenti.
 
@@ -263,3 +265,20 @@ La [PR di chiusura documentale #10](https://github.com/Frero0/ProtoForge/pull/10
 Ambito della chiusura: solo Markdown di BOARD, STATE, scheda, indice, sviluppo e architettura per registrare review/merge e correggere i riferimenti correnti. Controlli documentali eseguiti: diff limitato ai sei Markdown previsti, 78 collegamenti locali/anchor, 15 tabelle, blocchi codice e whitespace senza errori. Invarianza dei percorsi applicativi rispetto alla base; il controllo di tutti i blob e modi file viene confermato sul commit consegnato. Nessuna nuova prova applicativa necessaria o eseguita. Davide controlla il nuovo head e la coerenza con il main integrato; questa PR non viene integrata senza la review pertinente.
 
 PR #8 resta separata: la sua review e integrazione seguiranno nel piano, senza bloccare TSK-03. TSK-04 non è iniziata né dichiarata Pronta; il controllo Moodle autenticato resta aperto e distinto, senza nuova esecuzione attestata. L’allineamento dell’altro PC dovrà essere verificato da chi lo esegue, non è certificato qui.
+
+### Chiusura documentale integrata e stato finale
+
+TSK-03 è **Conclusa**. La registrazione proposta nella sezione storica precedente è stata approvata da Davide nella [review 6187681852](https://github.com/Frero0/ProtoForge/pull/10#pullrequestreview-6187681852) e integrata con [PR #10](https://github.com/Frero0/ProtoForge/pull/10). Le frasi di quella proposta relative a review/integrazione ancora pendenti descrivono il momento precedente al merge, non una pendenza attuale.
+
+| Riscontro del 4 dicembre | Valore verificato |
+| --- | --- |
+| Head approvato PR #10 | `3c4a647442aed7db1a42639b86094e56d6e6e7a2` |
+| Commit squash della chiusura su main | `f21074ea8f27b6070abb5d9107e4a3abeeda47a0` |
+| Unico parent | `cde258bf430dafb60efe96b0edeee51f60d67800` |
+| Tree del commit integrato e dell’head approvato | `4a1dce47b3e60e9d46355ba1986f97457b61b940` |
+
+Ricontrollati head remoto e approvazione sullo stesso SHA, nessun thread aperto, compatibilità CLEAN e GitGuardian SUCCESS riferito all’head esatto; nessuna regola o check obbligatorio attivo su main. Squash vincolato allo SHA approvato, seguito da fetch, controllo dell’unico parent e confronto integrale: diff vuoto e tree identici. Nessuna build o prova applicativa ripetuta; nessun intervento su servizi o volumi.
+
+Main del clone locale di Federico aggiornato con fast-forward a `f21074e`, con file tracciati puliti e 66 elementi delle directory Postman locali conservati per contenuto e modo. Branch e worktree esistenti non eliminati. Questo riscontro vale soltanto per tale PC.
+
+Il controllo post-merge ha rilevato frasi correnti residue che presentavano ancora la PR #10 come In revisione/non integrata: la correzione riguarda esclusivamente la loro sostituzione con lo stato effettivo e la qualificazione della proposta precedente come storico. Non riapre TSK-03 e non cambia l’applicativo né il corpo delle evidenze. Moodle autenticato resta aperto; PR #8 resta separata; TSK-04 resta non avviata e non Pronta.

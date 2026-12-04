@@ -14,13 +14,13 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 | TSK-01-FE | Inventario ambiente Federico | Federico | Davide | Conclusa | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-FE-ambiente.md) |
 | TSK-01-DA | Inventario ambiente Davide | Davide | Federico | Conclusa | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-DA-ambiente.md) |
 | TSK-02 | Bootstrap Produzione | Federico | Davide | Conclusa | Prove Linux/Windows completate; PR #4 approvata e integrata su main; evidenze nella scheda | [Scheda](TSK-02-bootstrap-production.md) |
-| TSK-03 | Prima commessa persistita e Postman | Federico | Davide | Conclusa | Criteri verificati Linux/Windows; PR #9 approvata e integrata; registrazione di chiusura proposta in questa PR documentale, ancora In revisione | [Scheda](TSK-03-first-persistent-work-order.md) |
+| TSK-03 | Prima commessa persistita e Postman | Federico | Davide | Conclusa | Criteri verificati Linux/Windows; PR #9 e chiusura documentale PR #10 approvate e integrate | [Scheda](TSK-03-first-persistent-work-order.md) |
 | TSK-04 | Riserva materiali REST | Da assegnare | Da assegnare | Bloccata | Contratto Produzione/Magazzino e persistenza | Da creare |
 
 Le scadenze non sono ancora fissate. Qualità, manutenzione, frontend, sicurezza e infrastruttura restano nella roadmap; assegnare attività circoscritte quando le dipendenze sono note.
 Il responsabile coordina il proprio compito; la revisione è reciproca.
 
-Il prerequisito di avvio di TSK-03 è stato soddisfatto con la PR #7. La PR #9 è ora approvata e integrata: la riga Conclusa sopra è la registrazione proposta dal branch `docs/tsk-03-chiusura`. La [chiusura documentale PR #10](https://github.com/Frero0/ProtoForge/pull/10) resta In revisione e non è ancora integrata su main; richiede una propria review prima del merge. Commit effettivo, parent, contenuti ed evidenze sono nella scheda TSK-03. La PR #8 sul piano futuro rimane separata e non è una dipendenza di TSK-03; TSK-04 resta Bloccata.
+Il prerequisito di avvio di TSK-03 è stato soddisfatto con la PR #7. Le PR #9 e [#10](https://github.com/Frero0/ProtoForge/pull/10) sono approvate e integrate: la registrazione Conclusa di TSK-03 è effettiva su main. Commit, parent, contenuti ed evidenze sono nella scheda. PR #8 rimane separata e non è una dipendenza di TSK-03; TSK-04 resta Bloccata. Moodle autenticato resta una questione aperta distinta.
 
 ## Stati
 - Proposta: ambito o assegnazione incompleti.
