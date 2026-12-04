@@ -14,13 +14,13 @@ Le fonti sono in [SOURCES](../../context/SOURCES.md).
 ## Matrice dei requisiti del corso, team di due persone
 | ID | Obbligo o obiettivo | Evidenza finale prevista | Stato effettivo |
 | --- | --- | --- | --- |
-| R01 | Quattro microservizi, almeno tre di dominio | Quattro servizi con responsabilità e dati propri | Progettato in PR2 |
+| R01 | Quattro microservizi, almeno tre di dominio | Quattro servizi con responsabilità e dati propri | Progettato in PR2; realizzato Produzione (1 di 4) |
 | R02 | Due storie articolate con collaborazione | Percorsi US02 e US03 dimostrabili | Descritto |
 | R03 | Comunicazione sincrona REST | Riserva materiali Produzione-Magazzino | Da implementare |
 | R04 | Comunicazione asincrona RabbitMQ o Kafka | Eventi di qualità e manutenzione su RabbitMQ | Da implementare |
 | R05 | Separazione coerente con DDD e low coupling | Dati privati, aggregati e confini documentati | Da dettagliare |
 | R06 | Frontend, ingress e deploy completo Compose in production mode | Avvio riproducibile sul portatile del team | Da implementare |
-| R07 | Spring Security, JWT/OAuth2, due provider e più ruoli | Endpoint protetti, accessi consentiti e negati, login esterni | Primo controllo tecnico JWT/ruolo in [TSK-02](../tasks/TSK-02-bootstrap-production.md#evidenze); requisito complessivo ancora da realizzare |
+| R07 | Spring Security, JWT/OAuth2, due provider e più ruoli | Endpoint protetti, accessi consentiti e negati, login esterni | Controllo JWT/ruolo in [TSK-02](../tasks/TSK-02-bootstrap-production.md#evidenze); permessi di metodo con annotazioni sulle API della commessa in [TSK-03](../tasks/TSK-03-first-persistent-work-order.md); provider esterni e ruoli completi ancora da realizzare |
 | R08 | Presentazione aggiornata, UML essenziale e topologia messaggi | Coerenza fra sistema eseguito e documentazione | PR2 disponibile; allineamento finale da svolgere |
 
 La copia delle linee guida consultata indica fino a 26 per un nucleo imprescindibile realizzato bene. Per mirare al 30 richiede tutti gli addizionali seguenti, oltre alla qualità del lavoro e alla discussione. Non è una garanzia di voto.

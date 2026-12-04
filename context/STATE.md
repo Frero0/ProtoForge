@@ -7,6 +7,7 @@ aggiornato: 2026-12-04
 ## Fase
 [TSK-01](../docs/tasks/TSK-01-ambiente.md) conclusa tramite PR #1/#2/#3; [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) conclusa e verificata Linux/Windows tramite PR #4. Roadmap e sequenza integrate con PR #5; preparazione TSK-03 approvata e integrata con PR #7.
 [TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md) **Conclusa**: applicativo e consolidamento integrati con PR #9 nel commit `cde258bf430dafb60efe96b0edeee51f60d67800`; registrazione della chiusura approvata e integrata con [PR #10](https://github.com/Frero0/ProtoForge/pull/10) nel commit `f21074ea8f27b6070abb5d9107e4a3abeeda47a0`. Parent e contenuti di entrambi gli squash verificati rispetto agli head approvati. Evidenze Linux/Windows e review restano nella scheda.
+Schema delle fasi ridisegnato e integrato con [PR #12](https://github.com/Frero0/ProtoForge/pull/12): dieci fasi e TSK-01–TSK-20 nella [sequenza](../docs/project-sequence.md); TSK-05–TSK-20 restano scomposizione pianificata da formalizzare nel registro. PR #8 chiusa e sostituita dalla #12.
 
 ## Decisioni consolidate
 [ADR-0001](../docs/adr/0001-contesto-e-collaborazione.md): contesto nel clone, main come base, branch per attività e PR su main. Ogni responsabile coordina il proprio task; revisione reciproca.
@@ -19,9 +20,10 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 
 ## Questioni aperte
 - La dicitura “gRPC/rabbit” nel verbale va precisata: RabbitMQ è già nel nucleo, mentre A01 richiede un meccanismo ulteriore. gRPC è il candidato da definire su un'interazione motivata.
-- A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak.
+- A03: servizio terzo non visto a lezione ancora da scegliere; non risulta deliberato dal verbale e non si conta automaticamente Keycloak. La milestone della PR2 cita lo spike dei servizi esterni: candidato da individuare prima del 18 dicembre.
+- **PR2 prenotata venerdì 18 dicembre 2026, 11–13, slot 8** (10 minuti, template della sezione Moodle PR2); fonte nella [ricognizione del 4 dicembre](../docs/course-updates/2026-12-04.md). Lezioni previste fino all'11 gennaio.
 - Framework frontend ancora da scegliere nel task pertinente. La CI va delimitata e pianificata separatamente.
-- Corso: ricontrollare eventuali nuove pubblicazioni Moodle con accesso autenticato rispetto alla ricognizione del 2 dicembre. Il controllo resta aperto e distinto dall’accettazione applicativa di TSK-03; nessuna scadenza fissata.
+- Corso: ultimo controllo Moodle autenticato il [4 dicembre](../docs/course-updates/2026-12-04.md). Da ricontrollare la sintesi CI/CD promessa e i nuovi materiali dopo le prossime lezioni.
 
 ## Prossima azione
-Il piano futuro PR #8 rimane separato e seguirà con la propria review e integrazione. TSK-04 resta Bloccata, non avviata né Pronta. Il main locale di Federico è allineato al merge #10; conservati file Postman non tracciati, branch e worktree. L’allineamento del PC di Davide non è attestato qui. Il controllo Moodle autenticato resta aperto e distinto dalla chiusura di TSK-03.
+Preparare TSK-04 (fase 4 · Magazzino e riserva nella [sequenza](../docs/project-sequence.md)): incaricato, revisore, scheda, contratto Produzione/Magazzino e persistenza del Magazzino. Finché registro e scheda non sono aggiornati TSK-04 resta Bloccata. In parallelo preparare la PR2 del 18 dicembre. Il main locale di Federico è allineato al merge #12; conservati i file Postman non tracciati. L’allineamento del PC di Davide non è attestato qui.
