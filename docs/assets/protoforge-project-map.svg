@@ -1,212 +1,164 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1920" viewBox="0 0 1440 1920" role="img" aria-labelledby="map-title map-desc">
-<title id="map-title">Dal progetto alla webapp — mappa dei task di ProtoForge</title>
-<desc id="map-desc">Grafo del percorso previsto. Le basi 00–02 precedono i rami backend e React nelle fasi 03–04. I flussi materiali, lavorazioni e Qualità, fermi e ripristini nelle fasi 05–07 convergono nella webapp della fase 08. La fase 09 raccoglie tre addizionali distinti e un plus facoltativo; la fase 10 dimostra il risultato. Le frecce piene mostrano il percorso suggerito e i collegamenti tratteggiati gli accordi di contratto. Non rappresenta il registro completo delle dipendenze né lo stato di avanzamento. TSK-05–20 sono proposte da formalizzare.</desc>
-<defs>
-<marker id="arrow-64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker>
-<marker id="arrow-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#2563eb"/></marker>
-<marker id="arrow-047857" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#047857"/></marker>
-<marker id="arrow-7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7c3aed"/></marker>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2080" viewBox="0 0 1440 2080" role="img" aria-labelledby="map-title map-desc">
+<title id="map-title">Dal progetto alla webapp — un solo percorso di lettura</title>
+<desc id="map-desc">Le frecce blu formano una sola catena dall’alto verso il basso: basi delle fasi 00–02, bootstrap TSK-02 nella fase 03, prima commessa TSK-03 nella fase 04, riserva TSK-04 nella fase 05, lavorazioni e Qualità TSK-09 e TSK-10 nella fase 06, Manutenzione TSK-12 nella fase 07, webapp completa TSK-15 nella fase 08, addizionali TSK-16/17/18 nella fase 09 e dimostrazione TSK-20 nella fase 10. A destra, senza frecce, sono descritti i lavori frontend, CI, prerequisiti e il plus facoltativo TSK-19 della fase corrispondente. La catena dà un ordine di lettura alle fasi, non un elenco completo di dipendenze operative. TSK-05–20 sono proposte da formalizzare.</desc>
+<defs><marker id="next" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#2563eb"/></marker></defs>
 <g font-family="DejaVu Sans, sans-serif">
-<rect x="0" y="0" width="1440" height="1920" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1440" height="2080" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
 <text x="40" y="38" font-size="15" fill="#64748b" font-weight="700">PROTOFORGE / PERCORSO DI SVILUPPO</text>
-<text x="40" y="85" font-size="39" fill="#102d4d" font-weight="700">Dal progetto alla webapp</text>
-<text x="40" y="119" font-size="21" fill="#334155" font-weight="400">Segui le frecce dall’alto: basi → percorsi coordinati → app completa → consegna.</text>
-<rect x="40" y="142" width="13" height="13" rx="3" fill="#64748b" stroke="none" stroke-width="1.5"/>
-<text x="63" y="155" font-size="17" fill="#475569" font-weight="400">Basi condivise</text>
-<rect x="270" y="142" width="13" height="13" rx="3" fill="#2563eb" stroke="none" stroke-width="1.5"/>
-<text x="293" y="155" font-size="17" fill="#475569" font-weight="400">Backend e dominio</text>
-<rect x="565" y="142" width="13" height="13" rx="3" fill="#047857" stroke="none" stroke-width="1.5"/>
-<text x="588" y="155" font-size="17" fill="#475569" font-weight="400">Frontend React</text>
-<rect x="845" y="142" width="13" height="13" rx="3" fill="#7c3aed" stroke="none" stroke-width="1.5"/>
-<text x="868" y="155" font-size="17" fill="#475569" font-weight="400">Verifiche e deploy</text>
-<path d="M 40 181 H 85" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<text x="100" y="187" font-size="16" fill="#334155" font-weight="400">Percorso suggerito</text>
-<path d="M 350 181 H 395" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)" stroke-dasharray="7 6"/>
-<text x="410" y="187" font-size="16" fill="#334155" font-weight="400">Collegamento su contratto</text>
-<text x="850" y="187" font-size="16" fill="#475569" font-weight="600">Fase ≠ task · i numeri TSK non impongono l’ordine</text>
-<rect x="40" y="268" width="410" height="146" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-<rect x="58" y="284" width="110" height="25" rx="7" fill="#64748b" stroke="none" stroke-width="1.5"/>
-<text x="68" y="302" font-size="15" fill="#ffffff" font-weight="700">FASE 00</text>
-<text x="58" y="336" font-size="20" fill="#142d49" font-weight="700">Condividere il progetto</text>
-<text x="58" y="366" font-size="18" fill="#475569" font-weight="400">US02 / US03, quattro servizi, PR2.</text>
-<text x="58" y="391" font-size="18" fill="#475569" font-weight="400">Percorsi utente, requisiti e ADR.</text>
-<rect x="515" y="268" width="410" height="146" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-<rect x="533" y="284" width="110" height="25" rx="7" fill="#64748b" stroke="none" stroke-width="1.5"/>
-<text x="543" y="302" font-size="15" fill="#ffffff" font-weight="700">TSK-01</text>
-<text x="533" y="336" font-size="20" fill="#142d49" font-weight="700">Verificare i due computer</text>
-<text x="533" y="366" font-size="18" fill="#475569" font-weight="400">Java, Git, IDE, Docker e browser.</text>
-<text x="533" y="391" font-size="18" fill="#475569" font-weight="400">Evidenze distinte Linux / Windows.</text>
-<rect x="990" y="268" width="410" height="146" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-<rect x="1008" y="284" width="110" height="25" rx="7" fill="#64748b" stroke="none" stroke-width="1.5"/>
-<text x="1018" y="302" font-size="15" fill="#ffffff" font-weight="700">FASE 02</text>
-<text x="1008" y="336" font-size="20" fill="#142d49" font-weight="700">Fissare strumenti e contratti</text>
-<text x="1008" y="366" font-size="18" fill="#475569" font-weight="400">Versioni, API, errori e permessi.</text>
-<text x="1008" y="391" font-size="18" fill="#475569" font-weight="400">Toolchain React da formalizzare.</text>
-<path d="M 450 341 H 510" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 925 341 H 985" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 1195 414 V 432 H 245 V 531" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 1195 414 V 432 H 720 V 531" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 1195 414 V 531" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<rect x="40" y="538" width="410" height="128" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-<rect x="58" y="554" width="110" height="25" rx="7" fill="#2563eb" stroke="none" stroke-width="1.5"/>
-<text x="68" y="572" font-size="15" fill="#ffffff" font-weight="700">TSK-02</text>
-<text x="58" y="606" font-size="20" fill="#142d49" font-weight="700">Avviare Produzione</text>
-<text x="58" y="636" font-size="18" fill="#475569" font-weight="400">Build, JWT e Keycloak locale.</text>
-<rect x="515" y="538" width="410" height="128" rx="14" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
-<rect x="533" y="554" width="110" height="25" rx="7" fill="#047857" stroke="none" stroke-width="1.5"/>
-<text x="543" y="572" font-size="15" fill="#ffffff" font-weight="700">TSK-05</text>
-<text x="823" y="572" font-size="12" fill="#047857" font-weight="700">PROPOSTA</text>
-<text x="533" y="606" font-size="20" fill="#142d49" font-weight="700">Preparare la base React</text>
-<text x="533" y="636" font-size="18" fill="#475569" font-weight="400">Layout, navigazione, HTTP e login.</text>
-<rect x="990" y="538" width="410" height="128" rx="14" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
-<rect x="1008" y="554" width="110" height="25" rx="7" fill="#7c3aed" stroke="none" stroke-width="1.5"/>
-<text x="1018" y="572" font-size="15" fill="#ffffff" font-weight="700">TSK-07</text>
-<text x="1298" y="572" font-size="12" fill="#7c3aed" font-weight="700">PROPOSTA</text>
-<text x="1008" y="606" font-size="20" fill="#142d49" font-weight="700">Introdurre la CI</text>
-<text x="1008" y="636" font-size="18" fill="#475569" font-weight="400">Build e test dai comandi reali.</text>
-<path d="M 245 666 V 694" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2563eb)"/>
-<path d="M 720 666 V 694" fill="none" stroke="#047857" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-047857)"/>
-<rect x="40" y="701" width="410" height="148" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-<rect x="58" y="717" width="110" height="25" rx="7" fill="#2563eb" stroke="none" stroke-width="1.5"/>
-<text x="68" y="735" font-size="15" fill="#ffffff" font-weight="700">TSK-03</text>
-<text x="58" y="769" font-size="20" fill="#142d49" font-weight="700">Salvare la commessa</text>
-<text x="58" y="799" font-size="18" fill="#475569" font-weight="400">POST e GET per ID, PostgreSQL,</text>
-<text x="58" y="824" font-size="18" fill="#475569" font-weight="400">migrazioni e permessi verificati.</text>
-<rect x="515" y="701" width="410" height="148" rx="14" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
-<rect x="533" y="717" width="110" height="25" rx="7" fill="#047857" stroke="none" stroke-width="1.5"/>
-<text x="543" y="735" font-size="15" fill="#ffffff" font-weight="700">TSK-06</text>
-<text x="823" y="735" font-size="12" fill="#047857" font-weight="700">PROPOSTA</text>
-<text x="533" y="769" font-size="20" fill="#142d49" font-weight="700">Usare la commessa dal browser</text>
-<text x="533" y="799" font-size="18" fill="#475569" font-weight="400">Modulo, dettaglio, attese ed errori.</text>
-<text x="533" y="824" font-size="18" fill="#475569" font-weight="400">Collegamento alle API reali.</text>
-<path d="M 450 775 H 510" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2563eb)" stroke-dasharray="7 6"/>
-<text x="466" y="756" font-size="13" fill="#2563eb" font-weight="700">API</text>
-<rect x="990" y="698" width="410" height="151" rx="14" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
-<text x="1008" y="731" font-size="18" fill="#6d28d9" font-weight="700">Verifiche fin dal primo incremento</text>
-<text x="1008" y="762" font-size="18" fill="#334155" font-weight="400">Postman, dati reali isolati,</text>
-<text x="1008" y="788" font-size="18" fill="#334155" font-weight="400">prove dal browser e review.</text>
-<text x="1008" y="822" font-size="17" fill="#6d28d9" font-weight="400">La CI cresce con i componenti.</text>
-<path d="M 245 849 V 875 H 1195 V 925" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 245 875 V 925" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 720 849 V 925" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<rect x="40" y="940" width="410" height="365" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
-<text x="58" y="970" font-size="19" fill="#193b60" font-weight="700">FASE 05 · Materiali</text>
-<rect x="515" y="940" width="410" height="365" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
-<text x="533" y="970" font-size="19" fill="#193b60" font-weight="700">FASE 06 · Lavorazioni e Qualità</text>
-<rect x="990" y="940" width="410" height="365" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
-<text x="1008" y="970" font-size="19" fill="#193b60" font-weight="700">FASE 07 · Fermi e ripristini</text>
-<rect x="54" y="988" width="382" height="121" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-<rect x="72" y="1004" width="110" height="25" rx="7" fill="#2563eb" stroke="none" stroke-width="1.5"/>
-<text x="82" y="1022" font-size="15" fill="#ffffff" font-weight="700">TSK-04</text>
-<text x="72" y="1056" font-size="20" fill="#142d49" font-weight="700">Riservare i materiali</text>
-<text x="72" y="1086" font-size="18" fill="#475569" font-weight="400">Produzione ↔ Magazzino via REST.</text>
-<rect x="54" y="1150" width="382" height="121" rx="14" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
-<rect x="72" y="1166" width="110" height="25" rx="7" fill="#047857" stroke="none" stroke-width="1.5"/>
-<text x="82" y="1184" font-size="15" fill="#ffffff" font-weight="700">TSK-08</text>
-<text x="334" y="1184" font-size="12" fill="#047857" font-weight="700">PROPOSTA</text>
-<text x="72" y="1218" font-size="20" fill="#142d49" font-weight="700">Mostrare riserva ed esiti</text>
-<text x="72" y="1248" font-size="18" fill="#475569" font-weight="400">Conflitti, attese e indisponibilità.</text>
-<path d="M 245 1109 V 1144" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2563eb)" stroke-dasharray="7 6"/>
-<rect x="529" y="988" width="382" height="121" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-<rect x="547" y="1004" width="150" height="25" rx="7" fill="#2563eb" stroke="none" stroke-width="1.5"/>
-<text x="557" y="1022" font-size="15" fill="#ffffff" font-weight="700">TSK-09 → TSK-10</text>
-<text x="809" y="1022" font-size="12" fill="#2563eb" font-weight="700">PROPOSTA</text>
-<text x="547" y="1056" font-size="20" fill="#142d49" font-weight="700">Lavorazioni → Qualità</text>
-<text x="547" y="1086" font-size="18" fill="#475569" font-weight="400">Pianificazione, eventi e rilavorazioni.</text>
-<rect x="529" y="1150" width="382" height="121" rx="14" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
-<rect x="547" y="1166" width="110" height="25" rx="7" fill="#047857" stroke="none" stroke-width="1.5"/>
-<text x="557" y="1184" font-size="15" fill="#ffffff" font-weight="700">TSK-11</text>
-<text x="809" y="1184" font-size="12" fill="#047857" font-weight="700">PROPOSTA</text>
-<text x="547" y="1218" font-size="20" fill="#142d49" font-weight="700">Gestire lavorazioni ed esiti</text>
-<text x="547" y="1248" font-size="18" fill="#475569" font-weight="400">Verifiche e decisioni sullo stesso pezzo.</text>
-<path d="M 720 1109 V 1144" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2563eb)" stroke-dasharray="7 6"/>
-<rect x="1004" y="988" width="382" height="121" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-<rect x="1022" y="1004" width="110" height="25" rx="7" fill="#2563eb" stroke="none" stroke-width="1.5"/>
-<text x="1032" y="1022" font-size="15" fill="#ffffff" font-weight="700">TSK-12</text>
-<text x="1284" y="1022" font-size="12" fill="#2563eb" font-weight="700">PROPOSTA</text>
-<text x="1022" y="1056" font-size="20" fill="#142d49" font-weight="700">Introdurre Manutenzione</text>
-<text x="1022" y="1086" font-size="18" fill="#475569" font-weight="400">Fermo, ripristino e US03.</text>
-<rect x="1004" y="1150" width="382" height="121" rx="14" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
-<rect x="1022" y="1166" width="110" height="25" rx="7" fill="#047857" stroke="none" stroke-width="1.5"/>
-<text x="1032" y="1184" font-size="15" fill="#ffffff" font-weight="700">TSK-13</text>
-<text x="1284" y="1184" font-size="12" fill="#047857" font-weight="700">PROPOSTA</text>
-<text x="1022" y="1218" font-size="20" fill="#142d49" font-weight="700">Gestire le macchine dalla UI</text>
-<text x="1022" y="1248" font-size="18" fill="#475569" font-weight="400">Stati e ripianificazione umana.</text>
-<path d="M 1195 1109 V 1144" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2563eb)" stroke-dasharray="7 6"/>
-<text x="57" y="1293" font-size="16" fill="#52657c" font-weight="400">Prova: riserva consistente.</text>
-<text x="532" y="1293" font-size="16" fill="#52657c" font-weight="400">Prova: identità e duplicati.</text>
-<text x="1007" y="1293" font-size="16" fill="#52657c" font-weight="400">Prova: nessun riavvio automatico.</text>
-<path d="M 245 1305 V 1327 H 720 V 1389" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 1195 1305 V 1327 H 720 V 1389" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 720 1305 V 1327" fill="none" stroke="#64748b" stroke-width="2.5"/>
-<rect x="40" y="1396" width="410" height="128" rx="14" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
-<rect x="58" y="1412" width="110" height="25" rx="7" fill="#047857" stroke="none" stroke-width="1.5"/>
-<text x="68" y="1430" font-size="15" fill="#ffffff" font-weight="700">TSK-14</text>
-<text x="348" y="1430" font-size="12" fill="#047857" font-weight="700">PROPOSTA</text>
-<text x="58" y="1464" font-size="20" fill="#142d49" font-weight="700">Completare accesso e sessione</text>
-<text x="58" y="1494" font-size="18" fill="#475569" font-weight="400">Google / GitHub, uscita e rinnovo.</text>
-<rect x="515" y="1396" width="410" height="128" rx="14" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
-<rect x="533" y="1412" width="110" height="25" rx="7" fill="#7c3aed" stroke="none" stroke-width="1.5"/>
-<text x="543" y="1430" font-size="15" fill="#ffffff" font-weight="700">TSK-15</text>
-<text x="823" y="1430" font-size="12" fill="#7c3aed" font-weight="700">PROPOSTA</text>
-<text x="533" y="1464" font-size="20" fill="#142d49" font-weight="700">Avviare lo stack completo</text>
-<text x="533" y="1494" font-size="18" fill="#475569" font-weight="400">Nginx, quattro servizi, Compose.</text>
-<path d="M 450 1460 H 510" fill="none" stroke="#047857" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-047857)"/>
-<rect x="990" y="1396" width="410" height="128" rx="14" fill="#0f2744" stroke="none" stroke-width="1.5"/>
-<text x="1010" y="1431" font-size="18" fill="#93c5fd" font-weight="700">WEBAPP UTILIZZABILE</text>
-<text x="1010" y="1467" font-size="24" fill="#ffffff" font-weight="700">Due storie dal browser</text>
-<text x="1010" y="1498" font-size="18" fill="#dbeafe" font-weight="400">Ruoli, errori e riavvio dello stack.</text>
-<path d="M 925 1460 H 985" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-7c3aed)"/>
-<path d="M 1195 1524 V 1543 H 245 V 1614" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 720 1543 V 1614" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<path d="M 1195 1543 V 1614" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-64748b)"/>
-<rect x="40" y="1621" width="410" height="121" rx="14" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
-<rect x="58" y="1637" width="110" height="25" rx="7" fill="#7c3aed" stroke="none" stroke-width="1.5"/>
-<text x="68" y="1655" font-size="15" fill="#ffffff" font-weight="700">TSK-16</text>
-<text x="348" y="1655" font-size="12" fill="#7c3aed" font-weight="700">PROPOSTA</text>
-<text x="58" y="1689" font-size="20" fill="#142d49" font-weight="700">Comunicazione ulteriore</text>
-<text x="58" y="1719" font-size="18" fill="#475569" font-weight="400">gRPC candidato; RabbitMQ è nel nucleo.</text>
-<rect x="515" y="1621" width="410" height="121" rx="14" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
-<rect x="533" y="1637" width="110" height="25" rx="7" fill="#7c3aed" stroke="none" stroke-width="1.5"/>
-<text x="543" y="1655" font-size="15" fill="#ffffff" font-weight="700">TSK-17</text>
-<text x="823" y="1655" font-size="12" fill="#7c3aed" font-weight="700">PROPOSTA</text>
-<text x="533" y="1689" font-size="20" fill="#142d49" font-weight="700">Deploy Kubernetes / Minikube</text>
-<text x="533" y="1719" font-size="18" fill="#475569" font-weight="400">Rete, configurazione e persistenza.</text>
-<rect x="990" y="1621" width="410" height="121" rx="14" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
-<rect x="1008" y="1637" width="110" height="25" rx="7" fill="#7c3aed" stroke="none" stroke-width="1.5"/>
-<text x="1018" y="1655" font-size="15" fill="#ffffff" font-weight="700">TSK-18</text>
-<text x="1298" y="1655" font-size="12" fill="#7c3aed" font-weight="700">PROPOSTA</text>
-<text x="1008" y="1689" font-size="20" fill="#142d49" font-weight="700">Integrare un servizio terzo</text>
-<text x="1008" y="1719" font-size="18" fill="#475569" font-weight="400">A03 da scegliere e motivare.</text>
-<path d="M 245 1742 V 1792 H 720 V 1813" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-7c3aed)"/>
-<path d="M 1195 1742 V 1792 H 720 V 1813" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-7c3aed)"/>
-<path d="M 720 1742 V 1792" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
-<rect x="40" y="1750" width="1360" height="30" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
-<text x="48" y="1772" font-size="18" fill="#6d28d9" font-weight="600">TSK-19 · Osservabilità: plus facoltativo da concordare; non blocca il percorso principale.</text>
-<rect x="40" y="1820" width="1360" height="59" rx="14" fill="#0f2744" stroke="none" stroke-width="1.5"/>
-<text x="60" y="1857" font-size="20" fill="#93c5fd" font-weight="700">10 · TSK-20</text>
-<text x="255" y="1857" font-size="25" fill="#ffffff" font-weight="700">Dimostrare e spiegare</text>
-<text x="670" y="1856" font-size="17" fill="#dbeafe" font-weight="400">Demo ripetibile, documenti ed evidenze coerenti con il codice.</text>
-<text x="40" y="1906" font-size="16" fill="#52657c" font-weight="400">TSK-05–20: proposte da formalizzare. Stato e assegnazioni: BOARD / STATE. Le frecce non autorizzano l’avvio.</text>
-<rect x="32" y="210" width="1376" height="39" rx="8" fill="#e8eef5" stroke="none" stroke-width="1.5"/>
-<text x="48" y="236" font-size="17" fill="#193b60" font-weight="700">00–02</text>
-<text x="133" y="236" font-size="19" fill="#193b60" font-weight="700">Preparare le basi</text>
-<text x="770" y="236" font-size="16" fill="#52657c" font-weight="400">Contesto, ambienti, strumenti e accordi</text>
-<rect x="32" y="446" width="1376" height="39" rx="8" fill="#e8eef5" stroke="none" stroke-width="1.5"/>
-<text x="48" y="472" font-size="17" fill="#193b60" font-weight="700">03–04</text>
-<text x="133" y="472" font-size="19" fill="#193b60" font-weight="700">Costruire il primo percorso</text>
-<text x="770" y="472" font-size="16" fill="#52657c" font-weight="400">Backend e interfaccia crescono insieme</text>
-<rect x="32" y="886" width="1376" height="39" rx="8" fill="#e8eef5" stroke="none" stroke-width="1.5"/>
-<text x="48" y="912" font-size="17" fill="#193b60" font-weight="700">05–07</text>
-<text x="133" y="912" font-size="19" fill="#193b60" font-weight="700">Completare i flussi di dominio</text>
-<text x="770" y="912" font-size="16" fill="#52657c" font-weight="400">Rami coordinabili dopo gli accordi sui contratti</text>
-<rect x="32" y="1340" width="1376" height="39" rx="8" fill="#e8eef5" stroke="none" stroke-width="1.5"/>
-<text x="48" y="1366" font-size="17" fill="#193b60" font-weight="700">08</text>
-<text x="133" y="1366" font-size="19" fill="#193b60" font-weight="700">Convergere nella webapp completa</text>
-<text x="770" y="1366" font-size="16" fill="#52657c" font-weight="400">Integrare e verificare ciò che è cresciuto nei rami</text>
-<rect x="32" y="1560" width="1376" height="39" rx="8" fill="#e8eef5" stroke="none" stroke-width="1.5"/>
-<text x="48" y="1586" font-size="17" fill="#193b60" font-weight="700">09</text>
-<text x="133" y="1586" font-size="19" fill="#193b60" font-weight="700">Realizzare gli addizionali</text>
-<text x="770" y="1586" font-size="16" fill="#52657c" font-weight="400">Scelte e prove distinte per l’obiettivo di voto pieno</text>
+<text x="40" y="87" font-size="41" fill="#102d4d" font-weight="700">Dal progetto alla webapp</text>
+<text x="40" y="123" font-size="22" fill="#334155" font-weight="400">Un solo percorso da seguire. I lavori collegati e i prerequisiti sono a fianco.</text>
+<text x="40" y="177" font-size="17" fill="#1d4ed8" font-weight="700">PERCORSO PRINCIPALE</text>
+<text x="920" y="177" font-size="15" fill="#475569" font-weight="700">LAVORI E PREREQUISITI DELLA STESSA FASE</text>
+<path d="M 40 195 H 850" stroke="#d7e5f7" stroke-width="2"/>
+<path d="M 920 195 H 1400" stroke="#e2e8f0" stroke-width="2"/>
+<g id="phase-00–02" data-role="main-node">
+<rect x="40" y="220" width="810" height="200" rx="16" fill="#f5f7fb" stroke="#b6c4d6" stroke-width="1.5"/>
+<text x="66" y="249" font-size="16" fill="#416186" font-weight="700">FASE 00–02 · PREPARARE LE BASI</text>
+<text x="66" y="287" font-size="28" fill="#163555" font-weight="700">Mettere in comune il punto di partenza</text>
+<text x="66" y="321" font-size="21" fill="#425773" font-weight="400">00 · Condividere progetto, storie e mockup della PR2.</text>
+<text x="66" y="348" font-size="21" fill="#425773" font-weight="400">01 · TSK-01: verificare gli ambienti sui due computer.</text>
+<text x="66" y="375" font-size="21" fill="#425773" font-weight="400">02 · Fissare strumenti, primi contratti API e permessi.</text>
+</g>
+<g data-role="side-note">
+<rect x="920" y="220" width="480" height="200" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="942" y="252" font-size="21" fill="#475569" font-weight="700">Come leggere il disegno</text>
+<text x="942" y="284" font-size="19" fill="#475569" font-weight="400">Segui solo le frecce blu, dall’alto in basso.</text>
+<text x="942" y="309" font-size="19" fill="#475569" font-weight="400">A ogni fase, consulta il riquadro a destra.</text>
+<text x="942" y="334" font-size="19" fill="#475569" font-weight="400">La posizione non assegna né sblocca task.</text>
+<text x="942" y="359" font-size="19" fill="#475569" font-weight="400">I dettagli operativi restano nelle schede.</text>
+<text x="942" y="384" font-size="19" fill="#475569" font-weight="400">I numeri delle fasi sono diversi dagli ID TSK.</text>
+</g>
+<path data-role="sequence-arrow" d="M 445 423 V 448" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" marker-end="url(#next)"/>
+<g id="phase-03" data-role="main-node">
+<rect x="40" y="454" width="810" height="190" rx="16" fill="#eff6ff" stroke="#93b8ec" stroke-width="1.5"/>
+<text x="66" y="483" font-size="16" fill="#416186" font-weight="700">FASE 03 · AVVIARE PRODUZIONE E LA BASE REACT</text>
+<text x="66" y="521" font-size="28" fill="#163555" font-weight="700">TSK-02 · Bootstrap di Produzione</text>
+<text x="66" y="555" font-size="21" fill="#425773" font-weight="400">Servizio costruibile, sicurezza JWT e Keycloak locale.</text>
+<text x="66" y="582" font-size="21" fill="#425773" font-weight="400">Verifiche riproducibili sui due computer.</text>
+<text x="66" y="609" font-size="21" fill="#425773" font-weight="400">Il passo successivo nel percorso è TSK-03.</text>
+</g>
+<g data-role="side-note">
+<rect x="920" y="454" width="480" height="190" rx="16" fill="#faf7ff" stroke="#e4dfef" stroke-width="1.5"/>
+<text x="942" y="486" font-size="21" fill="#6d28d9" font-weight="700">TSK-05 · Base React  /  TSK-07 · CI</text>
+<text x="942" y="518" font-size="19" fill="#475569" font-weight="400">05 · Layout, navigazione, HTTP e login locale.</text>
+<text x="942" y="543" font-size="19" fill="#475569" font-weight="400">Serve: percorsi, contratto e toolchain definiti.</text>
+<text x="942" y="568" font-size="19" fill="#475569" font-weight="400">07 · Build e test automatici sulle modifiche.</text>
+<text x="942" y="593" font-size="19" fill="#475569" font-weight="400">Servono: comandi di build reali; Docker</text>
+<text x="942" y="618" font-size="19" fill="#475569" font-weight="400">quando i test usano PostgreSQL.</text>
+</g>
+<path data-role="sequence-arrow" d="M 445 647 V 672" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" marker-end="url(#next)"/>
+<g id="phase-04" data-role="main-node">
+<rect x="40" y="678" width="810" height="148" rx="16" fill="#eff6ff" stroke="#93b8ec" stroke-width="1.5"/>
+<text x="66" y="707" font-size="16" fill="#416186" font-weight="700">FASE 04 · GESTIRE LA COMMESSA</text>
+<text x="66" y="745" font-size="28" fill="#163555" font-weight="700">TSK-03 · Prima commessa persistente</text>
+<text x="66" y="779" font-size="21" fill="#425773" font-weight="400">Creare e rileggere una commessa per ID.</text>
+<text x="66" y="806" font-size="21" fill="#425773" font-weight="400">Persistenza, migrazioni, permessi e prove Postman.</text>
+</g>
+<g data-role="side-note">
+<rect x="920" y="678" width="480" height="148" rx="16" fill="#f0fbf6" stroke="#dbe6e1" stroke-width="1.5"/>
+<text x="942" y="710" font-size="21" fill="#047857" font-weight="700">TSK-06 · Modulo e dettaglio React</text>
+<text x="942" y="742" font-size="19" fill="#475569" font-weight="400">Serve: base TSK-05 e contratto TSK-03.</text>
+<text x="942" y="767" font-size="19" fill="#475569" font-weight="400">API reali per verificare il percorso dal browser.</text>
+<text x="942" y="792" font-size="19" fill="#475569" font-weight="400">Attese ed errori; elenco ricercabile escluso.</text>
+</g>
+<path data-role="sequence-arrow" d="M 445 829 V 854" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" marker-end="url(#next)"/>
+<g id="phase-05" data-role="main-node">
+<rect x="40" y="860" width="810" height="148" rx="16" fill="#eff6ff" stroke="#93b8ec" stroke-width="1.5"/>
+<text x="66" y="889" font-size="16" fill="#416186" font-weight="700">FASE 05 · RISERVARE I MATERIALI</text>
+<text x="66" y="927" font-size="28" fill="#163555" font-weight="700">TSK-04 · Riserva materiali REST</text>
+<text x="66" y="961" font-size="21" fill="#425773" font-weight="400">Produzione e Magazzino riservano in modo consistente.</text>
+<text x="66" y="988" font-size="21" fill="#425773" font-weight="400">Provare conflitti, concorrenza e indisponibilità.</text>
+</g>
+<g data-role="side-note">
+<rect x="920" y="860" width="480" height="148" rx="16" fill="#f0fbf6" stroke="#dbe6e1" stroke-width="1.5"/>
+<text x="942" y="892" font-size="21" fill="#047857" font-weight="700">TSK-08 · Interfaccia della riserva</text>
+<text x="942" y="924" font-size="19" fill="#475569" font-weight="400">Servono: TSK-05/06 e contratto/API TSK-04.</text>
+<text x="942" y="949" font-size="19" fill="#475569" font-weight="400">Mostrare richiesta, conferma e conflitti.</text>
+<text x="942" y="974" font-size="19" fill="#475569" font-weight="400">Nessuna conferma prima dell’esito reale.</text>
+</g>
+<path data-role="sequence-arrow" d="M 445 1011 V 1036" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" marker-end="url(#next)"/>
+<g id="phase-06" data-role="main-node">
+<rect x="40" y="1042" width="810" height="185" rx="16" fill="#eff6ff" stroke="#93b8ec" stroke-width="1.5"/>
+<text x="66" y="1071" font-size="16" fill="#416186" font-weight="700">FASE 06 · LAVORAZIONI E QUALITÀ</text>
+<text x="66" y="1109" font-size="28" fill="#163555" font-weight="700">TSK-09 · Lavorazioni  /  TSK-10 · Qualità</text>
+<text x="66" y="1143" font-size="21" fill="#425773" font-weight="400">09 · Pianificare e completare le lavorazioni.</text>
+<text x="66" y="1170" font-size="21" fill="#425773" font-weight="400">10 · Eventi RabbitMQ, controlli e rilavorazioni.</text>
+<text x="66" y="1197" font-size="21" fill="#425773" font-weight="400">Conservare l’identità del pezzo e gestire i duplicati.</text>
+</g>
+<g data-role="side-note">
+<rect x="920" y="1042" width="480" height="185" rx="16" fill="#f0fbf6" stroke="#dbe6e1" stroke-width="1.5"/>
+<text x="942" y="1074" font-size="21" fill="#047857" font-weight="700">TSK-11 · Schermate operative</text>
+<text x="942" y="1106" font-size="19" fill="#475569" font-weight="400">Serve: base React e contratti TSK-09/10.</text>
+<text x="942" y="1131" font-size="19" fill="#475569" font-weight="400">Per 09: commessa, risorse e contratti definiti.</text>
+<text x="942" y="1156" font-size="19" fill="#475569" font-weight="400">Per 10: lavorazioni 09 e contratti degli eventi.</text>
+<text x="942" y="1181" font-size="19" fill="#475569" font-weight="400">La decisione di rilavorare resta umana.</text>
+<text x="942" y="1206" font-size="19" fill="#475569" font-weight="400">Provare il collegamento con i servizi reali.</text>
+</g>
+<path data-role="sequence-arrow" d="M 445 1230 V 1255" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" marker-end="url(#next)"/>
+<g id="phase-07" data-role="main-node">
+<rect x="40" y="1261" width="810" height="148" rx="16" fill="#eff6ff" stroke="#93b8ec" stroke-width="1.5"/>
+<text x="66" y="1290" font-size="16" fill="#416186" font-weight="700">FASE 07 · GESTIRE FERMI E RIPRISTINI</text>
+<text x="66" y="1328" font-size="28" fill="#163555" font-weight="700">TSK-12 · Manutenzione e percorso US03</text>
+<text x="66" y="1362" font-size="21" fill="#425773" font-weight="400">Registrare fermi, ripristini e impatti sulla produzione.</text>
+<text x="66" y="1389" font-size="21" fill="#425773" font-weight="400">Il ripristino non riavvia automaticamente i lavori.</text>
+</g>
+<g data-role="side-note">
+<rect x="920" y="1261" width="480" height="148" rx="16" fill="#f0fbf6" stroke="#dbe6e1" stroke-width="1.5"/>
+<text x="942" y="1293" font-size="21" fill="#047857" font-weight="700">TSK-13 · Interfaccia delle macchine</text>
+<text x="942" y="1325" font-size="19" fill="#475569" font-weight="400">Serve: TSK-05 e contratto di TSK-12.</text>
+<text x="942" y="1350" font-size="19" fill="#475569" font-weight="400">Per 12: dati macchina e regole US03 definiti.</text>
+<text x="942" y="1375" font-size="19" fill="#475569" font-weight="400">Mostrare gli stati e le decisioni consentite.</text>
+</g>
+<path data-role="sequence-arrow" d="M 445 1412 V 1437" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" marker-end="url(#next)"/>
+<g id="phase-08" data-role="main-node">
+<rect x="40" y="1443" width="810" height="168" rx="16" fill="#f6f3ff" stroke="#c4b5e8" stroke-width="1.5"/>
+<text x="66" y="1472" font-size="16" fill="#416186" font-weight="700">FASE 08 · USARE TUTTA LA WEBAPP</text>
+<text x="66" y="1510" font-size="28" fill="#163555" font-weight="700">TSK-15 · Ingresso e stack completo</text>
+<text x="66" y="1544" font-size="21" fill="#425773" font-weight="400">Nginx, frontend e quattro servizi in Compose.</text>
+<text x="66" y="1571" font-size="21" fill="#425773" font-weight="400">Chiudere l’integrazione delle due storie dal browser.</text>
+<text x="66" y="1598" font-size="21" fill="#425773" font-weight="400">Verificare ruoli, errori e riavvio dello stack.</text>
+</g>
+<g data-role="side-note">
+<rect x="920" y="1443" width="480" height="168" rx="16" fill="#f0fbf6" stroke="#dbe6e1" stroke-width="1.5"/>
+<text x="942" y="1475" font-size="21" fill="#047857" font-weight="700">TSK-14 · Accesso e sessione completi</text>
+<text x="942" y="1507" font-size="19" fill="#475569" font-weight="400">Serve: login locale 05 e accordi di sessione.</text>
+<text x="942" y="1532" font-size="19" fill="#475569" font-weight="400">Completare Google/GitHub, rinnovo e uscita.</text>
+<text x="942" y="1557" font-size="19" fill="#475569" font-weight="400">Per 15: servizi, UI e provider integrabili.</text>
+<text x="942" y="1582" font-size="19" fill="#475569" font-weight="400">I primi collegamenti si verificano già prima.</text>
+</g>
+<path data-role="sequence-arrow" d="M 445 1614 V 1639" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" marker-end="url(#next)"/>
+<g id="phase-09" data-role="main-node">
+<rect x="40" y="1645" width="810" height="185" rx="16" fill="#f6f3ff" stroke="#c4b5e8" stroke-width="1.5"/>
+<text x="66" y="1674" font-size="16" fill="#416186" font-weight="700">FASE 09 · REALIZZARE GLI ADDIZIONALI</text>
+<text x="66" y="1712" font-size="28" fill="#163555" font-weight="700">Tre estensioni, con evidenze distinte</text>
+<text x="66" y="1746" font-size="21" fill="#425773" font-weight="400">TSK-16 · Comunicazione ulteriore: gRPC candidato.</text>
+<text x="66" y="1773" font-size="21" fill="#425773" font-weight="400">TSK-17 · Deploy Kubernetes / Minikube.</text>
+<text x="66" y="1800" font-size="21" fill="#425773" font-weight="400">TSK-18 · Servizio terzo utile, ancora da scegliere.</text>
+</g>
+<g data-role="side-note">
+<rect x="920" y="1645" width="480" height="185" rx="16" fill="#faf7ff" stroke="#e4dfef" stroke-width="1.5"/>
+<text x="942" y="1677" font-size="21" fill="#6d28d9" font-weight="700">Prerequisiti e plus facoltativo</text>
+<text x="942" y="1709" font-size="19" fill="#475569" font-weight="400">16 · Scambio utile; RabbitMQ già nel nucleo.</text>
+<text x="942" y="1734" font-size="19" fill="#475569" font-weight="400">17 · Immagini riproducibili e verticale stabile.</text>
+<text x="942" y="1759" font-size="19" fill="#475569" font-weight="400">18 · Scelta esplicita di A03 e del contratto.</text>
+<text x="942" y="1784" font-size="19" fill="#475569" font-weight="400">TSK-19 · Osservabilità: plus da concordare.</text>
+<text x="942" y="1809" font-size="19" fill="#475569" font-weight="400">Il plus non blocca il percorso principale.</text>
+</g>
+<path data-role="sequence-arrow" d="M 445 1833 V 1858" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" marker-end="url(#next)"/>
+<g id="phase-10" data-role="main-node">
+<rect x="40" y="1864" width="810" height="148" rx="16" fill="#0f2c4b" stroke="#0f2c4b" stroke-width="1.5"/>
+<text x="66" y="1893" font-size="16" fill="#a5cbfa" font-weight="700">FASE 10 · DIMOSTRARE E SPIEGARE</text>
+<text x="66" y="1931" font-size="28" fill="#ffffff" font-weight="700">TSK-20 · Demo e consegna finale</text>
+<text x="66" y="1965" font-size="21" fill="#dbeafe" font-weight="400">Due storie ripetibili; documenti e presentazione</text>
+<text x="66" y="1992" font-size="21" fill="#dbeafe" font-weight="400">coerenti con ciò che è stato davvero realizzato.</text>
+</g>
+<g data-role="side-note">
+<rect x="920" y="1864" width="480" height="148" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="942" y="1896" font-size="21" fill="#475569" font-weight="700">Prima della dimostrazione</text>
+<text x="942" y="1928" font-size="19" fill="#475569" font-weight="400">Percorsi, interfacce e deploy verificati.</text>
+<text x="942" y="1953" font-size="19" fill="#475569" font-weight="400">Addizionali dichiarati con le loro evidenze.</text>
+<text x="942" y="1978" font-size="19" fill="#475569" font-weight="400">Prove su entrambi i PC secondo le schede.</text>
+</g>
+<text x="40" y="2044" font-size="18" fill="#52657c" font-weight="400">TSK-05–20: scomposizione proposta, da formalizzare. Stato e assegnazioni: BOARD / STATE.</text>
+<text x="40" y="2070" font-size="17" fill="#52657c" font-weight="400">Le frecce ordinano la lettura delle fasi; i prerequisiti operativi determinano l’avvio delle attività.</text>
 </g></svg>

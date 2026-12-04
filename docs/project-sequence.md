@@ -10,15 +10,17 @@ Il piano segue il [verbale](meetings/2026-11-27-verbale.md), gli [ADR accettati]
 
 ## Come leggere la mappa
 
-![Grafo del percorso ProtoForge: basi, rami backend e React, flussi di dominio e convergenza nella webapp](assets/protoforge-project-map.svg)
+![Percorso di ProtoForge: un’unica sequenza di fasi, con lavori collegati e prerequisiti a lato](assets/protoforge-project-map.svg)
 
 [Apri la mappa a piena dimensione](assets/protoforge-project-map.svg).
 
-**Segui le frecce dall’alto verso il basso.** La mappa raggruppa le fasi 00–10 in cinque passaggi: basi condivise, primo percorso, flussi di dominio, webapp completa e addizionali prima della consegna. Ogni riquadro identifica una consegna; i colori distinguono basi, backend, frontend React e verifiche/deploy. I numeri delle fasi rimandano alle sezioni di questo documento; gli identificativi TSK rimandano alle attività.
+**Leggi la colonna di sinistra dall’alto verso il basso.** Le frecce blu hanno un solo significato: passare alla fase successiva del percorso descritto in questo documento. Dalle basi 00–02 si scende a TSK-02, poi a TSK-03 e alla riserva materiali TSK-04; si prosegue con lavorazioni/Qualità, Manutenzione, webapp completa, addizionali e dimostrazione. Non ci sono diramazioni da interpretare.
 
-Le **frecce piene** mostrano il percorso suggerito e la convergenza dei lavori; i **collegamenti tratteggiati** indicano il coordinamento fra API e schermate secondo un contratto condiviso. I tre rami delle fasi 05–07 mettono in evidenza risultati distinti: materiali, lavorazioni/Qualità e fermi/ripristini. La loro posizione affiancata non basta ad autorizzare il lavoro in parallelo: prima servono contratti, prerequisiti e schede concordati. Il grafo sintetizza il piano e non rappresenta tutte le dipendenze operative.
+**A destra trovi i lavori collegati e i prerequisiti della stessa fase, senza frecce.** Per esempio, nella fase 03 sono riportati TSK-05 per la base React e TSK-07 per la CI: non sono passi alternativi a TSK-02. TSK-05 richiede percorsi, contratto e toolchain definiti; TSK-07 richiede comandi reali di build e l’infrastruttura necessaria alle prove. Nelle fasi successive ogni riquadro a destra richiama l’interfaccia e le condizioni pertinenti.
 
-Il frontend può iniziare con dati dimostrativi conformi al contratto; ogni percorso va poi verificato con le API reali. CI, test, sicurezza e avvio integrato crescono durante il progetto: la fase 08 chiude l’integrazione dell’intera webapp. TSK-19 resta un plus facoltativo, distinto dai tre addizionali.
+Le frecce ordinano **la lettura delle fasi**, non definiscono tutte le dipendenze esecutive fra i task. Il frontend può iniziare con dati dimostrativi conformi al contratto; ogni percorso va poi verificato con le API reali. CI, test, sicurezza e avvio integrato crescono durante il progetto; la fase 08 chiude l’integrazione dell’intera webapp. TSK-19 resta un plus facoltativo, distinto dai tre addizionali. Per l’avvio di ciascuna attività valgono i prerequisiti della tabella seguente e della scheda operativa.
+
+I numeri delle fasi 00–10 e gli identificativi TSK hanno significati distinti. Le intestazioni e i richiami «Riferimento nel disegno» delle sezioni discorsive qui sotto corrispondono alle stesse fasi rappresentate nella mappa.
 
 La mappa descrive un percorso previsto. Il [registro delle attività](tasks/BOARD.md) e [STATE](../context/STATE.md) conservano avanzamento e assegnazioni; le schede stabiliscono ciò che è autorizzato nel singolo incarico. **Le fasi 00–10 non sono i task. TSK-04 riguarda soltanto la riserva materiali nella fase 05; le fasi 06–10 richiedono task successivi distinti.**
 
@@ -241,3 +243,4 @@ Dopo nuove lezioni e prima del task successivo controlliamo Moodle e registriamo
 La conclusione verificata di TSK-02 soddisfa la dipendenza dal bootstrap. Per iniziare TSK-03 fanno fede il registro e la preparazione della PR #7 approvata e integrata: questo aggiornamento del piano non ne cambia lo stato e non ne amplia le API.
 
 Riferimenti React consultati il 2 dicembre 2026: [concetti iniziali](https://react.dev/learn) e [creazione di un'applicazione](https://react.dev/learn/creating-a-react-app). Sono fonti per preparare il frontend, non una scelta automatica di framework, versioni o librerie.
+
