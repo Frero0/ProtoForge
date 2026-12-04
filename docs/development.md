@@ -1,12 +1,12 @@
 ---
-stato: prima-commessa-linux-verificata
-aggiornato: 2026-12-02
+stato: prima-commessa-verificata-sui-due-pc
+aggiornato: 2026-12-04
 ---
 # Ambiente di sviluppo
 
 ## Punto di partenza
 
-Il primo servizio è in `backend/services/production/`. Build, avvio e verifiche degli accessi sono stati eseguiti sul PC Linux di Federico e sul PC Windows di Davide; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva revisioni provate, comandi, esiti e limiti distinti. Gli [inventari](environments/federico.md) restano fotografie storiche, distinte dalle prove applicative.
+Il primo servizio è in `backend/services/production/`. Build, avvio e verifiche degli accessi sono stati eseguiti sul PC Linux di Federico e sul PC Windows di Davide; le schede [TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) e [TSK-03](tasks/TSK-03-first-persistent-work-order.md#evidenze-windows-e-review-di-davide) conservano revisioni provate, comandi, esiti e limiti distinti per bootstrap e prima commessa. Le evidenze Windows di TSK-03 provengono dalle review di Davide; le conferme personali di IDE e GUI sono distinte dai test e dai runner. Gli [inventari](environments/federico.md) restano fotografie storiche, distinte dalle prove applicative.
 
 Le versioni comuni sono quelle di [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Servono Temurin Java 25, Docker con daemon attivo, Compose v2 e accesso HTTPS ai repository delle distribuzioni. Maven viene richiamato dal Wrapper: non occorre uniformare il Maven globale. Il primo avvio può scaricare distribuzione e dipendenze. Provenienza e checksum sono in [SOURCES](../context/SOURCES.md#verifica-esecutiva-del-bootstrap-tsk-02).
 
@@ -63,7 +63,7 @@ Attendere `Started ProductionApplication`. Il servizio ascolta su `127.0.0.1:808
 curl http://127.0.0.1:8080/health
 ```
 
-La risposta è `200` con `{"status":"UP"}`. Non descrive la disponibilità di Keycloak o di dipendenze future. La diagnostica è `GET /api/production/diagnostics`: richiede un JWT con firma, tempi, issuer e audience validi e ruolo `production` in `realm_access.roles`. L'esito ammesso è `200` con `{"service":"production"}`. La [scheda](tasks/TSK-02-bootstrap-production.md#risultati-da-verificare) definisce l'intera matrice; la [procedura Postman](../tools/postman/README.md) permette di ripeterla. Le altre richieste vengono negate per impostazione predefinita. Il servizio non crea token e non usa sessioni o login form.
+La risposta è `200` con `{"status":"UP"}`. Non descrive la disponibilità di Keycloak o PostgreSQL. La diagnostica è `GET /api/production/diagnostics`: richiede un JWT con firma, tempi, issuer e audience validi e ruolo `production` in `realm_access.roles`. L'esito ammesso è `200` con `{"service":"production"}`. La [scheda](tasks/TSK-02-bootstrap-production.md#risultati-da-verificare) definisce l'intera matrice; la [procedura Postman](../tools/postman/README.md) permette di ripeterla. Sono consentite anche le due API di commessa di TSK-03 con ruolo production; le rotte non previste vengono negate per impostazione predefinita. Il servizio non crea token e non usa sessioni o login form.
 
 Per arrestare Java in primo piano usare Ctrl+C; è stato verificato anche SIGTERM con arresto ordinato sul PC Linux. Dalla radice, fermare e rimuovere soltanto lo stack dimostrativo:
 
@@ -96,11 +96,11 @@ Con Keycloak e il JAR avviati, dalla radice:
 python3 tools/testing/production-smoke.py
 ```
 
-Richiede Python 3 con sola libreria standard; su Windows usare l'interprete Python 3 disponibile (per esempio `py -3`). Questo requisito serve solo alla prova facoltativa da terminale, non a build o avvio Java. Lo script effettua il normale flusso Authorization Code con PKCE e login dei due utenti demo, controlla il parametro state e usa token reali solo in memoria. Gestisce i cookie Secure su localhost come un browser; non modifica Keycloak o i controlli JWT. Non usa password grant. Per porte diverse vedere `--help`. La prova grafica Postman rimane distinta.
+Richiede Python 3 con sola libreria standard; su Windows usare l'interprete Python 3 disponibile (sul PC di Davide `python` 3.13.1; il launcher `py` non è installato). Questo requisito serve solo alla prova facoltativa da terminale, non a build o avvio Java. Lo script effettua il normale flusso Authorization Code con PKCE e login dei due utenti demo, controlla il parametro state e usa token reali solo in memoria. Gestisce i cookie Secure su localhost come un browser; non modifica Keycloak o i controlli JWT. Non usa password grant. Per porte diverse vedere `--help`. La prova grafica Postman rimane distinta.
 
 ## Passaggio di consegne
 
-TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. TSK-03 realizza le due API di commessa, con evidenze e limiti nella propria scheda. Frontend e login esterni restano successivi. La verifica Linux non certifica la nuova build o le API su Windows.
+TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. TSK-03 realizza le due API di commessa, con evidenze e limiti nella propria scheda. Frontend e login esterni restano successivi. Le prove Windows del 2 dicembre e le conferme manuali del 3 dicembre sono recepite nella scheda TSK-03; l’applicativo è approvato alla revisione indicata, mentre il consolidamento documentale richiede controllo sul nuovo head prima del merge.
 
 ## PostgreSQL e prima commessa — TSK-03
 
@@ -148,9 +148,11 @@ Riavviare lo stesso JAR e ripetere `--read`: gli stessi ID devono restituire gli
 
 Le prove automatiche verificano anche concorrenza, rollback dopo errore di scrittura delle lavorazioni, snapshot a fixture cambiata, privilegi e matrice JWT con decoder reale. Il JAR è stato avviato da `/tmp`, senza directory di fixture esterna. Evidenze e revisioni sono nella scheda TSK-03.
 
-### Ripetizione Windows — da eseguire da Davide
+<a id="ripetizione-windows--da-eseguire-da-davide"></a>
 
-Questi nuovi casi sono preparati per PowerShell ma **non attestati su Windows**. Da un checkout del branch consegnato, con Docker Desktop attivo e porte libere, verificare Java 25 sia in IDE sia con `.\mvnw.cmd -version`. Dalla radice:
+### Ripetizione Windows — verificata da Davide
+
+Le review di Davide attestano build e runner Windows il 2 dicembre 2026 e conferme personali di IDE/Postman il 3 dicembre, sul commit `60043621e3c5732ec2daa961ae8ce97f6b1607a0`. [Evidenze e limiti](tasks/TSK-03-first-persistent-work-order.md#evidenze-windows-e-review-di-davide) sono nella scheda autorevole. I comandi seguenti restano disponibili per ripetere la verifica; non sono stati rieseguiti durante il consolidamento documentale del 4 dicembre. Da un checkout del branch consegnato, con Docker Desktop attivo e porte libere, verificare Java 25 sia in IDE sia con `.\mvnw.cmd -version`. Dalla radice:
 
 ```powershell
 Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -in 8080,8180,5433 }
@@ -166,14 +168,14 @@ Da un secondo terminale PowerShell alla radice, con Python 3 disponibile:
 
 ```powershell
 $receipt = Join-Path $env:TEMP ('protoforge-tsk03-' + [guid]::NewGuid().ToString() + '.json')
-py -3 tools/testing/production-smoke.py
-py -3 tools/testing/work-orders-smoke.py --receipt "$receipt"
+python tools/testing/production-smoke.py
+python tools/testing/work-orders-smoke.py --receipt "$receipt"
 ```
 
 Conservare il valore di `$receipt` e gli ID. Fermare il JAR con Ctrl+C nel primo terminale, riavviare PostgreSQL con gli stessi due comandi Compose della prova Linux, riavviare lo stesso JAR, poi nel secondo terminale:
 
 ```powershell
-py -3 tools/testing/work-orders-smoke.py --receipt "$receipt" --read
+python tools/testing/work-orders-smoke.py --receipt "$receipt" --read
 ```
 
 Ripetere anche `stop postgres` a JAR attivo, `--unavailable`, ripristino con `up --wait` e `--read`. Importare i JSON Postman e seguire la procedura grafica, senza considerare lo script equivalente alla GUI. Registrare commit, JVM, esito build/test (nessuno saltato), effective POM, ID, riavvio e richieste grafiche nella scheda TSK-03. I file shell di inizializzazione hanno LF tramite `.gitattributes`; non convertirli in CRLF.

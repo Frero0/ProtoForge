@@ -1,6 +1,6 @@
 ---
 stato: primo-incremento-definito
-aggiornato: 2026-12-02
+aggiornato: 2026-12-04
 ---
 # Registro delle attività
 
@@ -20,7 +20,7 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 Le scadenze non sono ancora fissate. Qualità, manutenzione, frontend, sicurezza e infrastruttura restano nella roadmap; assegnare attività circoscritte quando le dipendenze sono note.
 Il responsabile coordina il proprio compito; la revisione è reciproca.
 
-Il passaggio di TSK-03 a Pronta è operativo soltanto sul main contenente la preparazione revisionata e integrata. Il branch documentale della PR #7 non è una base applicativa autorizzata; finché la PR è aperta, non iniziare l'implementazione.
+Il prerequisito di avvio di TSK-03 è stato soddisfatto con la PR #7 integrata su main. TSK-03 resta In revisione durante il consolidamento documentale della PR #9 e fino all’integrazione; la chiusura sarà registrata separatamente dopo la verifica del merge. La PR #8 sul piano futuro non è una sua dipendenza.
 
 ## Stati
 - Proposta: ambito o assegnazione incompleti.
