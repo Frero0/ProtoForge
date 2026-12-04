@@ -1,6 +1,6 @@
 ---
 stato: piano-operativo
-aggiornato: 2026-12-02
+aggiornato: 2026-12-04
 ---
 # Come costruiremo ProtoForge
 
@@ -10,13 +10,15 @@ Il piano segue il [verbale](meetings/2026-11-27-verbale.md), gli [ADR accettati]
 
 ## Come leggere la mappa
 
-![Percorso di ProtoForge: fasi 00–10 con backend, frontend e verifiche affiancati](assets/protoforge-project-map.svg)
+![Grafo del percorso ProtoForge: basi, rami backend e React, flussi di dominio e convergenza nella webapp](assets/protoforge-project-map.svg)
 
 [Apri la mappa a piena dimensione](assets/protoforge-project-map.svg).
 
-**Ogni riga è una fase, identificata da 00 a 10.** Le tre corsie mostrano che cosa cresce insieme: il backend realizza le regole e conserva i dati; il frontend React è l'interfaccia usata nel browser; verifiche e consegna rendono il risultato riproducibile. I titoli delle sezioni qui sotto riprendono gli stessi numeri e nomi del disegno.
+**Segui le frecce dall’alto verso il basso.** La mappa raggruppa le fasi 00–10 in cinque passaggi: basi condivise, primo percorso, flussi di dominio, webapp completa e addizionali prima della consegna. Ogni riquadro identifica una consegna; i colori distinguono basi, backend, frontend React e verifiche/deploy. I numeri delle fasi rimandano alle sezioni di questo documento; gli identificativi TSK rimandano alle attività.
 
-La linea a sinistra suggerisce l'ordine generale. Dentro una fase alcuni lavori possono avanzare in parallelo, quando sono chiari i contratti e le dipendenze. Prima di collegarsi a un'API ancora in costruzione, il frontend può usare dati dimostrativi conformi al contratto: il collegamento reale deve poi essere provato.
+Le **frecce piene** mostrano il percorso suggerito e la convergenza dei lavori; i **collegamenti tratteggiati** indicano il coordinamento fra API e schermate secondo un contratto condiviso. I tre rami delle fasi 05–07 mettono in evidenza risultati distinti: materiali, lavorazioni/Qualità e fermi/ripristini. La loro posizione affiancata non basta ad autorizzare il lavoro in parallelo: prima servono contratti, prerequisiti e schede concordati. Il grafo sintetizza il piano e non rappresenta tutte le dipendenze operative.
+
+Il frontend può iniziare con dati dimostrativi conformi al contratto; ogni percorso va poi verificato con le API reali. CI, test, sicurezza e avvio integrato crescono durante il progetto: la fase 08 chiude l’integrazione dell’intera webapp. TSK-19 resta un plus facoltativo, distinto dai tre addizionali.
 
 La mappa descrive un percorso previsto. Il [registro delle attività](tasks/BOARD.md) e [STATE](../context/STATE.md) conservano avanzamento e assegnazioni; le schede stabiliscono ciò che è autorizzato nel singolo incarico. **Le fasi 00–10 non sono i task. TSK-04 riguarda soltanto la riserva materiali nella fase 05; le fasi 06–10 richiedono task successivi distinti.**
 
@@ -71,7 +73,7 @@ Le novità del corso diventano prima fonti e proposte. La loro presenza in una s
 
 ## 00 · Condividere il progetto
 
-**Riferimento nel disegno: riga 00, tutte le corsie.**
+**Riferimento nel disegno: fase 00, basi condivise.**
 
 Mettiamo in comune le due storie da realizzare, il lessico del laboratorio e le responsabilità di Produzione, Magazzino, Qualità e Manutenzione. Progettazione e Commerciale forniranno i dati simulati previsti. Il requisito racconta che cosa deve accadere; un ADR spiega perché abbiamo scelto una soluzione.
 
@@ -81,7 +83,7 @@ Per il frontend ripartiamo dai percorsi e dai mockup della PR2: quali persone us
 
 ## 01 · Verificare i due computer
 
-**Riferimento nel disegno: riga 01.**
+**Riferimento nel disegno: fase 01.**
 
 Gli inventari TSK-01 descrivono che cosa è disponibile sui due PC e ciò che resta da verificare: Git, Java, IDE, Docker e strumenti per interrogare le API. Le evidenze sono distinte per persona; una prova su Ubuntu non certifica Windows.
 
@@ -91,7 +93,7 @@ Consideriamo anche la futura interfaccia: browser e strumenti di sviluppo, event
 
 ## 02 · Fissare strumenti e contratti
 
-**Riferimento nel disegno: riga 02.**
+**Riferimento nel disegno: fase 02.**
 
 Le versioni backend accettate sono in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md): Temurin Java 25, Spring Boot 4.2.0 e Maven 3.10.2 tramite Wrapper 3.3.4. La differenza rispetto al POM didattico è stata esaminata; gli esempi successivi non cambiano questi valori senza una decisione motivata.
 
@@ -103,7 +105,7 @@ Prepariamo anche il modo di integrare il lavoro: branch brevi, revisione recipro
 
 ## 03 · Avviare Produzione e la base React
 
-**Riferimento nel disegno: riga 03. TSK-02 per Produzione; TSK-05 proposto per React; TSK-07 proposto per CI.**
+**Riferimento nel disegno: fase 03. TSK-02 per Produzione; TSK-05 proposto per React; TSK-07 proposto per CI.**
 
 Il bootstrap crea il primo servizio costruibile e avviabile. TSK-02 riusa lo scheletro iniziale, verifica Wrapper e plugin e prepara i due endpoint tecnici con sicurezza JWT e Keycloak locale. Le prove Linux/Windows e la revisione sono state completate; TSK-02 è conclusa e integrata su main, con evidenze nella [scheda](tasks/TSK-02-bootstrap-production.md).
 
@@ -117,7 +119,7 @@ Proponiamo di introdurre qui, o al più tardi all'avvio della fase 04, la prima 
 
 ## 04 · Gestire la commessa
 
-**Riferimento nel disegno: riga 04. TSK-03 per le API; TSK-06 proposto per l'interfaccia React.**
+**Riferimento nel disegno: fase 04. TSK-03 per le API; TSK-06 proposto per l'interfaccia React.**
 
 Realizziamo la prima funzione utile: creare una commessa e leggerne i dati. Produzione riceve una richiesta, applica le regole, salva o recupera i dati e restituisce una risposta comprensibile. PostgreSQL conserva i dati; JPA collega gli oggetti Java alle tabelle. Le migrazioni descrivono come ricostruire e aggiornare lo schema: lo strumento va scelto esplicitamente.
 
@@ -129,7 +131,7 @@ Qui definiamo anche i permessi delle operazioni di dominio. Le linee guida richi
 
 ## 05 · Riservare i materiali
 
-**Riferimento nel disegno: riga 05. TSK-04 per la riserva REST; TSK-08 proposto per le schermate React.**
+**Riferimento nel disegno: fase 05. TSK-04 per la riserva REST; TSK-08 proposto per le schermate React.**
 
 Produzione e Magazzino collaborano per riservare i materiali richiesti dalla commessa. Una chiamata REST attende un esito: riserva accettata, disponibilità insufficiente o conflitto. Leggere una quantità disponibile non equivale a prenotarla: le richieste concorrenti devono rispettare una regola consistente.
 
@@ -141,7 +143,7 @@ Definiamo contratto, tempi di attesa e recupero dei fallimenti, compreso l'event
 
 ## 06 · Lavorazioni e Qualità
 
-**Riferimento nel disegno: riga 06. TSK-09 proposto per lavorazioni; TSK-10 per Qualità; TSK-11 per React.**
+**Riferimento nel disegno: fase 06. TSK-09 proposto per lavorazioni; TSK-10 per Qualità; TSK-11 per React.**
 
 TSK-09 prepara pianificazione e completamento delle lavorazioni, con decisioni esplicite su operatori, macchine e relativi dati. TSK-10 introduce il servizio Qualità e gli scambi concordati. Il completamento di una lavorazione produce un evento che Qualità può ricevere tramite RabbitMQ. Definiamo messaggi, stati e transizioni prima di collegare i servizi. Ogni servizio conserva i propri dati e deve gestire messaggi ripetuti e fallimenti.
 
@@ -153,7 +155,7 @@ Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; 
 
 ## 07 · Gestire fermi e ripristini
 
-**Riferimento nel disegno: riga 07, percorso US03. TSK-12 proposto per Manutenzione; TSK-13 per React.**
+**Riferimento nel disegno: fase 07, percorso US03. TSK-12 proposto per Manutenzione; TSK-13 per React.**
 
 Manutenzione registra il fermo e comunica a Produzione il cambiamento. La macchina non deve ricevere nuove assegnazioni incompatibili; i lavori interessati diventano visibili per la ripianificazione. Il ripristino permette nuove decisioni del responsabile, senza avviare automaticamente le lavorazioni.
 
@@ -163,7 +165,7 @@ TSK-13 realizza le schermate React che mostrano lo stato della macchina, il moti
 
 ## 08 · Usare tutta la webapp
 
-**Riferimento nel disegno: riga 08. TSK-14 proposto per completare login/sessione React; TSK-15 per lo stack completo. La fase chiude lavori iniziati nelle righe 02–07.**
+**Riferimento nel disegno: fase 08. TSK-14 proposto per completare login/sessione React; TSK-15 per lo stack completo. La fase chiude lavori iniziati nelle fasi 02–07.**
 
 Colleghiamo i percorsi delle due storie in una webapp coerente: navigazione, login, ruoli e schermate dei quattro servizi. Completiamo gli stati di attesa ed errore, la leggibilità su schermi diversi e l'uso da tastiera delle azioni principali. Verifichiamo che informazioni e permessi siano coerenti passando da una pagina all'altra.
 
@@ -175,7 +177,7 @@ Nginx fornisce l'ingresso HTTP e il frontend; Compose descrive l'avvio completo 
 
 ## 09 · Realizzare gli addizionali
 
-**Riferimento nel disegno: riga 09. TSK-16/17/18 proposti per i tre addizionali; TSK-19 eventuale plus di osservabilità.**
+**Riferimento nel disegno: fase 09. TSK-16/17/18 proposti per i tre addizionali; TSK-19 eventuale plus di osservabilità.**
 
 Per l'obiettivo di voto pieno dettagliamo i tre addizionali delle linee guida: un ulteriore meccanismo di comunicazione, Kubernetes/Minikube e un servizio di terze parti non visto a lezione. RabbitMQ appartiene già al nucleo: gRPC è il candidato ulteriore da motivare su uno scambio utile. Il servizio terzo A03 è ancora da scegliere e Keycloak non viene contato automaticamente.
 
@@ -187,7 +189,7 @@ Il frontend continua a funzionare dall'indirizzo di ingresso previsto. Gli addiz
 
 ## 10 · Dimostrare e spiegare
 
-**Riferimento nel disegno: riga 10. TSK-20 proposto per la consegna e la dimostrazione finale.**
+**Riferimento nel disegno: fase 10. TSK-20 proposto per la consegna e la dimostrazione finale.**
 
 Ripetiamo l'avvio da istruzioni condivise, le due storie, gli errori e i permessi su entrambe le macchine secondo le verifiche assegnate. Dal browser mostriamo il risultato, con Postman isoliamo le API e dagli strumenti infrastrutturali spieghiamo che cosa accade dietro la schermata.
 
