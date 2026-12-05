@@ -1,0 +1,3425 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProtoForge — riserva materiali Produzione/Magazzino (proposta)",
+    "version": "0.1.0",
+    "description": "Contratto proposto TSK-04, ADR-0005 non accettato. API non implementate. Preserva work-orders-v1.openapi.json. Vincoli semantici, precedenze e recupero nel README adiacente."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Percorsi relativi al servizio indicato da x-service. Gli URL runtime saranno fissati e verificati durante l’esecuzione autorizzata."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Produzione"
+    },
+    {
+      "name": "Magazzino"
+    }
+  ],
+  "paths": {
+    "/api/production/work-orders/{orderId}/material-reservations": {
+      "post": {
+        "tags": [
+          "Produzione"
+        ],
+        "operationId": "requestMaterialReservation",
+        "summary": "Richiede intero fabbisogno",
+        "description": "Chiave obbligatoria unica nel servizio, non per utente. Prima persiste snapshot e intenzione; poi un solo PUT remoto fuori transazione. Replay non terminale: 202 senza reinvio; REJECTED: stesso 409/422. GET WorkOrder invariato.",
+        "security": [
+          {
+            "productionBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "UUID da conservare per lo stesso tentativo logico; altra commessa con stessa chiave: 409 IDEMPOTENCY_KEY_REUSED."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Struttura o formato non validi, prima di qualsiasi effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Struttura o formato non validi, prima di qualsiasi effetto.",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, invalido o scaduto; corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo/permesso/client ammesso; corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Content-Type diverso da application/json.",
+                  "status": 415,
+                  "code": "UNSUPPORTED_MEDIA_TYPE"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Primo tentativo confermato e registrato localmente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionAttempt"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "RESERVED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "productionReserved": {
+                    "$ref": "#/components/examples/productionReserved"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Percorso della risorsa di stato, relativo al servizio che risponde.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay di tentativo RESERVED o RELEASED, senza nuovi invii.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionAttempt"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "RESERVED",
+                            "RELEASED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "productionReserved": {
+                    "$ref": "#/components/examples/productionReserved"
+                  },
+                  "productionReleased": {
+                    "$ref": "#/components/examples/productionReleased"
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Intenzione durevole: non è una conferma di riserva. Recupero esplicito, non polling mutativo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionAttempt"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "PENDING",
+                            "UNKNOWN",
+                            "RELEASE_PENDING"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "productionPending": {
+                    "$ref": "#/components/examples/productionPending"
+                  },
+                  "productionUnknown": {
+                    "$ref": "#/components/examples/productionUnknown"
+                  },
+                  "productionReleasePending": {
+                    "$ref": "#/components/examples/productionReleasePending"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Percorso della risorsa di stato, relativo al servizio che risponde.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Commessa non trovata.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "ORDER_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Commessa non trovata.",
+                  "status": 404,
+                  "code": "ORDER_NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rifiuto certo o conflitto di identità; riferimento al tentativo quando durevole.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "INSUFFICIENT_STOCK",
+                            "ACTIVE_RESERVATION_EXISTS",
+                            "IDEMPOTENCY_KEY_REUSED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Rifiuto certo o conflitto di identità; riferimento al tentativo quando durevole.",
+                  "status": 409,
+                  "code": "INSUFFICIENT_STOCK",
+                  "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+                  "stateUrl": "/api/production/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/material-reservations/9a950650-4da9-4c06-9647-f41fd5062001",
+                  "shortages": [
+                    {
+                      "materialCode": "MAT-DEMO-AL",
+                      "unit": "PCE",
+                      "requested": "20.000",
+                      "available": "10.000"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Fabbisogno assente/fuori limite o rifiuto remoto di materiale/unità non utilizzabili.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 422
+                        },
+                        "code": {
+                          "enum": [
+                            "DEMAND_NOT_DEFINED",
+                            "DEMAND_OUT_OF_RANGE",
+                            "MATERIAL_NOT_USABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Fabbisogno assente/fuori limite o rifiuto remoto di materiale/unità non utilizzabili.",
+                  "status": 422,
+                  "code": "DEMAND_NOT_DEFINED"
+                }
+              }
+            }
+          }
+        },
+        "x-service": "production",
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyCommand"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/production/work-orders/{orderId}/material-reservations/{requestId}": {
+      "get": {
+        "tags": [
+          "Produzione"
+        ],
+        "operationId": "getMaterialReservation",
+        "summary": "Legge stato locale e fabbisogno",
+        "description": "Nessun aggiornamento implicito, anche se lo stato è PENDING/UNKNOWN. Verifica associazione ordine/tentativo.",
+        "security": [
+          {
+            "productionBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Struttura o formato non validi, prima di qualsiasi effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Struttura o formato non validi, prima di qualsiasi effetto.",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, invalido o scaduto; corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo/permesso/client ammesso; corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Snapshot e stato locale; non chiama Magazzino e non muta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionAttempt"
+                },
+                "examples": {
+                  "productionReserved": {
+                    "$ref": "#/components/examples/productionReserved"
+                  },
+                  "productionRejected": {
+                    "$ref": "#/components/examples/productionRejected"
+                  },
+                  "productionUnknown": {
+                    "$ref": "#/components/examples/productionUnknown"
+                  },
+                  "productionReleased": {
+                    "$ref": "#/components/examples/productionReleased"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ordine o tentativo assente/non associato all’ordine.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "ORDER_NOT_FOUND",
+                            "REQUEST_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Ordine o tentativo assente/non associato all’ordine.",
+                  "status": 404,
+                  "code": "ORDER_NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "x-service": "production",
+        "x-required-realm-roles": [
+          "production"
+        ]
+      }
+    },
+    "/api/production/work-orders/{orderId}/material-reservations/{requestId}/reconcile": {
+      "post": {
+        "tags": [
+          "Produzione"
+        ],
+        "operationId": "reconcileMaterialReservation",
+        "summary": "Recupera manualmente esito incerto",
+        "description": "Al massimo una GET remota e un PUT con stesso ID/dati. 404 remoto senza decisione precedente: reinvio stesso comando solo per intenzione RESERVE. Se prima confermato, 404 è errore di protocollo: nessuna ricreazione. RELEASE_PENDING completa il rilascio, mai nuova riserva. REJECTED/RELEASED locali: 200 senza rete; RESERVED può verificare la decisione con GET. Recupero solo su comando esplicito.",
+        "security": [
+          {
+            "productionBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Struttura o formato non validi, prima di qualsiasi effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Struttura o formato non validi, prima di qualsiasi effetto.",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, invalido o scaduto; corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo/permesso/client ammesso; corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Content-Type diverso da application/json.",
+                  "status": 415,
+                  "code": "UNSUPPORTED_MEDIA_TYPE"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Decisione riconciliata, compreso rifiuto certo. Un rifiuto osservato qui è 200 con status REJECTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionAttempt"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "RESERVED",
+                            "REJECTED",
+                            "RELEASED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "productionReserved": {
+                    "$ref": "#/components/examples/productionReserved"
+                  },
+                  "productionRejected": {
+                    "$ref": "#/components/examples/productionRejected"
+                  },
+                  "productionReleased": {
+                    "$ref": "#/components/examples/productionReleased"
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Recupero non concluso; stesso requestId.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionAttempt"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "UNKNOWN",
+                            "RELEASE_PENDING"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "productionUnknown": {
+                    "$ref": "#/components/examples/productionUnknown"
+                  },
+                  "productionReleasePending": {
+                    "$ref": "#/components/examples/productionReleasePending"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Percorso della risorsa di stato, relativo al servizio che risponde.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ordine o tentativo assente/non associato.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "ORDER_NOT_FOUND",
+                            "REQUEST_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Ordine o tentativo assente/non associato.",
+                  "status": 404,
+                  "code": "ORDER_NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "x-service": "production",
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyCommand"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/production/work-orders/{orderId}/material-reservations/{requestId}/release": {
+      "put": {
+        "tags": [
+          "Produzione"
+        ],
+        "operationId": "releaseMaterialReservation",
+        "summary": "Rilascia tutta la riserva",
+        "description": "RESERVED: persiste intenzione RELEASE prima del PUT remoto. RELEASE_PENDING: 202 senza nuovi effetti, usare reconcile. RELEASED: 200 senza rete. Nessuna scadenza, rilascio parziale o consumo.",
+        "security": [
+          {
+            "productionBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Struttura o formato non validi, prima di qualsiasi effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Struttura o formato non validi, prima di qualsiasi effetto.",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, invalido o scaduto; corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo/permesso/client ammesso; corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Content-Type diverso da application/json.",
+                  "status": 415,
+                  "code": "UNSUPPORTED_MEDIA_TYPE"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Rilascio totale confermato, anche ripetuto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionAttempt"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "RELEASED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "productionReleased": {
+                    "$ref": "#/components/examples/productionReleased"
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Intenzione RELEASE durevole, rilascio non ancora confermato.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProductionAttempt"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "RELEASE_PENDING"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "productionReleasePending": {
+                    "$ref": "#/components/examples/productionReleasePending"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Percorso della risorsa di stato, relativo al servizio che risponde.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ordine o tentativo assente/non associato.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "ORDER_NOT_FOUND",
+                            "REQUEST_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Ordine o tentativo assente/non associato.",
+                  "status": 404,
+                  "code": "ORDER_NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tentativo non RESERVED: prima riconciliare PENDING/UNKNOWN; REJECTED non ha riserva.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "RESERVATION_NOT_ACTIVE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Tentativo non RESERVED: prima riconciliare PENDING/UNKNOWN; REJECTED non ha riserva.",
+                  "status": 409,
+                  "code": "RESERVATION_NOT_ACTIVE",
+                  "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+                  "stateUrl": "/api/production/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/material-reservations/9a950650-4da9-4c06-9647-f41fd5062001"
+                }
+              }
+            }
+          }
+        },
+        "x-service": "production",
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyCommand"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/reservation-requests/{requestId}": {
+      "put": {
+        "tags": [
+          "Magazzino"
+        ],
+        "operationId": "putInventoryReservationRequest",
+        "summary": "Decide la riserva multiriga",
+        "description": "Deduplica identità applicativa/requestId; prima confronta payload canonico esistente. Nuovo ID: decisione atomica e unica riserva attiva per ordine. REJECTED persistito: replay stesso 409/422 senza rivalutare stock. Richiede inventory.reserve.",
+        "security": [
+          {
+            "inventoryServiceBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Struttura o formato non validi, prima di qualsiasi effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Struttura o formato non validi, prima di qualsiasi effetto.",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, invalido o scaduto; corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo/permesso/client ammesso; corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE",
+                            "DECISION_TEMPORARILY_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Content-Type diverso da application/json.",
+                  "status": 415,
+                  "code": "UNSUPPORTED_MEDIA_TYPE"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Nuova riserva confermata atomicamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/InventoryDecision"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "RESERVED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "inventoryReserved": {
+                    "$ref": "#/components/examples/inventoryReserved"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Percorso della risorsa di stato, relativo al servizio che risponde.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay identico semanticamente, anche dopo rilascio; nessuna riattivazione.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/InventoryDecision"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "RESERVED",
+                            "RELEASED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "inventoryReserved": {
+                    "$ref": "#/components/examples/inventoryReserved"
+                  },
+                  "inventoryReleased": {
+                    "$ref": "#/components/examples/inventoryReleased"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rifiuto persistito di scorte/riserva attiva oppure stesso ID con altro contenuto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "INSUFFICIENT_STOCK",
+                            "ACTIVE_RESERVATION_EXISTS",
+                            "REQUEST_CONTENT_CONFLICT"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Rifiuto persistito di scorte/riserva attiva oppure stesso ID con altro contenuto.",
+                  "status": 409,
+                  "code": "INSUFFICIENT_STOCK",
+                  "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+                  "stateUrl": "/api/inventory/reservation-requests/9a950650-4da9-4c06-9647-f41fd5062001",
+                  "shortages": [
+                    {
+                      "materialCode": "MAT-DEMO-AL",
+                      "unit": "PCE",
+                      "requested": "20.000",
+                      "available": "10.000"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Materiale inesistente o unità canonica diversa: REJECTED persistito senza impegno.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 422
+                        },
+                        "code": {
+                          "enum": [
+                            "MATERIAL_NOT_USABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Materiale inesistente o unità canonica diversa: REJECTED persistito senza impegno.",
+                  "status": 422,
+                  "code": "MATERIAL_NOT_USABLE",
+                  "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+                  "stateUrl": "/api/inventory/reservation-requests/9a950650-4da9-4c06-9647-f41fd5062001"
+                }
+              }
+            }
+          }
+        },
+        "x-service": "inventory",
+        "x-required-client-roles": [
+          "inventory.reserve"
+        ],
+        "x-allowed-service-client": "protoforge-production-service",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryRequest"
+              },
+              "example": {
+                "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                "specificationId": "SPEC-DEMO-026",
+                "specificationRevision": 1,
+                "recipeRevision": 1,
+                "lines": [
+                  {
+                    "materialCode": "MAT-DEMO-AL",
+                    "quantity": "20.000",
+                    "unit": "PCE"
+                  },
+                  {
+                    "materialCode": "MAT-DEMO-AUX",
+                    "quantity": "2.500",
+                    "unit": "KG"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Magazzino"
+        ],
+        "operationId": "getInventoryReservationRequest",
+        "summary": "Legge decisione autorevole",
+        "description": "Non prenota né rinnova nulla. 404 non prova che una richiesta ancora in viaggio non possa arrivare.",
+        "security": [
+          {
+            "inventoryServiceBearer": []
+          },
+          {
+            "inventoryReaderBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Struttura o formato non validi, prima di qualsiasi effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Struttura o formato non validi, prima di qualsiasi effetto.",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, invalido o scaduto; corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo/permesso/client ammesso; corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE",
+                            "DECISION_TEMPORARILY_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Decisione durevole corrente, anche dopo rifiuto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryDecision"
+                },
+                "examples": {
+                  "inventoryReserved": {
+                    "$ref": "#/components/examples/inventoryReserved"
+                  },
+                  "inventoryRejected": {
+                    "$ref": "#/components/examples/inventoryRejected"
+                  },
+                  "inventoryReleased": {
+                    "$ref": "#/components/examples/inventoryReleased"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ID non trovato o appartenente a un altro client applicativo.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "REQUEST_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "ID non trovato o appartenente a un altro client applicativo.",
+                  "status": 404,
+                  "code": "REQUEST_NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "x-service": "inventory",
+        "x-required-client-roles": [
+          "inventory.read"
+        ],
+        "x-allowed-service-client": "protoforge-production-service",
+        "x-human-read-alternative": {
+          "realmRole": "inventory",
+          "audience": "protoforge-inventory"
+        }
+      }
+    },
+    "/api/inventory/reservation-requests/{requestId}/release": {
+      "put": {
+        "tags": [
+          "Magazzino"
+        ],
+        "operationId": "releaseInventoryReservationRequest",
+        "summary": "Libera una sola volta tutte le righe",
+        "description": "RESERVED → RELEASED nella stessa transazione di decremento reserved; onHand invariato. Incrementa version da 1 a 2 una volta. Richiede proprietà e inventory.release.",
+        "security": [
+          {
+            "inventoryServiceBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Struttura o formato non validi, prima di qualsiasi effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Struttura o formato non validi, prima di qualsiasi effetto.",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, invalido o scaduto; corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo/permesso/client ammesso; corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE",
+                            "DECISION_TEMPORARILY_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Content-Type diverso da application/json.",
+                  "status": 415,
+                  "code": "UNSUPPORTED_MEDIA_TYPE"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "RELEASED confermato, oppure replay già RELEASED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/InventoryDecision"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "RELEASED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "inventoryReleased": {
+                    "$ref": "#/components/examples/inventoryReleased"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ID assente o non di proprietà: nessuna creazione implicita.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "REQUEST_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "ID assente o non di proprietà: nessuna creazione implicita.",
+                  "status": 404,
+                  "code": "REQUEST_NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REJECTED non ha una riserva da liberare.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "RESERVATION_NOT_ACTIVE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "REJECTED non ha una riserva da liberare.",
+                  "status": 409,
+                  "code": "RESERVATION_NOT_ACTIVE",
+                  "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+                  "stateUrl": "/api/inventory/reservation-requests/9a950650-4da9-4c06-9647-f41fd5062001"
+                }
+              }
+            }
+          }
+        },
+        "x-service": "inventory",
+        "x-required-client-roles": [
+          "inventory.release"
+        ],
+        "x-allowed-service-client": "protoforge-production-service",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyCommand"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/materials/{materialCode}/stock": {
+      "get": {
+        "tags": [
+          "Magazzino"
+        ],
+        "operationId": "getInventoryStock",
+        "summary": "Legge giacenza e disponibilità",
+        "description": "Calcola available = onHand − reserved nella stessa lettura consistente. Richiede inventory.read oppure ruolo umano inventory.",
+        "security": [
+          {
+            "inventoryServiceBearer": []
+          },
+          {
+            "inventoryReaderBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "materialCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$"
+            },
+            "description": "Identificativo nel percorso; UUID valido ma assente produce 404."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Struttura o formato non validi, prima di qualsiasi effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Struttura o formato non validi, prima di qualsiasi effetto.",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, invalido o scaduto; corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo/permesso/client ammesso; corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE",
+                            "DECISION_TEMPORARILY_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Risorsa dati indisponibile o attesa locale esaurita. Non dedurre assenza di commit; riusare stessa identità.",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Fotografia coerente della giacenza; non è promessa di riserva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stock"
+                },
+                "examples": {
+                  "stockAfterReservation": {
+                    "$ref": "#/components/examples/stockAfterReservation"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Materiale non presente in catalogo.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "MATERIAL_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Materiale non presente in catalogo.",
+                  "status": 404,
+                  "code": "MATERIAL_NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "x-service": "inventory",
+        "x-required-client-roles": [
+          "inventory.read"
+        ],
+        "x-allowed-service-client": "protoforge-production-service",
+        "x-human-read-alternative": {
+          "realmRole": "inventory",
+          "audience": "protoforge-inventory"
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "productionBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience protoforge-production; ruolo realm production, verificato anche al metodo."
+      },
+      "inventoryServiceBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience protoforge-inventory; azp protoforge-production-service e sub del relativo service account registrato. Client roles dedicati inventory.reserve/read/release sotto resource_access.protoforge-inventory.roles, non ruoli realm omonimi."
+      },
+      "inventoryReaderBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience protoforge-inventory; ruolo realm inventory, soltanto lettura."
+      }
+    },
+    "schemas": {
+      "EmptyCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "Amount": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,14})\\.[0-9]{3}$",
+        "maxLength": 19,
+        "description": "Decimale esatto canonico, scala 3, massimo 999999999999999.999. Niente numeri JSON, segni, esponenti o zeri iniziali."
+      },
+      "Quantity": {
+        "type": "string",
+        "pattern": "^(?!0\\.000$)(?:0|[1-9][0-9]{0,14})\\.[0-9]{3}$",
+        "maxLength": 19,
+        "description": "Quantità strettamente positiva con scala 3, entro numeric(18,3)."
+      },
+      "Unit": {
+        "type": "string",
+        "enum": [
+          "PCE",
+          "KG"
+        ]
+      },
+      "MaterialLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "materialCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          }
+        },
+        "required": [
+          "materialCode",
+          "quantity",
+          "unit"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "unit": {
+                  "const": "PCE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "quantity": {
+                  "pattern": "\\.000$"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "InventoryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "specificationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$"
+          },
+          "specificationRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "recipeRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/MaterialLine"
+            },
+            "description": "Codici materiale unici (vincolo semantico), ordine irrilevante; risposta ordinata per codice."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "specificationId",
+          "specificationRevision",
+          "recipeRevision",
+          "lines"
+        ],
+        "examples": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "recipeRevision": 1,
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ]
+          }
+        ]
+      },
+      "DemandSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "specificationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$"
+          },
+          "specificationRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "recipeRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "orderQuantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "perPiece": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/MaterialLine"
+            },
+            "description": "Codici materiale unici (vincolo semantico), ordine irrilevante; risposta ordinata per codice."
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/MaterialLine"
+            },
+            "description": "Codici materiale unici (vincolo semantico), ordine irrilevante; risposta ordinata per codice."
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "Istante UTC con suffisso Z."
+          }
+        },
+        "required": [
+          "specificationId",
+          "specificationRevision",
+          "recipeRevision",
+          "orderQuantity",
+          "perPiece",
+          "lines",
+          "capturedAt"
+        ],
+        "examples": [
+          {
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "recipeRevision": 1,
+            "orderQuantity": 20,
+            "perPiece": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "1.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "0.125",
+                "unit": "KG"
+              }
+            ],
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "capturedAt": "2026-12-05T12:00:00Z"
+          }
+        ]
+      },
+      "Shortage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "materialCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "requested": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "available": {
+            "$ref": "#/components/schemas/Amount"
+          }
+        },
+        "required": [
+          "materialCode",
+          "unit",
+          "requested",
+          "available"
+        ]
+      },
+      "InventoryDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reservationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RESERVED",
+              "REJECTED",
+              "RELEASED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/MaterialLine"
+            },
+            "description": "Codici materiale unici (vincolo semantico), ordine irrilevante; risposta ordinata per codice."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "Istante UTC con suffisso Z."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "Istante UTC con suffisso Z."
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "INSUFFICIENT_STOCK",
+              "MATERIAL_NOT_USABLE",
+              "ACTIVE_RESERVATION_EXISTS"
+            ]
+          },
+          "shortages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Shortage"
+            }
+          },
+          "blockingRequestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "requestId",
+          "workOrderId",
+          "status",
+          "version",
+          "lines",
+          "createdAt",
+          "updatedAt"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "REJECTED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reasonCode"
+              ],
+              "not": {
+                "required": [
+                  "reservationId"
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "reservationId"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "reasonCode"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "shortages"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "blockingRequestId"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "reasonCode"
+              ],
+              "properties": {
+                "reasonCode": {
+                  "const": "INSUFFICIENT_STOCK"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "shortages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "reasonCode"
+              ],
+              "properties": {
+                "reasonCode": {
+                  "const": "ACTIVE_RESERVATION_EXISTS"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "blockingRequestId"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "RELEASED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "version": {
+                  "const": 2
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "version": {
+                  "const": 1
+                }
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+            "status": "RESERVED",
+            "version": 1,
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "createdAt": "2026-12-05T12:00:00Z",
+            "updatedAt": "2026-12-05T12:00:00Z"
+          }
+        ]
+      },
+      "ProductionAttempt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "RESERVE",
+              "RELEASE"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "UNKNOWN",
+              "RESERVED",
+              "REJECTED",
+              "RELEASE_PENDING",
+              "RELEASED"
+            ]
+          },
+          "localVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          },
+          "demand": {
+            "$ref": "#/components/schemas/DemandSnapshot"
+          },
+          "lastObserved": {
+            "$ref": "#/components/schemas/InventoryDecision"
+          },
+          "technicalCause": {
+            "type": "string",
+            "enum": [
+              "DEPENDENCY_TIMEOUT",
+              "DEPENDENCY_UNAVAILABLE",
+              "DEPENDENCY_AUTHORIZATION_FAILED",
+              "DEPENDENCY_PROTOCOL_ERROR",
+              "DEPENDENCY_REJECTED_REQUEST",
+              "LOCAL_PERSISTENCE_UNAVAILABLE"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "Istante UTC con suffisso Z."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "Istante UTC con suffisso Z."
+          }
+        },
+        "required": [
+          "requestId",
+          "workOrderId",
+          "intent",
+          "status",
+          "localVersion",
+          "demand",
+          "createdAt",
+          "updatedAt"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "RESERVED",
+                    "REJECTED",
+                    "RELEASED"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "lastObserved"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "RELEASE_PENDING",
+                    "RELEASED"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "intent": {
+                  "const": "RELEASE"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "intent": {
+                  "const": "RESERVE"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "RESERVED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "lastObserved": {
+                  "properties": {
+                    "status": {
+                      "const": "RESERVED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "REJECTED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "lastObserved": {
+                  "properties": {
+                    "status": {
+                      "const": "REJECTED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "RELEASED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "lastObserved": {
+                  "properties": {
+                    "status": {
+                      "const": "RELEASED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "RELEASE_PENDING"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "lastObserved"
+              ],
+              "properties": {
+                "lastObserved": {
+                  "properties": {
+                    "status": {
+                      "const": "RESERVED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "UNKNOWN"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "technicalCause"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "PENDING"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "lastObserved"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "RESERVED",
+                    "REJECTED",
+                    "RELEASED"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "technicalCause"
+                ]
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "intent": "RESERVE",
+            "status": "RESERVED",
+            "localVersion": 2,
+            "demand": {
+              "specificationId": "SPEC-DEMO-026",
+              "specificationRevision": 1,
+              "recipeRevision": 1,
+              "orderQuantity": 20,
+              "perPiece": [
+                {
+                  "materialCode": "MAT-DEMO-AL",
+                  "quantity": "1.000",
+                  "unit": "PCE"
+                },
+                {
+                  "materialCode": "MAT-DEMO-AUX",
+                  "quantity": "0.125",
+                  "unit": "KG"
+                }
+              ],
+              "lines": [
+                {
+                  "materialCode": "MAT-DEMO-AL",
+                  "quantity": "20.000",
+                  "unit": "PCE"
+                },
+                {
+                  "materialCode": "MAT-DEMO-AUX",
+                  "quantity": "2.500",
+                  "unit": "KG"
+                }
+              ],
+              "capturedAt": "2026-12-05T12:00:00Z"
+            },
+            "lastObserved": {
+              "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+              "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+              "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+              "status": "RESERVED",
+              "version": 1,
+              "lines": [
+                {
+                  "materialCode": "MAT-DEMO-AL",
+                  "quantity": "20.000",
+                  "unit": "PCE"
+                },
+                {
+                  "materialCode": "MAT-DEMO-AUX",
+                  "quantity": "2.500",
+                  "unit": "KG"
+                }
+              ],
+              "createdAt": "2026-12-05T12:00:00Z",
+              "updatedAt": "2026-12-05T12:00:00Z"
+            },
+            "createdAt": "2026-12-05T12:00:00Z",
+            "updatedAt": "2026-12-05T12:00:00Z"
+          }
+        ]
+      },
+      "Stock": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "materialCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}$"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "onHand": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "reserved": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "available": {
+            "$ref": "#/components/schemas/Amount"
+          }
+        },
+        "required": [
+          "materialCode",
+          "unit",
+          "onHand",
+          "reserved",
+          "available"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "unit": {
+                  "const": "PCE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "onHand": {
+                  "pattern": "\\.000$"
+                },
+                "reserved": {
+                  "pattern": "\\.000$"
+                },
+                "available": {
+                  "pattern": "\\.000$"
+                }
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "unit": "PCE",
+            "onHand": "30.000",
+            "reserved": "20.000",
+            "available": "10.000"
+          }
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "ORDER_NOT_FOUND",
+              "REQUEST_NOT_FOUND",
+              "MATERIAL_NOT_FOUND",
+              "INSUFFICIENT_STOCK",
+              "ACTIVE_RESERVATION_EXISTS",
+              "IDEMPOTENCY_KEY_REUSED",
+              "REQUEST_CONTENT_CONFLICT",
+              "RESERVATION_NOT_ACTIVE",
+              "DEMAND_NOT_DEFINED",
+              "DEMAND_OUT_OF_RANGE",
+              "MATERIAL_NOT_USABLE",
+              "DATABASE_UNAVAILABLE",
+              "DECISION_TEMPORARILY_UNAVAILABLE",
+              "UNSUPPORTED_MEDIA_TYPE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "blockingRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateUrl": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "shortages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Shortage"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "code": {
+                  "enum": [
+                    "INSUFFICIENT_STOCK",
+                    "MATERIAL_NOT_USABLE",
+                    "ACTIVE_RESERVATION_EXISTS",
+                    "REQUEST_CONTENT_CONFLICT",
+                    "IDEMPOTENCY_KEY_REUSED",
+                    "RESERVATION_NOT_ACTIVE"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "requestId",
+                "stateUrl"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "code": {
+                  "const": "INSUFFICIENT_STOCK"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "shortages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "code": {
+                  "const": "ACTIVE_RESERVATION_EXISTS"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "blockingRequestId"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "examples": {
+      "productionReserved": {
+        "value": {
+          "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "intent": "RESERVE",
+          "status": "RESERVED",
+          "localVersion": 2,
+          "demand": {
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "recipeRevision": 1,
+            "orderQuantity": 20,
+            "perPiece": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "1.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "0.125",
+                "unit": "KG"
+              }
+            ],
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "capturedAt": "2026-12-05T12:00:00Z"
+          },
+          "lastObserved": {
+            "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+            "status": "RESERVED",
+            "version": 1,
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "createdAt": "2026-12-05T12:00:00Z",
+            "updatedAt": "2026-12-05T12:00:00Z"
+          },
+          "createdAt": "2026-12-05T12:00:00Z",
+          "updatedAt": "2026-12-05T12:00:00Z"
+        }
+      },
+      "productionReleased": {
+        "value": {
+          "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "intent": "RELEASE",
+          "status": "RELEASED",
+          "localVersion": 4,
+          "demand": {
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "recipeRevision": 1,
+            "orderQuantity": 20,
+            "perPiece": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "1.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "0.125",
+                "unit": "KG"
+              }
+            ],
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "capturedAt": "2026-12-05T12:00:00Z"
+          },
+          "lastObserved": {
+            "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+            "status": "RELEASED",
+            "version": 2,
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "createdAt": "2026-12-05T12:00:00Z",
+            "updatedAt": "2026-12-05T12:01:00Z"
+          },
+          "createdAt": "2026-12-05T12:00:00Z",
+          "updatedAt": "2026-12-05T12:01:00Z"
+        }
+      },
+      "productionPending": {
+        "value": {
+          "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "intent": "RESERVE",
+          "status": "PENDING",
+          "localVersion": 1,
+          "demand": {
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "recipeRevision": 1,
+            "orderQuantity": 20,
+            "perPiece": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "1.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "0.125",
+                "unit": "KG"
+              }
+            ],
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "capturedAt": "2026-12-05T12:00:00Z"
+          },
+          "createdAt": "2026-12-05T12:00:00Z",
+          "updatedAt": "2026-12-05T12:00:00Z"
+        }
+      },
+      "productionUnknown": {
+        "value": {
+          "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "intent": "RESERVE",
+          "status": "UNKNOWN",
+          "localVersion": 2,
+          "demand": {
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "recipeRevision": 1,
+            "orderQuantity": 20,
+            "perPiece": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "1.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "0.125",
+                "unit": "KG"
+              }
+            ],
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "capturedAt": "2026-12-05T12:00:00Z"
+          },
+          "createdAt": "2026-12-05T12:00:00Z",
+          "updatedAt": "2026-12-05T12:00:00Z",
+          "technicalCause": "DEPENDENCY_TIMEOUT"
+        }
+      },
+      "productionReleasePending": {
+        "value": {
+          "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "intent": "RELEASE",
+          "status": "RELEASE_PENDING",
+          "localVersion": 3,
+          "demand": {
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "recipeRevision": 1,
+            "orderQuantity": 20,
+            "perPiece": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "1.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "0.125",
+                "unit": "KG"
+              }
+            ],
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "capturedAt": "2026-12-05T12:00:00Z"
+          },
+          "lastObserved": {
+            "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+            "status": "RESERVED",
+            "version": 1,
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "createdAt": "2026-12-05T12:00:00Z",
+            "updatedAt": "2026-12-05T12:00:00Z"
+          },
+          "createdAt": "2026-12-05T12:00:00Z",
+          "updatedAt": "2026-12-05T12:01:00Z"
+        }
+      },
+      "productionRejected": {
+        "value": {
+          "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "intent": "RESERVE",
+          "status": "REJECTED",
+          "localVersion": 2,
+          "demand": {
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "recipeRevision": 1,
+            "orderQuantity": 20,
+            "perPiece": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "1.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "0.125",
+                "unit": "KG"
+              }
+            ],
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "capturedAt": "2026-12-05T12:00:00Z"
+          },
+          "lastObserved": {
+            "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "status": "REJECTED",
+            "version": 1,
+            "lines": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "quantity": "20.000",
+                "unit": "PCE"
+              },
+              {
+                "materialCode": "MAT-DEMO-AUX",
+                "quantity": "2.500",
+                "unit": "KG"
+              }
+            ],
+            "createdAt": "2026-12-05T12:00:00Z",
+            "updatedAt": "2026-12-05T12:00:00Z",
+            "reasonCode": "INSUFFICIENT_STOCK",
+            "shortages": [
+              {
+                "materialCode": "MAT-DEMO-AL",
+                "unit": "PCE",
+                "requested": "20.000",
+                "available": "10.000"
+              }
+            ]
+          },
+          "createdAt": "2026-12-05T12:00:00Z",
+          "updatedAt": "2026-12-05T12:00:00Z"
+        }
+      },
+      "inventoryReserved": {
+        "value": {
+          "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+          "status": "RESERVED",
+          "version": 1,
+          "lines": [
+            {
+              "materialCode": "MAT-DEMO-AL",
+              "quantity": "20.000",
+              "unit": "PCE"
+            },
+            {
+              "materialCode": "MAT-DEMO-AUX",
+              "quantity": "2.500",
+              "unit": "KG"
+            }
+          ],
+          "createdAt": "2026-12-05T12:00:00Z",
+          "updatedAt": "2026-12-05T12:00:00Z"
+        }
+      },
+      "inventoryReleased": {
+        "value": {
+          "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+          "status": "RELEASED",
+          "version": 2,
+          "lines": [
+            {
+              "materialCode": "MAT-DEMO-AL",
+              "quantity": "20.000",
+              "unit": "PCE"
+            },
+            {
+              "materialCode": "MAT-DEMO-AUX",
+              "quantity": "2.500",
+              "unit": "KG"
+            }
+          ],
+          "createdAt": "2026-12-05T12:00:00Z",
+          "updatedAt": "2026-12-05T12:01:00Z"
+        }
+      },
+      "inventoryRejected": {
+        "value": {
+          "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "status": "REJECTED",
+          "version": 1,
+          "lines": [
+            {
+              "materialCode": "MAT-DEMO-AL",
+              "quantity": "20.000",
+              "unit": "PCE"
+            },
+            {
+              "materialCode": "MAT-DEMO-AUX",
+              "quantity": "2.500",
+              "unit": "KG"
+            }
+          ],
+          "createdAt": "2026-12-05T12:00:00Z",
+          "updatedAt": "2026-12-05T12:00:00Z",
+          "reasonCode": "INSUFFICIENT_STOCK",
+          "shortages": [
+            {
+              "materialCode": "MAT-DEMO-AL",
+              "unit": "PCE",
+              "requested": "20.000",
+              "available": "10.000"
+            }
+          ]
+        }
+      },
+      "stockAfterReservation": {
+        "value": {
+          "materialCode": "MAT-DEMO-AL",
+          "unit": "PCE",
+          "onHand": "30.000",
+          "reserved": "20.000",
+          "available": "10.000"
+        }
+      }
+    }
+  },
+  "x-status": "proposed",
+  "x-adr": "../../docs/adr/0005-riserva-materiali-proposta.md"
+}

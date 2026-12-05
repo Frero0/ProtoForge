@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-04
+aggiornato: 2026-12-05
 ---
 # Stato corrente
 
@@ -26,4 +26,5 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - Corso: ultimo controllo Moodle autenticato il [4 dicembre](../docs/course-updates/2026-12-04.md). Da ricontrollare la sintesi CI/CD promessa e i nuovi materiali dopo le prossime lezioni.
 
 ## Prossima azione
-Preparare TSK-04 (fase 4 · Magazzino e riserva nella [sequenza](../docs/project-sequence.md)): incaricato, revisore, scheda, contratto Produzione/Magazzino e persistenza del Magazzino. Finché registro e scheda non sono aggiornati TSK-04 resta Bloccata. In parallelo preparare la PR2 del 18 dicembre. Il main locale di Federico è allineato al merge #12; conservati i file Postman non tracciati. L’allineamento del PC di Davide non è attestato qui.
+Revisionare la preparazione di [TSK-04](../docs/tasks/TSK-04-material-reservations.md), fase 4 · Magazzino e riserva: scheda, [ADR-0005 Proposto](../docs/adr/0005-riserva-materiali-proposta.md), [contratto/dataset](../contracts/material-reservations/README.md) e piano delle prove. Il [registro](../docs/tasks/BOARD.md) mantiene TSK-04 Bloccata: accordi tecnici e nominativi da confermare, preparazione da revisionare e integrare. L'accordo limitato di Federico è nell'ADR; nessun accordo attribuito a Davide. Nessuna implementazione o avvio in questa preparazione.
+In parallelo preparare la PR2 del 18 dicembre nei rispettivi ambiti. La ricognizione completa Moodle resta il 4 dicembre; l'acquisizione Legacy del 5 dicembre riferita nel dossier non è un nuovo controllo completo. Base locale/remota della preparazione `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4`, worktree separato e file Postman locali conservati. L'allineamento del PC di Davide non è attestato qui.

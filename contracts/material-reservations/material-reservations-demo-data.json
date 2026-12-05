@@ -1,0 +1,632 @@
+{
+  "status": "proposed",
+  "purpose": "Dati inventati di accettazione TSK-04; non seed o provisioning già eseguibili. Ricette di Produzione e stock di Magazzino hanno proprietari separati.",
+  "recipeBindings": [
+    {
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "recipeRevision": 1
+    },
+    {
+      "specificationId": "SPEC-DEMO-005",
+      "specificationRevision": 2,
+      "recipeRevision": 1
+    }
+  ],
+  "recipes": [
+    {
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "recipeRevision": 1,
+      "perPiece": [
+        {
+          "materialCode": "MAT-DEMO-AL",
+          "quantity": "1.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "0.125",
+          "unit": "KG"
+        }
+      ]
+    },
+    {
+      "specificationId": "SPEC-DEMO-005",
+      "specificationRevision": 2,
+      "recipeRevision": 1,
+      "perPiece": [
+        {
+          "materialCode": "MAT-DEMO-ST",
+          "quantity": "1.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "0.250",
+          "unit": "KG"
+        }
+      ]
+    }
+  ],
+  "initialStock": [
+    {
+      "materialCode": "MAT-DEMO-AL",
+      "unit": "PCE",
+      "onHand": "30.000",
+      "reserved": "0.000",
+      "available": "30.000"
+    },
+    {
+      "materialCode": "MAT-DEMO-ST",
+      "unit": "PCE",
+      "onHand": "10.000",
+      "reserved": "0.000",
+      "available": "10.000"
+    },
+    {
+      "materialCode": "MAT-DEMO-AUX",
+      "unit": "KG",
+      "onHand": "10.000",
+      "reserved": "0.000",
+      "available": "10.000"
+    }
+  ],
+  "examples": {
+    "idempotencyKey": "7c730650-4da9-4c06-9647-f41fd5062001",
+    "emptyCommand": {},
+    "inventoryRequest": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "recipeRevision": 1,
+      "lines": [
+        {
+          "materialCode": "MAT-DEMO-AL",
+          "quantity": "20.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "2.500",
+          "unit": "KG"
+        }
+      ]
+    },
+    "demandSnapshot": {
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "recipeRevision": 1,
+      "orderQuantity": 20,
+      "perPiece": [
+        {
+          "materialCode": "MAT-DEMO-AL",
+          "quantity": "1.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "0.125",
+          "unit": "KG"
+        }
+      ],
+      "lines": [
+        {
+          "materialCode": "MAT-DEMO-AL",
+          "quantity": "20.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "2.500",
+          "unit": "KG"
+        }
+      ],
+      "capturedAt": "2026-12-05T12:00:00Z"
+    },
+    "inventoryReserved": {
+      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+      "status": "RESERVED",
+      "version": 1,
+      "lines": [
+        {
+          "materialCode": "MAT-DEMO-AL",
+          "quantity": "20.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "2.500",
+          "unit": "KG"
+        }
+      ],
+      "createdAt": "2026-12-05T12:00:00Z",
+      "updatedAt": "2026-12-05T12:00:00Z"
+    },
+    "inventoryReleased": {
+      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+      "status": "RELEASED",
+      "version": 2,
+      "lines": [
+        {
+          "materialCode": "MAT-DEMO-AL",
+          "quantity": "20.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "2.500",
+          "unit": "KG"
+        }
+      ],
+      "createdAt": "2026-12-05T12:00:00Z",
+      "updatedAt": "2026-12-05T12:01:00Z"
+    },
+    "inventoryRejected": {
+      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "status": "REJECTED",
+      "version": 1,
+      "lines": [
+        {
+          "materialCode": "MAT-DEMO-AL",
+          "quantity": "20.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "2.500",
+          "unit": "KG"
+        }
+      ],
+      "createdAt": "2026-12-05T12:00:00Z",
+      "updatedAt": "2026-12-05T12:00:00Z",
+      "reasonCode": "INSUFFICIENT_STOCK",
+      "shortages": [
+        {
+          "materialCode": "MAT-DEMO-AL",
+          "unit": "PCE",
+          "requested": "20.000",
+          "available": "10.000"
+        }
+      ]
+    },
+    "productionPending": {
+      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "intent": "RESERVE",
+      "status": "PENDING",
+      "localVersion": 1,
+      "demand": {
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 1,
+        "recipeRevision": 1,
+        "orderQuantity": 20,
+        "perPiece": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "1.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "0.125",
+            "unit": "KG"
+          }
+        ],
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "capturedAt": "2026-12-05T12:00:00Z"
+      },
+      "createdAt": "2026-12-05T12:00:00Z",
+      "updatedAt": "2026-12-05T12:00:00Z"
+    },
+    "productionUnknown": {
+      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "intent": "RESERVE",
+      "status": "UNKNOWN",
+      "localVersion": 2,
+      "demand": {
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 1,
+        "recipeRevision": 1,
+        "orderQuantity": 20,
+        "perPiece": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "1.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "0.125",
+            "unit": "KG"
+          }
+        ],
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "capturedAt": "2026-12-05T12:00:00Z"
+      },
+      "createdAt": "2026-12-05T12:00:00Z",
+      "updatedAt": "2026-12-05T12:00:00Z",
+      "technicalCause": "DEPENDENCY_TIMEOUT"
+    },
+    "productionReserved": {
+      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "intent": "RESERVE",
+      "status": "RESERVED",
+      "localVersion": 2,
+      "demand": {
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 1,
+        "recipeRevision": 1,
+        "orderQuantity": 20,
+        "perPiece": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "1.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "0.125",
+            "unit": "KG"
+          }
+        ],
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "capturedAt": "2026-12-05T12:00:00Z"
+      },
+      "lastObserved": {
+        "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+        "status": "RESERVED",
+        "version": 1,
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "createdAt": "2026-12-05T12:00:00Z",
+        "updatedAt": "2026-12-05T12:00:00Z"
+      },
+      "createdAt": "2026-12-05T12:00:00Z",
+      "updatedAt": "2026-12-05T12:00:00Z"
+    },
+    "productionRejected": {
+      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "intent": "RESERVE",
+      "status": "REJECTED",
+      "localVersion": 2,
+      "demand": {
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 1,
+        "recipeRevision": 1,
+        "orderQuantity": 20,
+        "perPiece": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "1.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "0.125",
+            "unit": "KG"
+          }
+        ],
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "capturedAt": "2026-12-05T12:00:00Z"
+      },
+      "lastObserved": {
+        "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "status": "REJECTED",
+        "version": 1,
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "createdAt": "2026-12-05T12:00:00Z",
+        "updatedAt": "2026-12-05T12:00:00Z",
+        "reasonCode": "INSUFFICIENT_STOCK",
+        "shortages": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "unit": "PCE",
+            "requested": "20.000",
+            "available": "10.000"
+          }
+        ]
+      },
+      "createdAt": "2026-12-05T12:00:00Z",
+      "updatedAt": "2026-12-05T12:00:00Z"
+    },
+    "productionReleasePending": {
+      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "intent": "RELEASE",
+      "status": "RELEASE_PENDING",
+      "localVersion": 3,
+      "demand": {
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 1,
+        "recipeRevision": 1,
+        "orderQuantity": 20,
+        "perPiece": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "1.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "0.125",
+            "unit": "KG"
+          }
+        ],
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "capturedAt": "2026-12-05T12:00:00Z"
+      },
+      "lastObserved": {
+        "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+        "status": "RESERVED",
+        "version": 1,
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "createdAt": "2026-12-05T12:00:00Z",
+        "updatedAt": "2026-12-05T12:00:00Z"
+      },
+      "createdAt": "2026-12-05T12:00:00Z",
+      "updatedAt": "2026-12-05T12:01:00Z"
+    },
+    "productionReleased": {
+      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "intent": "RELEASE",
+      "status": "RELEASED",
+      "localVersion": 4,
+      "demand": {
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 1,
+        "recipeRevision": 1,
+        "orderQuantity": 20,
+        "perPiece": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "1.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "0.125",
+            "unit": "KG"
+          }
+        ],
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "capturedAt": "2026-12-05T12:00:00Z"
+      },
+      "lastObserved": {
+        "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "reservationId": "8b840650-4da9-4c06-9647-f41fd5062001",
+        "status": "RELEASED",
+        "version": 2,
+        "lines": [
+          {
+            "materialCode": "MAT-DEMO-AL",
+            "quantity": "20.000",
+            "unit": "PCE"
+          },
+          {
+            "materialCode": "MAT-DEMO-AUX",
+            "quantity": "2.500",
+            "unit": "KG"
+          }
+        ],
+        "createdAt": "2026-12-05T12:00:00Z",
+        "updatedAt": "2026-12-05T12:01:00Z"
+      },
+      "createdAt": "2026-12-05T12:00:00Z",
+      "updatedAt": "2026-12-05T12:01:00Z"
+    },
+    "stockAfterReservation": {
+      "materialCode": "MAT-DEMO-AL",
+      "unit": "PCE",
+      "onHand": "30.000",
+      "reserved": "20.000",
+      "available": "10.000"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "first",
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "recipeRevision": 1,
+      "orderQuantity": 20,
+      "expectedLines": [
+        {
+          "materialCode": "MAT-DEMO-AL",
+          "quantity": "20.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "2.500",
+          "unit": "KG"
+        }
+      ],
+      "expectedAvailable": {
+        "MAT-DEMO-AL": "10.000",
+        "MAT-DEMO-AUX": "7.500"
+      }
+    },
+    {
+      "id": "second",
+      "specificationId": "SPEC-DEMO-005",
+      "specificationRevision": 2,
+      "recipeRevision": 1,
+      "orderQuantity": 5,
+      "expectedLines": [
+        {
+          "materialCode": "MAT-DEMO-ST",
+          "quantity": "5.000",
+          "unit": "PCE"
+        },
+        {
+          "materialCode": "MAT-DEMO-AUX",
+          "quantity": "1.250",
+          "unit": "KG"
+        }
+      ],
+      "expectedAvailable": {
+        "MAT-DEMO-ST": "5.000",
+        "MAT-DEMO-AUX": "8.750"
+      }
+    },
+    {
+      "id": "multiline-rejection",
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "recipeRevision": 1,
+      "orderQuantity": 20,
+      "initialStockOverrides": {
+        "MAT-DEMO-AUX": "2.000"
+      },
+      "expectedStatus": "REJECTED",
+      "expectedCode": "INSUFFICIENT_STOCK",
+      "expectedReserved": {
+        "MAT-DEMO-AL": "0.000",
+        "MAT-DEMO-AUX": "0.000"
+      }
+    },
+    {
+      "id": "two-orders-concurrent",
+      "orderQuantities": [
+        20,
+        20
+      ],
+      "expectedReserved": {
+        "MAT-DEMO-AL": "20.000",
+        "MAT-DEMO-AUX": "2.500"
+      },
+      "expectedAvailable": {
+        "MAT-DEMO-AL": "10.000",
+        "MAT-DEMO-AUX": "7.500"
+      },
+      "expectedReservedCount": 1,
+      "expectedRejectedCount": 1
+    },
+    {
+      "id": "release-twice",
+      "expectedReserved": {
+        "MAT-DEMO-AL": "0.000",
+        "MAT-DEMO-AUX": "0.000"
+      },
+      "expectedAvailable": {
+        "MAT-DEMO-AL": "30.000",
+        "MAT-DEMO-AUX": "10.000"
+      },
+      "expectedVersion": 2
+    }
+  ]
+}
