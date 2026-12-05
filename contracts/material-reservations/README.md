@@ -1,14 +1,14 @@
 ---
-stato: proposto
+stato: concordato
 aggiornato: 2026-12-05
 ---
-# Riserva materiali: contratto proposto per TSK-04
+# Riserva materiali: contratto concordato per TSK-04
 
 Questo scambio della fase 4 permette a Produzione di chiedere a Magazzino un impegno preciso di materiali. Una lettura della disponibilità è soltanto una fotografia: la conferma della riserva deve impedire altri impegni incompatibili. Riservare non consuma il materiale e non avvia lavorazioni.
 
-La proposta richiede revisione e accordo tecnico; non descrive API già disponibili. [ADR-0005 Proposto](../../docs/adr/0005-riserva-materiali-proposta.md) conserva motivazioni e accordo limitato di Federico; [TSK-04](../../docs/tasks/TSK-04-material-reservations.md) conserva criteri e piano, il [registro](../../docs/tasks/BOARD.md) lo stato Bloccata e i nominativi da confermare.
+Contratto e dataset concordati il 5 dicembre 2026 sulla revisione corretta [`dea342b35e7a1e47780f6c0dc4c949bb478222d3`](https://github.com/Frero0/ProtoForge/commit/dea342b35e7a1e47780f6c0dc4c949bb478222d3) della [PR #14](https://github.com/Frero0/ProtoForge/pull/14). L’[ADR-0005 Accettato](../../docs/adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026) registra motivazioni e fonte dell’accordo del team: conferma esplicita di Federico, anche per l’accettazione di Davide, distinta dal solo rapporto tecnico. Non sono API già disponibili. La [scheda](../../docs/tasks/TSK-04-material-reservations.md) conserva criteri e piano concordati; il [registro](../../docs/tasks/BOARD.md) i nominativi confermati e lo stato Bloccata, fino a revisione formale finale e integrazione.
 
-- [OpenAPI 3.1](material-reservations-v1.openapi.json): campi, vincoli e risposte proposti.
+- [OpenAPI 3.1](material-reservations-v1.openapi.json): campi, vincoli e risposte concordati.
 - [Dataset](material-reservations-demo-data.json): ricette e giacenze inventate, esempi e scenari di accettazione.
 - [Contratto accettato della commessa](../production/README.md): create/get rimangono invariati, compreso additionalProperties=false e status CREATED. La nuova risorsa materiali espone lo snapshot separato; nessun nuovo campo viene aggiunto a WorkOrder.
 
@@ -34,7 +34,7 @@ Non si convertono unità: stessa quantità in KG/PCE non è intercambiabile. For
 
 ## Dataset e proprietà separate
 
-Le due ricette sono proposte nuove, non consumi dedotti dal contratto precedente:
+Le due ricette concordate sono dati nuovi, non consumi dedotti dal contratto precedente:
 
 | Specifica/revisione, ricetta | Per manufatto | Quantità ordine | Totali |
 | --- | --- | --- | --- |
@@ -142,7 +142,7 @@ Non c'è un processo automatico di recupero: una persona autorizzata richiama re
 
 I ruoli omonimi in claim diversi non concedono permessi applicativi. Il service account accede solo alle proprie richieste; il ruolo umano inventory legge le decisioni demo senza mutarle. Ordine/tentativo devono corrispondere in Produzione; non si introduce segregazione fra singoli utenti production. Servono controlli alle rotte e ai metodi e diniego predefinito delle altre API. Non si crea ora il client, non si modifica il realm e non si esportano credenziali. Il rinnovo token applicativo deve essere limitato nel tempo, senza retry infinito e senza inoltro del JWT umano.
 
-Budget proposti nell'ADR: chiamata HTTP connessione 1 s, pool 1 s, risposta 3 s, totale 5 s; DB lock 1 s, statement 2 s. Un solo invio mutativo per invocazione; reconcile al massimo una GET e un PUT, rete totale 10 s. Budget endpoint 10 s ordinario, 15 s reconcile, inclusa acquisizione token e transazioni. Risposte 202 non promettono una conclusione entro quel tempo. Provare i limiti reali, compreso token endpoint indisponibile; /health del processo non certifica le dipendenze.
+Budget concordati nell'ADR: chiamata HTTP connessione 1 s, pool 1 s, risposta 3 s, totale 5 s; DB lock 1 s, statement 2 s. Un solo invio mutativo per invocazione; reconcile al massimo una GET e un PUT, rete totale 10 s. Budget endpoint 10 s ordinario, 15 s reconcile, inclusa acquisizione token e transazioni. Risposte 202 non promettono una conclusione entro quel tempo. Provare i limiti reali, compreso token endpoint indisponibile; /health del processo non certifica le dipendenze.
 
 ## Verifica e consegna futura
 
@@ -151,3 +151,5 @@ La [scheda](../../docs/tasks/TSK-04-material-reservations.md#criteri-di-accettaz
 Il dataset contiene validationCounterexamples con LF finale, CR/LF, spazi, tab, zero e carenze PCE frazionarie; rejectionChecks collega ciascuno dei tre rifiuti alla lettura locale immediata, anche dopo reconcile. rejectionConsistencyCounterexamples distingue le incoerenze semantiche dalla sola invalidità di schema.
 
 La preparazione controlla struttura OpenAPI, schemi/esempi positivi e negativi, compatibilità dei pattern in ECMAScript e Python, coerenza delle decisioni, riferimenti e aritmetica dei dati. Non dimostra comportamento runtime, compatibilità del nuovo client o prove su Windows. Gli export Postman saranno introdotti con le API effettive secondo le convenzioni, preservando quelli di TSK-03.
+
+Storia della preparazione: proposta iniziale `39a94204cc53534d7600d561e7c8f807ea1f4679`, correzioni B1/B2 e M1–M3 in `dea342b35e7a1e47780f6c0dc4c949bb478222d3`, poi accordo del team senza variazioni al disegno tecnico. Le evidenze storiche sono conservate nella scheda.

@@ -1,5 +1,5 @@
 {
-  "status": "proposed",
+  "status": "accepted",
   "purpose": "Dati inventati di accettazione TSK-04; non seed o provisioning già eseguibili. Ricette di Produzione e stock di Magazzino hanno proprietari separati.",
   "recipeBindings": [
     {

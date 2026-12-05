@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione-proposta
+stato_documento: preparazione-concordata
 aggiornato: 2026-12-05
 ---
 # TSK-04 — Magazzino e riserva persistente dei materiali via REST
@@ -8,7 +8,7 @@ aggiornato: 2026-12-05
 
 Nella fase 4 «Magazzino e riserva» della [sequenza delle dieci fasi](../project-sequence.md), Produzione chiederà al nuovo servizio Magazzino di impegnare l'intero fabbisogno di una commessa. Una conferma impedirà altre riserve sulla stessa quantità; un rifiuto certo non lascerà impegni parziali. Riservare non consuma il materiale e non avvia lavorazioni.
 
-Riferimenti: [US02 AC02-02/03](../requirements/US02.md), [architettura](../architecture.md), ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [contratto della commessa](../../contracts/production/README.md). Il nuovo [ADR-0005 Proposto](../adr/0005-riserva-materiali-proposta.md) spiega le scelte; [contratto OpenAPI e dataset](../../contracts/material-reservations/README.md) definiscono gli scambi proposti. Fonte preparatoria nelle [fonti](../../context/SOURCES.md#preparazione-di-tsk-04-del-5-dicembre-2026).
+Riferimenti: [US02 AC02-02/03](../requirements/US02.md), [architettura](../architecture.md), ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [contratto della commessa](../../contracts/production/README.md). Il nuovo [ADR-0005 Accettato](../adr/0005-riserva-materiali-proposta.md) spiega le scelte; [contratto OpenAPI e dataset](../../contracts/material-reservations/README.md) definiscono gli scambi concordati. Fonte preparatoria nelle [fonti](../../context/SOURCES.md#preparazione-di-tsk-04-del-5-dicembre-2026).
 
 Responsabilità e stato autorevoli nel [registro](BOARD.md). L'attuale incarico è esclusivamente documentale: niente implementazione né avvio di servizi. TSK-04 resta **Bloccata**.
 
@@ -20,9 +20,9 @@ Esclusi consumi fisici, rifornimenti, lotti/scadenze, riserve parziali, modifica
 
 ## Dipendenze e decisioni
 
-TSK-03 è soddisfatta. Restano da concordare ADR-0005, contratto/dataset, estensione JPA/Flyway/validate/Testcontainers a Magazzino, provisioning, identità/permessi e criteri. L'accordo specifico di Federico riguarda solo le tre scelte registrate nell'ADR; nessun accordo tecnico è attribuito a Davide. L'accordo operativo generale del 2 dicembre non sostituisce la registrazione dei nominativi per questa attività: proposta Federico responsabile e Davide revisore, da confermare nel registro.
+TSK-03 è soddisfatta. L'[accordo del team del 5 dicembre](../adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026) accetta ADR-0005, contratto/dataset, criteri AC04-01–14 e piano delle verifiche sulla preparazione corretta `dea342b35e7a1e47780f6c0dc4c949bb478222d3`. La fonte è la conferma esplicita di Federico, che approva e riferisce anche l'accettazione di Davide, senza dedurla dal solo commento tecnico. I nominativi confermati sono nel [registro](BOARD.md).
 
-Condizioni per Pronta: accordo esplicito sulle nuove scelte, nominativi confermati, revisione finale della preparazione e integrazione su main, dipendenze risolte, branch/base applicativi registrati alla presa in carico. Questo incarico non autorizza quella presa in carico. Eventuali modifiche di contratto richieste in review precedono il codice.
+**Passaggi residui che mantengono TSK-04 Bloccata:** revisione formale finale della preparazione e integrazione su main. Gli accordi tecnici e i nominativi non sono più condizioni mancanti. Il passaggio della PR a pronta per la revisione non rende Pronta TSK-04. Dopo quei passaggi, la futura presa in carico richiederà main aggiornato e registrazione della base/branch applicativi; questo incarico non autorizza l'implementazione.
 
 La ricognizione completa Moodle resta il [4 dicembre](../course-updates/2026-12-04.md). L'acquisizione del PDF Legacy del 5 dicembre riferita nel dossier non è un nuovo controllo completo; non è stata verificata qui. Non si riapre una vecchia pendenza di login. Prima del futuro avvio confrontare soltanto eventuali novità successive realmente osservate. La PR2 del 18 dicembre non fissa una scadenza per questo task.
 
@@ -30,14 +30,14 @@ La ricognizione completa Moodle resta il [4 dicembre](../course-updates/2026-12-
 
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
-| Preparazione documentale | docs/tsk-04-preparation da main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` | PR draft verso main |
+| Preparazione documentale | docs/tsk-04-preparation da main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` | PR verso main, pronta per la revisione formale |
 | Esecuzione futura | feat/material-reservations suggerito; da main aggiornato contenente la preparazione revisionata e integrata | PR verso main; non creato ora |
 
 Base effettiva della preparazione verificata con fetch e confronto con main remoto il 5 dicembre. Worktree separato `/tmp/protoforge-tsk04-preparation`; checkout originale su main con file Postman non tracciati conservati. Branch/worktree preesistenti non rimossi. Non si certifica l'allineamento del PC di Davide. Base applicativa da annotare nel futuro incarico, senza usare il branch documentale come scorciatoia.
 
 ## Criteri di accettazione
 
-Sono criteri **proposti per la futura implementazione**, non test già svolti.
+Sono criteri **concordati per la futura implementazione** nell’accordo del 5 dicembre, non test già svolti.
 
 | ID | Scenario e risultato osservabile | Verifica prevista |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Sono criteri **proposti per la futura implementazione**, non test già svolti.
 
 ## Piano dell'incaricato
 
-La preparazione formalizza ADR, OpenAPI, dataset e piano, valida i documenti e consegna commit/PR draft. Il piano esecutivo applicativo sarà sviluppato dall'incaricato dopo lo sblocco. Sequenza suggerita da precisare allora:
+La preparazione iniziale ha formalizzato ADR, OpenAPI, dataset e piano e consegnato una PR draft; l’accordo successivo consente il passaggio della PR alla revisione formale. Il piano esecutivo applicativo sarà sviluppato dall'incaricato dopo lo sblocco. Sequenza suggerita da precisare allora:
 
 1. Verificare accordi e base main; fissare i parametri runtime e le dipendenze gestite dal BOM senza aggiornamenti arbitrari.
 2. Preparare provisioning conservativo database/realm, migrazioni private e caricamento demo esplicito; provarli anche sul volume esistente.
@@ -80,6 +80,8 @@ Export da consegnare con le API effettive secondo le [convenzioni Postman](../te
 
 ## Evidenze e passaggio di consegne
 
+Le registrazioni seguenti conservano gli esiti e i blocchi storici delle rispettive revisioni. L’accordo successivo è registrato nell’ultima sezione, senza riscrivere i rapporti precedenti.
+
 5 dicembre: dossier Drive letto integralmente tramite account universitario; metadata e cartella verificati, contenuto trattato come proposta. Repository e remoto controllati, base sopra confermata, PR #12 MERGED e #8 CLOSED. Nessun servizio avviato, nessuna build o prova applicativa eseguita.
 
 Verifiche della preparazione iniziale sulla revisione `39a94204cc53534d7600d561e7c8f807ea1f4679`: parsing JSON; OpenAPI 3.1 valida con openapi-spec-validator 0.9.0 installato temporaneamente fuori dal progetto; risoluzione dei riferimenti interni e 82 occorrenze di esempi validate contro gli schemi JSON Schema 2020-12; controlli positivi/negativi sui limiti decimali e sulle unità, calcoli e coerenza delle due ricette con il dataset accettato della commessa; link relativi/ancore dei 10 file e diff senza errori. Confermati invariati contenuto e modo dei 47 file Postman locali; nessuna modifica a backend, runtime, contratto TSK-03, schema delle fasi o worktree preesistenti. I risultati finali e SHA della consegna sono riportati nella PR, senza confonderli con AC04-01–14 ancora da eseguire.
@@ -91,3 +93,12 @@ Restano bloccanti accordo tecnico di Davide e sugli altri dettagli nuovi, confer
 Head remoto e locale iniziali verificati su `39a94204cc53534d7600d561e7c8f807ea1f4679`; PR #14 aperta e draft, base main invariata. Correzioni: decision completa obbligatoria solo nei rifiuti persistiti, schemi chiusi distinti per gli altri errori, AC04-04 esteso alla lettura locale immediata; terminazione assoluta dei pattern e controesempi canonici; PCE applicato a entrambe le quantità Shortage; ordinamento di second distinto dalla prova con righe riordinate; sequenza esplicita reserve/release/replay con gli ID restituiti.
 
 Verifiche documentali ripetute sulla revisione corretta: OpenAPI 3.1 valida con openapi-spec-validator 0.9.0, riferimenti risolti e 106 occorrenze di esempi positive validate; 37 controesempi di schema e 5 incoerenze semantiche rifiutati; 6 pattern compilati con 32 confronti ciascuno in ECMAScript e Python, inclusi LF finale, CR/LF, spazi, tab e zero. Verificati decision/lastObserved per tutti e tre i rifiuti, alternative senza decision, calcoli decimali, ordinamento di second, equivalenza delle righe riordinate e passi di release-twice. Link/ancore e diff dei quattro file corretti senza errori; 47 file Postman invariati per contenuto e modo, worktree preesistenti conservati. Validatori temporanei fuori dal progetto; nessuna verifica applicativa o di rete dei servizi è stata eseguita. Il rapporto tecnico non costituisce accordo personale di Davide o approvazione finale: TSK-04 resta Bloccata e ADR-0005 Proposto, con gli stessi accordi e condizioni ancora pendenti. Nessuna implementazione, servizio, test applicativo o nuova dipendenza applicativa.
+
+
+### Accordo e revisione formale del 5 dicembre 2026
+
+Confermati head iniziale `dea342b35e7a1e47780f6c0dc4c949bb478222d3`, main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` e checkout pulito nello stesso worktree. L’accordo tecnico e la conferma dei nominativi sono registrati nell’[ADR-0005 Accettato](../adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026) e nel BOARD. Disegno tecnico, dataset di prova, criteri e rapporti storici restano invariati nei contenuti.
+
+La [PR #14](https://github.com/Frero0/ProtoForge/pull/14) viene portata alla revisione formale finale; revisione e integrazione restano pendenti e TSK-04 resta Bloccata. Nessuna approvazione viene pubblicata per conto di Davide. Nessuna build applicativa, implementazione o servizio avviato.
+
+Controlli della registrazione: OpenAPI valida, esempi positivi/negativi e riferimenti ricontrollati; confronto strutturale con `dea342b35e7a1e47780f6c0dc4c949bb478222d3` per confermare invariati schemi, dati tecnici e criteri; verifica della conservazione integrale dei rapporti storici, coerenza di stati/nominativi/passaggi residui, link e diff. Confermati invariati i 47 file Postman e i worktree preesistenti. SHA finale e riepilogo sono riportati nella PR; le verifiche applicative previste restano da eseguire nel futuro incarico.
