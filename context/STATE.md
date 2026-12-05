@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-04
+aggiornato: 2026-12-05
 ---
 # Stato corrente
 
@@ -16,6 +16,7 @@ PR2 di riferimento: ultima versione avanzata (SRC-03), Giovanni per manutenzione
 Obiettivo: voto pieno per incrementi, prima i requisiti imprescindibili; addizionali da dettagliare. Outbox/SAGA restano plus successivi.
 [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md): versioni comuni applicate senza variazioni arbitrarie; Wrapper, integrità della distribuzione e plugin effettivi verificati sui due PC in TSK-02. Le patch Java effettive restano documentate nelle evidenze.
 [ADR-0004](../docs/adr/0004-persistenza-prima-commessa-proposta.md): accettati persistenza PostgreSQL/JPA, migrazioni Flyway, Testcontainers e [contratto/dataset della prima commessa](../contracts/production/README.md). Accordo esplicito del team registrato nella decisione; compatibilità e funzionamento verificati in TSK-03 con evidenze Linux e Windows nella scheda.
+[ADR-0005](../docs/adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026): decisioni della riserva, contratto/dataset e criteri accettati il 5 dicembre sulla conferma esplicita di Federico anche per Davide; nominativi confermati nel registro. Revisione formale finale e integrazione della preparazione ancora pendenti nella PR #14.
 Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/postman.md).
 
 ## Questioni aperte
@@ -26,4 +27,5 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - Corso: ultimo controllo Moodle autenticato il [4 dicembre](../docs/course-updates/2026-12-04.md). Da ricontrollare la sintesi CI/CD promessa e i nuovi materiali dopo le prossime lezioni.
 
 ## Prossima azione
-Preparare TSK-04 (fase 4 · Magazzino e riserva nella [sequenza](../docs/project-sequence.md)): incaricato, revisore, scheda, contratto Produzione/Magazzino e persistenza del Magazzino. Finché registro e scheda non sono aggiornati TSK-04 resta Bloccata. In parallelo preparare la PR2 del 18 dicembre. Il main locale di Federico è allineato al merge #12; conservati i file Postman non tracciati. L’allineamento del PC di Davide non è attestato qui.
+Revisionare formalmente la preparazione concordata di [TSK-04](../docs/tasks/TSK-04-material-reservations.md), fase 4 · Magazzino e riserva, sulla [PR #14](https://github.com/Frero0/ProtoForge/pull/14). Il [registro](../docs/tasks/BOARD.md) mantiene TSK-04 Bloccata fino alla revisione formale finale e all’integrazione su main. La PR pronta per la revisione non rende Pronta l’attività. Nessuna implementazione o avvio in questa preparazione.
+In parallelo preparare la PR2 del 18 dicembre nei rispettivi ambiti. La ricognizione completa Moodle resta il 4 dicembre; l'acquisizione Legacy del 5 dicembre riferita nel dossier non è un nuovo controllo completo. Base locale/remota della preparazione `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4`, worktree separato e file Postman locali conservati. L'allineamento del PC di Davide non è attestato qui.
