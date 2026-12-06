@@ -3,7 +3,7 @@
   "info": {
     "title": "ProtoForge — riserva materiali Produzione/Magazzino (concordato)",
     "version": "0.1.0",
-    "description": "Contratto TSK-04 concordato il 5 dicembre 2026; ADR-0005 Accettato sulla conferma esplicita di Federico anche per Davide, riferita alla revisione corretta dea342b35e7a1e47780f6c0dc4c949bb478222d3 della PR #14. Revisione formale finale e integrazione della preparazione pendenti; TSK-04 Bloccata. API non implementate. Preserva work-orders-v1.openapi.json. Vincoli semantici, precedenze e recupero nel README adiacente."
+    "description": "Contratto TSK-04 concordato il 5 dicembre 2026; ADR-0005 Accettato sulla conferma esplicita di Federico anche per Davide, riferita alla revisione corretta dea342b35e7a1e47780f6c0dc4c949bb478222d3 della PR #14. Revisione formale finale e integrazione della preparazione completate tramite PR #14 il 6 dicembre 2026; TSK-04 Pronta. API non implementate. Preserva work-orders-v1.openapi.json. Vincoli semantici, precedenze e recupero nel README adiacente."
   },
   "servers": [
     {

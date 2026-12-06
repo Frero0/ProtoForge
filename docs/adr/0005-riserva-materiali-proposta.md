@@ -1,6 +1,6 @@
 ---
 stato: accettato
-aggiornato: 2026-12-05
+aggiornato: 2026-12-06
 ---
 # ADR-0005 — Riserva persistente dell'intero fabbisogno
 
@@ -17,6 +17,8 @@ Base documentale: main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4`.
 **Accettato da Federico e Davide**, sulla preparazione corretta alla revisione [`dea342b35e7a1e47780f6c0dc4c949bb478222d3`](https://github.com/Frero0/ProtoForge/commit/dea342b35e7a1e47780f6c0dc4c949bb478222d3) della [PR #14](https://github.com/Frero0/ProtoForge/pull/14). Fonte: conferma esplicita fornita da Federico, che approva la preparazione corretta e conferma l'accettazione di Davide delle decisioni tecniche e dei nominativi proposti. Non si deduce l'accordo dal solo commento di revisione tecnica e non si registra un'approvazione GitHub per conto di Davide.
 
 L'accordo comprende questo ADR, [contratto OpenAPI e dataset](../../contracts/material-reservations/README.md), criteri AC04-01–14 e piano delle verifiche nella [scheda](../tasks/TSK-04-material-reservations.md), incluse le correzioni B1/B2 e M1–M3. Comprende quindi anche ricette/unità/snapshot, atomicità multiriga, concorrenza e duplicati, timeout/recupero/rilascio, estensione JPA/Flyway/validate/Testcontainers a Magazzino, provisioning conservativo e identità/permessi. I nominativi confermati sono registrati nel [BOARD](../tasks/BOARD.md), autorevole per assegnazioni e stato.
+
+Il paragrafo seguente conserva le condizioni di avvio alla data dell’accordo del 5 dicembre. Revisione finale e integrazione sono state completate il 6 dicembre tramite [PR #14](https://github.com/Frero0/ProtoForge/pull/14); stato corrente ed evidenze sono nella [scheda](../tasks/TSK-04-material-reservations.md#integrazione-della-preparazione--6-dicembre-2026).
 
 L'accettazione tecnica non modifica il disegno revisionato né certifica l'implementazione o le verifiche applicative future. TSK-04 resta **Bloccata** fino alla revisione formale finale e all'integrazione della preparazione su main. La PR può passare da draft a pronta per la revisione; questo non rende Pronta l'attività.
 
