@@ -1,6 +1,6 @@
 ---
 stato_documento: preparazione-concordata
-aggiornato: 2026-12-05
+aggiornato: 2026-12-06
 ---
 # TSK-04 — Magazzino e riserva persistente dei materiali via REST
 
@@ -10,7 +10,7 @@ Nella fase 4 «Magazzino e riserva» della [sequenza delle dieci fasi](../projec
 
 Riferimenti: [US02 AC02-02/03](../requirements/US02.md), [architettura](../architecture.md), ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [contratto della commessa](../../contracts/production/README.md). Il nuovo [ADR-0005 Accettato](../adr/0005-riserva-materiali-proposta.md) spiega le scelte; [contratto OpenAPI e dataset](../../contracts/material-reservations/README.md) definiscono gli scambi concordati. Fonte preparatoria nelle [fonti](../../context/SOURCES.md#preparazione-di-tsk-04-del-5-dicembre-2026).
 
-Responsabilità e stato autorevoli nel [registro](BOARD.md). L'attuale incarico è esclusivamente documentale: niente implementazione né avvio di servizi. TSK-04 resta **Bloccata**.
+Responsabilità e stato autorevoli nel [registro](BOARD.md). L'attuale incarico è esclusivamente documentale: niente implementazione né avvio di servizi. TSK-04 è **Pronta**; l’implementazione non è iniziata.
 
 ## Ambito
 
@@ -22,7 +22,7 @@ Esclusi consumi fisici, rifornimenti, lotti/scadenze, riserve parziali, modifica
 
 TSK-03 è soddisfatta. L'[accordo del team del 5 dicembre](../adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026) accetta ADR-0005, contratto/dataset, criteri AC04-01–14 e piano delle verifiche sulla preparazione corretta `dea342b35e7a1e47780f6c0dc4c949bb478222d3`. La fonte è la conferma esplicita di Federico, che approva e riferisce anche l'accettazione di Davide, senza dedurla dal solo commento tecnico. I nominativi confermati sono nel [registro](BOARD.md).
 
-**Passaggi residui che mantengono TSK-04 Bloccata:** revisione formale finale della preparazione e integrazione su main. Gli accordi tecnici e i nominativi non sono più condizioni mancanti. Il passaggio della PR a pronta per la revisione non rende Pronta TSK-04. Dopo quei passaggi, la futura presa in carico richiederà main aggiornato e registrazione della base/branch applicativi; questo incarico non autorizza l'implementazione.
+**Condizioni di preparazione soddisfatte il 6 dicembre:** revisione formale finale [APPROVED di Davide](https://github.com/Frero0/ProtoForge/pull/14#pullrequestreview-6211561993) esattamente sullo SHA `c5a405f69238ae9000832d9fea14d654aa8e3691` e integrazione con squash della [PR #14](https://github.com/Frero0/ProtoForge/pull/14). Con accordi, nominativi, contratto/dataset e criteri già confermati, non restano dipendenze documentali bloccanti: TSK-04 è Pronta. La futura presa in carico richiederà main aggiornato, piano e registrazione della base/branch applicativi; questo incarico non avvia l’implementazione.
 
 La ricognizione completa Moodle resta il [4 dicembre](../course-updates/2026-12-04.md). L'acquisizione del PDF Legacy del 5 dicembre riferita nel dossier non è un nuovo controllo completo; non è stata verificata qui. Non si riapre una vecchia pendenza di login. Prima del futuro avvio confrontare soltanto eventuali novità successive realmente osservate. La PR2 del 18 dicembre non fissa una scadenza per questo task.
 
@@ -30,8 +30,9 @@ La ricognizione completa Moodle resta il [4 dicembre](../course-updates/2026-12-
 
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
-| Preparazione documentale | docs/tsk-04-preparation da main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` | PR verso main, pronta per la revisione formale |
-| Esecuzione futura | feat/material-reservations suggerito; da main aggiornato contenente la preparazione revisionata e integrata | PR verso main; non creato ora |
+| Preparazione documentale | docs/tsk-04-preparation da main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` | PR #14 approvata e integrata su main con squash |
+| Registrazione post-merge | docs/tsk-04-pronta da main `74739496934627c81a42afbd5b0c70fc3ff57896` | PR separata verso main; da revisionare, senza integrazione automatica |
+| Esecuzione futura | feat/material-reservations suggerito; da main aggiornato contenente almeno `74739496934627c81a42afbd5b0c70fc3ff57896`; base effettiva da annotare alla presa in carico | PR verso main; non creato ora |
 
 Base effettiva della preparazione verificata con fetch e confronto con main remoto il 5 dicembre. Worktree separato `/tmp/protoforge-tsk04-preparation`; checkout originale su main con file Postman non tracciati conservati. Branch/worktree preesistenti non rimossi. Non si certifica l'allineamento del PC di Davide. Base applicativa da annotare nel futuro incarico, senza usare il branch documentale come scorciatoia.
 
@@ -58,7 +59,7 @@ Sono criteri **concordati per la futura implementazione** nell’accordo del 5 d
 
 ## Piano dell'incaricato
 
-La preparazione iniziale ha formalizzato ADR, OpenAPI, dataset e piano e consegnato una PR draft; l’accordo successivo consente il passaggio della PR alla revisione formale. Il piano esecutivo applicativo sarà sviluppato dall'incaricato dopo lo sblocco. Sequenza suggerita da precisare allora:
+La preparazione iniziale ha formalizzato ADR, OpenAPI, dataset e piano e consegnato una PR draft; l’accordo successivo consente il passaggio della PR alla revisione formale. Il piano esecutivo applicativo sarà sviluppato dall'incaricato alla futura presa in carico. Sequenza suggerita da precisare allora:
 
 1. Verificare accordi e base main; fissare i parametri runtime e le dipendenze gestite dal BOM senza aggiornamenti arbitrari.
 2. Preparare provisioning conservativo database/realm, migrazioni private e caricamento demo esplicito; provarli anche sul volume esistente.
@@ -80,7 +81,7 @@ Export da consegnare con le API effettive secondo le [convenzioni Postman](../te
 
 ## Evidenze e passaggio di consegne
 
-Le registrazioni seguenti conservano gli esiti e i blocchi storici delle rispettive revisioni. L’accordo successivo è registrato nell’ultima sezione, senza riscrivere i rapporti precedenti.
+Le registrazioni seguenti conservano gli esiti e i blocchi storici delle rispettive revisioni. L’accordo del 5 dicembre e l’integrazione del 6 dicembre sono registrati nelle sezioni successive, senza riscrivere i rapporti precedenti.
 
 5 dicembre: dossier Drive letto integralmente tramite account universitario; metadata e cartella verificati, contenuto trattato come proposta. Repository e remoto controllati, base sopra confermata, PR #12 MERGED e #8 CLOSED. Nessun servizio avviato, nessuna build o prova applicativa eseguita.
 
@@ -102,3 +103,21 @@ Confermati head iniziale `dea342b35e7a1e47780f6c0dc4c949bb478222d3`, main `ba529
 La [PR #14](https://github.com/Frero0/ProtoForge/pull/14) viene portata alla revisione formale finale; revisione e integrazione restano pendenti e TSK-04 resta Bloccata. Nessuna approvazione viene pubblicata per conto di Davide. Nessuna build applicativa, implementazione o servizio avviato.
 
 Controlli della registrazione: OpenAPI valida, esempi positivi/negativi e riferimenti ricontrollati; confronto strutturale con `dea342b35e7a1e47780f6c0dc4c949bb478222d3` per confermare invariati schemi, dati tecnici e criteri; verifica della conservazione integrale dei rapporti storici, coerenza di stati/nominativi/passaggi residui, link e diff. Confermati invariati i 47 file Postman e i worktree preesistenti. SHA finale e riepilogo sono riportati nella PR; le verifiche applicative previste restano da eseguire nel futuro incarico.
+
+
+### Integrazione della preparazione — 6 dicembre 2026
+
+La [review finale di Davide](https://github.com/Frero0/ProtoForge/pull/14#pullrequestreview-6211561993) è APPROVED sullo SHA `c5a405f69238ae9000832d9fea14d654aa8e3691`. Prima del merge: head e main attesi confermati, nessuna richiesta di modifica o discussione irrisolta, GitGuardian Security Checks SUCCESS sullo stesso head, PR MERGEABLE/CLEAN. Nessuna protezione classica o regola attiva su main imponeva controlli aggiuntivi; squash abilitato e cancellazione automatica del branch disattivata.
+
+[PR #14](https://github.com/Frero0/ProtoForge/pull/14) integrata con squash vincolato a quello SHA, senza modificare il branch approvato. Verifica successiva:
+
+| Riscontro | Valore |
+| --- | --- |
+| Commit squash e main risultante | `74739496934627c81a42afbd5b0c70fc3ff57896` |
+| Unico parent | `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` |
+| Tree dello squash e dell’head approvato | `a00dcac3dfb3f0ca1edbbbe091f2b3e02b7e36df` |
+| Confronto integrale dei contenuti | Diff vuoto |
+
+Main locale aggiornato con fast-forward, conservando i 47 file Postman per contenuto e modo e tutte le registrazioni di branch/worktree preesistenti. Il vecchio worktree della preparazione risultava già assente e registrato come prunable: non è stato rimosso o ripristinato. Aggiornamento di stato nel nuovo worktree `/tmp/protoforge-tsk04-pronta`, da main integrato.
+
+Gli unici passaggi residui erano revisione finale e integrazione: entrambi soddisfatti. Questo aggiornamento registra TSK-04 Pronta ed è consegnato con una PR di stato separata, non integrata automaticamente. Contratto tecnico, dataset, criteri e rapporti storici conservati. Verifiche limitate a riferimenti, diff, coerenza di stato e confronto dei contenuti; nessuna build applicativa, implementazione o avvio di servizi. TSK-03 resta Conclusa; gli altri ambiti restano separati.

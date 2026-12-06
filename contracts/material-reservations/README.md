@@ -1,12 +1,12 @@
 ---
 stato: concordato
-aggiornato: 2026-12-05
+aggiornato: 2026-12-06
 ---
 # Riserva materiali: contratto concordato per TSK-04
 
 Questo scambio della fase 4 permette a Produzione di chiedere a Magazzino un impegno preciso di materiali. Una lettura della disponibilità è soltanto una fotografia: la conferma della riserva deve impedire altri impegni incompatibili. Riservare non consuma il materiale e non avvia lavorazioni.
 
-Contratto e dataset concordati il 5 dicembre 2026 sulla revisione corretta [`dea342b35e7a1e47780f6c0dc4c949bb478222d3`](https://github.com/Frero0/ProtoForge/commit/dea342b35e7a1e47780f6c0dc4c949bb478222d3) della [PR #14](https://github.com/Frero0/ProtoForge/pull/14). L’[ADR-0005 Accettato](../../docs/adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026) registra motivazioni e fonte dell’accordo del team: conferma esplicita di Federico, anche per l’accettazione di Davide, distinta dal solo rapporto tecnico. Non sono API già disponibili. La [scheda](../../docs/tasks/TSK-04-material-reservations.md) conserva criteri e piano concordati; il [registro](../../docs/tasks/BOARD.md) i nominativi confermati e lo stato Bloccata, fino a revisione formale finale e integrazione.
+Contratto e dataset concordati il 5 dicembre 2026 sulla revisione corretta [`dea342b35e7a1e47780f6c0dc4c949bb478222d3`](https://github.com/Frero0/ProtoForge/commit/dea342b35e7a1e47780f6c0dc4c949bb478222d3) della [PR #14](https://github.com/Frero0/ProtoForge/pull/14). L’[ADR-0005 Accettato](../../docs/adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026) registra motivazioni e fonte dell’accordo del team: conferma esplicita di Federico, anche per l’accettazione di Davide, distinta dal solo rapporto tecnico. Non sono API già disponibili. La [scheda](../../docs/tasks/TSK-04-material-reservations.md) conserva criteri e piano concordati; il [registro](../../docs/tasks/BOARD.md) i nominativi confermati e lo stato Pronta dopo la revisione formale finale e l’integrazione della PR #14 il 6 dicembre. Le [evidenze](../../docs/tasks/TSK-04-material-reservations.md#integrazione-della-preparazione--6-dicembre-2026) sono nella scheda; nessuna implementazione è iniziata.
 
 - [OpenAPI 3.1](material-reservations-v1.openapi.json): campi, vincoli e risposte concordati.
 - [Dataset](material-reservations-demo-data.json): ricette e giacenze inventate, esempi e scenari di accettazione.

@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-05
+aggiornato: 2026-12-06
 ---
 # Fonti e riferimenti
 
@@ -88,3 +88,5 @@ Il dossier è una fonte preparatoria, non un'assegnazione o un accordo tecnico d
 
 
 Accordo successivo del 5 dicembre: l’[ADR-0005 Accettato](../docs/adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026) registra la conferma esplicita di Federico sulla preparazione corretta, anche per l’accettazione di Davide. Il dossier e i due paragrafi precedenti conservano la storia della proposta; non sono la fonte di questo accordo successivo. Revisione formale finale e integrazione della [PR #14](https://github.com/Frero0/ProtoForge/pull/14) restano pendenti.
+
+Il 6 dicembre la revisione formale finale e l’integrazione della PR #14 hanno risolto le pendenze sopra riportate; [evidenze e stato corrente](../docs/tasks/TSK-04-material-reservations.md#integrazione-della-preparazione--6-dicembre-2026) sono nella scheda. Il dossier originario e i rapporti del 5 dicembre restano conservati.
