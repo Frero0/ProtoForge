@@ -1,6 +1,6 @@
 ---
-stato: prima-commessa-verificata-sui-due-pc
-aggiornato: 2026-12-04
+stato: riserva-materiali-verificata-su-linux
+aggiornato: 2026-12-06
 ---
 # Ambiente di sviluppo
 
@@ -116,11 +116,11 @@ Flyway applica `V1__work_orders.sql`; Hibernate usa `ddl-auto=validate`. Non esi
 | PRODUCTION_DB_PASSWORD | production-local-only | Password demo Compose e Java |
 | POSTGRES_ADMIN_USER | postgres_admin | Solo inizializzazione/amministrazione Compose |
 | POSTGRES_ADMIN_PASSWORD | admin-db-local-only | Solo Compose, mai nel processo Java |
-| PRODUCTION_DB_URL | jdbc:postgresql://127.0.0.1:5433/production?connectTimeout=2&socketTimeout=3 | Connessione del processo Java |
+| PRODUCTION_DB_URL | jdbc:postgresql://127.0.0.1:5433/production?connectTimeout=1&socketTimeout=3&cancelSignalTimeout=1 | Connessione del processo Java (valori ridotti da TSK-04) |
 
-Le variabili Compose non vengono esportate al JAR. Se cambiano porta/nome del database, impostare anche `PRODUCTION_DB_URL` nel terminale Java; mantenere i timeout JDBC. In Bash usare `export PRODUCTION_DB_URL='jdbc:postgresql://127.0.0.1:5433/production?connectTimeout=2&socketTimeout=3'`; in PowerShell `$env:PRODUCTION_DB_URL = 'jdbc:postgresql://127.0.0.1:5433/production?connectTimeout=2&socketTimeout=3'`. Le password e gli utenti impostati all'inizializzazione rimangono nel volume: cambiare `.env` dopo il primo avvio non modifica i ruoli esistenti.
+Le variabili Compose non vengono esportate al JAR. Se cambiano porta/nome del database, impostare anche `PRODUCTION_DB_URL` nel terminale Java; mantenere i timeout JDBC. In Bash usare `export PRODUCTION_DB_URL='jdbc:postgresql://127.0.0.1:5433/production?connectTimeout=1&socketTimeout=3&cancelSignalTimeout=1'`; in PowerShell `$env:PRODUCTION_DB_URL = 'jdbc:postgresql://127.0.0.1:5433/production?connectTimeout=1&socketTimeout=3&cancelSignalTimeout=1'`. Le password e gli utenti impostati all'inizializzazione rimangono nel volume: cambiare `.env` dopo il primo avvio non modifica i ruoli esistenti.
 
-Con connessione predefinita il pool attende al massimo 2 secondi per una connessione; il driver limita connessione a 2 secondi e lettura socket a 3. A processo avviato, un guasto di connessione restituisce `503 DATABASE_UNAVAILABLE`; `/health` descrive solo il processo. All'avvio senza database Flyway fallisce esplicitamente.
+Con connessione predefinita il pool attende al massimo 1 secondo per una connessione; il driver limita connessione e invio della cancellazione a 1 secondo e lettura socket a 3. Questi valori, ridotti da TSK-04 per rispettare i budget della riserva, sostituiscono i 2 secondi provati in TSK-03. A processo avviato, un guasto di connessione restituisce `503 DATABASE_UNAVAILABLE`; `/health` descrive solo il processo. All'avvio senza database Flyway fallisce esplicitamente.
 
 ### Prova Linux riproducibile
 
@@ -179,3 +179,77 @@ python tools/testing/work-orders-smoke.py --receipt "$receipt" --read
 ```
 
 Ripetere anche `stop postgres` a JAR attivo, `--unavailable`, ripristino con `up --wait` e `--read`. Importare i JSON Postman e seguire la procedura grafica, senza considerare lo script equivalente alla GUI. Registrare commit, JVM, esito build/test (nessuno saltato), effective POM, ID, riavvio e richieste grafiche nella scheda TSK-03. I file shell di inizializzazione hanno LF tramite `.gitattributes`; non convertirli in CRLF.
+
+## Magazzino e riserva materiali — TSK-04
+
+Magazzino è il secondo servizio, in `backend/services/inventory/`, con database `inventory` e ruolo `inventory_app` propri sulla stessa istanza PostgreSQL di Produzione. Nessuno dei due ruoli può connettersi al database dell'altro. Produzione chiede la riserva dell'intero fabbisogno con un token applicativo ottenuto da Keycloak con client credentials; le regole sono nell'[ADR-0005](adr/0005-riserva-materiali-proposta.md) e nel [contratto](../contracts/material-reservations/README.md). Evidenze, matrice dei criteri e limiti sono nella [scheda TSK-04](tasks/TSK-04-material-reservations.md).
+
+I comandi di questa sezione sono stati eseguiti il 6 dicembre 2026 sul PC Linux di Federico, dalla radice del worktree, con Docker attivo, Java 25 e Python 3. **Windows e IDE non sono ancora verificati**: i comandi PowerShell equivalenti restano da provare da Davide e non sono certificati dalle prove Linux.
+
+### Costruzione
+
+```bash
+cd backend/services/inventory
+./mvnw -B verify help:effective-pom -Doutput=target/effective-pom.xml
+cd ../production
+./mvnw -B verify help:effective-pom -Doutput=target/effective-pom.xml
+cd ../../..
+```
+
+Entrambe le build richiedono Docker (Testcontainers) e producono i JAR in `target/`. In fase `generate-resources` ciascun servizio confeziona solo la propria parte del dataset dalla fonte unica `contracts/material-reservations/material-reservations-demo-data.json`, tramite `tools/dataset/MaterialDataset.java`: ricette per Produzione, giacenze iniziali per Magazzino. Arrestare i JAR prima di ricostruirli.
+
+### Avvio su un volume esistente, senza cancellare dati
+
+```bash
+docker compose -p protoforge-tsk04 -f infra/compose.yaml up -d --wait
+python3 tools/development/provision-inventory.py --project protoforge-tsk04
+```
+
+Il nome del progetto Compose identifica il volume: usare sempre lo stesso nome per ritrovare gli stessi dati, oppure quello del proprio stack (il default dello script è `protoforge-bootstrap`). `infra/postgres/20-inventory.sh` crea ruolo e database solo se mancano e si ferma invece di modificare un ruolo esistente; su un volume nuovo viene eseguito anche da initdb. Lo script Python aggiorna il realm tramite le API amministrative, senza reimportarlo: crea solo il ruolo `inventory`, i client `protoforge-inventory` e `protoforge-production-service`, i permessi `inventory.read/reserve/release`, il mapper di audience e l'utente `inventory-demo` se mancano. Se trova un oggetto incompatibile si ferma senza sovrascriverlo. Si può ripetere: la seconda esecuzione non cambia nulla. Scrive il client secret e il subject del service account solo nel file privato `infra/.env.inventory` (permessi 600, ignorato da git): non stamparlo, non copiarlo in documenti, PR o export.
+
+Due terminali alla radice:
+
+```bash
+python3 tools/development/run-service.py inventory
+python3 tools/development/run-service.py production
+```
+
+`run-service.py` legge da `infra/.env.inventory` solo subject e secret e li passa al processo Java come variabili d'ambiente. Ctrl+C o SIGTERM al wrapper arrestano anche il JVM. Porte: Produzione 8080, Magazzino 8081, Keycloak 8180, PostgreSQL 5433, tutte su loopback.
+
+**Dati demo.** Le migrazioni creano solo lo schema; le giacenze si caricano con un comando esplicito, una sola volta, su un database inventory **vuoto**:
+
+```bash
+python3 tools/development/run-service.py inventory --seed
+```
+
+Su un database con giacenze o richieste il caricamento fallisce («Caricamento demo rifiutato: database non vuoto») e le scorte non cambiano. Il comando è stato provato su un database usa e getta vuoto e poi ripetuto per osservarne il rifiuto; non è stato eseguito sul volume demo, già popolato. Non esiste reset: per ripartire da scorte note si rilasciano le riserve attive tramite Produzione.
+
+### Prove da terminale
+
+```bash
+python3 tools/testing/material-reservations-distributed.py
+python3 tools/testing/material-reservations-distributed.py --keycloak
+```
+
+Il runner richiede i JAR costruiti e i pacchetti Python `cryptography` e `jsonschema` (provati con 46.0.5 e 4.19.2). Crea un proprio container `postgres:18.7` temporaneo su porta casuale, avvia due JVM su porte libere e alla fine arresta soltanto ciò che ha creato; non usa né modifica il volume Compose. Stampa la directory dei log (`/tmp/pf-reservations-…`) e i tempi misurati (`MEASURE`).
+
+- Senza opzioni usa un emittente JWT isolato per poter simulare guasti di identità e rete: concorrenza reale con due transazioni bloccate prima della decisione, duplicati, risposta persa dopo commit remoto, SIGKILL nelle finestre di guasto, rilascio concorrente e risposte tardive, dipendenze/database/token endpoint assenti, lock timeout, risposte malformate, fixture JAR mutata, riavvio di PostgreSQL e JVM.
+- Con `--keycloak` usa il Keycloak locale reale: richiede lo stack Compose avviato e il provisioning eseguito. Ottiene token PKCE per `production-demo`, `viewer-demo` e `inventory-demo` e il token applicativo con client credentials, poi esegue riserva, replay, rifiuto, rilascio doppio, nuovo tentativo e rilettura dopo riavvio delle JVM, confrontando le giacenze.
+
+Le regressioni di TSK-03 con login PKCE restano quelle della sezione precedente (`production-smoke.py` e `work-orders-smoke.py`), da eseguire con i JAR avviati.
+
+### Budget di attesa e valori misurati
+
+| Limite configurato | Valore | Misurato dal runner il 6 dicembre |
+| --- | --- | --- |
+| Connessione / risposta / singola chiamata HTTP a Magazzino | 1 s / 3 s / 5 s | Risposta trattenuta dopo commit remoto: 202 `DEPENDENCY_TIMEOUT` in 3,0 s |
+| Token applicativo | 2 s, incluso nella chiamata | Token endpoint lento: 2,0 s; assente: 0,2 s |
+| Pool JDBC / connessione / cancellazione / lettura | 1 s / 1 s / 1 s / 3 s | PostgreSQL di Produzione sospeso: 503 in 3,0 s; di Magazzino non raggiungibile: 0,2 s |
+| Lock / statement PostgreSQL | 1 s / 2 s | Lock tenuto in Magazzino: 503 `DECISION_TEMPORARILY_UNAVAILABLE` in 1,0 s |
+| Endpoint ordinario / reconcile | 10 s / 15 s | Magazzino arrestato: 0,01 s; reconcile con GET in timeout: 202 in 3,0 s |
+
+Nessun retry automatico mutativo: un 202 lascia il tentativo incerto finché una persona non chiama `reconcile` con lo stesso ID. `cancelSignalTimeout=1` nell'URL JDBC è necessario: con il valore predefinito del driver (10 s) un database sospeso portava la risposta a 12 s. Se si imposta `PRODUCTION_DB_URL` o `INVENTORY_DB_URL` a mano, conservare tutti e tre i parametri di timeout.
+
+### Postman
+
+Export e procedura grafica sono nel [README Postman](../tools/postman/README.md#riserva-materiali--tsk-04). Gli export sono stati eseguiti da terminale con Newman 6.2.3 installato temporaneamente fuori dal repository, su un ambiente usa e getta con Keycloak reale; questo non sostituisce la prova grafica, che resta da fare e registrare a cura di chi la esegue.

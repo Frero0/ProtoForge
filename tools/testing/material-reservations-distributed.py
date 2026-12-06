@@ -261,7 +261,7 @@ def main():
         # Seed is an explicit command, not startup behavior; repeat fails without changing stock.
         seeded=r.stock();r.stop('inventory')
         log=open(r.tmp/'seed-refused.log','w');proc=subprocess.Popen(['java','-jar',str(ROOT/'backend/services/inventory/target/inventory-0.0.1-SNAPSHOT.jar'),'--inventory.demo.load=true'],env=r.env,stdout=log,stderr=subprocess.STDOUT);r.processes['seed-refused']=proc
-        assert proc.wait(timeout=30)!=0;r.processes.pop('seed-refused');log.close();r.start('inventory');assert r.stock()==seeded
+        assert proc.wait(timeout=30)!=0;r.processes.pop('seed-refused');log.close();assert 'Caricamento demo rifiutato: database non vuoto' in (r.tmp/'seed-refused.log').read_text();r.start('inventory');assert r.stock()==seeded
         check('AC04-12 seed ripetuto rifiutato, nessun incremento/azzeramento')
         # Both recipes, immutable old WorkOrder response, replay/release/new attempt/history.
         for quantity in (20,5):
@@ -414,12 +414,15 @@ def main():
             r.action(order['id'],a['requestId'],'reconcile',200);r.action(order['id'],a['requestId'],'release',200)
         r.identity.mode='timeout';order=r.order();_,a,elapsed=r.reserve(order['id'],expect=202);r.identity.mode=None
         assert a['technicalCause']=='DEPENDENCY_TIMEOUT' and elapsed<10
+        print('MEASURE token endpoint lento %.3fs / budget 10s'%elapsed,flush=True)
         r.action(order['id'],a['requestId'],'reconcile',200);r.action(order['id'],a['requestId'],'release',200)
         r.stop('inventory');order=r.order();_,a,elapsed=r.reserve(order['id'],expect=202);assert a['technicalCause']=='DEPENDENCY_UNAVAILABLE' and elapsed<10
+        print('MEASURE Magazzino arrestato %.3fs / budget 10s'%elapsed,flush=True)
         r.start('inventory');r.action(order['id'],a['requestId'],'reconcile',200);r.action(order['id'],a['requestId'],'release',200)
         hold=r.lock('inventory',"SELECT material_code FROM material_stock WHERE material_code='MAT-DEMO-AL' FOR UPDATE;")
         _,p,elapsed=http(r.i,INV+'/'+uid(),'PUT',r.request(),r.service,503);r.unlock(hold)
         assert p['code']=='DECISION_TEMPORARILY_UNAVAILABLE' and elapsed<5
+        print('MEASURE lock timeout Magazzino %.3fs / budget 5s'%elapsed,flush=True)
         check('AC04-11 guasti autorizzazione/protocollo/rete/token e lock timeout; budget misurati')
         # Real decoder: signature, issuer, audience, nbf/exp; roles cannot move between claims.
         for token,status in [(None,401),('bad',401),(r.identity.token('service',aud='other'),401),(r.identity.token('service',iss='wrong'),401),(r.identity.token('service',exp=int(time.time())-120),401),(r.identity.token('service',nbf=int(time.time())+120),401),(r.identity.token('service',azp='other'),403),(r.identity.token('service',sub='other'),403),(r.identity.token('service',resource_access={},realm_access={'roles':['inventory.reserve']}),403),(r.reader,403)]:
@@ -475,11 +478,17 @@ def main():
         _,a,elapsed=r.reserve(order['id'],expect=202);r.proxy.resume.set()
         assert r.proxy.entered.is_set() and a['technicalCause']=='DEPENDENCY_TIMEOUT' and elapsed<10
         assert http(r.i,INV+'/'+a['requestId'],token=r.service,expect=200)[1]['status']=='RESERVED'
-        r.action(order['id'],a['requestId'],'reconcile',200);r.action(order['id'],a['requestId'],'release',200)
         print('MEASURE remote response timeout %.3fs / budget 10s'%elapsed,flush=True)
+        # Reconcile whose GET also times out stays unresolved (202) within the reconcile budget, without a PUT.
+        r.proxy.fault('hold',method='GET');before=len(r.proxy.calls)
+        _,u,elapsed=r.action(order['id'],a['requestId'],'reconcile',202);r.proxy.resume.set()
+        assert u['status']=='UNKNOWN' and u['technicalCause']=='DEPENDENCY_TIMEOUT' and r.proxy.calls[before:]==[('GET',INV+'/'+a['requestId'])] and elapsed<15
+        print('MEASURE reconcile con GET in timeout %.3fs / budget 15s'%elapsed,flush=True)
+        r.action(order['id'],a['requestId'],'reconcile',200);r.action(order['id'],a['requestId'],'release',200)
         # Missing token endpoint and a dependent PostgreSQL outage cannot become stock refusals.
         original_token_url=r.env['INVENTORY_TOKEN_URL'];r.stop('production');r.env['INVENTORY_TOKEN_URL']='http://127.0.0.1:'+str(free_port())+'/absent';r.start('production')
         order=r.order();_,a,elapsed=r.reserve(order['id'],expect=202);assert a['technicalCause']=='DEPENDENCY_UNAVAILABLE' and elapsed<10
+        print('MEASURE token endpoint assente %.3fs / budget 10s'%elapsed,flush=True)
         r.stop('production');r.env['INVENTORY_TOKEN_URL']=original_token_url;r.start('production')
         r.action(order['id'],a['requestId'],'reconcile',200);r.action(order['id'],a['requestId'],'release',200)
         order=r.order();r.sql('inventory',"ALTER DATABASE inventory CONNECTION LIMIT 0;")

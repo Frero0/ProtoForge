@@ -2,6 +2,7 @@
 """Run one built local service with the private application identity configuration."""
 import argparse
 import os
+import signal
 from pathlib import Path
 import subprocess
 ROOT=Path(__file__).resolve().parents[2]
@@ -20,4 +21,10 @@ cmd=['java','-jar',str(ROOT/f'backend/services/{a.service}/target/{a.service}-0.
 if a.seed:
     if a.service!='inventory':p.error('--seed richiede inventory')
     cmd+=['--inventory.demo.load=true']
-raise SystemExit(subprocess.call(cmd,env=env))
+proc=subprocess.Popen(cmd,env=env)
+# Forward termination to Java: stopping this wrapper must not leave an orphan JVM on the port.
+def forward(signum,frame):proc.send_signal(signum)
+for name in ('SIGTERM','SIGHUP'):
+    if hasattr(signal,name):signal.signal(getattr(signal,name),forward)
+try:raise SystemExit(proc.wait())
+except KeyboardInterrupt:raise SystemExit(proc.wait())  # Ctrl+C reaches Java too: wait for its shutdown.
