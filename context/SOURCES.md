@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-02
+aggiornato: 2026-12-05
 ---
 # Fonti e riferimenti
 
@@ -79,3 +79,12 @@ Rilievo del 1 dicembre 2026 sul PC Linux di Federico; prove ed esiti applicativi
 - Keycloak: [download ufficiale](https://www.keycloak.org/downloads) indica 26.8.2 alla lettura; [istruzioni container](https://www.keycloak.org/server/containers). Scaricata da Quay l'immagine `quay.io/keycloak/keycloak:26.8.2`, digest indice osservato `sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3`. Il tag 26.4.7 è stato soltanto controllato nel registro durante la ricognizione, non usato nel Compose. Il pin è una scelta esecutiva della prova locale autorizzata; non definisce l'immagine del deploy finale.
 - Resource server: [documentazione ufficiale Spring Security JWT](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html), per issuer, audience, chiavi pubbliche e conversione delle autorità. Verifica concreta dei validatori con JWT firmati nei test e con token Keycloak nella prova reale; nessun mock del decoder.
 - Postman: pacchetto Linux dal [download ufficiale](https://dl.pstmn.io/download/latest/linux_64), installato solo nell'account locale dopo autorizzazione; versione letta 12.39.2. Runner Newman 6.2.1 installato temporaneamente fuori dalla repository per verificare la collection. Non sono dipendenze del servizio.
+
+## Preparazione di TSK-04 del 5 dicembre 2026
+
+[ProtoForge_TSK04_Preparazione_2026-12-05.md](https://drive.google.com/file/d/1VxXysNK9sCPpU-02tdgVFGtCkjtxGBn6/view), cartella ProtoForge / 03_Preparazione_sviluppo. Documento Markdown letto integralmente il 5 dicembre tramite accesso universitario; metadata: file modificato `2026-12-05T11:58:08.325Z`, dimensione 28896 byte. Proposte trasferite in [TSK-04](../docs/tasks/TSK-04-material-reservations.md), [ADR-0005 Proposto](../docs/adr/0005-riserva-materiali-proposta.md) e [contratto/dataset](../contracts/material-reservations/README.md), confrontate con main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4`.
+
+Il dossier è una fonte preparatoria, non un'assegnazione o un accordo tecnico di entrambi. L'accordo limitato di Federico è registrato nell'ADR; le altre scelte richiedono revisione. Il dossier riferisce l'acquisizione del PDF Legacy del 5 dicembre: non è stata verificata qui e non costituisce una nuova ricognizione completa Moodle, che resta quella del [4 dicembre](../docs/course-updates/2026-12-04.md). Nessun materiale didattico o registro Drive è stato modificato.
+
+
+Accordo successivo del 5 dicembre: l’[ADR-0005 Accettato](../docs/adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026) registra la conferma esplicita di Federico sulla preparazione corretta, anche per l’accettazione di Davide. Il dossier e i due paragrafi precedenti conservano la storia della proposta; non sono la fonte di questo accordo successivo. Revisione formale finale e integrazione della [PR #14](https://github.com/Frero0/ProtoForge/pull/14) restano pendenti.

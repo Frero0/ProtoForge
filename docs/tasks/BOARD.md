@@ -1,6 +1,6 @@
 ---
 stato: primo-incremento-definito
-aggiornato: 2026-12-04
+aggiornato: 2026-12-05
 ---
 # Registro delle attività
 
@@ -15,12 +15,12 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 | TSK-01-DA | Inventario ambiente Davide | Davide | Federico | Conclusa | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-DA-ambiente.md) |
 | TSK-02 | Bootstrap Produzione | Federico | Davide | Conclusa | Prove Linux/Windows completate; PR #4 approvata e integrata su main; evidenze nella scheda | [Scheda](TSK-02-bootstrap-production.md) |
 | TSK-03 | Prima commessa persistita e Postman | Federico | Davide | Conclusa | Criteri verificati Linux/Windows; PR #9 e chiusura documentale PR #10 approvate e integrate | [Scheda](TSK-03-first-persistent-work-order.md) |
-| TSK-04 | Riserva materiali REST | Da assegnare | Da assegnare | Bloccata | Contratto Produzione/Magazzino e persistenza | Da creare |
+| TSK-04 | Magazzino e riserva materiali REST | Federico | Davide | Bloccata | Accordo tecnico e nominativi confermati il 5 dicembre; restano revisione formale finale e integrazione della preparazione | [Scheda](TSK-04-material-reservations.md) |
 
 Le scadenze non sono ancora fissate. Qualità, manutenzione, frontend, sicurezza e infrastruttura restano nella roadmap; assegnare attività circoscritte quando le dipendenze sono note.
 Il responsabile coordina il proprio compito; la revisione è reciproca.
 
-Il prerequisito di avvio di TSK-03 è stato soddisfatto con la PR #7. Le PR #9 e [#10](https://github.com/Frero0/ProtoForge/pull/10) sono approvate e integrate: la registrazione Conclusa di TSK-03 è effettiva su main. Commit, parent, contenuti ed evidenze sono nella scheda. Il piano delle fasi successive è nella [sequenza](../project-sequence.md) (PR #12, che sostituisce la PR #8 chiusa): TSK-05–TSK-20 vi compaiono come scomposizione pianificata e diventano righe del registro solo quando vengono definite. TSK-04 resta Bloccata fino a incaricato, revisore e scheda.
+Il prerequisito di avvio di TSK-03 è stato soddisfatto con la PR #7. Le PR #9 e [#10](https://github.com/Frero0/ProtoForge/pull/10) sono approvate e integrate: la registrazione Conclusa di TSK-03 è effettiva su main. Commit, parent, contenuti ed evidenze sono nella scheda. Il piano delle fasi successive è nella [sequenza](../project-sequence.md) (PR #12, che sostituisce la PR #8 chiusa): TSK-05–TSK-20 vi compaiono come scomposizione pianificata e diventano righe del registro solo quando vengono definite. La preparazione documentale di TSK-04 non ne autorizza l'implementazione: le condizioni di sblocco sono nella nuova scheda. I nominativi di TSK-04 sono confermati dall’accordo del 5 dicembre registrato nell’[ADR-0005](../adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026): Federico approva la preparazione corretta e conferma anche l’accettazione di Davide. Questa registrazione deriva dalla conferma esplicita, non dal solo rapporto tecnico.
 
 ## Stati
 - Proposta: ambito o assegnazione incompleti.
