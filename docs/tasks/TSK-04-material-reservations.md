@@ -10,7 +10,7 @@ Nella fase 4 «Magazzino e riserva» della [sequenza delle dieci fasi](../projec
 
 Riferimenti: [US02 AC02-02/03](../requirements/US02.md), [architettura](../architecture.md), ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [contratto della commessa](../../contracts/production/README.md). Il nuovo [ADR-0005 Accettato](../adr/0005-riserva-materiali-proposta.md) spiega le scelte; [contratto OpenAPI e dataset](../../contracts/material-reservations/README.md) definiscono gli scambi concordati. Fonte preparatoria nelle [fonti](../../context/SOURCES.md#preparazione-di-tsk-04-del-5-dicembre-2026).
 
-Responsabilità e stato autorevoli nel [registro](BOARD.md). L'attuale incarico è esclusivamente documentale: niente implementazione né avvio di servizi. TSK-04 è **Pronta**; l’implementazione non è iniziata.
+Responsabilità e stato autorevoli nel [registro](BOARD.md). Presa in carico applicativa di Federico il 6 dicembre 2026: TSK-04 **In corso**. Preparazione accettata e integrata; revisione applicativa affidata a Davide.
 
 ## Ambito
 
@@ -32,7 +32,7 @@ La ricognizione completa Moodle resta il [4 dicembre](../course-updates/2026-12-
 | --- | --- | --- |
 | Preparazione documentale | docs/tsk-04-preparation da main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` | PR #14 approvata e integrata su main con squash |
 | Registrazione post-merge | docs/tsk-04-pronta da main `74739496934627c81a42afbd5b0c70fc3ff57896` | PR separata verso main; da revisionare, senza integrazione automatica |
-| Esecuzione futura | feat/material-reservations suggerito; da main aggiornato contenente almeno `74739496934627c81a42afbd5b0c70fc3ff57896`; base effettiva da annotare alla presa in carico | PR verso main; non creato ora |
+| Esecuzione applicativa | feat/material-reservations da main remoto `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2`, verificato con fetch il 6 dicembre; worktree `/tmp/protoforge-tsk04` | PR verso main; nessun merge autorizzato |
 
 Base effettiva della preparazione verificata con fetch e confronto con main remoto il 5 dicembre. Worktree separato `/tmp/protoforge-tsk04-preparation`; checkout originale su main con file Postman non tracciati conservati. Branch/worktree preesistenti non rimossi. Non si certifica l'allineamento del PC di Davide. Base applicativa da annotare nel futuro incarico, senza usare il branch documentale come scorciatoia.
 
@@ -121,3 +121,54 @@ La [review finale di Davide](https://github.com/Frero0/ProtoForge/pull/14#pullre
 Main locale aggiornato con fast-forward, conservando i 47 file Postman per contenuto e modo e tutte le registrazioni di branch/worktree preesistenti. Il vecchio worktree della preparazione risultava già assente e registrato come prunable: non è stato rimosso o ripristinato. Aggiornamento di stato nel nuovo worktree `/tmp/protoforge-tsk04-pronta`, da main integrato.
 
 Gli unici passaggi residui erano revisione finale e integrazione: entrambi soddisfatti. Questo aggiornamento registra TSK-04 Pronta ed è consegnato con una PR di stato separata, non integrata automaticamente. Contratto tecnico, dataset, criteri e rapporti storici conservati. Verifiche limitate a riferimenti, diff, coerenza di stato e confronto dei contenuti; nessuna build applicativa, implementazione o avvio di servizi. TSK-03 resta Conclusa; gli altri ambiti restano separati.
+
+### Presa in carico applicativa — 6 dicembre 2026
+
+Base effettiva `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2`, coincidente con origin/main dopo fetch. Branch `feat/material-reservations`, worktree separato `/tmp/protoforge-tsk04`; checkout originale su main e directory Postman non tracciate conservati, nessuna rimozione di branch/worktree.
+
+Piano esecutivo: (1) riusare i pin accettati e verificare BOM/documentazione ufficiale; (2) introdurre inventory autonomo, schema privato e provisioning conservativo database/realm; (3) implementare transazioni con lock PostgreSQL, vincoli e deduplicazione, snapshot/intenzioni durevoli in Produzione; (4) collegare REST fuori transazione, validazione completa delle decisioni, budget e recupero manuale; (5) eseguire test PostgreSQL e due processi reali, concorrenza e finestre di guasto, sicurezza, regressione TSK-03, JAR e primo avvio; (6) consegnare export Postman puliti, guida e matrice delle evidenze nella stessa PR applicativa.
+
+Ricognizione Moodle: tentativo di accesso tramite browser disponibile fallito prima dell’apertura delle pagine per assenza del server grafico. Nessuna nuova ricognizione autenticata eseguita; resta pendente il confronto delle novità successive al 4 dicembre. L’acquisizione Legacy del 5 dicembre non sostituisce quel controllo. Prove GUI e Windows saranno distinte da quelle eseguibili automaticamente sul PC Linux.
+
+### Passaggio applicativo intermedio — 6 dicembre 2026
+
+Il branch applicativo contiene un lavoro **in corso**, da completare e revisionare; nessun merge. Base e responsabilità sono quelle della presa in carico sopra.
+
+**Realizzato e verificato sul PC Linux:** servizio `backend/services/inventory` con JPA/Flyway/validate, stock privato e caricamento demo esplicito; Produzione con migrazione V2, snapshot/intenzioni durevoli, REST fuori transazione, recupero/rilascio e validazione delle decisioni; lock PostgreSQL e vincoli di unicità; permessi JWT del client applicativo e delle persone. Provisioning in `infra/postgres/20-inventory.sh` e `tools/development/provision-inventory.py`, avvio JAR in `tools/development/run-service.py`. Il primo avvio Compose con Keycloak/PostgreSQL e due JAR ha ottenuto 201 RESERVED usando client credentials reale; regressione HTTP TSK-03 con PKCE riuscita. Ultime build `verify` riuscite: Produzione 26 test, Magazzino 4, nessuno saltato. Pin risolti: Boot 4.2.0, Hibernate 7.4.15.Final, Flyway 12.11.0, JDBC 42.7.14, Testcontainers 2.0.5. AntRun 3.2.0 gestito dal parent confeziona soltanto ricette o stock dalla fonte unica tramite `tools/dataset/MaterialDataset.java`; nessuna nuova dipendenza runtime.
+
+**Prima esecuzione distribuita riuscita** di `tools/testing/material-reservations-distributed.py`: due JVM e PostgreSQL reale isolato, provisioning su Produzione popolata e isolamento DB, seed ripetuto rifiutato, ricette 20/5, validazione, tre rifiuti completi, concorrenza con due sessioni realmente bloccate prima della decisione, duplicati/chiavi concorrenti, perdita della risposta dopo commit remoto verificato, SIGKILL e recupero prima/dopo commit e nel rilascio, risposta tardiva, JWT reale e guasti di dipendenza. Non è una collection sequenziale. Log locali della prima esecuzione: `/tmp/tsk04-distributed.log` e directory `/tmp/pf-reservations-x3e3___g`; il successivo rilancio può sostituire il primo file.
+
+**A metà e prossimi passi, in ordine:**
+1. Rieseguire `verify` dopo l'ultimo spostamento del generatore in `tools/dataset/` e il runner distribuito esteso. Nel runner sono stati aggiunti, ma non ancora eseguiti: controesempi di decisione adattati agli ID runtime, tre rifiuti durante reconcile GET 404 → PUT senza GET aggiuntiva, guasto della seconda transazione locale dopo commit remoto, PostgreSQL/token endpoint assenti, timeout reale e fixture JAR mutata/overflow/assenza ricetta. AC04-01/02/04/09/11/12 richiedono quindi ancora questi approfondimenti sull'ultima revisione; AC04-03/05/06/07/08/10/13 hanno le prime evidenze ma vanno confermati sul contenuto finale.
+2. Completare il runner con Keycloak reale per l'intero percorso di riserva/rilascio e la rilettura dopo riavvio; estendere e verificare gli export in `tools/postman/`. Nessun export TSK-04 è ancora consegnato e nessuna GUI Postman TSK-04 è attestata.
+3. Scrivere la guida operativa definitiva con soli comandi provati, budget, provisioning conservativo e distinzione runner/GUI/Windows. I comandi qui sotto consentono già di riprendere.
+4. Eseguire revisione del diff, scansione dei file da pubblicare per segreti e invarianti di TSK-03, aggiornare la matrice AC04 e le evidenze. Consegnare PR verso main e lasciare revisione a Davide; non segnare Conclusa.
+
+**Comandi Linux esatti dalla radice del worktree** (Docker attivo; Java 25; porte 5433/8180/8080/8081 libere). Per riprendere il progetto demo già creato usare lo stesso nome, preservandone il volume:
+
+```bash
+docker compose -p protoforge-tsk04 -f infra/compose.yaml up -d --wait
+python3 tools/development/provision-inventory.py --project protoforge-tsk04
+```
+
+Il provisioning aggiunge inventory anche a volume esistente e aggiorna il realm senza reimportarlo; il file privato `infra/.env.inventory` è ignorato e non va pubblicato. Per le build, in ciascun servizio:
+
+```bash
+cd backend/services/inventory
+./mvnw -B verify help:effective-pom -Doutput=target/effective-pom.xml
+cd ../production
+./mvnw -B verify help:effective-pom -Doutput=target/effective-pom.xml
+cd ../../..
+python3 tools/testing/material-reservations-distributed.py
+```
+
+Il runner distribuito richiede anche Python con `cryptography` e `jsonschema` (sul PC: 46.0.5 e 4.19.2), crea un proprio container PostgreSQL temporaneo e arresta solo i processi/container che crea. Non usa né azzera il volume Compose. I log restano nel percorso temporaneo stampato. Non lanciare la build mentre gli stessi JAR sono in esecuzione. Per avviare i JAR, due terminali alla radice:
+
+```bash
+python3 tools/development/run-service.py inventory
+python3 tools/development/run-service.py production
+```
+
+Solo per un database inventory **vuoto**, il primo avvio esplicito è `python3 tools/development/run-service.py inventory --seed`; sul database già popolato il comando deve fallire, senza cambiare scorte. Il demo Compose di questa lavorazione è già popolato e conserva la prima riserva; non ripetere il seed. I due JAR del primo avvio sono stati arrestati ordinatamente prima della ricostruzione. Lo stack Compose resta disponibile, nessun volume è stato cancellato.
+
+**Pendenze:** AC04-14 incompleto: Windows, IDE e GUI Postman non verificati per TSK-04; gli esiti automatici Linux non li certificano. Moodle successivo al 4 dicembre non verificato per mancanza di accesso browser utilizzabile; Legacy del 5 dicembre non è una ricognizione completa. Revisione di Davide e integrazione restano pendenti. Nessuna estensione a frontend, CI, A03, eventi o consumi.

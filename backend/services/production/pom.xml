@@ -55,8 +55,27 @@
                 <targetPath>demo</targetPath>
                 <includes><include>work-orders-demo-data.json</include></includes>
             </resource>
-        </resources>
+</resources>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions><execution>
+                    <id>package-owned-material-data</id><phase>generate-resources</phase><goals><goal>run</goal></goals>
+                    <configuration><target>
+                        <mkdir dir="${project.build.directory}/dataset-build"/>
+                        <javac srcdir="${project.basedir}/../../../tools/dataset" destdir="${project.build.directory}/dataset-build" includeantruntime="false" fork="true" release="25">
+                            <classpath refid="maven.compile.classpath"/>
+                        </javac>
+                        <java classname="it.protoforge.build.MaterialDataset" fork="true" failonerror="true">
+                            <classpath><pathelement location="${project.build.directory}/dataset-build"/><path refid="maven.compile.classpath"/></classpath>
+                            <arg value="${project.basedir}/../../../contracts/material-reservations/material-reservations-demo-data.json"/>
+                            <arg value="${project.build.outputDirectory}/demo/material-reservations-demo-data.json"/>
+                            <arg value="production"/>
+                        </java>
+                    </target></configuration>
+                </execution></executions>
+            </plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>

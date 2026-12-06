@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>it.protoforge</groupId>
+	<artifactId>inventory</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>ProtoForge Inventory</name>
+	<description>Servizio di Magazzino ProtoForge</description>
+	<properties>
+		<java.version>25</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+		</dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
+
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-flyway</artifactId></dependency>
+
+        <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId></dependency>
+
+        <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+
+        <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-postgresql</artifactId><scope>test</scope></dependency>
+
+        <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-junit-jupiter</artifactId><scope>test</scope></dependency>
+
+        <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
+
+	</dependencies>
+
+	<build>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+</resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions><execution>
+                    <id>package-owned-material-data</id><phase>generate-resources</phase><goals><goal>run</goal></goals>
+                    <configuration><target>
+                        <mkdir dir="${project.build.directory}/dataset-build"/>
+                        <javac srcdir="${project.basedir}/../../../tools/dataset" destdir="${project.build.directory}/dataset-build" includeantruntime="false" fork="true" release="25">
+                            <classpath refid="maven.compile.classpath"/>
+                        </javac>
+                        <java classname="it.protoforge.build.MaterialDataset" fork="true" failonerror="true">
+                            <classpath><pathelement location="${project.build.directory}/dataset-build"/><path refid="maven.compile.classpath"/></classpath>
+                            <arg value="${project.basedir}/../../../contracts/material-reservations/material-reservations-demo-data.json"/>
+                            <arg value="${project.build.outputDirectory}/demo/material-reservations-demo-data.json"/>
+                            <arg value="inventory"/>
+                        </java>
+                    </target></configuration>
+                </execution></executions>
+            </plugin>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
