@@ -53,7 +53,7 @@ def audience(c, name, audience):
         'config':{'included.custom.audience':audience,'id.token.claim':'false','access.token.claim':'true'}}
     matches=[m for m in call('GET',path) if m['name']==name]
     if not matches: call('POST',path,expected)
-    elif matches[0]['protocolMapper']!=expected['protocolMapper'] or matches[0]['config']!=expected['config']:
+    elif matches[0]['protocolMapper']!=expected['protocolMapper'] or any(matches[0]['config'].get(k)!=v for k,v in expected['config'].items()):
         raise RuntimeError('Mapper esistente diverso: richiede verifica manuale')
 
 human_role=ensure_role('/roles','inventory')

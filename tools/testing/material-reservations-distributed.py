@@ -161,9 +161,12 @@ class Rig:
             if self.sql('production','SELECT 1;',check=False).returncode==0:break
             time.sleep(.2)
         else:raise RuntimeError('PostgreSQL non pronto')
+        self.bind_port()
+    def bind_port(self):
+        # Docker assigns a new ephemeral host port after a container restart.
         port=subprocess.check_output(['docker','port',self.container,'5432/tcp'],text=True).strip().split(':')[-1]
         for s in ('production','inventory'):
-            self.env[s.upper()+'_DB_URL']=f'jdbc:postgresql://127.0.0.1:{port}/{s}?connectTimeout=1&socketTimeout=3'
+            self.env[s.upper()+'_DB_URL']=f'jdbc:postgresql://127.0.0.1:{port}/{s}?connectTimeout=1&socketTimeout=3&cancelSignalTimeout=1'
             self.env[s.upper()+'_PORT']=str(self.ports[s])
     def provision(self):
         return subprocess.run(['docker','exec',self.container,'bash','/provision-inventory.sh'],check=True,capture_output=True)
@@ -185,10 +188,16 @@ class Rig:
     def stop(self,s,crash=False):
         proc=self.processes.pop(s,None)
         if proc and proc.poll() is None:
-            proc.kill() if crash else proc.terminate();proc.wait(timeout=10)
+            proc.kill() if crash else proc.terminate()
+            try:proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:proc.kill();proc.wait(timeout=10)
     def close(self):
+        # Cleanup must also work after a failure while the disposable database is paused.
         self.proxy.resume.set();self.identity.resume.set()
-        for s in list(self.processes):self.stop(s)
+        subprocess.run(['docker','unpause',self.container],capture_output=True)
+        for s in list(self.processes):
+            try:self.stop(s)
+            except Exception as e:print('cleanup',s,e,flush=True)
         subprocess.run(['docker','stop',self.container],capture_output=True)
         self.proxy.server.shutdown();self.identity.server.shutdown()
         for f in self.logs:f.close()
@@ -238,8 +247,8 @@ def main():
         check('AC04-12/13 provisioning ripetuto su volume Produzione popolato; JAR/fonte e isolamento DB')
         # Seed is an explicit command, not startup behavior; repeat fails without changing stock.
         seeded=r.stock();r.stop('inventory')
-        log=open(r.tmp/'seed-refused.log','w');proc=subprocess.Popen(['java','-jar',str(ROOT/'backend/services/inventory/target/inventory-0.0.1-SNAPSHOT.jar'),'--inventory.demo.load=true'],env=r.env,stdout=log,stderr=subprocess.STDOUT)
-        assert proc.wait(timeout=30)!=0;log.close();r.start('inventory');assert r.stock()==seeded
+        log=open(r.tmp/'seed-refused.log','w');proc=subprocess.Popen(['java','-jar',str(ROOT/'backend/services/inventory/target/inventory-0.0.1-SNAPSHOT.jar'),'--inventory.demo.load=true'],env=r.env,stdout=log,stderr=subprocess.STDOUT);r.processes['seed-refused']=proc
+        assert proc.wait(timeout=30)!=0;r.processes.pop('seed-refused');log.close();r.start('inventory');assert r.stock()==seeded
         check('AC04-12 seed ripetuto rifiutato, nessun incremento/azzeramento')
         # Both recipes, immutable old WorkOrder response, replay/release/new attempt/history.
         for quantity in (20,5):
@@ -525,9 +534,10 @@ def main():
         while time.monotonic()<deadline:
             if r.sql('inventory','SELECT 1;',check=False).returncode==0:break
             time.sleep(.1)
-        r.start('inventory');r.start('production')
+        r.bind_port();r.start('inventory');r.start('production')
         assert http(r.p,PROD+'/'+old['id'],token=r.human,expect=200)[1]==old
         assert r.attempt(order['id'],rejected['requestId'])['demand']==frozen
+        assert [r.stock(c) for c in ('MAT-DEMO-AL','MAT-DEMO-AUX')]==[dict(materialCode='MAT-DEMO-AL',unit='PCE',onHand='30.000',reserved='0.000',available='30.000'),dict(materialCode='MAT-DEMO-AUX',unit='KG',onHand='10.000',reserved='0.000',available='10.000')]
         check('AC04-01/02/12 fixture JAR mutata dopo rifiuto, vecchie commesse, ricetta assente/overflow, riavvio DB/JVM')
         print('ALL DISTRIBUTED CHECKS PASSED; GUI Postman e Windows non eseguiti da questo runner.',flush=True)
     finally:r.close()
