@@ -1,0 +1,605 @@
+{
+  "info": {
+    "name": "ProtoForge - Magazzino",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "TSK-04: letture di Magazzino e matrice dei permessi. I comandi di riserva e rilascio passano da Produzione; vedere README.md."
+  },
+  "item": [
+    {
+      "name": "I01 - Health pubblico",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/health",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giacenza AL - lettura",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AL/stock",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{inventoryToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+              "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+              "pm.test(\"Materiale e unità canonica\", () => { pm.expect(s.materialCode).to.eql(\"MAT-DEMO-AL\"); pm.expect(s.unit).to.eql(\"PCE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giacenza AUX - lettura",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AUX/stock",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{inventoryToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+              "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+              "pm.test(\"Materiale e unità canonica\", () => { pm.expect(s.materialCode).to.eql(\"MAT-DEMO-AUX\"); pm.expect(s.unit).to.eql(\"KG\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giacenza ST - lettura",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-ST/stock",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{inventoryToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+              "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+              "pm.test(\"Materiale e unità canonica\", () => { pm.expect(s.materialCode).to.eql(\"MAT-DEMO-ST\"); pm.expect(s.unit).to.eql(\"PCE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "I02 - Richiesta della riserva",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/reservation-requests/{{requestId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{inventoryToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }",
+              "for (const v of [\"requestId\", \"attemptSnapshot\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Stessi ID e righe di Produzione\", () => { const d=pm.response.json(); const a=JSON.parse(pm.environment.get(\"attemptSnapshot\")); pm.expect(d.requestId).to.eql(a.requestId); pm.expect(d.workOrderId).to.eql(a.workOrderId); pm.expect(d.lines).to.eql(a.demand.lines); pm.expect(d.reservationId).to.eql(a.lastObserved.reservationId); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "I03 - Richiesta letta dal servizio applicativo",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/reservation-requests/{{requestId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{serviceToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"serviceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare serviceToken solo localmente\"); }",
+              "for (const v of [\"requestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Decisione della richiesta\", () => pm.expect(pm.response.json().requestId).to.eql(pm.environment.get(\"requestId\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 - Materiale assente",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-ABSENT/stock",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{inventoryToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Problem MATERIAL_NOT_FOUND\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(404); pm.expect(p.code).to.eql(\"MATERIAL_NOT_FOUND\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 - Codice materiale non valido",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/materials/mat-demo-al/stock",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{inventoryToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(400); pm.expect(p.code).to.eql(\"VALIDATION_ERROR\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 - Richiesta assente",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/reservation-requests/{{$guid}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{inventoryToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Problem REQUEST_NOT_FOUND\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(404); pm.expect(p.code).to.eql(\"REQUEST_NOT_FOUND\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "401 - Giacenza senza token",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AL/stock",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "403 - Giacenza viewer",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AL/stock",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{viewerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "403 - Giacenza con ruolo production",
+      "request": {
+        "method": "GET",
+        "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AL/stock",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{productionToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "403 - Riserva diretta con ruolo inventory",
+      "request": {
+        "method": "PUT",
+        "url": "{{inventoryUrl}}/api/inventory/reservation-requests/{{$guid}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{inventoryToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "403 - Rilascio diretto con ruolo inventory",
+      "request": {
+        "method": "PUT",
+        "url": "{{inventoryUrl}}/api/inventory/reservation-requests/{{$guid}}/release",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{inventoryToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "403 - Riserva diretta con ruolo production",
+      "request": {
+        "method": "PUT",
+        "url": "{{inventoryUrl}}/api/inventory/reservation-requests/{{$guid}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{productionToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

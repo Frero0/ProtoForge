@@ -70,3 +70,45 @@ Importare entrambi i JSON aggiornati da `tools/postman/` con **Import → Files*
 Le prove Maven coprono i casi concorrenti e il cambio fixture; la GUI non li dimostra da sola. Lo script `work-orders-smoke.py` ripete il percorso con Keycloak reale da terminale, senza esportare token. Un runner automatico della collection resta distinto dall'importazione e dall'uso grafico. Risultati separati nella [scheda TSK-03](../../docs/tasks/TSK-03-first-persistent-work-order.md#evidenze-windows-e-review-di-davide): Linux con prove da terminale, Newman e conferme grafiche di Federico; Windows con prove Maven/Python riportate nelle review e conferme personali Postman 12.38.6 di Davide. Le pendenze GUI Windows della prima review sono risolte dalla review finale del 3 dicembre. Newman non è stato eseguito su Windows.
 
 Prima di esportare svuotare anche `productionToken`, `viewerToken`, `expiredToken`, ID/codici e snapshot creati dalle prove; rimuovere cookie, token OAuth memorizzati e risposte salvate. Gli export versionati lasciano tutte queste variabili vuote e non contengono esempi di risposte catturate. Gli esempi di dominio pubblici restano nel dataset di contratto.
+
+## Riserva materiali — TSK-04
+
+Tre export nuovi, da importare con **Import → Files** accanto a quelli di TSK-03, che restano invariati:
+
+| File | Contenuto |
+| --- | --- |
+| `material-reservations.postman_collection.json` | **ProtoForge - Riserva materiali**: percorso di Produzione con riserva, rifiuto, rilascio e nuovo tentativo, con le giacenze di Magazzino; errori e permessi; guasto controllato; utilità per rilasciare una riserva preesistente |
+| `inventory.postman_collection.json` | **ProtoForge - Magazzino**: health, letture di giacenze e richieste, matrice 401/403 |
+| `material-reservations-local.postman_environment.json` | Ambiente **ProtoForge locale TSK-04 (demo)**: URL di Produzione (8080), Magazzino (8081) e issuer; token, chiavi, ID e snapshot vuoti |
+
+Prerequisiti: stack Compose, provisioning e due JAR avviati come nella [guida di sviluppo](../../docs/development.md#magazzino-e-riserva-materiali--tsk-04). I comandi di riserva e rilascio passano sempre da Produzione: Magazzino accetta comandi solo dal client applicativo, che Produzione usa con client credentials.
+
+### Token
+
+Con gli stessi parametri PKCE della richiesta 04 ottenere tre token e copiarne l'access token solo nel valore locale/sensibile della variabile corrispondente:
+
+| Variabile | Utente | Uso |
+| --- | --- | --- |
+| `productionToken` | `production-demo` | Comandi e letture di Produzione |
+| `viewerToken` | `viewer-demo` | Casi 403 |
+| `inventoryToken` | `inventory-demo` (creato dal provisioning) | Letture di Magazzino e casi 403 sui comandi diretti |
+
+Password demo di tutti e tre: `demo-local-only`. Usare `prompt=login` e controllare l'utente nel modulo di login, come per 04/05. Dopo il provisioning lo stesso client `protoforge-postman` emette token con audience sia `protoforge-production` sia `protoforge-inventory`: cambia solo il ruolo. I token durano 300 secondi; ricopiare il nuovo valore dopo ogni rinnovo.
+
+`serviceToken` è facoltativo e serve solo alla richiesta I03. Si ottiene con **Client Credentials**, Client ID `protoforge-production-service` e il secret letto localmente da `infra/.env.inventory`, scritto solo nel campo Client Secret del pannello e mai in variabili esportate. Senza valore la richiesta I03 viene saltata: non conta come prova.
+
+### Percorso principale
+
+1. Le prime due richieste leggono AL e AUX e salvano le giacenze iniziali. Se segnalano disponibilità insufficiente, una riserva precedente è ancora attiva: nella cartella **Utilità** impostare localmente `existingOrderId` ed `existingRequestId` del tentativo attivo, eseguire U01 per controllarlo e U02 per rilasciarlo, poi ripartire dall'inizio. Non si usano seed o reset.
+2. Eseguire in ordine la cartella **Riserva - percorso principale** (anche con il Runner grafico): R01 crea una commessa nuova e azzera chiavi e ID del giro precedente; R02 riserva con una chiave `reservationKey` generata e conservata; seguono stato, giacenze (reserved +20 AL e +2.5 AUX, onHand invariato), replay con la stessa chiave, commessa invariata e ancora CREATED, seconda commessa con rifiuto `INSUFFICIENT_STOCK` e lettura locale della stessa decisione, conflitto `ACTIVE_RESERVATION_EXISTS`, rilascio, rilascio ripetuto, nuova riserva e rilascio finale. Il giro termina con le giacenze iniziali, quindi si può ripetere.
+3. Eseguire poi **Riserva - errori e permessi** (400, 415, 404, 409, recupero di un tentativo rilasciato, 401 e 403) e la collection **ProtoForge - Magazzino**: I02/I03 leggono la richiesta della riserva appena fatta, quindi richiedono `requestId` salvato da R02.
+
+Se una richiesta risponde 202 o 503, non cambiare chiave: rieseguire la stessa richiesta o usare il recupero (`reconcile`). Una chiave nuova serve solo dopo REJECTED o RELEASED.
+
+### Guasto controllato
+
+Eseguire separatamente la cartella **Guasto controllato**, una richiesta alla volta: G01 con tutto attivo; arrestare il JAR di Magazzino (Ctrl+C nel suo terminale); G02 deve rispondere 202 `UNKNOWN` con `DEPENDENCY_UNAVAILABLE` entro 10 secondi e G03 restituisce lo stesso tentativo senza nuovo invio; riavviare Magazzino; G04 recupera lo stesso ID come RESERVED e G05 lo rilascia. Non includere questa cartella in un Run completo.
+
+### Cosa non dimostra la GUI
+
+Concorrenza, risposta persa dopo commit remoto, crash nelle finestre di guasto, rifiuti `MATERIAL_NOT_USABLE` e fabbisogno non definito richiedono dati o guasti controllati: li verificano i test Maven e il runner distribuito descritti nella guida, non una collection sequenziale. Prima di esportare di nuovo svuotare token, chiavi, ID, snapshot e `existing*`, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.
