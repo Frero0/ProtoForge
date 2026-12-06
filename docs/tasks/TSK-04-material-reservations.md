@@ -196,15 +196,23 @@ Revisione provata: `28e0f5ae82ebc0466bb0a584a41e3a966c0ebeb6` sul PC Linux di Fe
 
 **Test Maven sull'ultima revisione:** Magazzino 4 test, Produzione 26 (25 di TSK-03 invariati e uno nuovo), 0 fallimenti, 0 errori, 0 saltati; effective POM con Hibernate 7.4.15.Final, Flyway 12.11.0, JDBC 42.7.14, Testcontainers 2.0.5 e AntRun 3.2.0 dal parent Boot 4.2.0. **Runner:** isolato exit 0 con 15 controlli PASS, log `/tmp/pf-reservations-f1v9lj0f`; `--keycloak` exit 0 con 3 controlli PASS, log `/tmp/pf-reservations-p33i_p_z`. **Newman:** 77 richieste e 168 asserzioni, 0 fallite, su database usa e getta con Keycloak reale: due giri completi del percorso (il secondo con errori e permessi), collection Magazzino, guasto controllato in tre fasi con Magazzino realmente arrestato e utilità di rilascio; giacenze finali uguali alle iniziali; nessun token nei log. **Regressione TSK-03:** test Maven, GET della commessa invariato nel runner, `production-smoke.py` e `work-orders-smoke.py` (creazione e `--read`) con PKCE reale sulla demo; contratto, V1, export e script di TSK-03 identici a main.
 
-### Passaggio applicativo — 6 dicembre 2026, 18:19
+### Passaggio applicativo — 6 dicembre 2026, 18:32
 
-**Realizzato e verificato sul PC Linux:** tutti i criteri eseguibili su Linux, come da matrice sopra, sulla revisione `28e0f5ae82ebc0466bb0a584a41e3a966c0ebeb6`. Correzioni di questa sessione: timeout di cancellazione JDBC, provisioning ripetibile con i mapper di Keycloak 26.8.2, inoltro dei segnali in `run-service.py`, runner più robusto (porta dopo riavvio, pulizia con database sospeso, messaggio del seed). Aggiunti percorso `--keycloak` del runner, export Postman TSK-04 con README e [guida operativa](../development.md#magazzino-e-riserva-materiali--tsk-04) con soli comandi provati.
+**Decisione di Federico:** la PR #16 resta draft e TSK-04 resta In corso finché Federico non esegue la prova grafica Postman e ne riporta l'esito; solo dopo la PR passa in revisione.
+
+**Realizzato e verificato sul PC Linux:** tutti i criteri eseguibili su Linux, come da matrice sopra. Il codice è stato provato sulla revisione `28e0f5ae82ebc0466bb0a584a41e3a966c0ebeb6`; il commit successivo `57b80aae4f25a8babe69a6423e833441e5b56acd` e questo aggiornamento contengono solo documenti. Correzioni di questa sessione: timeout di cancellazione JDBC, provisioning ripetibile con i mapper di Keycloak 26.8.2, inoltro dei segnali in `run-service.py`, runner più robusto (porta dopo riavvio, pulizia con database sospeso, messaggio del seed). Aggiunti percorso `--keycloak` del runner, export Postman TSK-04 con README e [guida operativa](../development.md#magazzino-e-riserva-materiali--tsk-04) con soli comandi provati. Newman 6.2.3 è stato usato solo fuori dal repository, installato temporaneamente per eseguire gli export da terminale: non è un comando del progetto e non sostituisce la prova grafica.
 
 **A metà e prossimi passi, in ordine:**
-1. Federico: importare i tre export TSK-04 ed eseguire la GUI secondo il [README Postman](../../tools/postman/README.md#riserva-materiali--tsk-04). Sulla demo di questa lavorazione è ancora attiva la prima riserva (AL 20): rilasciarla prima con la cartella Utilità. Registrare qui l'esito.
-2. Su decisione di Federico: PR #16 pronta per la revisione e TSK-04 In revisione.
+1. Federico: importare i tre export TSK-04 ed eseguire la GUI secondo il [README Postman](../../tools/postman/README.md#riserva-materiali--tsk-04). Sulla demo del PC di Federico (progetto Compose `protoforge-tsk04`) è ancora attiva la prima riserva, AL 20: prima del percorso principale rilasciarla con la cartella Utilità, impostando localmente `existingOrderId` = `570873cf-f1b1-4899-8f2e-d8efbde47625` (commessa) ed `existingRequestId` = `5a3b2c8f-a22b-4805-a364-2b2ecad2322d` (tentativo). Sono dati della demo locale, non fixture né valori da versionare negli export.
+2. Riportare l'esito della prova grafica; solo dopo, su conferma di Federico, PR #16 pronta per la revisione e TSK-04 In revisione.
 3. Davide: revisione, build/runner/IDE/Postman su Windows con i comandi della guida adattati a PowerShell, esito registrato qui.
 4. Ricognizione Moodle successiva al 4 dicembre, ancora pendente.
+
+**Per chi riprende:**
+- (a) Verificare che HEAD coincida con `origin/feat/material-reservations` e che il worktree sia pulito.
+- (b) Non modificare codice né stato finché Federico non riporta l'esito della prova grafica.
+- (c) All'esito: registrarlo come categoria (c) nella matrice e aggiornare AC04-14, che resta parziale per Windows/IDE. Se emergono difetti, correggere solo quelli e rieseguire le verifiche pertinenti. Se è tutto corretto e Federico lo conferma, togliere la PR dalla bozza e portare TSK-04 In revisione in scheda, BOARD, STATE, INDEX e PR.
+- (d) Nessun merge, nessuna approvazione per conto di Davide, nessun riferimento agli strumenti in codice, documenti, commit o PR.
 
 **Comandi Linux esatti:** quelli della [guida](../development.md#magazzino-e-riserva-materiali--tsk-04), tutti eseguiti in questa sessione dalla radice del worktree; il progetto Compose della demo è `protoforge-tsk04`.
 
