@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Two real JVMs and PostgreSQL; controlled network/identity faults in an isolated disposable database.
 Requires Docker, Java 25, built JARs, Python cryptography and jsonschema. No existing volume is reset.
+With --keycloak, the reserve/release path and the reread after restart use the real local Keycloak:
+the Compose stack must be running and provisioned (infra/.env.inventory); the database stays disposable.
 """
+import argparse
 import base64
 import concurrent.futures as futures
 import copy
+import importlib.util
 from decimal import Decimal
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,6 +21,7 @@ import tempfile
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 import zipfile
@@ -133,14 +138,20 @@ class Proxy:
 
 
 class Rig:
-    def __init__(self):
+    def __init__(self,real=None):
         self.tmp=Path(tempfile.mkdtemp(prefix='pf-reservations-'));self.container='pf-reservations-'+uuid.uuid4().hex[:12];self.processes={};self.logs=[]
-        self.identity=Identity();self.ports={k:free_port() for k in ('production','inventory')};self.proxy=Proxy(self.ports['inventory'])
-        self.env=os.environ.copy();self.env.update(KEYCLOAK_ISSUER=self.identity.url,
-            SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=self.identity.url+'/jwks',
-            INVENTORY_SERVICE_SUBJECT=SUBJECT,INVENTORY_CLIENT_SECRET='isolated-test-only',INVENTORY_TOKEN_URL=self.identity.url+'/token',INVENTORY_URL=self.proxy.url)
+        self.identity=None if real else Identity();self.ports={k:free_port() for k in ('production','inventory')};self.proxy=Proxy(self.ports['inventory'])
+        self.env=os.environ.copy()
+        if real:
+            # Real issuer, JWKS and client credentials; the secret only travels in the child environment.
+            self.env.update(KEYCLOAK_ISSUER=real['issuer'],INVENTORY_TOKEN_URL=real['issuer']+'/protocol/openid-connect/token',
+                INVENTORY_SERVICE_SUBJECT=real['subject'],INVENTORY_CLIENT_SECRET=real['secret'],INVENTORY_URL=self.proxy.url)
+        else:
+            self.env.update(KEYCLOAK_ISSUER=self.identity.url,
+                SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=self.identity.url+'/jwks',
+                INVENTORY_SERVICE_SUBJECT=SUBJECT,INVENTORY_CLIENT_SECRET='isolated-test-only',INVENTORY_TOKEN_URL=self.identity.url+'/token',INVENTORY_URL=self.proxy.url)
+            self.human=self.identity.token('production');self.service=self.identity.token('service');self.reader=self.identity.token('inventory')
         self.p='http://127.0.0.1:'+str(self.ports['production']);self.i='http://127.0.0.1:'+str(self.ports['inventory'])
-        self.human=self.identity.token('production');self.service=self.identity.token('service');self.reader=self.identity.token('inventory')
     def sql(self,db,sql,username='postgres_admin',password=None,check=True):
         cmd=['docker','exec','-i']
         if password:cmd+=['-e','PGPASSWORD='+password]
@@ -193,13 +204,15 @@ class Rig:
             except subprocess.TimeoutExpired:proc.kill();proc.wait(timeout=10)
     def close(self):
         # Cleanup must also work after a failure while the disposable database is paused.
-        self.proxy.resume.set();self.identity.resume.set()
+        self.proxy.resume.set()
+        if self.identity:self.identity.resume.set()
         subprocess.run(['docker','unpause',self.container],capture_output=True)
         for s in list(self.processes):
             try:self.stop(s)
             except Exception as e:print('cleanup',s,e,flush=True)
         subprocess.run(['docker','stop',self.container],capture_output=True)
-        self.proxy.server.shutdown();self.identity.server.shutdown()
+        self.proxy.server.shutdown()
+        if self.identity:self.identity.server.shutdown()
         for f in self.logs:f.close()
     def order(self,quantity=20):
         suffix,revision=('026',1) if quantity==20 else ('005',2)
@@ -542,4 +555,72 @@ def main():
         print('ALL DISTRIBUTED CHECKS PASSED; GUI Postman e Windows non eseguiti da questo runner.',flush=True)
     finally:r.close()
 
-if __name__=='__main__':main()
+def private_config():
+    values={}
+    for line in (ROOT/'infra/.env.inventory').read_text().splitlines():
+        if line and not line.startswith('#'):
+            k,v=line.split('=',1);values[k]=v
+    if set(values)!={'INVENTORY_SERVICE_SUBJECT','INVENTORY_CLIENT_SECRET'}:raise ValueError('Configurazione privata inattesa')
+    return values
+
+def keycloak(issuer):
+    spec=importlib.util.spec_from_file_location('bootstrap',ROOT/'tools/testing/production-smoke.py')
+    bootstrap=importlib.util.module_from_spec(spec);spec.loader.exec_module(bootstrap)
+    config=private_config()
+    r=Rig(real=dict(issuer=issuer,subject=config['INVENTORY_SERVICE_SUBJECT'],secret=config['INVENTORY_CLIENT_SECRET']))
+    print('Evidence logs (Keycloak reale):',r.tmp,flush=True)
+    def stock(code):return r.stock(code)
+    def expected(code,on_hand,reserved):
+        unit='KG' if code.endswith('AUX') else 'PCE'
+        return dict(materialCode=code,unit=unit,onHand=on_hand,reserved=reserved,available=str(Decimal(on_hand)-Decimal(reserved)))
+    try:
+        r.start_db();r.start('production');r.provision();r.start('inventory',seed=True)
+        # Human tokens via PKCE on the demo users, service token via client credentials: all from the real issuer.
+        r.human=bootstrap.get_token(issuer,'production-demo');viewer=bootstrap.get_token(issuer,'viewer-demo');r.reader=bootstrap.get_token(issuer,'inventory-demo')
+        form=dict(grant_type='client_credentials',client_id='protoforge-production-service',client_secret=config['INVENTORY_CLIENT_SECRET'])
+        with urllib.request.urlopen(issuer+'/protocol/openid-connect/token',data=urllib.parse.urlencode(form).encode(),timeout=5) as res:r.service=json.load(res)['access_token']
+        rid=uid()
+        for token,status in [(None,401),(viewer,403),(r.service,401)]:
+            http(r.p,PROD+'/'+uid()+'/material-reservations','POST',{},token,status,headers={'Idempotency-Key':uid()})
+            http(r.p,PROD+'/'+uid()+'/material-reservations/'+rid,token=token,expect=status)
+        for token,status in [(None,401),(viewer,403),(r.human,403),(r.reader,403)]:
+            http(r.i,INV+'/'+rid,'PUT',r.request(),token,status);http(r.i,INV+'/'+rid+'/release','PUT',{},token,status)
+        for token,status in [(None,401),(viewer,403),(r.human,403)]:http(r.i,'/api/inventory/materials/MAT-DEMO-AL/stock',token=token,expect=status)
+        assert http(r.i,'/api/inventory/materials/MAT-DEMO-AL/stock',token=r.service,expect=200)[1]==stock('MAT-DEMO-AL')==expected('MAT-DEMO-AL','30.000','0.000')
+        check('AC04-13 Keycloak reale: PKCE production/viewer/inventory, client credentials, audience e matrice 401/403')
+        first=r.order();key=uid();_,a,elapsed=r.reserve(first['id'],key,201)
+        assert a['status']=='RESERVED' and a['lastObserved']['status']=='RESERVED'
+        print('MEASURE reserve con token reale %.3fs / budget 10s'%elapsed,flush=True);assert elapsed<10
+        assert [stock('MAT-DEMO-AL'),stock('MAT-DEMO-AUX')]==[expected('MAT-DEMO-AL','30.000','20.000'),expected('MAT-DEMO-AUX','10.000','2.500')]
+        assert http(r.i,INV+'/'+a['requestId'],token=r.service,expect=200)[1]==a['lastObserved']==http(r.i,INV+'/'+a['requestId'],token=r.reader,expect=200)[1]
+        assert r.reserve(first['id'],key,200)[1]==a
+        second=r.order();_,problem,_=r.reserve(second['id'],uid(),409)
+        assert problem['code']=='INSUFFICIENT_STOCK' and r.attempt(second['id'],problem['requestId'])['lastObserved']==problem['decision']
+        assert r.reserve(first['id'],uid(),409)[1]['code']=='ACTIVE_RESERVATION_EXISTS'
+        assert stock('MAT-DEMO-AL')==expected('MAT-DEMO-AL','30.000','20.000')
+        released=r.action(first['id'],a['requestId'],'release',200)[1]
+        assert released['status']=='RELEASED' and released['lastObserved']['version']==2
+        assert r.action(first['id'],a['requestId'],'release',200)[1]==released
+        assert [stock('MAT-DEMO-AL'),stock('MAT-DEMO-AUX')]==[expected('MAT-DEMO-AL','30.000','0.000'),expected('MAT-DEMO-AUX','10.000','0.000')]
+        again=r.reserve(first['id'],uid(),201)[1];assert again['demand']==a['demand'] and again['requestId']!=a['requestId']
+        check('AC04-03/04/10 Keycloak reale: riserva, replay, rifiuto, rilascio doppio e nuovo tentativo con giacenze')
+        # Orderly restart of both JVMs: the same IDs, snapshots and stock are read back.
+        snapshot=dict(order=http(r.p,PROD+'/'+first['id'],token=r.human,expect=200)[1],attempts=[r.attempt(first['id'],x) for x in (a['requestId'],again['requestId'])],
+            rejected=r.attempt(second['id'],problem['requestId']),stock=[stock(c) for c in ('MAT-DEMO-AL','MAT-DEMO-AUX','MAT-DEMO-ST')])
+        r.stop('production');r.stop('inventory');r.start('inventory');r.start('production')
+        assert snapshot==dict(order=http(r.p,PROD+'/'+first['id'],token=r.human,expect=200)[1],attempts=[r.attempt(first['id'],x) for x in (a['requestId'],again['requestId'])],
+            rejected=r.attempt(second['id'],problem['requestId']),stock=[stock(c) for c in ('MAT-DEMO-AL','MAT-DEMO-AUX','MAT-DEMO-ST')])
+        assert snapshot['order']==first and first['status']=='CREATED'
+        r.action(first['id'],again['requestId'],'release',200);assert stock('MAT-DEMO-AL')==expected('MAT-DEMO-AL','30.000','0.000')
+        check('AC04-12 Keycloak reale: rilettura identica di commessa, tentativi e giacenze dopo riavvio delle JVM')
+        print('ALL KEYCLOAK CHECKS PASSED; GUI Postman e Windows non eseguiti da questo runner.',flush=True)
+    finally:r.close()
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--keycloak',action='store_true',help='Percorso con il Keycloak locale reale invece dell\'emittente isolato')
+    parser.add_argument('--issuer',default='http://localhost:8180/realms/protoforge-local')
+    args=parser.parse_args()
+    parsed=urllib.parse.urlparse(args.issuer)
+    if parsed.scheme!='http' or parsed.hostname not in ('localhost','127.0.0.1'):parser.error('Sono ammessi solo emittenti HTTP locali')
+    keycloak(args.issuer) if args.keycloak else main()
