@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -21,17 +22,33 @@ base = a.issuer.split('/realms/')[0]
 form = urllib.parse.urlencode(dict(grant_type='password', client_id='admin-cli',
     username=os.environ.get('KEYCLOAK_ADMIN_USER', 'admin-local'),
     password=os.environ.get('KEYCLOAK_ADMIN_PASSWORD', 'admin-local-only'))).encode()
-with urllib.request.urlopen(base+'/realms/master/protocol/openid-connect/token', data=form, timeout=5) as res:
-    token = json.load(res)['access_token']
 realm = a.issuer.split('/realms/')[1]
 api = base + '/admin/realms/' + realm
+admin = {'token': None, 'renew_at': 0.0}
 
-def call(method, path, body=None):
+def admin_token(force=False):
+    # The admin-cli token is short-lived (60 s by default): renew it before it expires,
+    # so slow administrative calls on some PCs do not end with 401 halfway through.
+    if force or admin['token'] is None or time.monotonic() >= admin['renew_at']:
+        started = time.monotonic()
+        with urllib.request.urlopen(base+'/realms/master/protocol/openid-connect/token', data=form, timeout=5) as res:
+            body = json.load(res)
+        lifetime = int(body.get('expires_in', 60))
+        admin['token'] = body['access_token']
+        admin['renew_at'] = started + max(lifetime - max(15, lifetime // 4), lifetime / 2)
+    return admin['token']
+
+def call(method, path, body=None, retry=True):
     req = urllib.request.Request(api+path, data=json.dumps(body).encode() if body is not None else None,
-            headers={'Authorization':'Bearer '+token, 'Content-Type':'application/json'}, method=method)
-    with urllib.request.urlopen(req, timeout=5) as res:
-        raw=res.read()
-        return json.loads(raw) if raw else None
+            headers={'Authorization':'Bearer '+admin_token(force=not retry), 'Content-Type':'application/json'}, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=5) as res:
+            raw=res.read()
+            return json.loads(raw) if raw else None
+    except urllib.error.HTTPError as e:
+        # A 401 means the request was not processed: repeat it once with a new token.
+        if e.code != 401 or not retry: raise
+    return call(method, path, body, retry=False)
 
 def ensure_role(path, name):
     try: return call('GET', path+'/'+name)
