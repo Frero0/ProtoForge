@@ -1,6 +1,6 @@
 ---
-stato_documento: implementazione-in-corso
-aggiornato: 2026-12-06
+stato_documento: in-revisione
+aggiornato: 2026-12-08
 ---
 # TSK-04 — Magazzino e riserva persistente dei materiali via REST
 
@@ -10,7 +10,7 @@ Nella fase 4 «Magazzino e riserva» della [sequenza delle dieci fasi](../projec
 
 Riferimenti: [US02 AC02-02/03](../requirements/US02.md), [architettura](../architecture.md), ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [contratto della commessa](../../contracts/production/README.md). Il nuovo [ADR-0005 Accettato](../adr/0005-riserva-materiali-proposta.md) spiega le scelte; [contratto OpenAPI e dataset](../../contracts/material-reservations/README.md) definiscono gli scambi concordati. Fonte preparatoria nelle [fonti](../../context/SOURCES.md#preparazione-di-tsk-04-del-5-dicembre-2026).
 
-Responsabilità e stato autorevoli nel [registro](BOARD.md). Presa in carico applicativa di Federico il 6 dicembre 2026: TSK-04 **In corso**. Preparazione accettata e integrata; revisione applicativa affidata a Davide.
+Responsabilità e stato autorevoli nel [registro](BOARD.md). Presa in carico applicativa di Federico il 6 dicembre 2026; TSK-04 **In revisione** dall’8 dicembre, dopo la sua conferma personale della prova grafica Postman e l’autorizzazione al passaggio della PR #16 dalla bozza alla revisione. Verifiche Windows/IDE e revisione applicativa di Davide, poi integrazione, restano pendenti.
 
 ## Ambito
 
@@ -32,7 +32,7 @@ La ricognizione completa Moodle resta il [4 dicembre](../course-updates/2026-12-
 | --- | --- | --- |
 | Preparazione documentale | docs/tsk-04-preparation da main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` | PR #14 approvata e integrata su main con squash |
 | Registrazione post-merge | docs/tsk-04-pronta da main `74739496934627c81a42afbd5b0c70fc3ff57896` | PR #15 approvata e integrata su main in `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2` |
-| Esecuzione applicativa | feat/material-reservations da main remoto `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2`, verificato con fetch il 6 dicembre; worktree `/tmp/protoforge-tsk04` | [PR #16](https://github.com/Frero0/ProtoForge/pull/16) draft verso main; nessun merge autorizzato |
+| Esecuzione applicativa | feat/material-reservations da main remoto `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2`, verificato con fetch il 6 dicembre; worktree `/tmp/protoforge-tsk04` | [PR #16](https://github.com/Frero0/ProtoForge/pull/16) in revisione verso main dall’8 dicembre; nessun merge autorizzato |
 
 Base effettiva della preparazione verificata con fetch e confronto con main remoto il 5 dicembre. Worktree separato `/tmp/protoforge-tsk04-preparation`; checkout originale su main con file Postman non tracciati conservati. Branch/worktree preesistenti non rimossi. Non si certifica l'allineamento del PC di Davide. Base applicativa da annotare nel futuro incarico, senza usare il branch documentale come scorciatoia.
 
@@ -175,13 +175,13 @@ Solo per un database inventory **vuoto**, il primo avvio esplicito è `python3 t
 
 ### Matrice delle evidenze — 6 dicembre 2026
 
-Revisione provata: `28e0f5ae82ebc0466bb0a584a41e3a966c0ebeb6` sul PC Linux di Federico (Java 25.0.4.1 Temurin, Docker, PostgreSQL 18.7, Keycloak 26.8.2). Le quattro categorie restano separate: **(a)** test Maven; **(b)** runner distribuito `tools/testing/material-reservations-distributed.py`, isolato e con `--keycloak`; **(c)** GUI Postman, che esegue Federico; **(d)** Windows/IDE, che verifica Davide. Gli export Postman sono stati eseguiti anche da terminale con Newman 6.2.3 installato temporaneamente fuori dal repository: è un runner, non la prova grafica. Nessuna prova Linux certifica Windows.
+Matrice aggiornata l’8 dicembre 2026 per la categoria (c). Revisione applicativa delle prove automatiche del 6 dicembre: `28e0f5ae82ebc0466bb0a584a41e3a966c0ebeb6` sul PC Linux di Federico (Java 25.0.4.1 Temurin, Docker, PostgreSQL 18.7, Keycloak 26.8.2). Le quattro categorie restano separate: **(a)** test Maven; **(b)** runner distribuito `tools/testing/material-reservations-distributed.py`, isolato e con `--keycloak`; **(c)** GUI Postman, eseguita da Federico l’8 dicembre sulla revisione `22160fceab8faf2156e3b486ce5036dd2de5fdd3`, con esito da lui confermato personalmente nella registrazione sotto; **(d)** Windows/IDE di Davide, ancora da verificare. Gli export Postman sono stati eseguiti anche da terminale con Newman 6.2.3 installato temporaneamente fuori dal repository: è un runner, non la prova grafica. Nessuna prova Linux certifica Windows.
 
 | ID | Esito | Evidenze e limiti |
 | --- | --- | --- |
 | AC04-01 | Verificato (Linux) | (b) ricette 20 e 5 con totali esatti (AL 20.000 PCE + AUX 2.500 KG; ST 5.000 PCE + AUX 1.250 KG), commessa creata prima del provisioning ancora riservabile, snapshot congelato dopo un rifiuto e invariato con fixture JAR cambiata, GET WorkOrder identico prima e dopo. Le regole numeriche sono provate in integrazione, senza test unitari dedicati |
 | AC04-02 | Verificato (Linux) | (a) input canonico, frazioni PCE, terminatori e duplicati; (b) 37 varianti 400 su Magazzino (quantità, tipi, LF/CRLF/spazio/tab, 101 righe, duplicati, campi sconosciuti), 415 e 404, nessuna decisione creata; DEMAND_OUT_OF_RANGE e DEMAND_NOT_DEFINED con JAR mutato, nessun tentativo creato; controesempi del dataset (anche PCE frazionari nelle carenze) mai salvati come REJECTED |
-| AC04-03 | Verificato (Linux); GUI pendente | (a) commit unico su richieste concorrenti; (b) 201 RESERVED fra due JVM con PostgreSQL reale, reserved +20 AL/+2.5 AUX e onHand invariato, anche con Keycloak reale; stessi ID e righe fra servizi confrontati anche da Newman (I02). (c) da eseguire |
+| AC04-03 | Verificato (Linux, GUI compresa) | (a) commit unico su richieste concorrenti; (b) 201 RESERVED fra due JVM con PostgreSQL reale, reserved +20 AL/+2.5 AUX e onHand invariato, anche con Keycloak reale; stessi ID e righe fra servizi confrontati anche da Newman (I02). (c) Federico conferma l’8 dicembre percorso principale e letture Magazzino riusciti, codici attesi e Test Results controllati uno per uno; invii manuali con Send, I03 facoltativa non eseguita |
 | AC04-04 | Verificato (Linux) | (b) INSUFFICIENT_STOCK con AUX scarso e AL sufficiente, MATERIAL_NOT_USABLE e ACTIVE_RESERVATION_EXISTS: decision completa, una sola PUT, lettura locale immediata uguale, replay e reconcile identici, nessun impegno parziale; reconcile GET 404 → PUT per tutti e tre senza GET aggiuntiva; conflitto locale e REQUEST_CONTENT_CONFLICT senza decision |
 | AC04-05 | Verificato (Linux) | (b) due PUT con ID diversi e 20 AL ciascuna, entrambe bloccate in PostgreSQL (≥2 attese di lock osservate in `pg_stat_activity`) prima della decisione, poi sblocco: esattamente un 201 e un 409, reserved 20.000 e available 10.000. Nessun vincitore prefissato |
 | AC04-06 | Verificato (Linux) | (b) stessa requestId concorrente: 201+200 con corpo identico; righe invertite equivalenti; quantità cambiata 409 REQUEST_CONTENT_CONFLICT; stessa chiave concorrente in Produzione: un solo requestId; replay dopo riavvio con lo stesso ID. Nessun 500 |
@@ -192,7 +192,7 @@ Revisione provata: `28e0f5ae82ebc0466bb0a584a41e3a966c0ebeb6` sul PC Linux di Fe
 | AC04-11 | Verificato (Linux) | (b) tempi misurati entro budget, distinti da conflitto di scorte e diniego umano: token endpoint lento 2,0 s e assente 0,2 s; Magazzino arrestato 0,01 s; lock tenuto in Magazzino 503 DECISION_TEMPORARILY_UNAVAILABLE in 1,0 s; risposta trattenuta dopo commit remoto 202 in 3,0 s; reconcile con GET in timeout 202 in 3,0 s su 15 s; database di Magazzino non raggiungibile 0,2 s; PostgreSQL di Produzione sospeso 503 in 3,0 s; riserva con token reale 0,3 s. 401/403 remoti, risposta malformata, 400 inattesi e 503 remoto restano tentativi incerti recuperabili. Corretto `cancelSignalTimeout=1`: prima un database sospeso portava il 503 a 12 s |
 | AC04-12 | Verificato (Linux) | (b) seed ripetuto rifiutato con messaggio e scorte invariate (anche con `run-service.py inventory --seed` su database vuoto usa e getta); JAR con soli dati propri uguali alla fonte unica; fixture mutata; riavvio di PostgreSQL e JVM con rilettura di commesse, snapshot e giacenze, anche con Keycloak reale. Demo Compose: provisioning ripetuto senza modifiche; la prima riserva resta RESERVED con AL 30/20/10 e AUX 10/2.5/7.5 dopo il riavvio dei JAR. Nessun seed eseguito sul demo |
 | AC04-13 | Verificato (Linux) | (a) autorizzazioni di metodo su client, subject e claim; (b) accessi DB negati in entrambi i sensi; decoder JWT reale con firma, issuer, audience, nbf/exp, azp, sub e ruoli nel claim corretto; proprietario applicativo diverso nascosto (404) e leggibile dal ruolo umano; con Keycloak reale matrice 401/403 per production-demo, viewer-demo, inventory-demo e token applicativo |
-| AC04-14 | Parziale | Linux: build/test/JAR, primo avvio integrato con `run-service.py`, runner, Newman ed export ispezionati. Pendenti (c) GUI Postman di Federico e (d) build, runner, IDE e Postman su Windows di Davide |
+| AC04-14 | Parziale: categoria (d) pendente | Linux: build/test/JAR, primo avvio integrato con `run-service.py`, runner, Newman ed export ispezionati; (c) GUI confermata personalmente da Federico l’8 dicembre, tramite Send manuale, con I03 non eseguita e limiti registrati sotto. Restano (d) build, runner, IDE e Postman su Windows di Davide |
 
 **Test Maven sull'ultima revisione:** Magazzino 4 test, Produzione 26 (25 di TSK-03 invariati e uno nuovo), 0 fallimenti, 0 errori, 0 saltati; effective POM con Hibernate 7.4.15.Final, Flyway 12.11.0, JDBC 42.7.14, Testcontainers 2.0.5 e AntRun 3.2.0 dal parent Boot 4.2.0. **Runner:** isolato exit 0 con 15 controlli PASS, log `/tmp/pf-reservations-f1v9lj0f`; `--keycloak` exit 0 con 3 controlli PASS, log `/tmp/pf-reservations-p33i_p_z`. **Newman:** 77 richieste e 168 asserzioni, 0 fallite, su database usa e getta con Keycloak reale: due giri completi del percorso (il secondo con errori e permessi), collection Magazzino, guasto controllato in tre fasi con Magazzino realmente arrestato e utilità di rilascio; giacenze finali uguali alle iniziali; nessun token nei log. **Regressione TSK-03:** test Maven, GET della commessa invariato nel runner, `production-smoke.py` e `work-orders-smoke.py` (creazione e `--read`) con PKCE reale sulla demo; contratto, V1, export e script di TSK-03 identici a main.
 
@@ -219,3 +219,33 @@ Revisione provata: `28e0f5ae82ebc0466bb0a584a41e3a966c0ebeb6` sul PC Linux di Fe
 **Stato locale a fine sessione:** stack Compose `protoforge-tsk04` attivo e healthy (Keycloak 127.0.0.1:8180, PostgreSQL 127.0.0.1:5433), volume `protoforge-tsk04_production-data` conservato con la prima riserva attiva e le commesse create dagli smoke. Nessun JAR in esecuzione: quelli avviati con `run-service.py` sono stati arrestati con SIGTERM prima delle build finali. Nessun container o processo temporaneo del runner residuo. Log nelle directory `/tmp/pf-reservations-*` stampate dal runner (ultime: `/tmp/pf-reservations-f1v9lj0f` e `/tmp/pf-reservations-p33i_p_z`); i log della sessione restano fuori dal repository. Nessuna modifica non committata.
 
 **Pendenze:** GUI Postman TSK-04 (Federico); Windows e IDE (Davide); revisione e integrazione; ricognizione Moodle. Nessuna estensione a frontend, CI, A03, eventi o consumi.
+
+
+### Prova grafica Postman e passaggio in revisione — 8 dicembre 2026
+
+**Fonte e revisione.** Esito confermato personalmente da Federico, che ha eseguito la prova nell’app grafica Postman sul proprio PC Linux l’8 dicembre 2026, sulla revisione `22160fceab8faf2156e3b486ce5036dd2de5fdd3`. Questa registrazione deriva dalla sua conferma, non da osservazione diretta delle richieste e dei Test Results da parte di chi la redige. Base main verificata: `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2`. La categoria (c) completa le evidenze Linux della matrice; Maven (a), runner distribuito (b), Newman e Windows/IDE (d) mantengono attribuzioni e limiti separati. Non si introduce un conteggio complessivo di asserzioni della GUI.
+
+**Esiti confermati da Federico:**
+
+- Importati i tre export TSK-04 e selezionato l’ambiente dedicato. Ottenuti con PKCE i token di `production-demo`, `viewer-demo` e `inventory-demo`, conservati soltanto localmente.
+- Utilità U01/U02: lettura e rilascio della riserva preesistente riusciti.
+- «Riserva - percorso principale»: tutte le 21 richieste inviate manualmente con **Send**, in ordine; codici HTTP attesi e tutti i Test Results controllati uno per uno e superati.
+- «Riserva - errori e permessi»: completata, tutti i test superati.
+- Collection «ProtoForge - Magazzino»: completata con tutti i test superati, **esclusa I03, facoltativa e non eseguita**. Non si attribuisce alla GUI la lettura con token applicativo prevista da I03.
+- Guasto controllato G01–G05: completato con test superati. Magazzino realmente arrestato tramite SIGTERM al wrapper `run-service.py inventory` verificato e poi riavviato senza seed; Produzione, PostgreSQL e Keycloak conservati attivi. G02: 202 UNKNOWN con DEPENDENCY_UNAVAILABLE entro il limite; G03: stesso tentativo; G04: recupero RESERVED sullo stesso ID; G05: RELEASED.
+
+Giacenze finali confermate da Federico, nell’ordine onHand/reserved/available:
+
+| Materiale | onHand | reserved | available | Unità |
+| --- | --- | --- | --- | --- |
+| AL | 30.000 | 0.000 | 30.000 | PCE |
+| AUX | 10.000 | 0.000 | 10.000 | KG |
+| ST | 10.000 | 0.000 | 10.000 | PCE |
+
+**Modalità e inconvenienti.** Il Runner grafico rimaneva vuoto: la prova è stata svolta mediante invii manuali nell’app, senza attribuirle un’esecuzione nel Runner. Durante la preparazione si sono verificati 401/403, superati rifacendo i login e aggiornando le variabili locali. La Console mostrava anche tre messaggi «No data, empty input»: la richiesta di origine non è stata identificata con certezza e non viene formulata una diagnosi. Questi inconvenienti restano distinti dai risultati confermati delle prove completate. Non è stato riferito alcun difetto applicativo.
+
+**Decisione e stato corrente.** Federico conferma l’esito positivo e autorizza il passaggio della PR #16 dalla bozza alla revisione: TSK-04 **In revisione** dall’8 dicembre 2026. Questa registrazione aggiorna le azioni e le pendenze del passaggio storico del 6 dicembre alle 18:32, che resta conservato. AC04-03 comprende ora la GUI Linux riuscita; AC04-14 resta **Parziale** per la categoria (d), Windows/IDE di Davide. Nessuna approvazione per conto di Davide e nessun merge; TSK-04 non è Conclusa, TSK-03 resta Conclusa.
+
+**Consegna documentale.** Solo scheda, BOARD, STATE e riga pertinente di INDEX aggiornati. Nessuna modifica a codice, contratti o export; la revisione applicativa provata nella GUI resta identificabile con lo SHA sopra. Controlli di questa consegna: confronto con remoto e PR, diff solo documentale, riferimenti, coerenza degli stati e assenza di segreti. Nessuna nuova build, esecuzione dei runner o prova applicativa per questo aggiornamento. Servizi, volumi, file Postman locali, branch e altri worktree preservati.
+
+**Prossimi passi.** Verifiche Windows/IDE e revisione di Davide, quindi integrazione soltanto dopo le condizioni richieste. Moodle successivo alla ricognizione autenticata del 4 dicembre resta pendente; l’acquisizione Legacy del 5 dicembre non è una nuova ricognizione completa. Nessuna estensione a frontend, CI, A03, eventi o consumi.
