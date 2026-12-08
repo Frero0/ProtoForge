@@ -55,7 +55,7 @@ Sono criteri **concordati per la futura implementazione** nell’accordo del 5 d
 | AC04-11 | Dipendenza/DB/token endpoint assenti, lock timeout, risposta malformata, 401/403 remoti | Tempi misurati entro budget, 202/503 distinti da conflitto scorte e diniego umano |
 | AC04-12 | Dati e snapshot restano dopo riavvio; seed non incrementa o azzera scorte | Database vuoto e volume preesistente; fixture mutata; JAR con dataset dalla fonte unica |
 | AC04-13 | Database isolati; JWT/client/ruoli/audience e ordine/tentativo verificati | Accessi DB negati in entrambi i sensi; decoder reale e autorizzazioni di metodo, matrice contratto |
-| AC04-14 | Consegna riproducibile Linux e Windows, con evidenze separate | Build/test/JAR e primo avvio integrato; Postman grafico distinto da runner; export puliti |
+| AC04-14 | Verificato: evidenze Linux e Windows complete | Evidenze automatiche e GUI Linux nelle sezioni precedenti. Windows: build/test/JAR e demo già verificati; R1–R3 riverificati su `bca1d193`; importazione/JDK 25 e test da VS Code, GUI Postman inclusa I03 e guasto controllato confermati personalmente da Davide nella sezione di completamento sotto. Newman Windows non eseguito e non attribuito alla GUI |
 
 ## Piano dell'incaricato
 
@@ -283,3 +283,34 @@ Giacenze finali confermate da Federico, nell’ordine onHand/reserved/available:
 **Stato di AC04-14.** Resta **Parziale**: build, runner, demo e regressione TSK-03 su Windows sono verificati da Davide sulla revisione esaminata; IDE e GUI Postman su Windows sono pendenti. Le correzioni R1–R3 non sono ancora state provate su Windows.
 
 **Prossimi passi.** Davide: nuova verifica sullo SHA finale della PR, in particolare il provisioning con il comando predefinito, il runner su Windows, IDE e GUI Postman; poi eventuale approvazione. Chiusura dell’incidente GitGuardian da valutare separatamente. TSK-04 resta In revisione e non Conclusa; nessun merge. Ricognizione Moodle successiva al 4 dicembre ancora pendente.
+
+### Completamento delle verifiche Windows — 8 dicembre 2026
+
+**Revisione e ambito.** Ricontrollato l’head `bca1d19319927da83ff8b6083df74ac4c6b6f48f` rispetto alla precedente review su `85d518e3106cf598ce55ee64ee30405a5b07a34b`: cambiano solo provisioning, runner distribuito, guida e quattro documenti di stato. Backend (POM inclusi), contratti ed export Postman hanno tree Git identici. Le evidenze Maven/effective POM/JAR della precedente revisione restano applicabili; nessuna ripetizione automatica di Maven. Questo aggiornamento registra soltanto evidenze e stato, senza modifiche all’implementazione.
+
+**R1–R3, prove automatiche Windows effettive sulla nuova revisione.** Stesso progetto Compose `protoforge-tsk04` e stesso venv esterno (Python 3.13.1, cryptography 46.0.5, jsonschema 4.19.2); nessun seed, reset o rimozione del volume Compose. I caricamenti interni al runner riguardano solo il suo PostgreSQL usa e getta.
+
+| Rilievo | Prova ed esito Windows |
+| --- | --- |
+| R1 | `python tools/development/provision-inventory.py --project protoforge-tsk04`, senza `--issuer`: exit 0 in 39,1 s, nessun HTTP 401. Il rinnovo anticipato e il singolo retry 401 sono stati anche esaminati nel diff; in questa esecuzione non è stata forzata artificialmente la scadenza |
+| R2 | Python del venv con `-X utf8 tools/testing/material-reservations-distributed.py`: 15 gruppi PASS, exit 0. Stesso comando con `--keycloak`: 3 gruppi PASS, exit 0. Nessun traceback e nessuna `ConnectionAbortedError` in entrambi i log |
+| R3 | Entrambi i messaggi finali riportano correttamente `su Windows 11`, conservando il limite sulla GUI non eseguita dai runner |
+
+Log fuori dal repository: `provision-default.log`, `distributed-isolated.log`, `distributed-keycloak.log`, con i rispettivi risultati nella directory delle evidenze `bca1d193`. Directory di dettaglio dei runner: `pf-reservations-rx_lj9jr` e `pf-reservations-40yi09j3`. Nessun token o segreto pubblicato.
+
+**Conferme personali di Davide: IDE e GUI.** Davide ha confermato l’importazione Maven senza errori, il runtime del progetto JDK 25 e Java 25 del Wrapper dal terminale integrato di VS Code per entrambi i moduli. Dopo la richiesta di eseguire Lifecycle → test dalla vista Maven dell’IDE, ha confermato il completamento positivo: Inventory 4/4, Production 26/26, nessun errore o test saltato. La versione di VS Code non è stata comunicata. Queste sono conferme personali, distinte dalle precedenti esecuzioni automatiche.
+
+Davide ha inoltre confermato il completamento nell’app grafica Postman su Windows 11, secondo il percorso TSK-04 del README:
+
+| Percorso GUI | Esito confermato |
+| --- | --- |
+| Percorso principale | 21/21 |
+| Errori e permessi | 13/13 |
+| Magazzino | 15/15, compresa I03 con identità applicativa |
+| Guasto controllato G01–G05, separatamente | 5/5 |
+
+Confermato anche il recupero manuale di una riserva `RELEASE_PENDING` tramite reconcile, concluso in `RELEASED`. Durante la preparazione del guasto sono state fornite le istruzioni per arrestare solo Inventory e riavviarlo senza seed, conservando Production, PostgreSQL e Keycloak. I risultati GUI includono i controlli sulle giacenze previsti dagli export; non viene aggiunto un conteggio di asserzioni o una misura temporale non riferita. Non è attribuita una nuova esecuzione Newman Windows.
+
+**Pulizia confermata personalmente:** richiesta temporanea eliminata, cookie e token rimossi, variabili temporanee svuotate e configurazione Postman originale ripristinata. Nessun export valorizzato pubblicato.
+
+**Stato.** AC04-14 è ora verificato sulla base delle prove automatiche e delle conferme personali sopra; R1–R3 risolti, nessun nuovo difetto applicativo bloccante individuato. Al controllo remoto prima di questa registrazione la PR #16 è OPEN/non draft, MERGEABLE, ma GitGuardian resta FAILURE; la gestione dell’incidente è di Federico e non costituisce un nuovo rilievo applicativo. Review conclusiva sullo SHA finale e stato aggiornato dei check consultabili nella PR. TSK-04 resta In revisione fino all’integrazione, senza dichiararla Conclusa; TSK-03 resta Conclusa. Moodle successivo al 4 dicembre resta un punto aperto separato.
