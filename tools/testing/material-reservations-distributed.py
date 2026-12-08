@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import platform
 import socket
 import subprocess
 import tempfile
@@ -87,7 +88,7 @@ class Identity:
             def respond(self,status,body):
                 data=json.dumps(body).encode()
                 try:self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
-                except (BrokenPipeError,ConnectionResetError):pass
+                except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass  # client gone during an intended fault (WinError 10053 on Windows)
         self.server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         self.url='http://127.0.0.1:'+str(self.server.server_port)
         threading.Thread(target=self.server.serve_forever,daemon=True).start()
@@ -129,7 +130,7 @@ class Proxy:
                     if rule['mode']=='drop':self.connection.shutdown(socket.SHUT_RDWR);self.connection.close();return
                     owner.resume.wait(10)
                 try:self.send_response(status);self.send_header('Content-Type',media);self.send_header('Content-Length',str(len(payload)));self.end_headers();self.wfile.write(payload)
-                except (BrokenPipeError,ConnectionResetError):pass
+                except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass  # client gone during an intended fault (WinError 10053 on Windows)
         self.server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         self.url='http://127.0.0.1:'+str(self.server.server_port)
         threading.Thread(target=self.server.serve_forever,daemon=True).start()
@@ -561,7 +562,7 @@ def main():
         assert r.attempt(order['id'],rejected['requestId'])['demand']==frozen
         assert [r.stock(c) for c in ('MAT-DEMO-AL','MAT-DEMO-AUX')]==[dict(materialCode='MAT-DEMO-AL',unit='PCE',onHand='30.000',reserved='0.000',available='30.000'),dict(materialCode='MAT-DEMO-AUX',unit='KG',onHand='10.000',reserved='0.000',available='10.000')]
         check('AC04-01/02/12 fixture JAR mutata dopo rifiuto, vecchie commesse, ricetta assente/overflow, riavvio DB/JVM')
-        print('ALL DISTRIBUTED CHECKS PASSED; GUI Postman e Windows non eseguiti da questo runner.',flush=True)
+        print('ALL DISTRIBUTED CHECKS PASSED su '+platform.system()+' '+platform.release()+'; GUI Postman non eseguita da questo runner.',flush=True)
     finally:r.close()
 
 def private_config():
@@ -622,7 +623,7 @@ def keycloak(issuer):
         assert snapshot['order']==first and first['status']=='CREATED'
         r.action(first['id'],again['requestId'],'release',200);assert stock('MAT-DEMO-AL')==expected('MAT-DEMO-AL','30.000','0.000')
         check('AC04-12 Keycloak reale: rilettura identica di commessa, tentativi e giacenze dopo riavvio delle JVM')
-        print('ALL KEYCLOAK CHECKS PASSED; GUI Postman e Windows non eseguiti da questo runner.',flush=True)
+        print('ALL KEYCLOAK CHECKS PASSED su '+platform.system()+' '+platform.release()+'; GUI Postman non eseguita da questo runner.',flush=True)
     finally:r.close()
 
 if __name__=='__main__':
