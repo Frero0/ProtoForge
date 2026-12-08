@@ -15,7 +15,7 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 | TSK-01-DA | Inventario ambiente Davide | Davide | Federico | Conclusa | Accesso al proprio clone; le assenze si registrano | [Scheda](TSK-01-DA-ambiente.md) |
 | TSK-02 | Bootstrap Produzione | Federico | Davide | Conclusa | Prove Linux/Windows completate; PR #4 approvata e integrata su main; evidenze nella scheda | [Scheda](TSK-02-bootstrap-production.md) |
 | TSK-03 | Prima commessa persistita e Postman | Federico | Davide | Conclusa | Criteri verificati Linux/Windows; PR #9 e chiusura documentale PR #10 approvate e integrate | [Scheda](TSK-03-first-persistent-work-order.md) |
-| TSK-04 | Magazzino e riserva materiali REST | Federico | Davide | In revisione | Dall’8 dicembre: GUI Linux confermata da Federico e passaggio della PR #16 alla revisione autorizzato; Windows/IDE, revisione di Davide e integrazione pendenti | [Scheda](TSK-04-material-reservations.md) |
+| TSK-04 | Magazzino e riserva materiali REST | Federico | Davide | In revisione | Dall’8 dicembre: GUI Linux confermata da Federico; review COMMENT di Davide senza difetti bloccanti, rilievi R1–R3 corretti; nuova verifica di Davide, IDE e GUI Windows e integrazione pendenti | [Scheda](TSK-04-material-reservations.md) |
 
 Le scadenze non sono ancora fissate. Qualità, manutenzione, frontend, sicurezza e infrastruttura restano nella roadmap; assegnare attività circoscritte quando le dipendenze sono note.
 Il responsabile coordina il proprio compito; la revisione è reciproca.
