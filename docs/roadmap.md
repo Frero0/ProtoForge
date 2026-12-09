@@ -12,7 +12,7 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 | T01 | Decisioni di avvio | Esito della chiamata registrato, versioni verificate, ADR-0002 aggiornato, primo task concordato | Decisioni e sintesi TSK-01 integrate |
 | T02 | Primo servizio costruibile | Produzione con build ripetibile, configurazione minima, sicurezza prevista e avvio verificato su entrambe le macchine | Completato tramite TSK-02; prove sui due PC, revisione e integrazione registrate nella scheda |
 | T03 | Primo caso d'uso locale | Creazione/lettura della commessa con persistenza, migrazioni e verifiche dei permessi concordati | Completato tramite TSK-03; PR #9 e #10 integrate, evidenze Linux/Windows nella scheda |
-| T04 | Riserva materiali REST | Produzione e Magazzino collaborano; conflitti e fallimenti trattati; contratto esplicito | Completato tramite TSK-04; PR #16 integrata in `ce75434`, chiusura documentale proposta nella PR #17; evidenze Linux/Windows nella scheda |
+| T04 | Riserva materiali REST | Produzione e Magazzino collaborano; conflitti e fallimenti trattati; contratto esplicito | Completato tramite TSK-04; PR #16 integrata in `ce75434`, chiusura documentale PR #17 integrata in `376ef70`; evidenze Linux/Windows nella scheda |
 | T05 | Completamento e qualità | Produzione e Qualità scambiano eventi; rilavorazione dello stesso pezzo e deduplicazione verificate | Proposto |
 | T06 | Fermo e ripristino | Manutenzione e Produzione realizzano US03 con decisioni umane e gestione di eventi vecchi/duplicati | Proposto |
 | T07 | Verticale completo | Frontend, ingress, provider esterni, ruoli e quattro servizi in Compose production mode; demo dei percorsi e dei fallimenti | Da pianificare nel dettaglio |
@@ -21,7 +21,7 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 La configurazione della sicurezza inizia con T02 e cresce nei task successivi; T07 chiude l'integrazione completa. Frontend e infrastruttura possono procedere in attività parallele con contratti stabili, ciascuna su un checkout separato.
 
 ## Condizioni per il prossimo incremento applicativo
-TSK-01, TSK-02, TSK-03 e TSK-04 sono concluse secondo il [registro](tasks/BOARD.md); per TSK-04 la registrazione Conclusa è proposta dalla PR #17, dopo il merge della PR #16 in `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504`. Versioni, persistenza, permessi e riserva restano documentati nelle schede e negli ADR; non occorre ripeterne la scelta per le attività successive.
+TSK-01, TSK-02, TSK-03 e TSK-04 sono concluse secondo il [registro](tasks/BOARD.md); per TSK-04 la registrazione Conclusa è integrata con PR #17 in `376ef7018d79bdaa5687cb3580517c739435d298`, con unico parent `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504` (merge della PR #16). Versioni, persistenza, permessi e riserva restano documentati nelle schede e negli ADR; non occorre ripeterne la scelta per le attività successive.
 
 Storico: prima della presa in carico di TSK-04 servivano incaricato e revisore concordati, scheda, contratto REST fra Produzione e Magazzino, persistenza e dati simulati del Magazzino, criteri per conflitti, fallimenti e permessi. Queste condizioni sono state soddisfatte con la preparazione integrata tramite le PR #14 e #15.
 

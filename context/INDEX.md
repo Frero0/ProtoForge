@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-08
+aggiornato: 2026-12-09
 ---
 # Indice operativo
 
@@ -14,7 +14,8 @@ Leggere questo indice e [STATE](STATE.md) all'inizio di una sessione. Aprire poi
 | Confini e struttura backend | [Architettura](../docs/architecture.md), [ADR](../docs/adr/README.md) | ADR e sintesi architetturale |
 | Primo servizio di Produzione | [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md), [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md), [avvio](../docs/development.md), [prove Postman](../tools/postman/README.md) | Servizio, prove sui due PC e documentazione |
 | Prima commessa persistente | [TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md), [ADR-0004](../docs/adr/0004-persistenza-prima-commessa-proposta.md), [contratto e dati dimostrativi](../contracts/production/README.md), [US02](../docs/requirements/US02.md) | TSK-03 Conclusa: prima API e chiusura integrate; evidenze Linux/Windows |
-| Magazzino e riserva, fase 4 | [TSK-04](../docs/tasks/TSK-04-material-reservations.md), [ADR-0005 Accettato](../docs/adr/0005-riserva-materiali-proposta.md), [contratto e dataset concordati](../contracts/material-reservations/README.md), [US02](../docs/requirements/US02.md) | TSK-04: applicativo integrato con [PR #16](https://github.com/Frero0/ProtoForge/pull/16), evidenze Linux/Windows nella scheda; registrazione di chiusura proposta con [PR #17](https://github.com/Frero0/ProtoForge/pull/17) |
+| Magazzino e riserva, fase 4 | [TSK-04](../docs/tasks/TSK-04-material-reservations.md), [ADR-0005 Accettato](../docs/adr/0005-riserva-materiali-proposta.md), [contratto e dataset concordati](../contracts/material-reservations/README.md), [US02](../docs/requirements/US02.md) | TSK-04: applicativo integrato con [PR #16](https://github.com/Frero0/ProtoForge/pull/16), evidenze Linux/Windows nella scheda; TSK-04 Conclusa, chiusura integrata con [PR #17](https://github.com/Frero0/ProtoForge/pull/17) in `376ef70` |
+| Base React e login locale, fase 5 | [TSK-05](../docs/tasks/TSK-05-react-base-local-login.md), [ADR-0006 Proposta](../docs/adr/0006-base-frontend-proposta.md), [fonti preparatorie](SOURCES.md#preparazione-di-tsk-05-del-9-dicembre-2026) | Scheda Proposta: ambito, criteri, domande aperte e piano Linux/Windows; nessuno sviluppo avviato |
 | Build, avvio e uso degli strumenti | [Sviluppo](../docs/development.md), [Collaborazione](../CONTRIBUTING.md) | Comandi riproducibili e convenzioni |
 | Comprendere l'ordine del progetto | [Sequenza operativa](../docs/project-sequence.md), [Roadmap](../docs/roadmap.md) | Dipendenze e prossimo risultato |
 | Pianificare un incremento | [Roadmap](../docs/roadmap.md), [Registro attività](../docs/tasks/BOARD.md), [Procedura](../docs/tasks/README.md) | Registro e scheda dell'attività |
