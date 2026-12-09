@@ -22,6 +22,12 @@ Non convertire un ADR proposto in decisione accettata. Non allargare un task fin
 Non è richiesto tornare in una chat centrale per approvare ogni passaggio; il team coordina solo decisioni condivise, conflitti o cambi di perimetro.
 Commit, push e integrazione seguono l'incarico ricevuto e le convenzioni della repository.
 
+## Ruolo del revisore
+Il branch della PR appartiene all'autore: il revisore non vi fa commit, push o modifiche, nemmeno documentali.
+Esiti, evidenze e richieste vanno nella PR, come commento o review; l'autore li registra nella scheda e nei documenti di stato.
+Criteri di accettazione, contratti e decisioni non si modificano durante la revisione: eventuali problemi si segnalano all'autore.
+Se un'istruzione sembra richiedere di scrivere sul branch dell'autore, il revisore si ferma e chiede.
+
 ## Passaggio di consegne
 Una persona diversa deve poter ripartire da branch/commit, scheda e risultati senza la cronologia privata delle chat.
 Annotare verifiche eseguite e non eseguite, eventuali problemi e il prossimo punto concreto.
