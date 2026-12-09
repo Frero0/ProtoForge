@@ -1,5 +1,5 @@
 ---
-stato_documento: accordo-registrato-pronta-da-integrazione
+stato_documento: implementazione-in-corso
 aggiornato: 2026-12-09
 ---
 # TSK-05 — Base React con navigazione, client API e login locale
@@ -10,18 +10,18 @@ Nella fase 5 «Interfaccia e CI» della [sequenza](../project-sequence.md#5--int
 
 Riferimenti: requisiti [R06/R07](../requirements/README.md), percorso [US02](../requirements/US02.md) come contesto delle future pagine, [architettura](../architecture.md), ADR accettati [0002](../adr/0002-struttura-backend-proposta.md) e [0003](../adr/0003-versioni-bootstrap-proposta.md), [contratto commessa](../../contracts/production/README.md) e [riserva](../../contracts/material-reservations/README.md), già disponibili e invariati. L’endpoint tecnico esistente è definito dalla [configurazione di sicurezza](../../backend/services/production/src/main/java/it/protoforge/production/infrastructure/security/SecurityConfiguration.java) e descritto in [sviluppo](../development.md#avvio-e-arresto-di-produzione). Scelte accettate in [ADR-0006](../adr/0006-base-frontend-proposta.md); [fonti consultate](../../context/SOURCES.md#preparazione-di-tsk-05-del-9-dicembre-2026).
 
-Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). L’[accordo del 9 dicembre](../adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026) accetta ADR-0006 e le decisioni sotto. **Pronta decorre dall’integrazione di questa preparazione**; prima del merge è una registrazione proposta. La conferma di Federico avviene mediante la review della [PR #18](https://github.com/Frero0/ProtoForge/pull/18); nessuna review o integrazione è qui dichiarata già avvenuta. La consegna resta soltanto documentale, senza presa in carico applicativa o criteri dichiarati superati.
+Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). L’[accordo del 9 dicembre](../adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026) accetta ADR-0006 e le decisioni sotto. **Pronta decorre dall’integrazione di questa preparazione**; prima del merge è una registrazione proposta. La conferma di Federico avviene mediante la review della [PR #18](https://github.com/Frero0/ProtoForge/pull/18); nessuna review o integrazione è qui dichiarata già avvenuta. Storico: la PR #18 consegnava soltanto la preparazione documentale. La presa in carico applicativa è registrata sotto; gli esiti effettivi sono distinti dai criteri ancora da verificare.
 
 ## Ambito
 
-Nella futura esecuzione, dopo l’integrazione della preparazione:
+L’esecuzione applicativa, dopo l’integrazione della preparazione, comprende:
 
 - App React in `frontend/`, avviabile in sviluppo e costruibile, con toolchain dichiarata e lockfile; comandi effettivi di lint, typecheck, test e build documentati per Linux e Windows.
 - Layout e navigazione iniziali, pagina pubblica di ingresso, pagina di prova protetta, callback del login e pagina non trovata; accesso mediante link diretto e refresh.
 - Un unico client HTTP per le API proprie, con bearer limitato alla destinazione ammessa, caricamento ed errori espliciti.
 - Login locale Keycloak tramite client pubblico dedicato e Authorization Code con PKCE S256: il codice restituito dal login è scambiato con un token provando il possesso di un verificatore temporaneo, senza segreto di client nel browser.
 - Pagina di prova che chiama soltanto `GET /api/production/diagnostics`, mostra `200 {"service":"production"}`, identità e ruolo effettivo, oppure l’accesso negato. Nome e ruolo sono informativi; l’autorizzazione resta verificata da Produzione.
-- Configurazione del client Keycloak dedicato in TSK-05, a cura di Davide e con review di Federico, esclusivamente in `infra/keycloak/protoforge-local-realm.json`; nessuna modifica Spring. Nessuna modifica al realm in questa PR documentale.
+- Configurazione del client Keycloak dedicato in TSK-05, a cura di Davide e con review di Federico, esclusivamente in `infra/keycloak/protoforge-local-realm.json`; nessuna modifica Spring. La preparazione PR #18 non modificava il realm; il nuovo client è introdotto nell’esecuzione applicativa di questa scheda.
 - Uscita con pulizia locale e `signoutRedirect` all’end-session del Keycloak locale, con `id_token_hint` e post-logout redirect URI esatto `http://localhost:5173/` nel client dedicato; chiusura della sessione locale Keycloak per cambiare account fra `production-demo` e `viewer-demo`, come in AC05-09.
 
 ## Esclusioni
@@ -57,13 +57,13 @@ La tabella sostituisce le domande della preparazione iniziale; fonte e accettazi
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
 | Preparazione documentale | `docs/tsk-05-preparazione`, da main remoto `376ef7018d79bdaa5687cb3580517c739435d298`, verificato con fetch il 9 dicembre 2026 | PR verso `main`, senza merge in questo incarico |
-| Futura esecuzione applicativa | Branch dedicato scelto da Davide, da main aggiornato dopo preparazione integrata e dipendenze risolte | PR verso `main`, revisione di Federico |
+| Esecuzione applicativa | `feat/frontend-base`, da main `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`; worktree separato annotato nella presa in carico | PR verso `main`, revisione di Federico |
 
 Preparazione in worktree separato; checkout originale, modifiche locali e worktree preesistenti conservati. La revisione di partenza applicativa andrà annotata alla presa in carico: il branch documentale non è una base alternativa implicita. Il revisore opera come nella [procedura](README.md#ruolo-del-revisore), senza scrivere sul branch dell’autore.
 
 ## Criteri di accettazione
 
-**Concordati per l’implementazione futura nell’accordo del 9 dicembre, non ancora eseguiti.** Ogni criterio richiede evidenze distinte per Linux e Windows; un caso non eseguito non vale come superato.
+**Concordati nell’accordo del 9 dicembre; gli esiti effettivi sono nella matrice delle evidenze applicative, senza presumere superati i casi pendenti.** Ogni criterio richiede evidenze distinte per Linux e Windows; un caso non eseguito non vale come superato.
 
 | ID | Scenario e risultato osservabile | Verifica prevista |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Preparazione in worktree separato; checkout originale, modifiche locali e worktr
 
 ## Piano dell’incaricato
 
-Da sviluppare da Davide alla futura presa in carico, dopo Pronta. Traccia da precisare allora:
+Piano assunto da Davide il 9 dicembre, dopo l’integrazione della preparazione. I passaggi e i relativi esiti sono registrati nelle evidenze applicative:
 
 1. Dopo l’integrazione della preparazione, aggiornare main e annotare base/branch applicativi. Come primo passo della presa in carico, ciascuno installa Node 26 LTS e npm 12 con un version manager, senza rimuovere il Node esistente; concordare le versioni esatte e registrare evidenze Linux/Federico e Windows/Davide. Non è un prerequisito dello stato Pronta.
 2. Introdurre `frontend/`, versione esatta Node in `.node-version`, versioni esatte Node/npm in `engines` del manifest, lockfile e comandi reali; usare TypeScript 6.0.x e CSS Modules senza librerie di componenti. Verificare installazione pulita e controlli locali su Linux e Windows.
@@ -129,8 +129,26 @@ Prossimo punto: Federico revisiona la proposta e il team risolve le domande aper
 
 ### Registrazione dell’accordo — 9 dicembre 2026
 
-Head locale, remoto del branch e della PR #18 verificati invariati su `d0a5ac7e298918b5c60fd1408d21191ef66a88c1` dopo fetch; stesso worktree, pulito all’ingresso, con checkout e worktree preesistenti conservati. Accordo fra Davide e Federico registrato nell’[ADR-0006 Accettata](../adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026); La conferma di Federico è affidata alla review della PR, che questa registrazione non dichiara già pubblicata.
+Head locale, remoto del branch e della PR #18 verificati invariati su `d0a5ac7e298918b5c60fd1408d21191ef66a88c1` dopo fetch; stesso worktree, pulito all’ingresso, con checkout e worktree preesistenti conservati. Accordo fra Davide e Federico registrato nell’[ADR-0006 Accettata](../adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026); la conferma di Federico è affidata alla review della PR, che questa registrazione non dichiara già pubblicata.
 
 Decisioni e ambito aggiornati; soli AC05-04 e AC05-09 precisati per redirect di uscita e chiusura della sessione Keycloak locale. Gli altri dieci criteri sono conservati identici alla preparazione iniziale. Node 26 LTS/npm 12 saranno installati da ciascuno con un version manager alla presa in carico, mantenendo il Node esistente; l’inventario Windows precedente non viene trasformato in una prova dell’installazione futura. Nessuna installazione, modifica al realm, codice, test applicativo o servizio eseguito per questa registrazione.
 
 Pronta decorre dall’integrazione di questa preparazione dopo la review pertinente; prima del merge resta una registrazione proposta. Non serve una successiva PR di stato e nessuna presa in carico applicativa è inclusa. Prima del merge occorrono review di Federico e integrazione da autorizzare separatamente; dopo il merge sono possibili la presa in carico applicativa e la PR successiva concordata per formalizzare TSK-07. Controlli della registrazione: 7 soli Markdown modificati, 124 collegamenti relativi/ancore risolti, 14 tabelle (133 righe) con colonne coerenti e `git diff --check` senza errori; confronto esatto dei dieci criteri diversi da AC05-04/09 e delle altre dieci righe storiche D01–D12, invariati. Head finale riportato nella PR #18.
+
+
+### Presa in carico applicativa — 9 dicembre 2026
+
+Davide prende in carico TSK-05, revisore Federico. Preparazione PR #18 integrata; base applicativa verificata con fetch: `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`, unico parent `376ef7018d79bdaa5687cb3580517c739435d298`. Branch `feat/frontend-base`; worktree separato `C:/Users/verce/.codex/worktrees/tsk-05-frontend/ProtoForge`. Checkout originale su `docs/tsk-01-sintesi` e worktree preesistenti conservati; nuovo worktree pulito all’ingresso.
+
+Piano esecutivo: (1) conferma personale del version manager, poi installazione affiancata Node 26/npm 12 e pin esatti; (2) base React/Vite/Router, layout CSS Modules e client HTTP con test isolati; (3) sessione OIDC in memoria, callback, diagnostica e uscita, client dedicato aggiunto soltanto al realm; (4) comandi e guida Linux/PowerShell, controlli automatici Windows e regressione TSK-03 su progetto Compose isolato; (5) prove browser guidate con conferme personali di Davide; (6) aggiornamento da main, evidenze, PR prima in bozza e poi pronta alla review soltanto dopo le conferme. Nessun merge.
+
+Version manager proposto: fnm per utente, con attivazione nei soli terminali di lavoro e senza rimuovere Node esistente o modificare il profilo PowerShell. Installazione confermata da Davide il 9 dicembre e poi eseguita: fnm **1.39.0**, Node **26.15.0**, npm **12.2.3**; Node preesistente **22.12.0** verificato ancora richiamabile dal suo percorso originale. Archivio fnm ufficiale verificato con SHA-256 `8183bed4348cb78fdfd8abb3d1247fbeab7b2082f941363929c61e747c001e10`. Binario per utente, attivazione nei soli processi di lavoro; profilo PowerShell e PATH persistente non modificati. Linux resta da verificare da Federico.
+
+
+### Primo incremento applicativo stabile — 9 dicembre 2026
+
+Introdotti frontend React/Vite/Router, layout CSS Modules, callback, diagnostica, client HTTP con destinazioni ammesse e sessione OIDC in memoria senza rinnovo, con uscita Keycloak locale. Aggiunto soltanto il client browser dedicato nel JSON del realm; il client Postman originale resta identico. Pin esatti nel manifest e nel lockfile, Node in `.node-version`, Node/npm in `engines`; nessuna libreria di componenti. I tipi React/Node supportano il controllo statico, jsdom e Testing Library il rendering isolato dei componenti; il plugin React integra sviluppo e build con Vite.
+
+Windows, toolchain sopra: `npm install --no-audit --no-fund` completato; `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` con exit 0. Ultima suite: **42 test, 5 file, 0 fallimenti e nessuno saltato**. Un test di indisponibilità ha rilevato una conversione errata di caratteri durante una modifica: ripristinato UTF-8 esplicito, poi suite e build riuscite. Nessun errore OAuth o token reale registrato nei log. Build generata in dist, non versionata.
+
+Questo è un primo incremento stabile consegnato in bozza, non il completamento: installazione `npm ci` da checkout pulito, regressione AC05-11 con container nuovo e prove browser AC05-03–10 restano da eseguire. Nessuna prova manuale di Davide o Linux di Federico è attestata qui. La review formale e il passaggio In revisione attendono le prove personali concordate.

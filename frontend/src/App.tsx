@@ -1,0 +1,20 @@
+import { Component, type ReactNode } from 'react';
+import { Link, Route, Routes } from 'react-router';
+import { Layout } from './components/Layout';
+import { RequireSession } from './auth/RequireSession';
+import { Home } from './pages/Home';
+import { Callback } from './pages/Callback';
+import { Diagnostics } from './pages/Diagnostics';
+class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <main><h1>Impossibile mostrare la pagina</h1><p>Ricarica la pagina per riprovare.</p><a href="/">Torna all’inizio</a></main> : this.props.children; }
+}
+export function App() {
+  return <ErrorBoundary><Layout><Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/auth/callback" element={<Callback />} />
+    <Route path="/diagnostica" element={<RequireSession><Diagnostics /></RequireSession>} />
+    <Route path="*" element={<section><h1>Pagina non trovata</h1><p>Il collegamento richiesto non è disponibile.</p><Link to="/">Torna all’inizio</Link></section>} />
+  </Routes></Layout></ErrorBoundary>;
+}

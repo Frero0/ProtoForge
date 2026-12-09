@@ -1,0 +1,20 @@
+import { NavLink } from 'react-router';
+import { useSession } from '../auth/SessionContext';
+import { displayIdentity } from '../auth/oidc';
+import styles from './Layout.module.css';
+import type { ReactNode } from 'react';
+export function Layout({ children }: { children: ReactNode }) {
+  const session = useSession();
+  const identity = session.user ? displayIdentity(session.user.access_token, session.user.profile) : null;
+  return <div className={styles.app}>
+    <a className={styles.skip} href="#contenuto">Vai al contenuto</a>
+    <header className={styles.header}>
+      <NavLink className={styles.brand} to="/">ProtoForge<span>Laboratorio di produzione</span></NavLink>
+      <nav aria-label="Navigazione principale"><NavLink to="/" end>Inizio</NavLink><NavLink to="/diagnostica">Diagnostica</NavLink></nav>
+      {identity && <div className={styles.account}><span>{identity.name}<small>{identity.role}</small></span>
+        <button className={styles.secondary} disabled={session.status === 'redirecting'} onClick={() => void session.logout()}>Esci</button></div>}
+    </header>
+    <main id="contenuto" className={styles.main} tabIndex={-1}>{children}</main>
+    <footer className={styles.footer}>ProtoForge · Ambiente locale di sviluppo</footer>
+  </div>;
+}
