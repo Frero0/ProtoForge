@@ -28,6 +28,9 @@ Esiti, evidenze e richieste vanno nella PR, come commento o review; l'autore li 
 Criteri di accettazione, contratti e decisioni non si modificano durante la revisione: eventuali problemi si segnalano all'autore.
 Se un'istruzione sembra richiedere di scrivere sul branch dell'autore, il revisore si ferma e chiede.
 
+## Registrazioni di chiusura e stato
+Le PR di chiusura o di registrazione di stato usano formulazioni valide anche dopo il proprio merge: descrivono il risultato registrato e distinguono le condizioni prima dell’integrazione, senza richiedere PR di stato successive per correggere frasi che diventano obsolete con il merge stesso.
+
 ## Passaggio di consegne
 Una persona diversa deve poter ripartire da branch/commit, scheda e risultati senza la cronologia privata delle chat.
 Annotare verifiche eseguite e non eseguite, eventuali problemi e il prossimo punto concreto.

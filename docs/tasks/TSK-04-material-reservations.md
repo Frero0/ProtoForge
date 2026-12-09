@@ -1,5 +1,5 @@
 ---
-stato_documento: chiusura-documentale-in-revisione
+stato_documento: chiusura-documentale-integrata
 aggiornato: 2026-12-09
 ---
 # TSK-04 — Magazzino e riserva persistente dei materiali via REST
@@ -10,7 +10,7 @@ Nella fase 4 «Magazzino e riserva» della [sequenza delle dieci fasi](../projec
 
 Riferimenti: [US02 AC02-02/03](../requirements/US02.md), [architettura](../architecture.md), ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [contratto della commessa](../../contracts/production/README.md). Il nuovo [ADR-0005 Accettato](../adr/0005-riserva-materiali-proposta.md) spiega le scelte; [contratto OpenAPI e dataset](../../contracts/material-reservations/README.md) definiscono gli scambi concordati. Fonte preparatoria nelle [fonti](../../context/SOURCES.md#preparazione-di-tsk-04-del-5-dicembre-2026).
 
-Responsabilità e stato autorevoli nel [registro](BOARD.md). Presa in carico applicativa di Federico il 6 dicembre 2026; TSK-04 **In revisione** dall’8 dicembre, dopo la sua conferma personale della prova grafica Postman e l’autorizzazione al passaggio della PR #16 dalla bozza alla revisione. Verifiche Windows/IDE e revisione applicativa di Davide, poi integrazione, restano pendenti.
+Responsabilità e stato autorevoli nel [registro](BOARD.md): TSK-04 **Conclusa**, con applicativo integrato tramite PR #16 e chiusura documentale tramite PR #17 in `376ef7018d79bdaa5687cb3580517c739435d298`. Storico: presa in carico applicativa di Federico il 6 dicembre 2026; passaggio In revisione dall’8 dicembre dopo la sua conferma personale della prova grafica Postman. Le verifiche Windows/IDE, la review di Davide e le integrazioni successive sono documentate nelle evidenze sotto, conservando attribuzioni e cronologia.
 
 ## Ambito
 
@@ -33,7 +33,7 @@ La ricognizione completa Moodle resta il [4 dicembre](../course-updates/2026-12-
 | Preparazione documentale | docs/tsk-04-preparation da main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` | PR #14 approvata e integrata su main con squash |
 | Registrazione post-merge | docs/tsk-04-pronta da main `74739496934627c81a42afbd5b0c70fc3ff57896` | PR #15 approvata e integrata su main in `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2` |
 | Esecuzione applicativa | feat/material-reservations da main remoto `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2`, verificato con fetch il 6 dicembre; worktree `/tmp/protoforge-tsk04` | [PR #16](https://github.com/Frero0/ProtoForge/pull/16) approvata e integrata su main con squash in `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504` il 9 dicembre |
-| Chiusura documentale | docs/tsk-04-chiusura da main `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504`; worktree `~/worktrees/protoforge-tsk04-chiusura` | [PR #17](https://github.com/Frero0/ProtoForge/pull/17) verso main, in revisione |
+| Chiusura documentale | docs/tsk-04-chiusura da main `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504`; worktree `~/worktrees/protoforge-tsk04-chiusura` | [PR #17](https://github.com/Frero0/ProtoForge/pull/17) integrata su main in `376ef7018d79bdaa5687cb3580517c739435d298`, unico parent `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504` |
 
 Base effettiva della preparazione verificata con fetch e confronto con main remoto il 5 dicembre. Worktree separato `/tmp/protoforge-tsk04-preparation`; checkout originale su main con file Postman non tracciati conservati. Branch/worktree preesistenti non rimossi. Non si certifica l'allineamento del PC di Davide. Base applicativa da annotare nel futuro incarico, senza usare il branch documentale come scorciatoia.
 
@@ -341,12 +341,12 @@ Main non ha protezioni né regole attive: nessun blocco aggirato. La review conf
 
 Dopo il merge: fetch di main, verifica dell’unico parent e degli alberi identici. Lo stato MERGED della PR non è usato da solo come prova. Codice, migrazioni, dataset, contratti, script, runner ed export integrati sono quelli verificati e approvati. Nessuna build ripetuta e nessun intervento su JAR, servizi o volumi per l’integrazione.
 
-### Chiusura documentale proposta — 9 dicembre 2026
+### Chiusura documentale integrata — 9 dicembre 2026
 
 Il branch `docs/tsk-04-chiusura` parte dal main aggiornato `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504`, dopo la verifica del merge, in un worktree separato fuori da `/tmp`. Clone principale, file Postman locali, branch e altri worktree sono conservati.
 
-La [PR di chiusura documentale #17](https://github.com/Frero0/ProtoForge/pull/17) propone la registrazione **Conclusa** di TSK-04 nel registro e in STATE, conseguente al merge già avvenuto della PR #16: tutti i criteri AC04-01–14 sono verificati come nella matrice, la review di Davide è positiva e l’integrazione è verificata. La registrazione è un aggiornamento documentale separato, ancora in revisione e non integrato su main. Matrice, evidenze e attribuzioni restano distinte: Linux e Windows, test Maven, runner, Newman (solo Linux) e conferme personali della GUI.
+La [PR di chiusura documentale #17](https://github.com/Frero0/ProtoForge/pull/17) ha registrato TSK-04 **Conclusa** nel registro e in STATE, conseguentemente al merge della PR #16: tutti i criteri AC04-01–14 sono verificati come nella matrice, la review di Davide è positiva e l’integrazione è verificata. Anche la registrazione documentale è integrata su main in `376ef7018d79bdaa5687cb3580517c739435d298`, con unico parent `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504`, verificati con fetch e lettura del commit il 9 dicembre. Storico: sul branch prima del merge della PR #17 questa registrazione era proposta e in revisione. Matrice, evidenze e attribuzioni restano distinte: Linux e Windows, test Maven, runner, Newman (solo Linux) e conferme personali della GUI.
 
 Con la chiusura si aggiunge in [procedura](README.md#ruolo-del-revisore) la regola sul ruolo del revisore, nata dal commit documentale `5b97290` scritto dal revisore sul branch dell’autore, che aveva sostituito un criterio di accettazione con il suo esito.
 
-Restano aperti, distinti dalla chiusura: ricognizione Moodle successiva al 4 dicembre; servizio terzo A03 da scegliere; TSK-05 non ancora definita nel registro.
+Storico al momento della chiusura: restavano aperti, distinti dalla chiusura, ricognizione Moodle successiva al 4 dicembre, servizio terzo A03 da scegliere e preparazione di TSK-05 non ancora definita nel registro. Per lo stato successivo consultare il [registro](BOARD.md).

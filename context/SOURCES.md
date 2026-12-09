@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-06
+aggiornato: 2026-12-09
 ---
 # Fonti e riferimenti
 
@@ -90,3 +90,40 @@ Il dossier è una fonte preparatoria, non un'assegnazione o un accordo tecnico d
 Accordo successivo del 5 dicembre: l’[ADR-0005 Accettato](../docs/adr/0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026) registra la conferma esplicita di Federico sulla preparazione corretta, anche per l’accettazione di Davide. Il dossier e i due paragrafi precedenti conservano la storia della proposta; non sono la fonte di questo accordo successivo. Revisione formale finale e integrazione della [PR #14](https://github.com/Frero0/ProtoForge/pull/14) restano pendenti.
 
 Il 6 dicembre la revisione formale finale e l’integrazione della PR #14 hanno risolto le pendenze sopra riportate; [evidenze e stato corrente](../docs/tasks/TSK-04-material-reservations.md#integrazione-della-preparazione--6-dicembre-2026) sono nella scheda. Il dossier originario e i rapporti del 5 dicembre restano conservati.
+
+
+## Preparazione di TSK-05 del 9 dicembre 2026
+
+Storico della preparazione iniziale, precedente all’accordo registrato sotto. Consultazione delle fonti ufficiali il **9 dicembre 2026** per [TSK-05 inizialmente Proposta](../docs/tasks/TSK-05-react-base-local-login.md) e [ADR-0006 inizialmente Proposta](../docs/adr/0006-base-frontend-proposta.md). Le pagine correnti possono cambiare; questa ricognizione non fissa patch né dimostra una build. Le alternative e le motivazioni appartengono all’ADR, le domande operative alla scheda.
+
+| ID | Fonte ufficiale consultata | Riscontro e limite della consultazione |
+| --- | --- | --- |
+| SRC-17 | [Node releases](https://nodejs.org/en/about/previous-releases) | Node 26 e 24 risultano LTS; tabella e politica del ciclo lette. Nessun runtime installato o aggiornato |
+| SRC-18 | [Corepack nella documentazione Node 24](https://nodejs.org/docs/latest-v24.x/api/corepack.html), [npm ci v12](https://docs.npmjs.com/cli/v12/commands/npm-ci) | Corepack non distribuito da Node 25; npm ci richiede un lockfile coerente e non riscrive manifest/lockfile. L’URL corrente Corepack rimanda al repository ufficiale, letto come riscontro aggiuntivo; nessun gestore eseguito per installare pacchetti |
+| SRC-19 | [React versions](https://react.dev/versions) | Linea corrente 19.x, documentazione riferita a 19.3; nessun pin introdotto |
+| SRC-20 | Vite: [releases](https://vite.dev/releases), [opzioni server](https://vite.dev/config/server-options) | Linea 8 supportata; letti proxy, porta predefinita 5173 e strictPort per fallire se occupata. Queste opzioni riguardano lo sviluppo, non Nginx production |
+| SRC-21 | React Router: [modalità](https://reactrouter.com/start/modes), [changelog](https://reactrouter.com/changelog) | Linea 8 disponibile, modalità Declarative/Data/Framework distinte; baseline v8 Node 22.22.0+, React 19.2.7+, Vite 7+ e politica LTS. Nessuna compatibilità del progetto collaudata |
+| SRC-22 | [Download TypeScript](https://www.typescriptlang.org/download/), [versioni supportate da typescript-eslint](https://typescript-eslint.io/users/dependency-versions/) | TypeScript 7.0 indicato come corrente; supporto dichiarato del linter `>=4.8.4 <6.1.0` e compatibilità ESLint 8/9/10. Distinguere disponibilità del compilatore da supporto della toolchain |
+| SRC-23 | [RFC 10017 — OAuth 2.0 for Browser-Based Applications](https://www.rfc-editor.org/rfc/rfc10017.html) | Letti client browser/Authorization Code con PKCE, architetture BFF e relativi compromessi, limiti della conservazione dei token nel browser. BFF fortemente raccomandato per applicazioni aziendali/sensibili/con dati personali; la proposta locale non decide il deploy production |
+| SRC-24 | [Keycloak JavaScript adapter](https://www.keycloak.org/securing-apps/javascript-adapter) | Client pubblico, redirect specifici, web origins, code flow, PKCE S256 e token in memoria; letti anche limiti dei browser e rinnovo. Server locale già fissato a 26.8.2 dal progetto; nessun aggiornamento proposto |
+| SRC-25 | oidc-client-ts: [guida](https://authts.github.io/oidc-client-ts/), [UserManagerSettings](https://authts.github.io/oidc-client-ts/interfaces/UserManagerSettings.html), [OidcClientSettings](https://authts.github.io/oidc-client-ts/interfaces/OidcClientSettings.html), sorgenti [UserManagerSettings.ts](https://raw.githubusercontent.com/authts/oidc-client-ts/main/src/UserManagerSettings.ts) e [OidcClientSettings.ts](https://raw.githubusercontent.com/authts/oidc-client-ts/main/src/OidcClientSettings.ts) | Distinti default browser userStore=sessionStorage e stateStore=localStorage; automaticSilentRenew=true. Override in memoria da configurare esplicitamente. Documentazione e sorgenti main correnti, da ricontrollare contro la release fissata alla presa in carico |
+| SRC-26 | [react-oidc-context, repository e README ufficiali](https://github.com/authts/react-oidc-context) | Integrazione React con oidc-client-ts, protezione route e callback; onSigninCallback deve rimuovere i parametri OAuth dall’URL. Gli esempi non decidono lo storage del progetto |
+| SRC-27 | [CORS in Spring Security](https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html) | CORS/preflight da gestire prima di Security quando il browser chiama un’origine diversa. Fonte per l’alternativa al proxy, non autorizzazione a modificare Spring |
+| SRC-28 | [Vitest, guida ufficiale](https://vitest.dev/guide/) | Framework integrato con Vite; requisiti dichiarati e configurazione letti, nessun test eseguito |
+| SRC-29 | [React Testing Library, introduzione ufficiale](https://testing-library.com/docs/react-testing-library/intro/) | Test dei componenti dal punto di vista dell’interazione; fonte per la guardia route, senza introdurre una suite in questa PR |
+| SRC-30 | [ESLint, guida ufficiale](https://eslint.org/docs/latest/use/getting-started) | Linea 10 e requisiti Node dichiarati; lettura della guida, nessuna configurazione creata |
+| SRC-31 | Metadati pubblici npm, endpoint latest: [npm](https://registry.npmjs.org/npm/latest), [oidc-client-ts](https://registry.npmjs.org/oidc-client-ts/latest), [react-oidc-context](https://registry.npmjs.org/react-oidc-context/latest), [Vitest](https://registry.npmjs.org/vitest/latest), [React Testing Library](https://registry.npmjs.org/@testing-library/react/latest), [ESLint](https://registry.npmjs.org/eslint/latest), [typescript-eslint](https://registry.npmjs.org/typescript-eslint/latest) | GET dei soli metadati JSON con Invoke-RestMethod: osservati npm 12.2.3, oidc-client-ts 3.5.0, react-oidc-context 3.3.1, Vitest 5.1.2, Testing Library 16.3.3, ESLint 10.16.0 e typescript-eslint 8.75.0; letti engines/peer dependencies. Sono osservazioni datate, non pin accettati o pacchetti scaricati/installati |
+
+Fonti locali lette al main `376ef7018d79bdaa5687cb3580517c739435d298`: istruzioni, indice/stato, registro/procedura/modelli, sequenza (fase 5 e TSK-05/06/07/08/14/15), roadmap, scheda TSK-04, ADR-0002/0003, architettura, guida di sviluppo, [login PKCE Postman](../tools/postman/README.md), [realm](../infra/keycloak/protoforge-local-realm.json), [Compose](../infra/compose.yaml) e [SecurityConfiguration Produzione](../backend/services/production/src/main/java/it/protoforge/production/infrastructure/security/SecurityConfiguration.java). Il realm importato contiene il client Postman; il client browser dedicato è soltanto proposto. Nessun file applicativo o export modificato, nessuna nuova verifica Moodle e nessun test applicativo eseguito.
+
+
+## Accordo di TSK-05 del 9 dicembre 2026
+
+Fonti ufficiali aggiuntive consultate il **9 dicembre 2026** per precisare l’uscita locale accettata nell’[accordo del team](../docs/adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026). La conferma di Federico è affidata alla review della PR #18; le fonti tecniche non sostituiscono tale conferma né provano il logout reale.
+
+| ID | Fonte ufficiale consultata | Riscontro e limite della consultazione |
+| --- | --- | --- |
+| SRC-32 | Keycloak: [endpoint OIDC](https://www.keycloak.org/securing-apps/oidc-layers), [RP-Initiated Logout](https://www.keycloak.org/docs/latest/server_admin/#rp-initiated-logout) | Discovery OIDC ed endpoint `/realms/{realm-name}/protocol/openid-connect/logout`; `post_logout_redirect_uri` deve corrispondere a uno dei Valid Post Logout Redirect URIs e richiede `client_id` oppure `id_token_hint`. L’accordo sceglie `id_token_hint` e ritorno esatto `http://localhost:5173/` nel client dedicato. Nessun logout reale eseguito; revoca e logout federato esclusi da TSK-05 |
+| SRC-33 | oidc-client-ts: [UserManager.signoutRedirect](https://authts.github.io/oidc-client-ts/classes/UserManager.html#signoutredirect), [SignoutRedirectArgs](https://authts.github.io/oidc-client-ts/types/SignoutRedirectArgs.html), [UserManager.ts](https://raw.githubusercontent.com/authts/oidc-client-ts/main/src/UserManager.ts) | API per avviare il logout con redirect; nel sorgente corrente la libreria recupera l’ID token dall’utente o dall’argomento `id_token_hint` prima di removeUser e costruisce la richiesta di uscita. Verificare contro la release 3.x esatta alla presa in carico, senza perdere l’ID token prima della richiesta. Nessuna implementazione o prova applicativa in questa registrazione |
+
+Le fonti della preparazione iniziale restano come storia; le scelte ora accettate sono nell’ADR-0006 e nella tabella delle decisioni della scheda. Questa registrazione cambia soltanto Markdown: nessuna modifica al realm o alla toolchain installata, nessun servizio avviato.
