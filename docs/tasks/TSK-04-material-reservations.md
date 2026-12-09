@@ -1,6 +1,6 @@
 ---
-stato_documento: in-revisione
-aggiornato: 2026-12-08
+stato_documento: chiusura-documentale-in-revisione
+aggiornato: 2026-12-09
 ---
 # TSK-04 — Magazzino e riserva persistente dei materiali via REST
 
@@ -32,7 +32,8 @@ La ricognizione completa Moodle resta il [4 dicembre](../course-updates/2026-12-
 | --- | --- | --- |
 | Preparazione documentale | docs/tsk-04-preparation da main `ba5290ed081b8a6e55bda2f5c8c47fef954efcb4` | PR #14 approvata e integrata su main con squash |
 | Registrazione post-merge | docs/tsk-04-pronta da main `74739496934627c81a42afbd5b0c70fc3ff57896` | PR #15 approvata e integrata su main in `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2` |
-| Esecuzione applicativa | feat/material-reservations da main remoto `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2`, verificato con fetch il 6 dicembre; worktree `/tmp/protoforge-tsk04` | [PR #16](https://github.com/Frero0/ProtoForge/pull/16) in revisione verso main dall’8 dicembre; nessun merge autorizzato |
+| Esecuzione applicativa | feat/material-reservations da main remoto `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2`, verificato con fetch il 6 dicembre; worktree `/tmp/protoforge-tsk04` | [PR #16](https://github.com/Frero0/ProtoForge/pull/16) approvata e integrata su main con squash in `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504` il 9 dicembre |
+| Chiusura documentale | docs/tsk-04-chiusura da main `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504`; worktree `~/worktrees/protoforge-tsk04-chiusura` | [PR #17](https://github.com/Frero0/ProtoForge/pull/17) verso main, in revisione |
 
 Base effettiva della preparazione verificata con fetch e confronto con main remoto il 5 dicembre. Worktree separato `/tmp/protoforge-tsk04-preparation`; checkout originale su main con file Postman non tracciati conservati. Branch/worktree preesistenti non rimossi. Non si certifica l'allineamento del PC di Davide. Base applicativa da annotare nel futuro incarico, senza usare il branch documentale come scorciatoia.
 
@@ -318,3 +319,34 @@ Confermato anche il recupero manuale di una riserva `RELEASE_PENDING` tramite re
 **Review conclusiva.** Davide ha pubblicato l’8 dicembre una [review APPROVED](https://github.com/Frero0/ProtoForge/pull/16#pullrequestreview-6248857133) sullo SHA `5b97290cf3f22bc7320015bf3668d7fcdc622e59`, senza difetti bloccanti residui né richieste di modifica. Il commit `5b97290` è stato scritto dal revisore sul branch dell’autore e modifica solo documenti (scheda, STATE, BOARD, INDEX e guida); Federico ne ha verificato il contenuto rispetto alle evidenze pubblicate nella PR. Unica correzione successiva: la riga AC04-14 dei criteri di accettazione, ripristinata com’era in `bca1d19`, con l’esito riportato nella matrice delle evidenze.
 
 **GitGuardian 42786066.** Incidente chiuso da Federico come falso positivo: il valore rilevato era `cmd+`, nessuna credenziale. Check GitGuardian SUCCESS su `5b97290`.
+
+### Integrazione applicativa verificata — 9 dicembre 2026
+
+Prima del merge Federico ha autorizzato l’integrazione a condizioni precise, tutte ricontrollate sul remoto:
+
+- head di `origin/feat/material-reservations` uguale all’head della PR, `02db05a01eafd76b3d8bd5ce79a667dc2addd0c8`;
+- [review APPROVED di Davide](https://github.com/Frero0/ProtoForge/pull/16#pullrequestreview-6256063949) su quello SHA esatto, nessuna review successiva con richiesta di modifiche;
+- unico check, GitGuardian Security Checks, SUCCESS;
+- PR aperta, non draft, MERGEABLE/CLEAN, base main `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2`.
+
+Main non ha protezioni né regole attive: nessun blocco aggirato. La review conferma la correzione documentale di AC04-14 rispetto all’approvazione precedente su `5b97290cf3f22bc7320015bf3668d7fcdc622e59`. Squash eseguito il 9 dicembre con controllo dell’head (`--match-head-commit`) sullo SHA approvato; branch `feat/material-reservations` conservato.
+
+| Riscontro | Valore verificato |
+| --- | --- |
+| PR applicativa | [#16 integrata con squash](https://github.com/Frero0/ProtoForge/pull/16), stato MERGED |
+| Head finale approvato e integrato | `02db05a01eafd76b3d8bd5ce79a667dc2addd0c8` |
+| Commit effettivo su main | `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504` |
+| Unico parent del commit di main | `2f2a6ea911893a0a2aceab1e88786d18d18bf8b2` |
+| Tree dell’head approvato e del commit integrato | `dae46d6b59b12679f27f957d93099eed7ef76881` |
+
+Dopo il merge: fetch di main, verifica dell’unico parent e degli alberi identici. Lo stato MERGED della PR non è usato da solo come prova. Codice, migrazioni, dataset, contratti, script, runner ed export integrati sono quelli verificati e approvati. Nessuna build ripetuta e nessun intervento su JAR, servizi o volumi per l’integrazione.
+
+### Chiusura documentale proposta — 9 dicembre 2026
+
+Il branch `docs/tsk-04-chiusura` parte dal main aggiornato `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504`, dopo la verifica del merge, in un worktree separato fuori da `/tmp`. Clone principale, file Postman locali, branch e altri worktree sono conservati.
+
+La [PR di chiusura documentale #17](https://github.com/Frero0/ProtoForge/pull/17) propone la registrazione **Conclusa** di TSK-04 nel registro e in STATE, conseguente al merge già avvenuto della PR #16: tutti i criteri AC04-01–14 sono verificati come nella matrice, la review di Davide è positiva e l’integrazione è verificata. La registrazione è un aggiornamento documentale separato, ancora in revisione e non integrato su main. Matrice, evidenze e attribuzioni restano distinte: Linux e Windows, test Maven, runner, Newman (solo Linux) e conferme personali della GUI.
+
+Con la chiusura si aggiunge in [procedura](README.md#ruolo-del-revisore) la regola sul ruolo del revisore, nata dal commit documentale `5b97290` scritto dal revisore sul branch dell’autore, che aveva sostituito un criterio di accettazione con il suo esito.
+
+Restano aperti, distinti dalla chiusura: ricognizione Moodle successiva al 4 dicembre; servizio terzo A03 da scegliere; TSK-05 non ancora definita nel registro.

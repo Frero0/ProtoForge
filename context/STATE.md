@@ -1,12 +1,13 @@
 ---
 stato: corrente
-aggiornato: 2026-12-08
+aggiornato: 2026-12-09
 ---
 # Stato corrente
 
 ## Fase
 [TSK-01](../docs/tasks/TSK-01-ambiente.md) conclusa tramite PR #1/#2/#3; [TSK-02](../docs/tasks/TSK-02-bootstrap-production.md) conclusa e verificata Linux/Windows tramite PR #4. Roadmap e sequenza integrate con PR #5; preparazione TSK-03 approvata e integrata con PR #7.
 [TSK-03](../docs/tasks/TSK-03-first-persistent-work-order.md) **Conclusa**: applicativo e consolidamento integrati con PR #9 nel commit `cde258bf430dafb60efe96b0edeee51f60d67800`; registrazione della chiusura approvata e integrata con [PR #10](https://github.com/Frero0/ProtoForge/pull/10) nel commit `f21074ea8f27b6070abb5d9107e4a3abeeda47a0`. Parent e contenuti di entrambi gli squash verificati rispetto agli head approvati. Evidenze Linux/Windows e review restano nella scheda.
+[TSK-04](../docs/tasks/TSK-04-material-reservations.md), fase 4 · Magazzino e riserva: applicativo approvato da Davide e integrato con [PR #16](https://github.com/Frero0/ProtoForge/pull/16) su main nel commit `ce75434ccd5a79eb568dc2f0b2fbbafc03ad5504`, con unico parent e tree verificati rispetto all’head approvato. Il branch `docs/tsk-04-chiusura` propone la registrazione **Conclusa** con la [PR #17](https://github.com/Frero0/ProtoForge/pull/17), ancora in revisione. Evidenze Linux/Windows nella scheda.
 Schema delle fasi ridisegnato e integrato con [PR #12](https://github.com/Frero0/ProtoForge/pull/12): dieci fasi e TSK-01–TSK-20 nella [sequenza](../docs/project-sequence.md); TSK-05–TSK-20 restano scomposizione pianificata da formalizzare nel registro. PR #8 chiusa e sostituita dalla #12.
 
 ## Decisioni consolidate
@@ -27,5 +28,5 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - Corso: ultimo controllo Moodle autenticato il [4 dicembre](../docs/course-updates/2026-12-04.md). Da ricontrollare la sintesi CI/CD promessa e i nuovi materiali dopo le prossime lezioni.
 
 ## Prossima azione
-[TSK-04](../docs/tasks/TSK-04-material-reservations.md), fase 4 · Magazzino e riserva, resta **In revisione** nella [PR #16](https://github.com/Frero0/ProtoForge/pull/16) verso main. Alla revisione `bca1d193` R1–R3 sono risolti anche nelle prove Windows; Davide ha confermato IDE/JDK 25, test dei due moduli e GUI Postman completa, inclusi I03, G01–G05 e recupero RELEASE_PENDING. AC04-14 verificato; evidenze automatiche e personali distinte nella scheda. Davide ha approvato la PR sullo SHA `5b97290`; l’incidente GitGuardian è stato chiuso da Federico come falso positivo e il check è SUCCESS. Integrazione pendente, nessun merge effettuato; TSK-03 resta Conclusa.
+Davide verifica la [PR #17](https://github.com/Frero0/ProtoForge/pull/17) di chiusura documentale di TSK-04 rispetto a main `ce75434`: solo registrazione della chiusura e regola sul ruolo del revisore, con applicativo ed evidenze invariati. Integrarla solo dopo la review pertinente. TSK-05 non è ancora definita nel registro: va preparata e concordata prima di qualsiasi sviluppo.
 Ricognizione Moodle successiva al 4 dicembre pendente: browser non avviabile nel contesto disponibile; nessun nuovo controllo autenticato attestato.
