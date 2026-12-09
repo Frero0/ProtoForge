@@ -152,3 +152,32 @@ Introdotti frontend React/Vite/Router, layout CSS Modules, callback, diagnostica
 Windows, toolchain sopra: `npm install --no-audit --no-fund` completato; `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` con exit 0. Ultima suite: **42 test, 5 file, 0 fallimenti e nessuno saltato**. Un test di indisponibilità ha rilevato una conversione errata di caratteri durante una modifica: ripristinato UTF-8 esplicito, poi suite e build riuscite. Nessun errore OAuth o token reale registrato nei log. Build generata in dist, non versionata.
 
 Questo è un primo incremento stabile consegnato in bozza, non il completamento: installazione `npm ci` da checkout pulito, regressione AC05-11 con container nuovo e prove browser AC05-03–10 restano da eseguire. Nessuna prova manuale di Davide o Linux di Federico è attestata qui. La review formale e il passaggio In revisione attendono le prove personali concordate.
+
+
+### Evidenze automatiche Windows — 9 dicembre 2026
+
+Revisione del primo incremento: `3ce39903de470a4d03dd9ff0478c57e15a0163c7`; Windows, PowerShell, fnm 1.39.0, Node 26.15.0, npm 12.2.3, Temurin Java 25.0.5.1, Docker Engine 28.3.2. I file applicativi della prova sono quelli del commit; la favicon aggiunta successivamente riguarda soltanto la pagina pubblica. I risultati non attestano prove Linux o azioni personali nel browser.
+
+| Criterio | Esito Windows e limite |
+| --- | --- |
+| AC05-01 | `npm ci --no-audit --no-fund` da checkout pulito riuscito, exit 0; lockfile SHA-256 prima/dopo identico `3821a6ed380b90b1eb9c288159f5be5c91942d69195fe96742156a3d15e6f90c`, Git senza modifiche. Linux pendente |
+| AC05-02 | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`: exit 0. Vitest 42 test in 5 file, 0 fallimenti e nessuno saltato; build Vite riuscita. Linux pendente |
+| AC05-03 | Test isolati di pagina pubblica/callback/pagina non trovata e guardia riusciti; ispezione automatica della sola pagina pubblica a 1280×900 e 320×780 senza overflow. Link diretto/refresh/login reali personali ancora pendenti |
+| AC05-04 | Configurazione JSON e client effettivamente importato sul container nuovo controllati: redirect, origine, logout URI e PKCE S256 esatti; nessun secret del client. Osservazione personale del flusso OAuth nel browser pendente |
+| AC05-05 | Smoke reale diagnostics production-demo 200 riuscito; nome/ruolo e percorso React nel browser da confermare personalmente |
+| AC05-06 | 401/403 veri negli smoke TSK-03; nei test isolati 401 concorrenti chiudono una volta e 403 conserva la sessione. Prova browser con token realmente scaduto e assenza di loop pendente |
+| AC05-07 | Test URL/origini/prefissi ingannevoli, bearer, classi rete/401/403/4xx/5xx e proxy riusciti. Con solo il JAR di questa lavorazione arrestato, GET dal proxy restituisce 502 e marker unavailable; JAR poi riavviato. Ispezione personale Network nel browser pendente |
+| AC05-08 | Test User in memoria, default stateStore e assenza di rinnovo/revoca riusciti. Controllo personale Storage e console ancora pendente; nessun token reale salvato nelle evidenze |
+| AC05-09 | Test di signoutRedirect con id_token_hint prima della pulizia, URI esatto e pulizia locale in caso di guasto riusciti. Chiusura reale della sessione Keycloak e cambio account nel browser pendenti |
+| AC05-10 | Test isolato Keycloak non disponibile prima del redirect e prova HTTP di proxy con Produzione spenta riusciti; errori leggibili verificati nei componenti. Prove personali browser con servizi spenti e ripristino pendenti |
+| AC05-11 | Unica aggiunta al JSON: client frontend; tutto il resto, incluso protoforge-postman, strutturalmente identico a main. Progetto nuovo protoforge-tsk05, import da JSON su Keycloak nuovo, PostgreSQL 18.7 proprio; production-smoke.py e work-orders-smoke.py (creazione e --read) exit 0. Container/volumi TSK-03/04 conservati |
+| AC05-12 | Verificato automaticamente su Windows: 42 test, senza Keycloak reale; client HTTP, guardia, callback, pagine e sessione. Linux resta da verificare da Federico |
+
+Gli smoke con Keycloak/PostgreSQL reali sono separati dai 42 test Vitest. Produzione costruita con `.\mvnw.cmd -B -DskipTests package`, BUILD SUCCESS: test Maven non rieseguiti. La guida di sviluppo contiene comandi effettivi e distinzione Windows verificato/Linux da verificare. Stato In corso e PR #19 in bozza fino alle conferme personali del browser; nessun criterio globale Linux/Windows dichiarato completato per la sola prova Windows.
+
+
+Il comando di reimport della guida è stato poi eseguito: ricreato soltanto Keycloak di protoforge-tsk05, PostgreSQL e volume conservati. Dopo l’import sul nuovo container, ripetuti production-smoke.py e work-orders-smoke.py (creazione e --read), tutti exit 0 con le nuove chiavi. I container TSK-03/04 conservano gli stessi ID e stato di arresto osservati all’ingresso; nessun volume rimosso. Produzione e Vite sono lasciati disponibili per le prove guidate.
+
+Controlli della consegna intermedia: 116 link/ancore e 12 tabelle validi; 12 criteri AC05 identici al main accettato; versioni dirette del lockfile coerenti con il manifest; frontend UTF-8/LF, nessuna password demo nel bundle; backend, contratti, export Postman e Compose invariati. Build dopo l’aggiunta della favicon riuscita. Fetch prima della consegna intermedia: main ancora `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`, quindi nessun rebase necessario.
+
+Prima prova personale richiesta a Davide: link diretto `/diagnostica`, login production-demo, URL pulito, nome/ruolo e 200 nel browser. Esito ancora in attesa di conferma; non registrato come superato. Restano poi navigazione/refresh, cambio account e logout, PKCE/storage/Network, scadenza reale e guasti controllati. PR #19 resta in bozza e TSK-05 In corso fino alle conferme personali; il successivo passaggio In revisione non è anticipato da questi esiti automatici.
