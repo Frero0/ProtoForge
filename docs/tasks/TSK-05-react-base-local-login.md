@@ -1,5 +1,5 @@
 ---
-stato_documento: implementazione-in-corso
+stato_documento: consegna-in-revisione
 aggiornato: 2026-12-09
 ---
 # TSK-05 — Base React con navigazione, client API e login locale
@@ -10,7 +10,7 @@ Nella fase 5 «Interfaccia e CI» della [sequenza](../project-sequence.md#5--int
 
 Riferimenti: requisiti [R06/R07](../requirements/README.md), percorso [US02](../requirements/US02.md) come contesto delle future pagine, [architettura](../architecture.md), ADR accettati [0002](../adr/0002-struttura-backend-proposta.md) e [0003](../adr/0003-versioni-bootstrap-proposta.md), [contratto commessa](../../contracts/production/README.md) e [riserva](../../contracts/material-reservations/README.md), già disponibili e invariati. L’endpoint tecnico esistente è definito dalla [configurazione di sicurezza](../../backend/services/production/src/main/java/it/protoforge/production/infrastructure/security/SecurityConfiguration.java) e descritto in [sviluppo](../development.md#avvio-e-arresto-di-produzione). Scelte accettate in [ADR-0006](../adr/0006-base-frontend-proposta.md); [fonti consultate](../../context/SOURCES.md#preparazione-di-tsk-05-del-9-dicembre-2026).
 
-Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). L’[accordo del 9 dicembre](../adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026) accetta ADR-0006 e le decisioni sotto. **Pronta decorre dall’integrazione di questa preparazione**; prima del merge è una registrazione proposta. La conferma di Federico avviene mediante la review della [PR #18](https://github.com/Frero0/ProtoForge/pull/18); nessuna review o integrazione è qui dichiarata già avvenuta. Storico: la PR #18 consegnava soltanto la preparazione documentale. La presa in carico applicativa è registrata sotto; gli esiti effettivi sono distinti dai criteri ancora da verificare.
+Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). TSK-05 è **In revisione** dalla consegna del 9 dicembre nella [PR #19](https://github.com/Frero0/ProtoForge/pull/19), dopo l’integrazione della preparazione PR #18 in `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`. L’[accordo del 9 dicembre](../adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026) definisce le scelte accettate. Le verifiche automatiche Windows e le conferme personali di Davide sono registrate sotto; Linux, review di Federico e integrazione sono condizioni della chiusura e non vengono dichiarati soddisfatti da questa consegna.
 
 ## Ambito
 
@@ -93,24 +93,24 @@ Piano assunto da Davide il 9 dicembre, dopo l’integrazione della preparazione.
 
 ## Piano delle verifiche e operazioni manuali
 
-### Verifiche automatiche future
+### Verifiche automatiche
 
-Comandi frontend da introdurre e documentare nell’implementazione: installazione `npm ci`, lint, controllo tipi, test singolo e build. Gli script npm non esistono ancora: non sono comandi eseguibili di questa PR. I test HTTP/route devono funzionare senza Keycloak reale e verificare che callback e stato iniziale non provochino redirect duplicati, che 403 non cancelli la sessione e che più risposte 401 chiudano una sola sessione senza rilanciare il login automaticamente. La guardia non sostituisce le autorizzazioni Spring. Simulare anche end-session e ritorno dal logout, la disponibilità dell’ID token per l’hint e la pulizia locale in caso di errore, senza Keycloak reale.
+Comandi frontend effettivi: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` (esecuzione singola) e `npm run build`, documentati nella [guida TSK-05](../development.md#base-react-e-login-locale--tsk-05). Gli esiti Windows sono registrati sotto; quelli Linux devono essere prodotti da Federico in revisione. I test HTTP/route devono funzionare senza Keycloak reale e verificare che callback e stato iniziale non provochino redirect duplicati, che 403 non cancelli la sessione e che più risposte 401 chiudano una sola sessione senza rilanciare il login automaticamente. La guardia non sostituisce le autorizzazioni Spring. Simulare anche end-session e ritorno dal logout, la disponibilità dell’ID token per l’hint e la pulizia locale in caso di errore, senza Keycloak reale.
 
-Per AC05-11 riusare i comandi già presenti nella [guida Linux](../development.md#prova-linux-riproducibile) e nella [ripetizione Windows](../development.md#ripetizione-windows--verificata-da-davide), con `production-smoke.py` e `work-orders-smoke.py` (creazione e rilettura). Il futuro piano di importazione deve usare un ambiente demo separato: ricreare solo il container Keycloak destinato alla prova, conservare i volumi PostgreSQL e gli stack altrui, ottenere nuovi token dopo il cambio delle chiavi. Documentare allora nomi e comandi realmente eseguiti; questa PR non arresta container o servizi.
+Per AC05-11 riusare i comandi già presenti nella [guida Linux](../development.md#prova-linux-riproducibile) e nella [ripetizione Windows](../development.md#ripetizione-windows--verificata-da-davide), con `production-smoke.py` e `work-orders-smoke.py` (creazione e rilettura). L’importazione usa un ambiente demo separato: ricreare solo il container Keycloak destinato alla prova, conservare i volumi PostgreSQL e gli stack altrui, ottenere nuovi token dopo il cambio delle chiavi. Nomi e comandi effettivi sono nella guida e nelle evidenze applicative sotto; durante la preparazione non erano stati arrestati container o servizi.
 
-### Prove manuali future nel browser
+### Prove manuali nel browser
 
 Ogni persona prepara il proprio PC con la guida applicativa, verifica porta 5173 e servizi locali, apre DevTools ed esegue: link diretto senza sessione → login `production-demo` → callback → nome/ruolo e diagnostica 200 → refresh → pagina sconosciuta. Eseguire l’uscita con end-session, controllare pulizia locale e sessione Keycloak chiusa, poi accedere come `viewer-demo`: atteso 403. Ripetere il cambio inverso con nuovo login e 200, senza riusare silenziosamente l’account precedente. Provare poi scadenza reale oltre la tolleranza e 401 senza loop, storage e uscita come in AC05-09. Fermare separatamente solo i servizi della demo per Keycloak indisponibile e Produzione indisponibile, poi ripristinarli. Non esportare HAR, screenshot, log o console con token/cookie/codici/verificatori.
 
 Browser/IDE e sessioni personali richiedono l’accesso della persona al proprio PC; gli esiti manuali saranno attribuiti a chi li conferma. Una prova Postman non dimostra l’interfaccia React e un test isolato non dimostra il login reale.
 
-### Registro da compilare separatamente
+### Evidenze distinte per sistema
 
 | Sistema e persona | Automatiche | Manuali browser | Evidenze richieste |
 | --- | --- | --- | --- |
 | Linux — Federico | Da eseguire: versioni, installazione pulita, lint/typecheck/test/build, regressione TSK-03 dopo nuovo import | Da eseguire: AC05-03–10 e controllo configurazione/import | SHA, data, versioni, comandi/exit code, risultati dei test, scenari browser e conferma personale senza token |
-| Windows — Davide | Da eseguire: stesse verifiche automatiche su Windows | Da eseguire: stessi scenari reali nel browser Windows | Stessi dati, con shell/browser e differenze rilevate; nessun trasferimento automatico degli esiti Linux |
+| Windows — Davide | Eseguite: versioni, npm ci, lint/typecheck/test/build e regressione TSK-03 su nuovo import | Confermati personalmente: AC05-03–10, con recuperi e limiti descritti sotto | SHA, comandi, exit code e conferme personali nella matrice; nessun trasferimento automatico degli esiti a Linux |
 
 ## Evidenze e passaggio di consegne
 
@@ -138,7 +138,7 @@ Pronta decorre dall’integrazione di questa preparazione dopo la review pertine
 
 ### Presa in carico applicativa — 9 dicembre 2026
 
-Davide prende in carico TSK-05, revisore Federico. Preparazione PR #18 integrata; base applicativa verificata con fetch: `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`, unico parent `376ef7018d79bdaa5687cb3580517c739435d298`. Branch `feat/frontend-base`; worktree separato `C:/Users/verce/.codex/worktrees/tsk-05-frontend/ProtoForge`. Checkout originale su `docs/tsk-01-sintesi` e worktree preesistenti conservati; nuovo worktree pulito all’ingresso.
+Davide prende in carico TSK-05, revisore Federico. Preparazione PR #18 integrata; base applicativa verificata con fetch: `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`, unico parent `376ef7018d79bdaa5687cb3580517c739435d298`. Branch `feat/frontend-base`; worktree separato fuori dal checkout originale. Checkout originale su `docs/tsk-01-sintesi` e worktree preesistenti conservati; nuovo worktree pulito all’ingresso.
 
 Piano esecutivo: (1) conferma personale del version manager, poi installazione affiancata Node 26/npm 12 e pin esatti; (2) base React/Vite/Router, layout CSS Modules e client HTTP con test isolati; (3) sessione OIDC in memoria, callback, diagnostica e uscita, client dedicato aggiunto soltanto al realm; (4) comandi e guida Linux/PowerShell, controlli automatici Windows e regressione TSK-03 su progetto Compose isolato; (5) prove browser guidate con conferme personali di Davide; (6) aggiornamento da main, evidenze, PR prima in bozza e poi pronta alla review soltanto dopo le conferme. Nessun merge.
 
@@ -154,30 +154,58 @@ Windows, toolchain sopra: `npm install --no-audit --no-fund` completato; `npm ru
 Questo è un primo incremento stabile consegnato in bozza, non il completamento: installazione `npm ci` da checkout pulito, regressione AC05-11 con container nuovo e prove browser AC05-03–10 restano da eseguire. Nessuna prova manuale di Davide o Linux di Federico è attestata qui. La review formale e il passaggio In revisione attendono le prove personali concordate.
 
 
-### Evidenze automatiche Windows — 9 dicembre 2026
+<a id="evidenze-automatiche-windows--9-dicembre-2026"></a>
 
-Revisione del primo incremento: `3ce39903de470a4d03dd9ff0478c57e15a0163c7`; Windows, PowerShell, fnm 1.39.0, Node 26.15.0, npm 12.2.3, Temurin Java 25.0.5.1, Docker Engine 28.3.2. I file applicativi della prova sono quelli del commit; la favicon aggiunta successivamente riguarda soltanto la pagina pubblica. I risultati non attestano prove Linux o azioni personali nel browser.
+### Matrice delle evidenze Windows — 9 dicembre 2026
+
+Revisione del primo incremento: `3ce39903de470a4d03dd9ff0478c57e15a0163c7`; Windows, PowerShell, fnm 1.39.0, Node 26.15.0, npm 12.2.3, Temurin Java 25.0.5.1, Docker Engine 28.3.2. I file applicativi della prova sono quelli del commit; la favicon aggiunta successivamente riguarda soltanto la pagina pubblica. Le verifiche automatiche non attestano prove Linux o azioni personali nel browser; le conferme personali successive sono attribuite a Davide nelle righe pertinenti.
 
 | Criterio | Esito Windows e limite |
 | --- | --- |
 | AC05-01 | `npm ci --no-audit --no-fund` da checkout pulito riuscito, exit 0; lockfile SHA-256 prima/dopo identico `3821a6ed380b90b1eb9c288159f5be5c91942d69195fe96742156a3d15e6f90c`, Git senza modifiche. Linux pendente |
 | AC05-02 | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`: exit 0. Vitest 42 test in 5 file, 0 fallimenti e nessuno saltato; build Vite riuscita. Linux pendente |
-| AC05-03 | Test isolati di pagina pubblica/callback/pagina non trovata e guardia riusciti; ispezione automatica della sola pagina pubblica a 1280×900 e 320×780 senza overflow. Link diretto/refresh/login reali personali ancora pendenti |
-| AC05-04 | Configurazione JSON e client effettivamente importato sul container nuovo controllati: redirect, origine, logout URI e PKCE S256 esatti; nessun secret del client. Osservazione personale del flusso OAuth nel browser pendente |
-| AC05-05 | Smoke reale diagnostics production-demo 200 riuscito; nome/ruolo e percorso React nel browser da confermare personalmente |
-| AC05-06 | 401/403 veri negli smoke TSK-03; nei test isolati 401 concorrenti chiudono una volta e 403 conserva la sessione. Prova browser con token realmente scaduto e assenza di loop pendente |
-| AC05-07 | Test URL/origini/prefissi ingannevoli, bearer, classi rete/401/403/4xx/5xx e proxy riusciti. Con solo il JAR di questa lavorazione arrestato, GET dal proxy restituisce 502 e marker unavailable; JAR poi riavviato. Ispezione personale Network nel browser pendente |
-| AC05-08 | Test User in memoria, default stateStore e assenza di rinnovo/revoca riusciti. Controllo personale Storage e console ancora pendente; nessun token reale salvato nelle evidenze |
-| AC05-09 | Test di signoutRedirect con id_token_hint prima della pulizia, URI esatto e pulizia locale in caso di guasto riusciti. Chiusura reale della sessione Keycloak e cambio account nel browser pendenti |
-| AC05-10 | Test isolato Keycloak non disponibile prima del redirect e prova HTTP di proxy con Produzione spenta riusciti; errori leggibili verificati nei componenti. Prove personali browser con servizi spenti e ripristino pendenti |
-| AC05-11 | Unica aggiunta al JSON: client frontend; tutto il resto, incluso protoforge-postman, strutturalmente identico a main. Progetto nuovo protoforge-tsk05, import da JSON su Keycloak nuovo, PostgreSQL 18.7 proprio; production-smoke.py e work-orders-smoke.py (creazione e --read) exit 0. Container/volumi TSK-03/04 conservati |
+| AC05-03 | Verificato su Windows: test isolati riusciti e ispezione automatica della pagina pubblica a 1280×900 e 320×780 senza overflow. Davide conferma personalmente link diretto e ritorno con URL pulito, refresh con 200, navigazione Inizio → Diagnostica con 200, pagina inesistente e ritorno alla homepage; layout stretto e focus mediante Tab verificati. Linux pendente |
+| AC05-04 | Verificato su Windows: configurazione JSON e client importato con redirect/origine/logout/PKCE esatti; Davide conferma nel browser client_id dedicato, response_type code, S256, callback esatto, code_verifier presente e client_secret assente nella richiesta token. Login e logout reali già confermati. Linux pendente |
+| AC05-05 | Verificato su Windows: smoke reale diagnostics production-demo 200 riuscito; Davide conferma personalmente nel browser nome visibile, ruolo production e diagnostica 200 con JSON atteso dopo il login. Linux pendente |
+| AC05-06 | Verificato su Windows: accesso anonimo e 403 viewer confermati personalmente; dopo scadenza reale Davide verifica diagnostics 401 in Network, messaggio Sessione terminata, nessun login o ciclo automatico nei 15 s successivi e recupero 200 con Accedi di nuovo. Smoke e test isolati coerenti. Linux pendente |
+| AC05-07 | Verificato su Windows: test automatici per URL, bearer ed errori riusciti; guasto HTTP del proxy con il solo JAR arrestato produce 502 e marker unavailable. Davide conferma in Network URL diagnostics corretto e Authorization Bearer nelle API previste, assente nelle richieste OIDC e negli asset controllati. Linux pendente |
+| AC05-08 | Verificato su Windows: test User in memoria e stato del redirect riusciti; Davide conferma Local Storage e Session Storage completamente vuoti dopo il login, nessun residuo oidc.*, console con tutti i livelli incluso Verbose senza dati sensibili. Nessun token reale acquisito nelle evidenze. Linux pendente |
+| AC05-09 | Verificato su Windows: test isolati di signoutRedirect, hint e URI esatto riusciti. Davide conferma personalmente uscita alla homepage senza nome/ruolo, ricomparsa del modulo di login dopo ogni logout, nuovo login viewer con diniego e cambio inverso production con 200. Linux pendente |
+| AC05-10 | Verificato su Windows: Davide conferma Produzione spenta con 502 e messaggio chiaro; dopo il riavvio, recupero 200 con nuovo accesso. Conferma Keycloak spento con messaggio esplicito, pagina utilizzabile e nessuna schermata bianca/redirect/tentativo automatico nei 15 s successivi; dopo il riavvio dello stesso container, ritorno a /diagnostica, errore scomparso e 200. Linux pendente |
+| AC05-11 | Verificato su Windows: unica aggiunta al JSON il client frontend; resto e protoforge-postman identici alla base. Nuovo progetto protoforge-tsk05 con import da JSON su Keycloak nuovo e PostgreSQL 18.7 proprio; production-smoke.py e work-orders-smoke.py (creazione e --read) exit 0, anche dopo reimport. Container/volumi TSK-03/04 conservati. Linux pendente |
 | AC05-12 | Verificato automaticamente su Windows: 42 test, senza Keycloak reale; client HTTP, guardia, callback, pagine e sessione. Linux resta da verificare da Federico |
 
-Gli smoke con Keycloak/PostgreSQL reali sono separati dai 42 test Vitest. Produzione costruita con `.\mvnw.cmd -B -DskipTests package`, BUILD SUCCESS: test Maven non rieseguiti. La guida di sviluppo contiene comandi effettivi e distinzione Windows verificato/Linux da verificare. Stato In corso e PR #19 in bozza fino alle conferme personali del browser; nessun criterio globale Linux/Windows dichiarato completato per la sola prova Windows.
+Gli smoke con Keycloak/PostgreSQL reali sono separati dai 42 test Vitest. Produzione costruita con `.\mvnw.cmd -B -DskipTests package`, BUILD SUCCESS: test Maven non rieseguiti. La guida di sviluppo contiene comandi effettivi e distinzione Windows verificato/Linux da verificare. Storico del primo incremento: stato In corso e PR #19 in bozza fino alle conferme personali del browser, ora registrate sotto. Nessun criterio globale Linux/Windows è dichiarato completato per la sola prova Windows.
 
 
 Il comando di reimport della guida è stato poi eseguito: ricreato soltanto Keycloak di protoforge-tsk05, PostgreSQL e volume conservati. Dopo l’import sul nuovo container, ripetuti production-smoke.py e work-orders-smoke.py (creazione e --read), tutti exit 0 con le nuove chiavi. I container TSK-03/04 conservano gli stessi ID e stato di arresto osservati all’ingresso; nessun volume rimosso. Produzione e Vite sono lasciati disponibili per le prove guidate.
 
 Controlli della consegna intermedia: 116 link/ancore e 12 tabelle validi; 12 criteri AC05 identici al main accettato; versioni dirette del lockfile coerenti con il manifest; frontend UTF-8/LF, nessuna password demo nel bundle; backend, contratti, export Postman e Compose invariati. Build dopo l’aggiunta della favicon riuscita. Fetch prima della consegna intermedia: main ancora `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`, quindi nessun rebase necessario.
 
-Prima prova personale richiesta a Davide: link diretto `/diagnostica`, login production-demo, URL pulito, nome/ruolo e 200 nel browser. Esito ancora in attesa di conferma; non registrato come superato. Restano poi navigazione/refresh, cambio account e logout, PKCE/storage/Network, scadenza reale e guasti controllati. PR #19 resta in bozza e TSK-05 In corso fino alle conferme personali; il successivo passaggio In revisione non è anticipato da questi esiti automatici.
+Le conferme personali successive completano le prove Windows nella sezione seguente. Il primo incremento e i suoi controlli automatici restano identificati separatamente; il passaggio In revisione deriva dalla consegna delle evidenze e non dal solo esito dei test isolati.
+
+
+### Conferme personali browser Windows — 9 dicembre 2026
+
+Revisione applicativa provata: `fb1eaaa614c88395f1945203c2f3250da38890a1`. La fonte degli esiti seguenti è la conferma personale di Davide, raccolta dopo ciascun gruppo; non sono attribuiti all’osservazione automatica né trasferiti a Linux. Nessun token, codice o verificatore acquisito nelle evidenze.
+
+| Gruppo | Esiti confermati personalmente da Davide |
+| --- | --- |
+| Accesso production-demo | Link diretto a /diagnostica, login e ritorno con URL senza parametri OAuth; nome visibile, ruolo production e diagnostica 200 con JSON service=production |
+| Navigazione e accessibilità | Refresh con ritorno autenticato e 200; Inizio → Diagnostica con 200; pagina inesistente con messaggio corretto e ritorno alla homepage; layout stretto e navigazione Tab con focus visibile verificati. Il ritorno autenticato dopo refresh non prova la conservazione dei token attraverso il reload |
+| Logout e cambio account | Uscita alla homepage senza nome/ruolo, pulsante Accedi con Keycloak; modulo di login ricomparso dopo ogni logout. Login viewer-demo con diniego, ripetibile mantenendo identità e senza login automatico; nuovo logout e login production-demo con 200 |
+| Scadenza reale | Dopo attesa per la scadenza, diagnostics 401 osservato in Network, messaggio Sessione terminata e nessun login o ciclo di redirect nei 15 s successivi; Accedi di nuovo riporta a 200 |
+| PKCE e client pubblico | client_id dedicato, response_type code, S256 e redirect_uri esatto; code_verifier presente e client_secret assente nella richiesta token |
+| Bearer, storage e console | URL diagnostics corretto; Authorization Bearer presente nelle API previste, assente in OIDC e negli asset controllati. Local Storage e Session Storage completamente vuoti, senza residui oidc.*; console con tutti i livelli incluso Verbose senza dati sensibili, con soli normali messaggi Vite/React |
+| Produzione spenta e recupero | Con il solo JAR arrestato, messaggio di Produzione non raggiungibile, pagina e navigazione utilizzabili e 502 in Network; nessun messaggio di sessione terminata o login automatico durante il guasto. Dopo il riavvio, prima ripetizione con sessione terminata, poi nuovo accesso e diagnostica 200 |
+| Keycloak spento e recupero | Con il solo Keycloak TSK-05 arrestato, nuovo accesso dalla homepage in nuova scheda: messaggio esplicito di indisponibilità, pagina utilizzabile e nessuna schermata bianca, redirect o tentativo automatico nei 15 s successivi. Dopo il riavvio dello stesso container, nuovo accesso con ritorno a /diagnostica, errore scomparso e 200 |
+
+**Osservazioni conservate.** Prima del test dedicato di scadenza, Davide aveva riferito una sessione terminata dopo un periodo di attesa e rientro senza reinserire le credenziali; i successivi refresh/navigazioni erano riusciti. Per quell’episodio non erano stati osservati status HTTP e istante di scadenza: non gli viene attribuita retroattivamente una causa certa. Analogamente, il recupero di Produzione sopra è confermato dopo un nuovo accesso, senza attribuire continuità alla stessa sessione o uno status HTTP non osservato alla prima ripetizione. La sessione Keycloak è distinta dalla sessione applicativa in memoria; il test dedicato del 401 resta la prova specifica della scadenza.
+
+### Consegna per revisione — 9 dicembre 2026
+
+Tutte le prove personali Windows richieste AC05-03–10 sono confermate da Davide; AC05-01/02/11/12 hanno le evidenze automatiche Windows sopra. TSK-05 è consegnata **In revisione** nella [PR #19](https://github.com/Frero0/ProtoForge/pull/19), con evidenze che consentono il passaggio a pronta per la review; non è Conclusa. Per la chiusura occorrono evidenze Linux, review di Federico e integrazione: questa consegna non le attesta già soddisfatte. Federico pubblica gli esiti nella PR come previsto dal ruolo del revisore; l’autore li consolida nei documenti.
+
+L’ultimo aggiornamento di consegna riguarda soltanto Markdown: frontend, realm e input delle verifiche restano identici alla revisione applicativa provata. I 42 test e le verifiche di installazione/build non sono ripetuti senza variazioni degli input; controllati i blob e i modi dei file pertinenti. Criteri AC05-01–12 invariati rispetto alla preparazione accettata.
+
+Fetch finale: main remoto `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`, invariato rispetto alla base applicativa; nessun rebase necessario. Servizi di TSK-05 ripristinati e disponibili; container e volumi TSK-03/04 conservati. Nessun merge eseguito. Head finale e controlli documentali sono riportati nella PR, mantenendo identificabili le revisioni effettivamente provate.
