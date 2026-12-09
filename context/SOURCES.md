@@ -94,7 +94,7 @@ Il 6 dicembre la revisione formale finale e l’integrazione della PR #14 hanno 
 
 ## Preparazione di TSK-05 del 9 dicembre 2026
 
-Consultazione delle fonti ufficiali il **9 dicembre 2026** per [TSK-05 Proposta](../docs/tasks/TSK-05-react-base-local-login.md) e [ADR-0006 Proposta](../docs/adr/0006-base-frontend-proposta.md). Le pagine correnti possono cambiare; questa ricognizione non fissa patch né dimostra una build. Le alternative e le motivazioni appartengono all’ADR, le domande operative alla scheda.
+Storico della preparazione iniziale, precedente all’accordo registrato sotto. Consultazione delle fonti ufficiali il **9 dicembre 2026** per [TSK-05 inizialmente Proposta](../docs/tasks/TSK-05-react-base-local-login.md) e [ADR-0006 inizialmente Proposta](../docs/adr/0006-base-frontend-proposta.md). Le pagine correnti possono cambiare; questa ricognizione non fissa patch né dimostra una build. Le alternative e le motivazioni appartengono all’ADR, le domande operative alla scheda.
 
 | ID | Fonte ufficiale consultata | Riscontro e limite della consultazione |
 | --- | --- | --- |
@@ -115,3 +115,15 @@ Consultazione delle fonti ufficiali il **9 dicembre 2026** per [TSK-05 Proposta]
 | SRC-31 | Metadati pubblici npm, endpoint latest: [npm](https://registry.npmjs.org/npm/latest), [oidc-client-ts](https://registry.npmjs.org/oidc-client-ts/latest), [react-oidc-context](https://registry.npmjs.org/react-oidc-context/latest), [Vitest](https://registry.npmjs.org/vitest/latest), [React Testing Library](https://registry.npmjs.org/@testing-library/react/latest), [ESLint](https://registry.npmjs.org/eslint/latest), [typescript-eslint](https://registry.npmjs.org/typescript-eslint/latest) | GET dei soli metadati JSON con Invoke-RestMethod: osservati npm 12.2.3, oidc-client-ts 3.5.0, react-oidc-context 3.3.1, Vitest 5.1.2, Testing Library 16.3.3, ESLint 10.16.0 e typescript-eslint 8.75.0; letti engines/peer dependencies. Sono osservazioni datate, non pin accettati o pacchetti scaricati/installati |
 
 Fonti locali lette al main `376ef7018d79bdaa5687cb3580517c739435d298`: istruzioni, indice/stato, registro/procedura/modelli, sequenza (fase 5 e TSK-05/06/07/08/14/15), roadmap, scheda TSK-04, ADR-0002/0003, architettura, guida di sviluppo, [login PKCE Postman](../tools/postman/README.md), [realm](../infra/keycloak/protoforge-local-realm.json), [Compose](../infra/compose.yaml) e [SecurityConfiguration Produzione](../backend/services/production/src/main/java/it/protoforge/production/infrastructure/security/SecurityConfiguration.java). Il realm importato contiene il client Postman; il client browser dedicato è soltanto proposto. Nessun file applicativo o export modificato, nessuna nuova verifica Moodle e nessun test applicativo eseguito.
+
+
+## Accordo di TSK-05 del 9 dicembre 2026
+
+Fonti ufficiali aggiuntive consultate il **9 dicembre 2026** per precisare l’uscita locale accettata nell’[accordo del team](../docs/adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026). La conferma di Federico è affidata alla review della PR #18; le fonti tecniche non sostituiscono tale conferma né provano il logout reale.
+
+| ID | Fonte ufficiale consultata | Riscontro e limite della consultazione |
+| --- | --- | --- |
+| SRC-32 | Keycloak: [endpoint OIDC](https://www.keycloak.org/securing-apps/oidc-layers), [RP-Initiated Logout](https://www.keycloak.org/docs/latest/server_admin/#rp-initiated-logout) | Discovery OIDC ed endpoint `/realms/{realm-name}/protocol/openid-connect/logout`; `post_logout_redirect_uri` deve corrispondere a uno dei Valid Post Logout Redirect URIs e richiede `client_id` oppure `id_token_hint`. L’accordo sceglie `id_token_hint` e ritorno esatto `http://localhost:5173/` nel client dedicato. Nessun logout reale eseguito; revoca e logout federato esclusi da TSK-05 |
+| SRC-33 | oidc-client-ts: [UserManager.signoutRedirect](https://authts.github.io/oidc-client-ts/classes/UserManager.html#signoutredirect), [SignoutRedirectArgs](https://authts.github.io/oidc-client-ts/types/SignoutRedirectArgs.html), [UserManager.ts](https://raw.githubusercontent.com/authts/oidc-client-ts/main/src/UserManager.ts) | API per avviare il logout con redirect; nel sorgente corrente la libreria recupera l’ID token dall’utente o dall’argomento `id_token_hint` prima di removeUser e costruisce la richiesta di uscita. Verificare contro la release 3.x esatta alla presa in carico, senza perdere l’ID token prima della richiesta. Nessuna implementazione o prova applicativa in questa registrazione |
+
+Le fonti della preparazione iniziale restano come storia; le scelte ora accettate sono nell’ADR-0006 e nella tabella delle decisioni della scheda. Questa registrazione cambia soltanto Markdown: nessuna modifica al realm o alla toolchain installata, nessun servizio avviato.

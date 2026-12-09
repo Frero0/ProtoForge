@@ -15,6 +15,6 @@ Il modello non rappresenta una decisione adottata.
 | [0003](0003-versioni-bootstrap-proposta.md) | Versioni comuni per il bootstrap | Accettata il 1 dicembre 2026 |
 | [0004](0004-persistenza-prima-commessa-proposta.md) | Persistenza, migrazioni e dati simulati della prima commessa | Accettata il 2 dicembre 2026 |
 | [0005](0005-riserva-materiali-proposta.md) | Riserva dell'intero fabbisogno, recupero e rilascio | Accettato il 5 dicembre 2026 sulla conferma esplicita di Federico anche per Davide; preparazione approvata e integrata il 6 dicembre tramite PR #14 |
-| [0006](0006-base-frontend-proposta.md) | Base React, toolchain, client API e login locale browser | Proposta del 9 dicembre 2026; accordo e verifiche ancora necessari |
+| [0006](0006-base-frontend-proposta.md) | Base React, toolchain, client API e login/uscita Keycloak locali | Accettata il 9 dicembre 2026 da Davide e Federico; conferma di Federico tramite review PR #18 e integrazione della preparazione restano distinte. Prima del merge la registrazione è proposta; Pronta decorre dall’integrazione |
 
 La data e lo stato nel documento sono autorevoli. Il verbale registra gli esiti; le decisioni tecniche consolidate appartengono agli ADR. Non accettare automaticamente un ADR al termine di un task documentale.
