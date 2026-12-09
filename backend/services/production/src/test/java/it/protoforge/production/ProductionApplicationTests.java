@@ -38,6 +38,7 @@ class ProductionApplicationTests {
     private static final org.testcontainers.postgresql.PostgreSQLContainer POSTGRES = database();
     @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Autowired it.protoforge.production.application.WorkOrders orders;
+    @org.springframework.beans.factory.annotation.Autowired it.protoforge.production.application.MaterialReservations materials;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
     it.protoforge.production.infrastructure.demo.LocalPrerequisites prerequisites;
     @org.springframework.beans.factory.annotation.Autowired tools.jackson.databind.json.JsonMapper mapper;
@@ -363,6 +364,18 @@ class ProductionApplicationTests {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> orders.create(
                 new it.protoforge.production.application.CreateOrder("DIRECT",20,"SPEC-DEMO-026",1,"QUOTE-DEMO-026")))
                 .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
+    }
+
+    @Test
+    @org.springframework.security.test.context.support.WithMockUser(roles="viewer")
+    void materialMethodsRequireProductionBeforeResourceLookup() {
+        var order=java.util.UUID.randomUUID();var request=java.util.UUID.randomUUID();
+        for (org.assertj.core.api.ThrowableAssert.ThrowingCallable operation:List.<org.assertj.core.api.ThrowableAssert.ThrowingCallable>of(
+                ()->materials.reserve(order,request),()->materials.get(order,request),
+                ()->materials.release(order,request),()->materials.reconcile(order,request))) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(operation)
+                .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
+        }
     }
 
     private int status(JWTClaimsSet.Builder claims, RSAKey key) throws Exception {

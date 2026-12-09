@@ -1,0 +1,1955 @@
+{
+  "info": {
+    "name": "ProtoForge - Riserva materiali",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "TSK-04: percorso di Produzione con riserva, rifiuto, rilascio e nuovo tentativo, con le giacenze di Magazzino. Login PKCE e variabili sensibili solo locali; vedere README.md."
+  },
+  "item": [
+    {
+      "name": "Riserva - percorso principale",
+      "item": [
+        {
+          "name": "Giacenza AL - iniziale",
+          "request": {
+            "method": "GET",
+            "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AL/stock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inventoryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+                  "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+                  "pm.environment.set(\"stockAlBefore\", JSON.stringify(s));",
+                  "pm.test(\"Disponibilità sufficiente per la prova\", () => pm.expect(milli(s.available) >= milli(\"20.000\"), \"Rilasciare prima eventuali riserve attive della demo: vedere README\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giacenza AUX - iniziale",
+          "request": {
+            "method": "GET",
+            "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AUX/stock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inventoryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+                  "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+                  "pm.environment.set(\"stockAuxBefore\", JSON.stringify(s));",
+                  "pm.test(\"Disponibilità sufficiente per la prova\", () => pm.expect(milli(s.available) >= milli(\"2.500\"), \"Rilasciare prima eventuali riserve attive della demo: vedere README\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R01 - Crea commessa 20",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"reservationKey\", \"newReservationKey\", \"requestId\", \"attemptSnapshot\", \"releasedSnapshot\", \"newRequestId\"]) pm.environment.set(v, \"\");",
+                  "pm.environment.set(\"orderCode\", \"PM-RES-\" + pm.variables.replaceIn(\"{{$guid}}\").slice(0,16).toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { const o=pm.response.json(); pm.environment.set(\"orderId\",o.id); pm.environment.set(\"orderSnapshot\",JSON.stringify(o)); pm.test(\"CREATED\", () => { pm.expect(o.status).to.eql(\"CREATED\"); pm.expect(o.quantity).to.eql(20); }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R02 - Riserva materiali",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{reservationKey}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"orderId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }",
+                  "if (!pm.environment.get(\"reservationKey\")) pm.environment.set(\"reservationKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const a=pm.response.json(); pm.environment.set(\"requestId\",a.requestId); pm.environment.set(\"attemptSnapshot\",JSON.stringify(a));",
+                  "pm.test(\"RESERVED con Location locale\", () => { pm.expect(a.status).to.eql(\"RESERVED\"); pm.expect(a.intent).to.eql(\"RESERVE\"); pm.expect(a.lastObserved.status).to.eql(\"RESERVED\"); pm.expect(a.lastObserved.version).to.eql(1); pm.expect(a.lastObserved.requestId).to.eql(a.requestId); pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/production/work-orders/\"+a.workOrderId+\"/material-reservations/\"+a.requestId); });",
+                  "pm.test(\"Fabbisogno ricetta 1 x 20\", () => pm.expect(a.demand.lines).to.eql([{materialCode:\"MAT-DEMO-AL\",quantity:\"20.000\",unit:\"PCE\"},{materialCode:\"MAT-DEMO-AUX\",quantity:\"2.500\",unit:\"KG\"}]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R03 - Stato del tentativo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations/{{requestId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"requestId\", \"attemptSnapshot\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stato identico alla risposta della riserva\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"attemptSnapshot\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giacenza AL - dopo la riserva",
+          "request": {
+            "method": "GET",
+            "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AL/stock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inventoryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+                  "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+                  "const b=JSON.parse(pm.environment.get(\"stockAlBefore\"));",
+                  "pm.test(\"onHand invariato e reserved = iniziale + 20.000\", () => { pm.expect(s.onHand).to.eql(b.onHand); pm.expect(milli(s.reserved)).to.eql(milli(b.reserved)+milli(\"20.000\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giacenza AUX - dopo la riserva",
+          "request": {
+            "method": "GET",
+            "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AUX/stock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inventoryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+                  "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+                  "const b=JSON.parse(pm.environment.get(\"stockAuxBefore\"));",
+                  "pm.test(\"onHand invariato e reserved = iniziale + 2.500\", () => { pm.expect(s.onHand).to.eql(b.onHand); pm.expect(milli(s.reserved)).to.eql(milli(b.reserved)+milli(\"2.500\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R04 - Replay stessa chiave",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{reservationKey}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"orderId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }",
+                  "if (!pm.environment.get(\"reservationKey\")) pm.environment.set(\"reservationKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stesso tentativo, nessun nuovo effetto\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"attemptSnapshot\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R05 - Commessa invariata",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"orderSnapshot\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"GET della commessa identico e CREATED\", () => { const o=pm.response.json(); pm.expect(o).to.eql(JSON.parse(pm.environment.get(\"orderSnapshot\"))); pm.expect(o.status).to.eql(\"CREATED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R06 - Seconda commessa 20",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{secondOrderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"secondReservationKey\", \"rejectedRequestId\", \"rejectedDecision\"]) pm.environment.set(v, \"\");",
+                  "pm.environment.set(\"secondOrderCode\", \"PM-RES-\" + pm.variables.replaceIn(\"{{$guid}}\").slice(0,16).toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { const o=pm.response.json(); pm.environment.set(\"secondOrderId\",o.id); pm.test(\"CREATED\", () => { pm.expect(o.status).to.eql(\"CREATED\"); pm.expect(o.quantity).to.eql(20); }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R07 - Riserva seconda commessa: scorte insufficienti",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{secondReservationKey}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"secondOrderId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }",
+                  "if (!pm.environment.get(\"secondReservationKey\")) pm.environment.set(\"secondReservationKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem INSUFFICIENT_STOCK\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(409); pm.expect(p.code).to.eql(\"INSUFFICIENT_STOCK\"); });",
+                  "const p=pm.response.json(); pm.environment.set(\"rejectedRequestId\",p.requestId); pm.environment.set(\"rejectedDecision\",JSON.stringify(p.decision));",
+                  "pm.test(\"Decisione REJECTED completa\", () => { pm.expect(p.decision.status).to.eql(\"REJECTED\"); pm.expect(p.decision.reasonCode).to.eql(\"INSUFFICIENT_STOCK\"); pm.expect(p.decision.requestId).to.eql(p.requestId); pm.expect(p.decision).to.not.have.property(\"reservationId\"); pm.expect(p.shortages).to.eql(p.decision.shortages); pm.expect(p.shortages.map(s=>s.materialCode)).to.include(\"MAT-DEMO-AL\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R08 - Lettura del rifiuto",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/material-reservations/{{rejectedRequestId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"rejectedRequestId\", \"rejectedDecision\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"lastObserved uguale alla decisione remota\", () => { const a=pm.response.json(); pm.expect(a.status).to.eql(\"REJECTED\"); pm.expect(a.lastObserved).to.eql(JSON.parse(pm.environment.get(\"rejectedDecision\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R09 - Nuova chiave con riserva attiva",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"requestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem ACTIVE_RESERVATION_EXISTS\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(409); pm.expect(p.code).to.eql(\"ACTIVE_RESERVATION_EXISTS\"); });",
+                  "pm.test(\"Indica il tentativo bloccante\", () => pm.expect(pm.response.json().blockingRequestId).to.eql(pm.environment.get(\"requestId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giacenza AL - dopo rifiuto e conflitto",
+          "request": {
+            "method": "GET",
+            "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AL/stock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inventoryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+                  "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+                  "const b=JSON.parse(pm.environment.get(\"stockAlBefore\"));",
+                  "pm.test(\"onHand invariato e reserved = iniziale + 20.000\", () => { pm.expect(s.onHand).to.eql(b.onHand); pm.expect(milli(s.reserved)).to.eql(milli(b.reserved)+milli(\"20.000\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R10 - Rilascio",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations/{{requestId}}/release",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"requestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const a=pm.response.json(); pm.environment.set(\"releasedSnapshot\",JSON.stringify(a)); const r=JSON.parse(pm.environment.get(\"attemptSnapshot\"));",
+                  "pm.test(\"RELEASED versione 2, stessa riserva\", () => { pm.expect(a.status).to.eql(\"RELEASED\"); pm.expect(a.intent).to.eql(\"RELEASE\"); pm.expect(a.lastObserved.version).to.eql(2); pm.expect(a.lastObserved.reservationId).to.eql(r.lastObserved.reservationId); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R11 - Rilascio ripetuto",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations/{{requestId}}/release",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"releasedSnapshot\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Nessun ulteriore effetto\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"releasedSnapshot\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giacenza AL - dopo il rilascio",
+          "request": {
+            "method": "GET",
+            "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AL/stock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inventoryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+                  "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+                  "const b=JSON.parse(pm.environment.get(\"stockAlBefore\"));",
+                  "pm.test(\"onHand invariato e reserved = iniziale + 0.000\", () => { pm.expect(s.onHand).to.eql(b.onHand); pm.expect(milli(s.reserved)).to.eql(milli(b.reserved)+milli(\"0.000\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giacenza AUX - dopo il rilascio",
+          "request": {
+            "method": "GET",
+            "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AUX/stock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inventoryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+                  "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+                  "const b=JSON.parse(pm.environment.get(\"stockAuxBefore\"));",
+                  "pm.test(\"onHand invariato e reserved = iniziale + 0.000\", () => { pm.expect(s.onHand).to.eql(b.onHand); pm.expect(milli(s.reserved)).to.eql(milli(b.reserved)+milli(\"0.000\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R12 - Nuova riserva dopo il rilascio",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{newReservationKey}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"orderId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }",
+                  "if (!pm.environment.get(\"newReservationKey\")) pm.environment.set(\"newReservationKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const a=pm.response.json(); pm.environment.set(\"newRequestId\",a.requestId);",
+                  "pm.test(\"Nuovo tentativo, stesso snapshot\", () => { const r=JSON.parse(pm.environment.get(\"attemptSnapshot\")); pm.expect(a.status).to.eql(\"RESERVED\"); pm.expect(a.requestId).to.not.eql(r.requestId); pm.expect(a.demand).to.eql(r.demand); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R13 - Rilascio finale",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations/{{newRequestId}}/release",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"newRequestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RELEASED\", () => pm.expect(pm.response.json().status).to.eql(\"RELEASED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Giacenza AL - finale",
+          "request": {
+            "method": "GET",
+            "url": "{{inventoryUrl}}/api/inventory/materials/MAT-DEMO-AL/stock",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inventoryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"inventoryToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare inventoryToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const milli=s=>{ const [i,f]=s.split(\".\"); return BigInt(i)*1000n+BigInt(f); };",
+                  "const s=pm.response.json(); pm.test(\"available = onHand - reserved\", () => pm.expect(milli(s.available)).to.eql(milli(s.onHand)-milli(s.reserved)));",
+                  "const b=JSON.parse(pm.environment.get(\"stockAlBefore\"));",
+                  "pm.test(\"onHand invariato e reserved = iniziale + 0.000\", () => { pm.expect(s.onHand).to.eql(b.onHand); pm.expect(milli(s.reserved)).to.eql(milli(b.reserved)+milli(\"0.000\")); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Riserva - errori e permessi",
+      "item": [
+        {
+          "name": "400 - Idempotency-Key assente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"orderId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(400); pm.expect(p.code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Corpo con quantità",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"quantity\": \"20.000\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"orderId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(400); pm.expect(p.code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "415 - Testo semplice",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"orderId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));",
+                  "pm.test(\"Problem UNSUPPORTED_MEDIA_TYPE\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(415); pm.expect(p.code).to.eql(\"UNSUPPORTED_MEDIA_TYPE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Commessa assente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{$guid}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problem ORDER_NOT_FOUND\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(404); pm.expect(p.code).to.eql(\"ORDER_NOT_FOUND\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Tentativo di altra commessa",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/material-reservations/{{requestId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"secondOrderId\", \"requestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problem REQUEST_NOT_FOUND\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(404); pm.expect(p.code).to.eql(\"REQUEST_NOT_FOUND\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - Chiave usata su altra commessa",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{reservationKey}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"secondOrderId\", \"reservationKey\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem IDEMPOTENCY_KEY_REUSED\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(409); pm.expect(p.code).to.eql(\"IDEMPOTENCY_KEY_REUSED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - Rilascio di un rifiuto",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/material-reservations/{{rejectedRequestId}}/release",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"rejectedRequestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem RESERVATION_NOT_ACTIVE\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); const p=pm.response.json(); pm.expect(p.status).to.eql(409); pm.expect(p.code).to.eql(\"RESERVATION_NOT_ACTIVE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "200 - Recupero di un tentativo rilasciato",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations/{{requestId}}/reconcile",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"releasedSnapshot\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stato noto, senza rete\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"releasedSnapshot\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - Riserva senza token",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{$guid}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": []
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - Stato senza token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{$guid}}/material-reservations/{{$guid}}",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": []
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - Riserva viewer prima della validazione",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/not-a-uuid/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"bad\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - Stato viewer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/not-a-uuid/material-reservations/not-a-uuid",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - Rilascio viewer",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/not-a-uuid/material-reservations/not-a-uuid/release",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Guasto controllato - eseguire separatamente",
+      "item": [
+        {
+          "name": "G01 - Crea commessa per il guasto",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{faultOrderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"faultReservationKey\", \"faultRequestId\"]) pm.environment.set(v, \"\");",
+                  "pm.environment.set(\"faultOrderCode\", \"PM-RES-\" + pm.variables.replaceIn(\"{{$guid}}\").slice(0,16).toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { const o=pm.response.json(); pm.environment.set(\"faultOrderId\",o.id); pm.test(\"CREATED\", () => { pm.expect(o.status).to.eql(\"CREATED\"); pm.expect(o.quantity).to.eql(20); }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G02 - Riserva con Magazzino arrestato",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{faultOrderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{faultReservationKey}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"faultOrderId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }",
+                  "if (!pm.environment.get(\"faultReservationKey\")) pm.environment.set(\"faultReservationKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "const a=pm.response.json(); pm.environment.set(\"faultRequestId\",a.requestId);",
+                  "pm.test(\"UNKNOWN per dipendenza assente, non rifiuto di scorte\", () => { pm.expect(a.status).to.eql(\"UNKNOWN\"); pm.expect(a.technicalCause).to.eql(\"DEPENDENCY_UNAVAILABLE\"); pm.expect(pm.response.responseTime).to.be.below(10000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G03 - Replay stessa chiave, nessun invio",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{faultOrderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{faultReservationKey}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"faultOrderId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }",
+                  "if (!pm.environment.get(\"faultReservationKey\")) pm.environment.set(\"faultReservationKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"Stesso tentativo incerto\", () => pm.expect(pm.response.json().requestId).to.eql(pm.environment.get(\"faultRequestId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G04 - Recupero dopo il riavvio di Magazzino",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{faultOrderId}}/material-reservations/{{faultRequestId}}/reconcile",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"faultRequestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stesso ID, ora RESERVED\", () => { const a=pm.response.json(); pm.expect(a.requestId).to.eql(pm.environment.get(\"faultRequestId\")); pm.expect(a.status).to.eql(\"RESERVED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G05 - Rilascio dopo il recupero",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{faultOrderId}}/material-reservations/{{faultRequestId}}/release",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"faultRequestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RELEASED\", () => pm.expect(pm.response.json().status).to.eql(\"RELEASED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Utilità - rilascio di una riserva preesistente",
+      "item": [
+        {
+          "name": "U01 - Stato di un tentativo esistente",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{existingOrderId}}/material-reservations/{{existingRequestId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"existingOrderId\", \"existingRequestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tentativo letto\", () => pm.expect(pm.response.json().requestId).to.eql(pm.environment.get(\"existingRequestId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "U02 - Rilascio di un tentativo esistente",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{existingOrderId}}/material-reservations/{{existingRequestId}}/release",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "for (const v of [\"existingOrderId\", \"existingRequestId\"]) { if (!pm.environment.get(v)) { pm.execution.skipRequest(); throw new Error(\"Eseguire prima la richiesta che salva \" + v); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RELEASED\", () => pm.expect(pm.response.json().status).to.eql(\"RELEASED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

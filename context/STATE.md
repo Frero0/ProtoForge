@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-06
+aggiornato: 2026-12-08
 ---
 # Stato corrente
 
@@ -27,5 +27,5 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - Corso: ultimo controllo Moodle autenticato il [4 dicembre](../docs/course-updates/2026-12-04.md). Da ricontrollare la sintesi CI/CD promessa e i nuovi materiali dopo le prossime lezioni.
 
 ## Prossima azione
-[TSK-04](../docs/tasks/TSK-04-material-reservations.md), fase 4 · Magazzino e riserva, è **Pronta** nel [registro](../docs/tasks/BOARD.md): accordi e nominativi confermati, revisione finale approvata e preparazione integrata su main. La futura presa in carico partirà da main aggiornato con piano e base applicativa registrati nella scheda. Nessuna implementazione o avvio svolto in questo aggiornamento.
-In parallelo preparare la PR2 del 18 dicembre nei rispettivi ambiti. La ricognizione completa Moodle resta il 4 dicembre; l'acquisizione Legacy del 5 dicembre riferita nel dossier non è un nuovo controllo completo. Main locale di Federico aggiornato con fast-forward allo squash della PR #14 (`74739496934627c81a42afbd5b0c70fc3ff57896`); file Postman, branch e worktree preesistenti conservati. L'allineamento del PC di Davide non è attestato qui.
+[TSK-04](../docs/tasks/TSK-04-material-reservations.md), fase 4 · Magazzino e riserva, resta **In revisione** nella [PR #16](https://github.com/Frero0/ProtoForge/pull/16) verso main. Alla revisione `bca1d193` R1–R3 sono risolti anche nelle prove Windows; Davide ha confermato IDE/JDK 25, test dei due moduli e GUI Postman completa, inclusi I03, G01–G05 e recupero RELEASE_PENDING. AC04-14 verificato; evidenze automatiche e personali distinte nella scheda. Davide ha approvato la PR sullo SHA `5b97290`; l’incidente GitGuardian è stato chiuso da Federico come falso positivo e il check è SUCCESS. Integrazione pendente, nessun merge effettuato; TSK-03 resta Conclusa.
+Ricognizione Moodle successiva al 4 dicembre pendente: browser non avviabile nel contesto disponibile; nessun nuovo controllo autenticato attestato.
