@@ -1,5 +1,5 @@
 ---
-stato_documento: consegna-in-revisione
+stato_documento: conclusa
 aggiornato: 2026-12-10
 ---
 # TSK-05 — Base React con navigazione, client API e login locale
@@ -10,7 +10,7 @@ Nella fase 5 «Interfaccia e CI» della [sequenza](../project-sequence.md#5--int
 
 Riferimenti: requisiti [R06/R07](../requirements/README.md), percorso [US02](../requirements/US02.md) come contesto delle future pagine, [architettura](../architecture.md), ADR accettati [0002](../adr/0002-struttura-backend-proposta.md) e [0003](../adr/0003-versioni-bootstrap-proposta.md), [contratto commessa](../../contracts/production/README.md) e [riserva](../../contracts/material-reservations/README.md), già disponibili e invariati. L’endpoint tecnico esistente è definito dalla [configurazione di sicurezza](../../backend/services/production/src/main/java/it/protoforge/production/infrastructure/security/SecurityConfiguration.java) e descritto in [sviluppo](../development.md#avvio-e-arresto-di-produzione). Scelte accettate in [ADR-0006](../adr/0006-base-frontend-proposta.md); [fonti consultate](../../context/SOURCES.md#preparazione-di-tsk-05-del-9-dicembre-2026).
 
-Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). TSK-05 è **In revisione** dalla consegna del 9 dicembre nella [PR #19](https://github.com/Frero0/ProtoForge/pull/19), dopo l’integrazione della preparazione PR #18 in `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`. L’[accordo del 9 dicembre](../adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026) definisce le scelte accettate. Le evidenze Windows di Davide e Linux di Federico sono registrate sotto. Federico ha approvato 9e652ce; correzioni successive e verifiche sono distinte nella sezione di recepimento. Integrazione e verifica della revisione corretta restano pendenti.
+Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). Questa registrazione chiude TSK-05 **Conclusa**, conseguentemente alla [PR #19](https://github.com/Frero0/ProtoForge/pull/19) approvata da Federico sull’head `4c0fe7092bafabe1e6b89b137c593d338ecb09f8` e integrata con squash in `5cdd4c1a03334890ec356adb46b6411974eecd92`. Parent, identità dell’albero, review conclusiva ed evidenze Windows/Linux sono nella [chiusura](#chiusura-documentale--10-dicembre-2026). Prima dell’integrazione della relativa PR documentale, la registrazione Conclusa è proposta; con la sua integrazione diventa corrente, senza ulteriori PR di stato. Storia, criteri ed evidenze restano distinti e conservati. L’[accordo del 9 dicembre](../adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026) definisce le scelte accettate.
 
 ## Ambito
 
@@ -56,8 +56,9 @@ La tabella sostituisce le domande della preparazione iniziale; fonte e accettazi
 
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
-| Preparazione documentale | `docs/tsk-05-preparazione`, da main remoto `376ef7018d79bdaa5687cb3580517c739435d298`, verificato con fetch il 9 dicembre 2026 | PR verso `main`, senza merge in questo incarico |
-| Esecuzione applicativa | `feat/frontend-base`, da main `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`; worktree separato annotato nella presa in carico | PR verso `main`, revisione di Federico |
+| Preparazione documentale | `docs/tsk-05-preparazione`, da main remoto `376ef7018d79bdaa5687cb3580517c739435d298`, verificato con fetch il 9 dicembre 2026 | PR #18 integrata in `d5eb9ae` |
+| Esecuzione applicativa | `feat/frontend-base`, da main `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`; worktree separato annotato nella presa in carico | PR #19 approvata da Federico e integrata in `5cdd4c1` |
+| Chiusura documentale | `docs/tsk-05-chiusura`, da main aggiornato `5cdd4c1a03334890ec356adb46b6411974eecd92`; worktree separato fuori dal checkout originale | PR verso `main`, review di Federico; decorrenza della registrazione descritta nella chiusura |
 
 Preparazione in worktree separato; checkout originale, modifiche locali e worktree preesistenti conservati. La revisione di partenza applicativa è annotata nella presa in carico: il branch documentale non è una base alternativa implicita. Il revisore opera come nella [procedura](README.md#ruolo-del-revisore), senza scrivere sul branch dell’autore.
 
@@ -263,6 +264,8 @@ Fonte: [rapporto Linux di Federico](https://github.com/Frero0/ProtoForge/pull/19
 
 ### Recepimento della review — 10 dicembre 2026
 
+Registrazione storica del recepimento su 4c0fe70, precedente al ricontrollo conclusivo di Federico e al merge della PR #19. Le pendenze di revisione e integrazione descritte qui sono risolte nella chiusura sotto.
+
 La [review APPROVE di Federico](https://github.com/Frero0/ProtoForge/pull/19#pullrequestreview-6281253576) approva `9e652ce`: **nessun bloccante**, tre correzioni non bloccanti e suggerimenti distinti sotto. L’approvazione storica non viene attribuita automaticamente alla revisione successiva. TSK-05 resta **In revisione**, senza merge o registrazione Conclusa.
 
 | Punto | Intervento o seguito |
@@ -297,3 +300,39 @@ Le evidenze precedenti restano identificate per revisione. Realm, impostazioni O
 Main remoto verificato ancora `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3`, senza necessità di rebase. Il commit successivo alla revisione applicativa `15d9490` consolida soltanto documentazione ed esiti confermati; nessuna variazione al codice provato. Head della consegna e file modificati sono riportati nella PR #19. Frontend, Produzione e Keycloak ripristinati; stack e volumi altrui conservati. Nessuna prova manuale registrata prima della conferma personale.
 
 Controlli finali della consegna: sei Markdown della PR, 167 collegamenti censiti con destinazioni e ancore locali valide, 16 tabelle corrette; tutti i 12 criteri AC05 invariati e righe del rapporto Linux confrontate con la fonte. Git diff --check pulito.
+
+
+### Integrazione applicativa verificata — 10 dicembre 2026
+
+La [review conclusiva APPROVED di Federico](https://github.com/Frero0/ProtoForge/pull/19#pullrequestreview-6282191054), pubblicata il 10 dicembre sull’head esatto `4c0fe7092bafabe1e6b89b137c593d338ecb09f8`, conferma la risoluzione dei tre rilievi, l’esito positivo dei controlli Linux e delle prove di uscita, senza rilievi bloccanti o da correggere. Il [rapporto Linux del ricontrollo](https://github.com/Frero0/ProtoForge/pull/19#issuecomment-7589979459) resta la fonte delle nuove prove eseguite e confermate personalmente da Federico. L’approvazione precedente su `9e652ce` e il relativo rapporto Linux sono conservati come passaggi distinti.
+
+| Riscontro | Valore verificato |
+| --- | --- |
+| PR applicativa | [#19 integrata con squash](https://github.com/Frero0/ProtoForge/pull/19), stato MERGED |
+| Head finale approvato e integrato | `4c0fe7092bafabe1e6b89b137c593d338ecb09f8` |
+| Commit effettivo su main | `5cdd4c1a03334890ec356adb46b6411974eecd92` |
+| Unico parent del commit di main | `d5eb9ae583ee76e50f5e5ce9c37d250c79ba20a3` |
+| Albero Git comune all’head approvato e allo squash | `8e9ed88db582375f630b58de7fab0e1a4a60df16` |
+
+Dopo il merge sono stati aggiornati i riferimenti remoti e letti direttamente parent e albero del commit: unico parent corrispondente e albero identico all’head approvato. Lo stato MERGED non è usato da solo come prova. Frontend, realm e documenti integrati sono quindi quelli esaminati nella review conclusiva. Main aggiornato alla presa in carico della chiusura: `5cdd4c1a03334890ec356adb46b6411974eecd92`.
+
+### Sintesi delle evidenze alla chiusura — 10 dicembre 2026
+
+| Sistema e persona | Revisione e verifiche effettive | Limiti e riuso delle evidenze |
+| --- | --- | --- |
+| Windows — Davide | Matrice iniziale e prove browser su `fb1eaaa`, codice identico a `9e652ce`. Sulla correzione `15d9490`, codice identico a `4c0fe70`: lint, typecheck, test e build exit 0; **52 test in 6 file, 0 fallimenti e nessuno saltato**. Davide ha confermato personalmente uscita offline con pulizia locale e avviso, assenza di redirect per 15 s, ripristino dello stesso container e uscita normale con ritorno esatto, modulo di login ricomparso e nuovo accesso production-demo con 200 | Installazione pulita e lockfile invariato già provati nell’incremento iniziale; npm ci non ripetuto sul seguito con manifest/lockfile identici. Le prove precedenti su navigazione, PKCE/bearer/storage, 401/403 e regressione backend restano riferite ai file invariati. Nessun nuovo test Maven dichiarato |
+| Linux — Federico | Matrice AC05-01–12 su `9e652ce`, Ubuntu 26.04.1 x86_64 e Firefox 161.0. Ricontrollo su `4c0fe70`: Node 26.15.0/npm 12.2.3 con fnm 1.39.0 attivato nel solo terminale; lint, typecheck, test e build exit 0, **52 test in 6 file, 0 falliti e 0 saltati**. Confermati personalmente uscita offline, ripristino e uscita normale con cambio account verso viewer-demo e 403 | Stesso ambiente del rapporto precedente, con Docker 29.1.3, Temurin 25.0.4.1 e Compose 2.40.3. Usati node_modules già installati sullo stesso lockfile; npm ci, matrice completa, work-orders e reimport non ripetuti. Backend invariato: JAR già costruito e production-smoke.py exit 0, nessun test Maven. Browser solo Firefox |
+
+Nel ricontrollo Linux, con il solo Keycloak del progetto isolato arrestato, Federico ha osservato nome e ruolo rimossi, messaggio di uscita remota non confermata, pagina utilizzabile su localhost:5173, nessuna richiesta all’end-session e nessun redirect o tentativo nei 15 s successivi. La pagina Diagnostica proponeva un nuovo accesso esplicito. Ripristinato lo stesso container, issuer 200, modulo di login e production-demo con 200. Nell’uscita normale: homepage esatta senza identità o avvisi, end-session con id_token_hint, post_logout_redirect_uri esatto e client dedicato; modulo di login ricomparso e viewer-demo con diniego 403. Questi esiti sono attribuiti a Federico, separatamente dalle conferme Windows di Davide.
+
+L’uscita offline dimostra pulizia locale e avviso, non la chiusura della sessione remota mentre Keycloak è spento. Nessun token, codice, verificatore o URL di end-session è conservato nelle evidenze. Il lockfile SHA-256 resta `3821a6ed380b90b1eb9c288159f5be5c91942d69195fe96742156a3d15e6f90c`. I file invariati consentono il riuso delle prove precedenti, senza trasformarle in nuove esecuzioni sulla revisione finale. Tutti i criteri AC05-01–12 sono verificati attraverso le evidenze distinte e il ricontrollo del comportamento cambiato; i criteri stessi non sono modificati.
+
+### Chiusura documentale — 10 dicembre 2026
+
+Responsabile **Davide**, revisore **Federico**. Il branch `docs/tsk-05-chiusura` parte da main aggiornato `5cdd4c1a03334890ec356adb46b6411974eecd92`, dopo la verifica dello squash, in un worktree separato fuori dal checkout originale. Checkout, modifiche locali, branch e altri worktree sono conservati.
+
+Questa registrazione porta TSK-05 **Conclusa** nel registro e nei documenti di stato, conseguentemente all’applicativo approvato e integrato della PR #19. Prima dell’integrazione della relativa PR documentale, la registrazione è proposta e soggetta alla review di Federico; con l’integrazione diventa corrente senza ulteriori PR di stato. La chiusura applicativa già verificata e l’integrazione della sua registrazione documentale sono passaggi distinti.
+
+La modifica di chiusura riguarda soltanto Markdown: nessuna variazione al codice, ai criteri, al realm, ai contratti, agli export o ai comandi di avvio. In questa registrazione non sono eseguiti nuovi test applicativi né avviati servizi o container. Le prove già completate restano identificate per persona, sistema e revisione.
+
+La prossima azione è preparare **TSK-06**, modulo e dettaglio della commessa nel browser, secondo la [fase 5 della sequenza](../project-sequence.md#5--interfaccia-e-ci), usando TSK-05 e contratto/API di TSK-03 come dipendenze disponibili. Ambito, assegnazioni, criteri e scheda di TSK-06 vanno formalizzati prima di dichiararla Pronta; questa chiusura non ne avvia lo sviluppo. Restano i seguiti già registrati: returnPath e status HTTP effettivo in TSK-06; engines/engine-strict e valutazione react-hooks in TSK-07. TSK-07 resta soltanto menzionata, senza nuova scheda, riga di registro o implementazione in questa PR. Ricognizione Moodle e scelta del servizio terzo A03 restano questioni separate.
