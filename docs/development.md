@@ -306,18 +306,41 @@ node --version
 npm --version
 ```
 
-Su Linux, con fnm già installato dalle istruzioni ufficiali, dalla radice del clone:
+Su Linux x86_64, installare per utente il binario ufficiale **fnm 1.39.0**, come nella verifica di Federico. La [release ufficiale](https://github.com/Schniz/fnm/releases/tag/v1.39.0) fornisce `fnm-linux.zip`; il digest SHA-256 sotto è quello della release, consultato il 10 dicembre 2026. Servono `curl`, `unzip` e `sha256sum`. Dalla radice del clone, in Bash:
 
 ```bash
+export FNM_DIR="$HOME/.local/share/fnm"
+(
+  set -e
+  test "$(uname -sm)" = 'Linux x86_64'
+  fnm_tmp=$(mktemp -d)
+  curl -fL https://github.com/Schniz/fnm/releases/download/v1.39.0/fnm-linux.zip -o "$fnm_tmp/fnm-linux.zip"
+  printf '%s  %s\n' '7807664f39d39fc518da1c35ba0181e4b3267603c4b1dedeb4b5fc6ae440a224' "$fnm_tmp/fnm-linux.zip" | sha256sum --check
+  unzip -q "$fnm_tmp/fnm-linux.zip" -d "$fnm_tmp"
+  install -d "$FNM_DIR"
+  install -m 755 "$fnm_tmp/fnm" "$FNM_DIR/fnm"
+  rm "$fnm_tmp/fnm-linux.zip" "$fnm_tmp/fnm"
+  rmdir "$fnm_tmp"
+)
+```
+
+Il controllo del digest deve riuscire prima dell’installazione. Non eseguire lo script di installazione che aggiorna il profilo della shell. Per attivare fnm **solo nel terminale di lavoro** e installare la versione concordata:
+
+```bash
+export FNM_DIR="$HOME/.local/share/fnm"
+export PATH="$FNM_DIR:$PATH"
 eval "$(fnm env --shell bash)"
 fnm install "$(cat frontend/.node-version)"
 fnm use "$(cat frontend/.node-version)"
-npm install --global npm@12.2.3 --no-audit --no-fund
-node --version
+node --version  # deve essere v26.15.0 prima di aggiornare npm
+node_prefix="$(dirname "$(dirname "$(node -p 'process.execPath')")")"
+npm install --global --prefix "$node_prefix" npm@12.2.3 --no-audit --no-fund
 npm --version
 ```
 
-La procedura Linux è da verificare da Federico; non è una prova già svolta su Linux. Non usare il gestore globale del sistema per sostituire Node senza valutare gli altri progetti.
+In ogni nuovo terminale Bash bastano le prime tre righe di attivazione, `fnm use "$(cat frontend/.node-version)"` e il controllo di `node --version`/`npm --version`: non occorre reinstallare. Non aggiungere queste righe a `.bashrc`, `.profile` o altri profili e non rimuovere il Node di sistema. Chiudendo il terminale termina l’attivazione locale.
+
+Federico ha verificato su Ubuntu x86_64 l’installazione da binario fnm con digest conforme alla release, l’attivazione nel solo terminale e Node 26.15.0/npm 12.2.3, conservando Node 22.22.1/npm 9.2.0 di sistema. Ambiente, comandi effettivamente eseguiti ed esiti sulla revisione 9e652ce sono nel [rapporto Linux della scheda](tasks/TSK-05-react-base-local-login.md#evidenze-linux-di-federico--9-e-10-dicembre-2026). Le modifiche applicative successive hanno verifiche distinte; una prova precedente non certifica automaticamente il nuovo codice.
 
 ### Installazione pulita e controlli frontend
 
@@ -332,7 +355,7 @@ npm test
 npm run build
 ```
 
-`npm ci` usa il lockfile e non deve cambiarlo; controllare `git status --short` e confrontare il file prima/dopo. `npm test` è un’esecuzione singola Vitest con jsdom/Testing Library, senza Keycloak reale. `build` include il controllo tipi e produce `frontend/dist/`, ignorata da Git. Nessuno di questi controlli certifica il login nel browser o Linux. I risultati Windows effettivi sono nella scheda.
+`npm ci` usa il lockfile e non deve cambiarlo; controllare `git status --short` e confrontare il file prima/dopo. `npm test` è un’esecuzione singola Vitest con jsdom/Testing Library, senza Keycloak reale. `build` include il controllo tipi e produce `frontend/dist/`, ignorata da Git. Questi controlli non certificano il login nel browser. I risultati Windows e Linux sono nella scheda, separati per persona e revisione.
 
 ### Stack locale isolato e avvio
 
