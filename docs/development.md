@@ -261,3 +261,165 @@ Nessun retry automatico mutativo: un 202 lascia il tentativo incerto finché una
 ### Postman
 
 Export e procedura grafica sono nel [README Postman](../tools/postman/README.md#riserva-materiali--tsk-04). Gli export sono stati eseguiti da terminale con Newman 6.2.3 installato temporaneamente fuori dal repository, su un ambiente usa e getta con Keycloak reale; questo non sostituisce la prova grafica, che resta da fare e registrare a cura di chi la esegue.
+
+
+## Base React e login locale — TSK-05
+
+Il frontend è in `frontend/`: React 19.3.1, Vite 8.4.2, React Router 8.5.3 in modalità Declarative, TypeScript 6.0.3 e CSS Modules. Usa oidc-client-ts 3.5.0 con react-oidc-context 3.3.1. Versioni esatte nel manifest/lockfile; [ADR-0006](adr/0006-base-frontend-proposta.md) e [scheda TSK-05](tasks/TSK-05-react-base-local-login.md) definiscono ambito, criteri ed evidenze. Questa base non comprende schermate di commessa/riserva, CI, provider esterni o ingresso production.
+
+### Installazione affiancata della toolchain
+
+Servono **Node 26.15.0 e npm 12.2.3**, senza rimuovere il Node degli altri progetti. La versione Node è in `frontend/.node-version`, Node/npm esatti in `engines`; `.npmrc` rifiuta versioni incompatibili. Node 26.15.0 distribuisce npm 11.21.3: npm 12 viene installato separatamente nella sola versione gestita. Non cambiare i pin come effetto implicito di un’installazione.
+
+Su Windows è stato usato **fnm 1.39.0**, binario ufficiale per utente, senza modificare il profilo PowerShell o il PATH persistente. Per la prima installazione, dopo conferma personale, dalla radice:
+
+```powershell
+$fnmDir = Join-Path $env:LOCALAPPDATA 'fnm'
+$fnmExe = Join-Path $fnmDir 'fnm.exe'
+$fnmZip = Join-Path $env:TEMP 'protoforge-fnm-v1.39.0.zip'
+Invoke-WebRequest 'https://github.com/Schniz/fnm/releases/download/v1.39.0/fnm-windows.zip' -OutFile $fnmZip
+$fnmHash = (Get-FileHash -LiteralPath $fnmZip -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($fnmHash -ne '8183bed4348cb78fdfd8abb3d1247fbeab7b2082f941363929c61e747c001e10') { throw 'Checksum fnm inatteso' }
+# Se fnm è già installato, conservarlo e verificare la versione; non sovrascriverlo.
+New-Item -ItemType Directory -Path $fnmDir -Force | Out-Null
+if (-not (Test-Path -LiteralPath $fnmExe)) { Expand-Archive -LiteralPath $fnmZip -DestinationPath $fnmDir }
+$env:FNM_DIR = $fnmDir
+& $fnmExe env --shell powershell | Out-String | Invoke-Expression
+& $fnmExe install (Get-Content frontend/.node-version)
+& $fnmExe use (Get-Content frontend/.node-version)
+$nodeDir = Split-Path (Get-Command node.exe).Source
+node --version  # deve essere v26.15.0 prima di aggiornare npm
+& (Join-Path $nodeDir 'npm.cmd') install --global --prefix $nodeDir npm@12.2.3 --no-audit --no-fund
+npm --version
+```
+
+Il prefisso esplicito mantiene l’aggiornamento npm nella versione Node attivata da fnm. Il Node originale non viene disinstallato. [Istruzioni ufficiali fnm](https://github.com/Schniz/fnm) per installazione e attivazione su altre macchine; ciascuno registra la propria versione e non eredita una prova Windows.
+
+In ogni nuovo terminale PowerShell di lavoro, dalla radice del clone e prima dei comandi frontend:
+
+```powershell
+$env:FNM_DIR = Join-Path $env:LOCALAPPDATA 'fnm'
+$fnmExe = Join-Path $env:FNM_DIR 'fnm.exe'
+& $fnmExe env --shell powershell | Out-String | Invoke-Expression
+& $fnmExe use (Get-Content frontend/.node-version)
+node --version
+npm --version
+```
+
+Su Linux x86_64, installare per utente il binario ufficiale **fnm 1.39.0**, come nella verifica di Federico. La [release ufficiale](https://github.com/Schniz/fnm/releases/tag/v1.39.0) fornisce `fnm-linux.zip`; il digest SHA-256 sotto è quello della release, consultato il 10 dicembre 2026. Servono `curl`, `unzip` e `sha256sum`. Dalla radice del clone, in Bash:
+
+```bash
+export FNM_DIR="$HOME/.local/share/fnm"
+(
+  set -e
+  test "$(uname -sm)" = 'Linux x86_64'
+  fnm_tmp=$(mktemp -d)
+  curl -fL https://github.com/Schniz/fnm/releases/download/v1.39.0/fnm-linux.zip -o "$fnm_tmp/fnm-linux.zip"
+  printf '%s  %s\n' '7807664f39d39fc518da1c35ba0181e4b3267603c4b1dedeb4b5fc6ae440a224' "$fnm_tmp/fnm-linux.zip" | sha256sum --check
+  unzip -q "$fnm_tmp/fnm-linux.zip" -d "$fnm_tmp"
+  install -d "$FNM_DIR"
+  install -m 755 "$fnm_tmp/fnm" "$FNM_DIR/fnm"
+  rm "$fnm_tmp/fnm-linux.zip" "$fnm_tmp/fnm"
+  rmdir "$fnm_tmp"
+)
+```
+
+Il controllo del digest deve riuscire prima dell’installazione. Non eseguire lo script di installazione che aggiorna il profilo della shell. Per attivare fnm **solo nel terminale di lavoro** e installare la versione concordata:
+
+```bash
+export FNM_DIR="$HOME/.local/share/fnm"
+export PATH="$FNM_DIR:$PATH"
+eval "$(fnm env --shell bash)"
+fnm install "$(cat frontend/.node-version)"
+fnm use "$(cat frontend/.node-version)"
+node --version  # deve essere v26.15.0 prima di aggiornare npm
+node_prefix="$(dirname "$(dirname "$(node -p 'process.execPath')")")"
+npm install --global --prefix "$node_prefix" npm@12.2.3 --no-audit --no-fund
+npm --version
+```
+
+In ogni nuovo terminale Bash bastano le prime tre righe di attivazione, `fnm use "$(cat frontend/.node-version)"` e il controllo di `node --version`/`npm --version`: non occorre reinstallare. Non aggiungere queste righe a `.bashrc`, `.profile` o altri profili e non rimuovere il Node di sistema. Chiudendo il terminale termina l’attivazione locale.
+
+Federico ha verificato su Ubuntu x86_64 l’installazione da binario fnm con digest conforme alla release, l’attivazione nel solo terminale e Node 26.15.0/npm 12.2.3, conservando Node 22.22.1/npm 9.2.0 di sistema. Ambiente, comandi effettivamente eseguiti ed esiti sulla revisione 9e652ce sono nel [rapporto Linux della scheda](tasks/TSK-05-react-base-local-login.md#evidenze-linux-di-federico--9-e-10-dicembre-2026). Le modifiche applicative successive hanno verifiche distinte; una prova precedente non certifica automaticamente il nuovo codice.
+
+### Installazione pulita e controlli frontend
+
+Dal clone pulito e con le versioni sopra attive, comandi uguali in Bash e PowerShell:
+
+```text
+cd frontend
+npm ci --no-audit --no-fund
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+`npm ci` usa il lockfile e non deve cambiarlo; controllare `git status --short` e confrontare il file prima/dopo. `npm test` è un’esecuzione singola Vitest con jsdom/Testing Library, senza Keycloak reale. `build` include il controllo tipi e produce `frontend/dist/`, ignorata da Git. Questi controlli non certificano il login nel browser. I risultati Windows e Linux sono nella scheda, separati per persona e revisione.
+
+### Stack locale isolato e avvio
+
+Per TSK-05 usare il progetto Compose **protoforge-tsk05**, distinto da TSK-03/04. Verificare che 5173, 8080, 8180 e 5433 siano libere; se un altro stack le usa, conservarlo e concordare l’alternativa prima di avviare. Non arrestare processi altrui per liberare le porte.
+
+Dalla radice, in Bash o PowerShell:
+
+```text
+docker compose -p protoforge-tsk05 -f infra/compose.yaml config --quiet
+docker compose -p protoforge-tsk05 -f infra/compose.yaml up -d --wait --wait-timeout 180
+docker compose -p protoforge-tsk05 -f infra/compose.yaml ps
+```
+
+Vengono creati Keycloak e PostgreSQL, con il solo volume `protoforge-tsk05_production-data`. Il realm importa anche `protoforge-frontend-local`: callback `http://localhost:5173/auth/callback`, origine `http://localhost:5173`, post-logout redirect `http://localhost:5173/`, PKCE S256 e audience Produzione. Il client Postman rimane invariato. Non è necessario il provisioning Magazzino per diagnostica e smoke TSK-03.
+
+Per costruire il JAR Produzione esistente destinato a questi smoke, dalla radice in PowerShell:
+
+```powershell
+Set-Location backend/services/production
+.\mvnw.cmd -B -DskipTests package
+java -jar target/production-0.0.1-SNAPSHOT.jar
+```
+
+Su Linux, stessa directory:
+
+```bash
+./mvnw -B -DskipTests package
+java -jar target/production-0.0.1-SNAPSHOT.jar
+```
+
+La costruzione con `-DskipTests` non esegue i test backend: non dichiararli superati. Non modifica Spring, migrazioni o contratti. Per una verifica backend completa restano i comandi `verify` delle sezioni precedenti. PostgreSQL deve essere disponibile per l’avvio; attendere `Started ProductionApplication` e `/health` 200.
+
+In un altro terminale, con fnm attivo, dalla radice:
+
+```text
+cd frontend
+npm run dev
+```
+
+Aprire **http://localhost:5173/**, usando localhost come negli URI concordati. Vite usa porta 5173 con strictPort: se occupata fallisce, senza cambiare porta. Solo `/api/production/` passa al proxy `http://127.0.0.1:8080`, mantenendo il percorso; non viene aggiunto CORS a Spring. Il frontend non chiama Magazzino. `npm run preview` serve soltanto a ispezionare la build: il proxy di sviluppo e l’integrazione OIDC/API sono verificati con `npm run dev`, non costituiscono l’ingresso production di TSK-15.
+
+### Reimport del realm su un container nuovo
+
+Un restart non sovrascrive un realm già importato. Per reimportare il JSON aggiornato, dalla radice, ricreare **solo Keycloak del progetto TSK-05**; PostgreSQL e il suo volume restano presenti:
+
+```text
+docker compose -p protoforge-tsk05 -f infra/compose.yaml up -d --force-recreate --no-deps --wait --wait-timeout 180 keycloak
+```
+
+Il container Keycloak non ha volume persistente: il nuovo processo importa il realm dal JSON versionato. I token/sessioni precedenti non vanno riutilizzati; rifare il login. Non aggiungere `down -v`, non rimuovere volumi e non toccare i progetti TSK-03/04. Per arrestare la demo alla fine si può usare `docker compose -p protoforge-tsk05 -f infra/compose.yaml stop`: conserva container e volume; i processi Java e Vite si arrestano con Ctrl+C nei propri terminali.
+
+### Regressione e prove nel browser
+
+Dopo il nuovo import, con Produzione attiva, in PowerShell dalla radice:
+
+```powershell
+$receipt = Join-Path $env:TEMP ('protoforge-tsk05-' + [guid]::NewGuid().ToString() + '.json')
+python tools/testing/production-smoke.py
+python tools/testing/work-orders-smoke.py --receipt "$receipt"
+python tools/testing/work-orders-smoke.py --receipt "$receipt" --read
+```
+
+Su Linux usare `python3`, con ricevuta nuova fuori dal repository, ad esempio un percorso generato con `mktemp -u /tmp/protoforge-tsk05-XXXXXX.json`. La ricevuta contiene solo ID/snapshot demo; gli smoke mantengono i token in memoria. Sono regressioni API reali, non conferme del frontend o di Postman grafico.
+
+Nel browser eseguire il piano AC05-03–10 della scheda, guidando la persona un gruppo alla volta: login production-demo e diagnostica 200, link/refresh/pagina sconosciuta, uscita con sessione Keycloak chiusa e nuovo login viewer-demo (403), cambio inverso, token realmente scaduto oltre la tolleranza del servizio (401 senza loop), storage, PKCE e guasti separati. Gli account demo usano la password locale documentata sopra. Il nome e il ruolo mostrati sono informativi: l’autorizzazione è verificata dal backend.
+
+User/token sono soltanto in memoria e si perdono al refresh. Lo stato temporaneo del redirect usa il default della libreria con pulizia; non confonderlo con User. Non c’è rinnovo automatico. Il logout acquisisce l’ID token prima della pulizia e lo usa solo come hint all’end-session, poi torna alla pagina pubblica. Keycloak non raggiungibile prima del login produce un messaggio nell’app; un’uscita remota fallita non viene mostrata come riuscita. Nessun token, codice o verificatore deve essere copiato in log, HAR, screenshot, PR o evidenze. Registrare un esito manuale solo dopo la conferma personale; la PR resta in bozza fino a tali conferme.

@@ -43,7 +43,7 @@ L’accordo del 9 dicembre accetta la base proposta, con le precisazioni operati
 
 ## Accordo del team del 9 dicembre 2026
 
-Accordo fra **Davide e Federico** registrato da Davide il 9 dicembre sulla preparazione `d0a5ac7e298918b5c60fd1408d21191ef66a88c1`; La conferma di Federico è affidata alla review della [PR #18](https://github.com/Frero0/ProtoForge/pull/18); questa registrazione dell’accordo non attesta una review già pubblicata. Sono accettati ADR-0006, ambito e criteri AC05-01–12 con le sole precisazioni di AC05-04 e AC05-09 descritte nella scheda.
+Accordo fra **Davide e Federico** registrato da Davide il 9 dicembre sulla preparazione `d0a5ac7e298918b5c60fd1408d21191ef66a88c1`; la conferma di Federico è affidata alla review della [PR #18](https://github.com/Frero0/ProtoForge/pull/18); questa registrazione dell’accordo non attesta una review già pubblicata. Sono accettati ADR-0006, ambito e criteri AC05-01–12 con le sole precisazioni di AC05-04 e AC05-09 descritte nella scheda.
 
 - Il client Keycloak è parte di TSK-05, a cura di Davide: la configurazione si modifica esclusivamente in `infra/keycloak/protoforge-local-realm.json`, senza modifiche Spring; Federico revisiona.
 - TSK-07 avrà responsabile Federico e revisore Davide. Scheda e riga del registro saranno preparate in una PR successiva al merge di questa: qui è registrata soltanto la menzione dell’accordo, senza anticiparne la formalizzazione.
