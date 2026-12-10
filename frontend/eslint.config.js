@@ -5,5 +5,6 @@ export default [
   { ignores: ['dist/**', 'node_modules/**', '.vitest/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  { files: ['**/*.{ts,tsx}'], languageOptions: { globals: { ...globals.browser, ...globals.node } } },
+  { files: ['src/**/*.{ts,tsx}'], languageOptions: { globals: globals.browser } },
+  { files: ['*.config.{js,ts}'], languageOptions: { globals: globals.node } },
 ];

@@ -33,6 +33,22 @@ describe('sessione senza Keycloak reale', () => {
     await waitFor(() => expect(manager.signoutRedirect).toHaveBeenCalledWith({ id_token_hint: 'test-id',
       post_logout_redirect_uri: 'http://localhost:5173/', state: { logout: true } }));
     expect(screen.getByText('nessun token')).toBeInTheDocument(); expect(manager.signinRedirect).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledWith('http://localhost:8180/realms/protoforge-local/.well-known/openid-configuration',
+      expect.objectContaining({ credentials: 'omit', cache: 'no-store', signal: expect.any(AbortSignal) }));
+    expect(vi.mocked(fetch).mock.invocationCallOrder[0]).toBeLessThan(manager.signoutRedirect.mock.invocationCallOrder[0]);
+  });
+  it.each(['offline', 'http'])('se Keycloak non risponde al controllo fresco (%s), chiude solo la sessione locale', async failure => {
+    const request = vi.fn();
+    if (failure === 'offline') request.mockRejectedValue(new Error('offline'));
+    else request.mockResolvedValue(new Response('{}', { status: 503 }));
+    vi.stubGlobal('fetch', request);
+    start(); fireEvent.click(screen.getByText('Esci'));
+    await waitFor(() => expect(screen.getByText(/Non è stato possibile confermare/)).toBeInTheDocument());
+    expect(manager.removeUser).toHaveBeenCalledOnce();
+    expect(manager.signoutRedirect).not.toHaveBeenCalled();
+    expect(manager.signinRedirect).not.toHaveBeenCalled();
+    expect(screen.getByText('ended')).toBeInTheDocument();
+    expect(screen.getByText('nessun token')).toBeInTheDocument();
   });
   it('se il logout remoto fallisce pulisce comunque User e mostra un limite esplicito', async () => {
     manager.signoutRedirect.mockRejectedValueOnce(new Error('guasto controllato'));

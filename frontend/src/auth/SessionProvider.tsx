@@ -54,6 +54,11 @@ export function SessionProvider({ manager, children }: { manager: UserManager; c
     setMessage('Uscita in corso…');
     try {
       if (!idToken) throw new Error('Sessione locale assente');
+      // I metadata del login possono essere in cache: verificare prima del redirect.
+      const available = await fetch(`${issuer}/.well-known/openid-configuration`, {
+        credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(5000),
+      });
+      if (!available.ok) throw new Error('Emittente non disponibile');
       // L'hint viene acquisito prima che signoutRedirect rimuova User dalla memoria.
       await manager.signoutRedirect({ id_token_hint: idToken,
         post_logout_redirect_uri: `${appOrigin}/`, state: { logout: true } });

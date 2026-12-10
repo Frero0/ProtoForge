@@ -44,6 +44,26 @@ describe('client HTTP: errori distinti e recupero', () => {
     const { client, transport } = fixture(); transport.mockRejectedValue(new Error('dettaglio tecnico riservato'));
     await expect(client.get('/api/production/diagnostics')).rejects.toMatchObject({ kind: 'network', message: 'network' });
   });
+  it('classifica il timeout di 10 s come rete senza terminare la sessione', async () => {
+    vi.useFakeTimers();
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(milliseconds => {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(new DOMException('Timeout', 'TimeoutError')), milliseconds);
+      return controller.signal;
+    });
+    try {
+      const { client, transport, unauthorized } = fixture();
+      transport.mockImplementation((_url, options) => new Promise((_resolve, reject) => {
+        const signal = options!.signal!;
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+      }));
+      const failure = expect(client.get('/api/production/diagnostics')).rejects.toMatchObject({ kind: 'network' });
+      await vi.advanceTimersByTimeAsync(10000);
+      await failure;
+      expect(timeout).toHaveBeenCalledWith(10000);
+      expect(unauthorized).not.toHaveBeenCalled();
+    } finally { timeout.mockRestore(); vi.useRealTimers(); }
+  });
   it('gestisce JSON inatteso senza mostrare il corpo', async () => {
     const { client } = fixture(new Response('body non JSON', { status: 200 }));
     await expect(client.get('/api/production/diagnostics')).rejects.toMatchObject({ kind: 'invalid' });

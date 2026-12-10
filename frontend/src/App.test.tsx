@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { User } from 'oidc-client-ts';
 import { App } from './App';
 import { SessionContext, type Session } from './auth/SessionContext';
-function fixture(status: Session['status']): Session {
-  return { status, user: status === 'authenticated' ? new User({ access_token: 'test-token', token_type: 'Bearer',
+function fixture(status: Session['status'], state?: unknown): Session {
+  return { status, user: status === 'authenticated' ? new User({ access_token: 'test-token', token_type: 'Bearer', userState: state,
     profile: { sub: 'demo', name: 'Demo viewer', iss: 'local', aud: 'client', exp: 9999999999, iat: 0 } }) : null,
     message: '', login: vi.fn().mockResolvedValue(undefined), logout: vi.fn().mockResolvedValue(undefined),
     expire: vi.fn().mockResolvedValue(undefined), token: () => 'test-token' };
@@ -31,6 +31,12 @@ describe('percorsi della base React', () => {
   it('un callback senza sessione richiede un nuovo tentativo esplicito', () => {
     const value = fixture('anonymous'); start('/auth/callback', value);
     expect(screen.getByRole('heading', { name: 'Accesso non completato' })).toBeInTheDocument(); expect(value.login).not.toHaveBeenCalled();
+  });
+  it.each([{ returnTo: '/diagnostica' }, { returnTo: 'https://external.invalid' }])('il callback autenticato torna a una pagina interna con stato %j', async state => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"service":"production"}', { status: 200 })));
+    const value = fixture('authenticated', state); start('/auth/callback', value);
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Diagnostica di Produzione' })).toBeInTheDocument());
+    expect(value.login).not.toHaveBeenCalled();
   });
   it('il 403 resta accesso negato e conserva la sessione', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 403 })));
