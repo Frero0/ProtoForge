@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: in-corso
 aggiornato: 2026-12-12
 ---
 # TSK-06 — Modulo e dettaglio della commessa nel browser
@@ -148,3 +148,12 @@ Postman e smoke backend non sono necessari: non si introduce né modifica un’A
 Base remota verificata con fetch: `e8452876eb93a5236078c40aa66db4b99f942f86`, corrispondente alla revisione attesa. Fonti richieste presenti e leggibili; contratto, errori backend e client/sessione correnti confrontati per delimitare l’attività. Preparazione nel branch dedicato e worktree separato; checkout originale e worktree preesistenti conservati.
 
 Questa consegna riguarda soltanto i quattro Markdown ammessi. Nessun codice, installazione, servizio, container o test applicativo eseguito; nessuna prova Linux o browser attestata. Controlli documentali: quattro soli Markdown, 95 collegamenti relativi/ancore risolti, 7 tabelle con 79 righe coerenti e dodici criteri unici con colonne Linux/Windows separate. Il controllo finale del diff e l’head di consegna sono riportati nella PR. Il prossimo passaggio è la review di Federico con conferma delle decisioni e dei criteri; dal merge della preparazione decorre Pronta, senza PR di stato successive. L’implementazione richiederà la presa in carico separata sul branch applicativo.
+
+
+### Presa in carico applicativa — 12 dicembre 2026
+
+Davide prende in carico TSK-06; revisore Federico. La preparazione [PR #21](https://github.com/Frero0/ProtoForge/pull/21) è approvata da Federico su `9cee5f4`, con conferma delle decisioni e dei criteri, e integrata in main `e0aa4535d34d94ad8833664278e769bd58d054c5`. Base applicativa verificata con fetch e identica alla revisione attesa. Branch `feat/frontend-work-orders`; worktree separato `C:/Users/verce/.codex/worktrees/tsk-06-frontend/ProtoForge`, fuori dal clone originale. Checkout, modifiche locali e worktree preesistenti conservati.
+
+Piano esecutivo: (1) registrare questa presa in carico con un primo commit soltanto Markdown, stato In corso e correzione dei rinvii pre-merge di STATE segnalati nella review; (2) attivare fnm nel solo terminale di lavoro e usare Node/npm già fissati senza cambiare pin, manifest, lockfile o dipendenze; (3) introdurre validazione TS pura e tipi del contratto, estendere client e relativi test, poi returnPath e chiamanti del login; (4) realizzare ricerca per ID, modulo controllato e dettaglio, con gli stati UI previsti e CSS Modules; (5) eseguire lint, typecheck, test e build su Windows, controllando l’hash del lockfile, e aggiornare guida ed evidenze; (6) consegnare una PR in bozza e attendere il via di Davide per le prove browser guidate, un punto alla volta. Nessun merge.
+
+Le prove browser Windows e le evidenze Linux di Federico restano da verificare. Non attribuire ai controlli isolati l’esito di login, API o riavvii reali. Dopo le conferme personali Windows, gli eventuali interventi e i controlli sull’head finale, la consegna potrà passare In revisione con Linux pendente; la chiusura richiederà revisione e integrazione.
