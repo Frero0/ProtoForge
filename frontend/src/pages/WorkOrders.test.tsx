@@ -143,6 +143,13 @@ describe('dettaglio e recupero', () => {
     transport.mockClear(); start(`/commesse/${order.id}`); await detailReady();
     expect(transport).toHaveBeenLastCalledWith(`http://localhost:5173/api/production/work-orders/${order.id}`, expect.objectContaining({ method: 'GET' }));
   });
+  it.each(['anonymous', 'loading', 'ended'] as const)('un URL con ID malformato mostra l’errore prima del login in stato %s', status => {
+    const { value } = start('/commesse/uuid-malformato', session(status));
+    expect(screen.getByRole('heading', { name: 'ID non valido' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Torna alla ricerca' })).toHaveAttribute('href', '/commesse');
+    expect(value.login).not.toHaveBeenCalled(); expect(value.expire).not.toHaveBeenCalled();
+    expect(transport).not.toHaveBeenCalled();
+  });
   it('un ID malformato da URL mostra l’errore senza fare GET', () => {
     start('/commesse/uuid-malformato');
     expect(screen.getByRole('heading', { name: 'ID non valido' })).toBeInTheDocument(); expect(transport).not.toHaveBeenCalled();

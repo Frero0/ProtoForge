@@ -1,3 +1,4 @@
+import { RequireSession } from '../auth/RequireSession';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { ApiError } from '../api/client';
@@ -37,5 +38,6 @@ export function WorkOrderDetail() {
   const { orderId } = useParams();
   if (!isOrderId(orderId)) return <section className={styles.page}><h1>ID non valido</h1>
     <p>Il collegamento deve contenere un UUID completo. Nessuna richiesta è stata inviata al servizio.</p><Link to="/commesse">Torna alla ricerca</Link></section>;
-  return <OrderDetail key={orderId} id={orderId} />;
+  // Un ID malformato è un errore locale del percorso; solo un ID valido richiede la sessione.
+  return <RequireSession><OrderDetail key={orderId} id={orderId} /></RequireSession>;
 }

@@ -20,7 +20,7 @@ export function App() {
     <Route path="/diagnostica" element={<RequireSession><Diagnostics /></RequireSession>} />
     <Route path="/commesse" element={<RequireSession><WorkOrderSearch /></RequireSession>} />
     <Route path="/commesse/nuova" element={<RequireSession><NewWorkOrder /></RequireSession>} />
-    <Route path="/commesse/:orderId" element={<RequireSession><WorkOrderDetail /></RequireSession>} />
+    <Route path="/commesse/:orderId" element={<WorkOrderDetail />} />
     <Route path="*" element={<section><h1>Pagina non trovata</h1><p>Il collegamento richiesto non è disponibile.</p><Link to="/">Torna all’inizio</Link></section>} />
   </Routes></Layout></ErrorBoundary>;
 }
