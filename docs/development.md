@@ -446,7 +446,7 @@ Per le prove reali, soltanto dopo il via alla sessione guidata, riutilizzare i p
 npm run dev
 ```
 
-Aprire `http://localhost:5173/commesse` per cercare un UUID completo o seguire «Nuova commessa» verso `/commesse/nuova`; il dettaglio è `/commesse/{orderId}`. Le tre route richiedono la sessione e i link restano visibili al viewer: il 403 viene deciso da Produzione e non cancella la sessione. Il refresh perde User in memoria e il nuovo passaggio OIDC riporta alla route ammessa, senza introdurre rinnovo dei token.
+Aprire `http://localhost:5173/commesse` per cercare un UUID completo o seguire «Nuova commessa» verso `/commesse/nuova`; il dettaglio è `/commesse/{orderId}`. Le tre route con percorsi validi richiedono la sessione e i link restano visibili al viewer: il 403 viene deciso da Produzione e non cancella la sessione. Un UUID malformato è respinto localmente prima del login con «ID non valido», senza chiamare l’API; l’allowlist del ritorno continua ad ammettere soltanto i percorsi previsti con UUID valido. Il refresh perde User in memoria e il nuovo passaggio OIDC riporta alla route ammessa, senza introdurre rinnovo dei token.
 
 Il modulo parte vuoto; i placeholder sono soltanto esempi del contratto. Nessuna correzione automatica dei valori e nessun elenco o ricerca per codice. La conferma compare solo dopo 201 valido, poi si apre il dettaglio dell’ID restituito; il dettaglio rilegge gli snapshot dal servizio e indica UTC. Conservare il collegamento. Se rete o timeout interrompono il POST, l’esito resta non confermato e non parte un altro invio automatico: un nuovo invio può ricevere 409 e il recupero tramite codice non è disponibile. Un 400 server è generico; gli errori associati ai campi sono quelli della validazione locale.
 
