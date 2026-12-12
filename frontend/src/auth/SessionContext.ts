@@ -4,7 +4,7 @@ export interface Session {
   status: 'loading' | 'anonymous' | 'authenticated' | 'ended' | 'error' | 'redirecting';
   user: User | null | undefined;
   message: string;
-  login: () => Promise<void>;
+  login: (path: string) => Promise<void>;
   logout: () => Promise<void>;
   expire: () => Promise<void>;
   token: () => string | undefined;

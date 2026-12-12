@@ -7,13 +7,13 @@ const mocked = vi.hoisted(() => ({ auth: { user: null as User | null, isLoading:
 vi.mock('react-oidc-context', () => ({ useAuth: () => mocked.auth }));
 const manager = { clearStaleState: vi.fn().mockResolvedValue(undefined), signinRedirect: vi.fn().mockResolvedValue(undefined),
   signoutRedirect: vi.fn().mockResolvedValue(undefined), removeUser: vi.fn().mockResolvedValue(undefined) };
-function Probe() {
+function Probe({ path }: { path: string }) {
   const session = useSession();
   return <><p>{session.status}</p><p>{session.message}</p><p>{session.token() ? 'token disponibile' : 'nessun token'}</p>
     <button onClick={() => { void session.expire(); void session.expire(); }}>401 concorrenti</button>
-    <button onClick={() => void session.logout()}>Esci</button><button onClick={() => void session.login()}>Accedi</button></>;
+    <button onClick={() => void session.logout()}>Esci</button><button onClick={() => void session.login(path)}>Accedi</button></>;
 }
-function start() { return render(<SessionProvider manager={manager as unknown as UserManager}><Probe /></SessionProvider>); }
+function start(path = '/diagnostica') { return render(<SessionProvider manager={manager as unknown as UserManager}><Probe path={path} /></SessionProvider>); }
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 }))); manager.signoutRedirect.mockResolvedValue(undefined); manager.signinRedirect.mockResolvedValue(undefined);
@@ -71,5 +71,17 @@ describe('sessione senza Keycloak reale', () => {
     start(); fireEvent.click(screen.getByText('Accedi'));
     await waitFor(() => expect(screen.getByText(/Keycloak non è raggiungibile/)).toBeInTheDocument());
     expect(manager.signinRedirect).toHaveBeenCalledOnce(); expect(screen.queryByText(/dettagli non pubblici/)).not.toBeInTheDocument();
+  });
+});
+
+
+describe('percorso inviato al login', () => {
+  it.each(['/commesse', '/commesse/nuova', '/commesse/1e230650-4da9-4c06-9647-f41fd5062001'])('conserva %s nel redirect OIDC', async path => {
+    start(path); fireEvent.click(screen.getByText('Accedi'));
+    await waitFor(() => expect(manager.signinRedirect).toHaveBeenCalledWith({ state: { returnTo: path } }));
+  });
+  it.each(['https://external.invalid', '//external.invalid', '/auth/callback', '/commesse/%2f'])('non propaga una destinazione estranea %s', async path => {
+    start(path); fireEvent.click(screen.getByText('Accedi'));
+    await waitFor(() => expect(manager.signinRedirect).toHaveBeenCalledWith({ state: { returnTo: '/diagnostica' } }));
   });
 });

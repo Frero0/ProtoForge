@@ -1,3 +1,4 @@
+import { allowedReturnPath } from '../routing';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAuth } from 'react-oidc-context';
 import type { UserManager } from 'oidc-client-ts';
@@ -26,7 +27,7 @@ export function SessionProvider({ manager, children }: { manager: UserManager; c
     await manager.removeUser();
   }, [manager]);
 
-  const login = useCallback(async () => {
+  const login = useCallback(async (path: string) => {
     if (navigationPending.current) return;
     navigationPending.current = true;
     setBusy(true); setMessage('');
@@ -37,7 +38,7 @@ export function SessionProvider({ manager, children }: { manager: UserManager; c
         credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(5000),
       });
       if (!available.ok) throw new Error('Emittente non disponibile');
-      await manager.signinRedirect({ state: { returnTo: '/diagnostica' } });
+      await manager.signinRedirect({ state: { returnTo: allowedReturnPath(path) } });
     } catch {
       ending.current = true;
       setEnded(true);

@@ -1,3 +1,4 @@
+import { allowedReturnPath } from '../routing';
 import { InMemoryWebStorage, Log, UserManager, WebStorageStateStore } from 'oidc-client-ts';
 
 export const appOrigin = 'http://localhost:5173';
@@ -22,10 +23,7 @@ export function cleanCallbackUrl() {
 }
 
 export function returnPath(state: unknown): string {
-  if (state && typeof state === 'object' && 'returnTo' in state && state.returnTo === '/diagnostica') {
-    return '/diagnostica';
-  }
-  return '/diagnostica';
+  return allowedReturnPath(state && typeof state === 'object' && 'returnTo' in state ? state.returnTo : undefined);
 }
 
 export function displayIdentity(accessToken: string, profile: { name?: unknown; preferred_username?: unknown }) {
