@@ -1,5 +1,5 @@
 ---
-stato_documento: in-corso
+stato_documento: in-revisione
 aggiornato: 2026-12-12
 ---
 # TSK-06 — Modulo e dettaglio della commessa nel browser
@@ -10,7 +10,7 @@ Nella fase 5 «Interfaccia e CI» della [sequenza](../project-sequence.md#5--int
 
 Riferimenti: [US02](../requirements/US02.md), [roadmap](../roadmap.md), [TSK-03](TSK-03-first-persistent-work-order.md), [contratto](../../contracts/production/README.md), [OpenAPI](../../contracts/production/work-orders-v1.openapi.json) e [dataset](../../contracts/production/work-orders-demo-data.json); base applicativa e chiusura di [TSK-05](TSK-05-react-base-local-login.md#chiusura-documentale--10-dicembre-2026), [ADR-0006 Accettata](../adr/0006-base-frontend-proposta.md). Il contratto ammette soltanto POST di creazione e GET per ID: nessuna nuova API è necessaria.
 
-Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). TSK-06 è **In corso**, con prima consegna applicativa in bozza. La preparazione PR #21 è approvata da Federico su 9cee5f4 e integrata in e0aa453, da cui decorreva Pronta senza successive PR di stato. Presa in carico, revisione applicativa verificata, esiti automatici Windows e limiti sono registrati sotto; le prove personali nel browser e Linux restano da verificare. Preparazione, verifica dei criteri, review e integrazione applicativa sono passaggi distinti; questa consegna non dichiara Conclusa l’attività.
+Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). TSK-06 è **In revisione**, con implementazione e verifiche Windows completate e consegna nella [PR #22](https://github.com/Frero0/ProtoForge/pull/22). La preparazione PR #21 è approvata da Federico su 9cee5f4 e integrata in e0aa453, base del branch applicativo. Le evidenze sotto distinguono revisioni, controlli automatici ed esiti confermati personalmente da Davide. Linux e review applicativa di Federico restano pendenti; la chiusura richiede revisione e integrazione.
 
 ## Ambito
 
@@ -97,17 +97,17 @@ Ogni riga richiede evidenze distinte **Linux/Federico** e **Windows/Davide**, co
 | ID | Scenario e risultato osservabile | Verifica prevista | Linux — Federico | Windows — Davide |
 | --- | --- | --- | --- | --- |
 | AC06-01 | Toolchain e lockfile preservati; `npm ci` se cambia il lockfile, altrimenti lockfile invariato; lint, typecheck, test e build tutti exit 0 | Confronto con la base e hash del lockfile; comandi effettivi in `frontend/`, conteggio test e nessun caso saltato dichiarato superato | Da verificare | Automatiche superate su c1e6629; lockfile invariato, esiti distinti sotto |
-| AC06-02 | Route protette, link nel layout, ricerca per ID e link alla creazione funzionanti; pagina non trovata per percorsi estranei | Test route e browser: navigazione, accesso diretto e percorso sconosciuto | Da verificare | Parziale su 8a641cd: navigazione ricerca-creazione, pagina sconosciuta e ritorno confermati da Davide; ricerca per ID da completare |
-| AC06-03 | Ritorno alla route richiesta dopo login, anche `/commesse/{id}` dopo refresh; rifiutati URL assoluti, `//`, backslash, codifiche e percorsi non ammessi | Test allowlist di returnPath e dei chiamanti di login; browser senza sessione e dopo refresh, callback ripulito e fallback `/diagnostica` | Da verificare | Parziale su 8a641cd: login/refresh della creazione e accesso diretto/refresh del dettaglio 404 confermati da Davide; altri casi pendenti |
-| AC06-04 | Validazione conforme a CreateWorkOrder: obbligatori, pattern, lunghezze e interi 1..2147483647; niente decimali/esponenti o conversioni silenziose; errori associati ai campi, focus sul primo e zero richieste non valide | Test del modulo puro con limiti e valori errati, confronto costanti/OpenAPI; browser e Network | Da verificare | Da verificare |
-| AC06-05 | `production-demo` crea con dati del dataset e codice univoco; doppio clic produce un solo POST; conferma solo dopo 201 | Test invio concorrente con risposta differita; browser sui due PC, controllo Network e ID effettivamente restituito | Da verificare | Da verificare |
-| AC06-06 | Dettaglio completo di tutti i campi WorkOrder, operazioni ordinate e createdAt con UTC esplicito; rilettura da link diretto, dopo refresh e dopo riavvio Produzione | Confronto con risposta e fixture del contratto; browser riapre lo stesso ID conservando il database | Da verificare | Da verificare |
-| AC06-07 | 400, 404, 409 e 422 mostrati distintamente, senza inventare errori di campo nel 400 server | Risposte simulate con problem+json; browser per 404/409/422 reali; 400 generico verificato con trasporto simulato | Da verificare | Da verificare |
-| AC06-08 | `viewer-demo` riceve 403 sia creando sia leggendo, senza perdere la sessione; 401 gestito come TSK-05 senza cicli | Browser con account viewer su POST e GET; test isolati 401/403 e prova browser del 401 da sessione scaduta, senza reinvio | Da verificare | Da verificare |
-| AC06-09 | Produzione spenta: 502 proxy; database spento: 503 DATABASE_UNAVAILABLE; risposta inattesa ed esito incerto hanno messaggi e recupero senza schermata bianca né reinvio automatico del POST | Browser per arresti separati e ripristino; trasporto simulato per risposta inattesa e rete/timeout dopo invio, verificando assenza di falsa conferma | Da verificare | Da verificare |
-| AC06-10 | Client unico con POST JSON, code e status Problem e status HTTP effettivo; bearer solo su `/api/production/` stessa origine; diagnostica mostra lo status reale | Test del client per destinazioni, prefissi ingannevoli, redirect, body, header e status anche discordante dal corpo; browser su diagnostica | Da verificare | Da verificare |
+| AC06-02 | Route protette, link nel layout, ricerca per ID e link alla creazione funzionanti; pagina non trovata per percorsi estranei | Test route e browser: navigazione, accesso diretto e percorso sconosciuto | Da verificare | Superato Windows: route/navigazione e pagina sconosciuta confermate su 8a641cd; ricerca per ID della commessa creata con GET 200 confermata su 722365e |
+| AC06-03 | Ritorno alla route richiesta dopo login, anche `/commesse/{id}` dopo refresh; rifiutati URL assoluti, `//`, backslash, codifiche e percorsi non ammessi | Test allowlist di returnPath e dei chiamanti di login; browser senza sessione e dopo refresh, callback ripulito e fallback `/diagnostica` | Da verificare | Superato Windows: test allowlist c1e6629; ritorno/refresh di creazione e dettaglio confermati su 8a641cd e dettaglio creato su 722365e, URL puliti |
+| AC06-04 | Validazione conforme a CreateWorkOrder: obbligatori, pattern, lunghezze e interi 1..2147483647; niente decimali/esponenti o conversioni silenziose; errori associati ai campi, focus sul primo e zero richieste non valide | Test del modulo puro con limiti e valori errati, confronto costanti/OpenAPI; browser e Network | Da verificare | Superato Windows su 722365e: test isolati e conferme 2a–2i su obbligatori, formati/lunghezze, interi, focus, valori conservati e nessun POST non valido |
+| AC06-05 | `production-demo` crea con dati del dataset e codice univoco; doppio clic produce un solo POST; conferma solo dopo 201 | Test invio concorrente con risposta differita; browser sui due PC, controllo Network e ID effettivamente restituito | Da verificare | Superato Windows su 722365e: PF-T06-W01 creata, doppio clic con un solo POST 201 e conferma/dettaglio; vedi 3a |
+| AC06-06 | Dettaglio completo di tutti i campi WorkOrder, operazioni ordinate e createdAt con UTC esplicito; rilettura da link diretto, dopo refresh e dopo riavvio Produzione | Confronto con risposta e fixture del contratto; browser riapre lo stesso ID conservando il database | Da verificare | Superato Windows su 722365e: dettaglio completo con UTC/ordine, ricerca, link diretto, refresh e GET 200 dopo riavvio Produzione confermati, gruppi 3a–3f |
+| AC06-07 | 400, 404, 409 e 422 mostrati distintamente, senza inventare errori di campo nel 400 server | Risposte simulate con problem+json; browser per 404/409/422 reali; 400 generico verificato con trasporto simulato | Da verificare | Superato Windows: 400 generico nei test isolati c1e6629; 404, 409 e tre casi 422 distinti confermati personalmente su 722365e, gruppi 4a–4e |
+| AC06-08 | `viewer-demo` riceve 403 sia creando sia leggendo, senza perdere la sessione; 401 gestito come TSK-05 senza cicli | Browser con account viewer su POST e GET; test isolati 401/403 e prova browser del 401 da sessione scaduta, senza reinvio | Da verificare | Superato Windows su 722365e: viewer con POST/GET 403 e sessione conservata; 401 esplicito in Network e 15 s senza login/redirect/reinvii automatici, gruppi 5a–5f |
+| AC06-09 | Produzione spenta: 502 proxy; database spento: 503 DATABASE_UNAVAILABLE; risposta inattesa ed esito incerto hanno messaggi e recupero senza schermata bianca né reinvio automatico del POST | Browser per arresti separati e ripristino; trasporto simulato per risposta inattesa e rete/timeout dopo invio, verificando assenza di falsa conferma | Da verificare | Superato Windows: 503 database e 502 proxy distinti con recuperi 200 confermati su 722365e; risposta inattesa/esito incerto e nessun retry nei test isolati c1e6629 |
+| AC06-10 | Client unico con POST JSON, code e status Problem e status HTTP effettivo; bearer solo su `/api/production/` stessa origine; diagnostica mostra lo status reale | Test del client per destinazioni, prefissi ingannevoli, redirect, body, header e status anche discordante dal corpo; browser su diagnostica | Da verificare | Superato Windows: test client POST/Problem/status/bearer su c1e6629; diagnostica 200/403 e corrispondenza 502 pagina-Network confermate su 722365e |
 | AC06-11 | Test isolati senza Keycloak/Produzione: validazione, tutti gli esiti HTTP previsti, doppio invio, esito incerto, returnPath e route | Vitest/Testing Library e trasporto simulato esistenti; fixture lette da contracts/production senza copie, inclusi 200/201, 400/401/403/404/409/415/422/502/503 e rete/timeout | Da verificare | Superato nei test isolati su c1e6629: 221 test, nessuno saltato |
-| AC06-12 | Diff applicativo soltanto `frontend/` e documenti pertinenti; uso da tastiera e layout a 320 px; nessun token in log, console o evidenze | Controllo diff, Tab/focus/etichette e pagina stretta su entrambi i PC; ispezione console ed evidenze senza valori sensibili | Da verificare | Da verificare |
+| AC06-12 | Diff applicativo soltanto `frontend/` e documenti pertinenti; uso da tastiera e layout a 320 px; nessun token in log, console o evidenze | Controllo diff, Tab/focus/etichette e pagina stretta su entrambi i PC; ispezione console ed evidenze senza valori sensibili | Da verificare | Superato Windows: diff nell’ambito; tastiera, tre pagine a 320 px e console senza errori JavaScript dell’applicazione o informazioni sensibili confermati su 722365e; controllo tecnico dei log distinto sotto |
 
 ## Piano dell’incaricato
 
@@ -158,7 +158,7 @@ Davide prende in carico TSK-06; revisore Federico. La preparazione [PR #21](http
 
 Piano esecutivo: (1) registrare questa presa in carico con un primo commit soltanto Markdown, stato In corso e correzione dei rinvii pre-merge di STATE segnalati nella review; (2) attivare fnm nel solo terminale di lavoro e usare Node/npm già fissati senza cambiare pin, manifest, lockfile o dipendenze; (3) introdurre validazione TS pura e tipi del contratto, estendere client e relativi test, poi returnPath e chiamanti del login; (4) realizzare ricerca per ID, modulo controllato e dettaglio, con gli stati UI previsti e CSS Modules; (5) eseguire lint, typecheck, test e build su Windows, controllando l’hash del lockfile, e aggiornare guida ed evidenze; (6) consegnare una PR in bozza e attendere il via di Davide per le prove browser guidate, un punto alla volta. Nessun merge.
 
-Le prove browser Windows e le evidenze Linux di Federico restano da verificare. Non attribuire ai controlli isolati l’esito di login, API o riavvii reali. Dopo le conferme personali Windows, gli eventuali interventi e i controlli sull’head finale, la consegna potrà passare In revisione con Linux pendente; la chiusura richiederà revisione e integrazione.
+Al momento della presa in carico le prove browser Windows e le evidenze Linux di Federico erano da verificare. Il piano distingue i controlli isolati dagli esiti di login, API e riavvii reali; le conferme Windows successive e il passaggio In revisione sono registrati sotto. La chiusura richiede revisione e integrazione.
 
 
 ### Prima consegna applicativa in bozza — 12 dicembre 2026
@@ -180,7 +180,7 @@ Le prove isolate coprono vincoli e limiti del modulo, nessuna normalizzazione, e
 
 Durante la preparazione dell’ambiente, un primo npm ci eseguito dalla radice è fallito con EUSAGE; ripetuto dalla directory frontend con exit 0. La prima esecuzione dei nuovi test ha rilevato l’incompatibilità dell’URL file delle fixture con jsdom: caricamento corretto usando import raw di Vite dalle stesse fonti, senza copie o dipendenze aggiuntive. La suite e i quattro controlli finali sulla revisione applicativa sono poi riusciti.
 
-**Limiti:** nessuna prova personale nel browser Windows ancora eseguita o confermata; login reale, API reali, refresh con passaggio OIDC, persistenza dopo riavvio, guasti dello stack, tastiera e layout a 320 px restano da verificare con Davide. Linux/Federico resta interamente da verificare. Nessun servizio/container avviato o arrestato, nessun reimport del realm o rimozione di volumi; backend, contratti, Postman e smoke invariati. Nessun nuovo test Maven, Postman o smoke backend eseguito o necessario per questa modifica frontend.
+**Limiti della prima consegna in bozza:** nessuna prova personale nel browser Windows allora eseguita o confermata; login reale, API reali, refresh con passaggio OIDC, persistenza dopo riavvio, guasti dello stack, tastiera e layout a 320 px restano da verificare con Davide. Linux/Federico resta interamente da verificare. Nessun servizio/container avviato o arrestato, nessun reimport del realm o rimozione di volumi; backend, contratti, Postman e smoke invariati. Nessun nuovo test Maven, Postman o smoke backend eseguito o necessario per questa modifica frontend.
 
 Controlli documentali della consegna: 34 file nell’ambito autorizzato, di cui quattro Markdown; 69 collegamenti relativi/ancore risolti e 10 tabelle con 92 righe coerenti; dodici criteri e colonne Linux invariati rispetto alla preparazione. Frontend identico alla revisione applicativa provata e git diff --check pulito.
 
@@ -189,7 +189,7 @@ Prima consegna tramite PR in **bozza** verso main, stato **In corso**, senza mer
 
 ### Prove personali browser Windows — 12 dicembre 2026
 
-Revisione della prova: `8a641cd95deb4be0f0ca3bfced37aed7125cc1a0`, frontend identico alla revisione applicativa `2ceaecb`. Le conferme seguenti sono fornite personalmente da Davide; non sono attribuite ai test isolati né trasferite a Linux. La prima consegna in bozza sopra conserva i limiti relativi al momento della sua pubblicazione. Il via di Davide avvia ora il piano manuale, un punto alla volta.
+Revisione della prova: `8a641cd95deb4be0f0ca3bfced37aed7125cc1a0`, frontend identico alla revisione applicativa `2ceaecb`. Le conferme seguenti sono fornite personalmente da Davide; non sono attribuite ai test isolati né trasferite a Linux. La prima consegna in bozza sopra conserva i limiti relativi al momento della sua pubblicazione. Il piano manuale è stato avviato su indicazione di Davide e seguito un punto alla volta.
 
 Preparazione tecnica della sessione: Docker Desktop avviato; riavviati soltanto i container TSK-05 preesistenti, Keycloak `dce51792fb48` e PostgreSQL `7622055a4fec`, entrambi healthy, volume `protoforge-tsk05_production-data` conservato. TSK-03/04 lasciati fermi e intatti. Frontend TSK-06 avviato con Node 26.15.0/npm 12.2.3 e fnm nel solo processo; Produzione dal JAR TSK-05 esistente, con backend/contratti/realm identici alla base applicativa. Frontend, health Produzione e discovery Keycloak rispondono 200. Questi riscontri tecnici non attestano un login personale o un criterio browser. Nessun reimport, ricreazione di container o rimozione di volumi.
 
@@ -204,7 +204,7 @@ Preparazione tecnica della sessione: Docker Desktop avviato; riavviati soltanto 
 | 1g · Rientro esplicito | Davide conferma il rientro nella Diagnostica dopo «Accedi con Keycloak», con nome e ruolo `production` visibili. Non è attribuita a questa conferma una richiesta di credenziali o una risposta HTTP specifica non riferita |
 | 1h · UUID malformato da URL | **Non superato su 8a641cd.** Davide conferma che aprendo `/commesse/uuid-malformato` viene reindirizzato alla Diagnostica anziché vedere «ID non valido»; filtro work-orders in Network completamente vuoto, 0 richieste. Il caso è un rilievo reale da correggere e ripetere, non un esito positivo |
 
-Il rilievo del gruppo 1h è trattato nella correzione sotto; la ripetizione personale sulla revisione corretta resta pendente. La rilettura di una commessa creata e gli esiti di validazione, invio, guasto o accessibilità restano da confermare; Linux/Federico resta da verificare. Stato In corso e PR #22 in bozza, senza merge. Nessun token o parametro OAuth acquisito nelle evidenze.
+Il rilievo del gruppo 1h e la ripetizione sulla revisione corretta sono registrati nella sezione seguente. Le altre sezioni riportano validazione, creazione, rilettura, guasti e accessibilità successivamente confermati. Nessun token o parametro OAuth acquisito nelle evidenze; Linux/Federico resta da verificare.
 
 
 ### Correzione dell’UUID malformato — 12 dicembre 2026
@@ -217,6 +217,138 @@ Windows, stessa toolchain Node 26.15.0/npm 12.2.3 con fnm nel solo processo: npm
 
 Manifest, lockfile, .node-version e .npmrc identici alla base e0aa453; hash SHA-256 del lockfile sempre `3821a6ed380b90b1eb9c288159f5be5c91942d69195fe96742156a3d15e6f90c`. Nessuna nuova dipendenza, modifica a backend, contratti, realm, Postman o smoke, né intervento su container o volumi per la correzione. La registrazione successiva degli esiti riguarda soltanto Markdown e conserva il frontend della revisione correttiva provata.
 
-Le conferme browser precedenti restano attribuite a 8a641cd: non sono nuove prove su c1e6629. Ricerca e creazione, client, sessione e allowlist non cambiano; il percorso con UUID valido usa la stessa guardia. Il caso malformato è cambiato e richiede la nuova conferma personale. **Ripetizione browser del gruppo 1h ancora pendente**, nessun esito positivo anticipato; Linux/Federico resta da verificare. Stato In corso, PR #22 in bozza e nessun merge.
+Le conferme browser precedenti restano attribuite a 8a641cd: non sono nuove prove su c1e6629. Ricerca e creazione, client, sessione e allowlist non cambiano; il percorso con UUID valido usa la stessa guardia. **Accesso diretto e refresh del caso corretto confermati da Davide su 722365e**, con frontend identico a c1e6629, nei gruppi sotto. Linux/Federico resta da verificare.
 
-Prossimo controllo: riaprire `/commesse/uuid-malformato` e verificarne anche il refresh, osservando «ID non valido», nessun ritorno alla Diagnostica e 0 richieste work-orders in Network. Registrare soltanto l’esito che Davide conferma sulla revisione corretta, prima di proseguire con il punto 2.
+| Gruppo | Esito confermato personalmente da Davide sulla correzione |
+| --- | --- |
+| 1h-R1 · Accesso diretto con UUID malformato | **Superato su `722365e1a92bc9221b45b17ae5181264393dccaf`**, frontend identico a c1e6629: compare «ID non valido», il percorso `/commesse/uuid-malformato` rimane invariato, Network mostra 0 richieste work-orders e non avviene alcun reindirizzamento alla Diagnostica. Il precedente esito negativo su 8a641cd è conservato separatamente |
+| 1h-R2 · Refresh con UUID malformato | **Superato su `722365e1a92bc9221b45b17ae5181264393dccaf`**: Davide conferma dopo F5 «ID non valido», percorso `/commesse/uuid-malformato` invariato, 0 richieste work-orders in Network e nessun ritorno alla Diagnostica. Il caso corretto è confermato anche al caricamento completo |
+
+Le conferme personali del punto 2 sono nella sezione seguente; creazione e salvataggio sono documentati separatamente nel punto 3. Linux/Federico resta da verificare.
+
+
+### Validazione del modulo Windows — 12 dicembre 2026
+
+Revisione delle prove: `722365e1a92bc9221b45b17ae5181264393dccaf`, frontend identico a c1e6629. Esiti confermati personalmente da Davide, distinti dai test isolati; Linux/Federico resta da verificare.
+
+| Gruppo | Esito confermato personalmente da Davide |
+| --- | --- |
+| 2a · Campi obbligatori | Con tutti i campi vuoti e premendo Crea commessa, compare «Campo obbligatorio» sotto ciascuno dei cinque campi; focus automatico su Codice commessa e nessuna richiesta POST a work-orders in Network. Davide conferma tutti e tre i controlli |
+| 2b · Codice e conversioni | Davide conferma che il codice `pf-t06-w01`, inserito con uno spazio iniziale e uno finale e con gli altri quattro campi validi del caso dimostrativo, viene rifiutato con errore sotto Codice commessa e focus sul campo. Il valore resta minuscolo e conserva gli spazi; nessun POST a work-orders in Network |
+| 2c · Lunghezza codice | Con gli altri quattro campi invariati e validi, Davide conferma il rifiuto del codice composto da 33 lettere A: errore sul limite massimo di 32, focus sul campo, valore conservato senza troncamento e nessun POST a work-orders in Network |
+| 2d · Formato dei riferimenti | Davide conferma errori sotto ID specifica e ID preventivo usando `SPEC_DEMO_026` e `QUOTE_DEMO_026`, focus automatico su ID specifica, valori mantenuti invariati e nessun POST a work-orders dopo aver svuotato Network e ripetuto l’invio |
+| 2e · Lunghezza dei riferimenti | Davide conferma il rifiuto di 65 lettere A in entrambi gli ID, con codice PF-T06-W01, quantità 20 e revisione 1: errori sotto ID specifica e ID preventivo per il massimo di 64 caratteri, focus su ID specifica, valori non troncati e nessun POST a work-orders in Network |
+| 2f · Minimo numerico | Con codice e riferimenti validi e quantità/revisione entrambe a 0, Davide conferma errori sotto Quantità e Revisione per il minimo di 1, focus su Quantità, valori invariati e nessun POST a work-orders in Network |
+| 2g · Massimo numerico | Davide conferma il rifiuto di 2147483648 in Quantità e Revisione, con gli altri dati validi: errori sotto entrambi i campi per il massimo 2147483647, focus su Quantità, valori conservati e nessun POST a work-orders in Network |
+| 2h · Decimali | Davide conferma il rifiuto di Quantità `20.0` e Revisione `1.5`: errori sotto entrambi i campi, focus su Quantità, testi conservati esattamente e nessun POST a work-orders in Network. Anche `20.0` resta invariato e non viene convertito in `20` |
+| 2i · Esponenti | Davide conferma il rifiuto di Quantità `2e1` e Revisione `1e0`: errori sotto entrambi i campi, focus su Quantità, testi conservati senza conversione in 20 e 1 e nessun POST a work-orders in Network |
+
+Punto 2 completato con le conferme 2a–2i sulla revisione sopra e i test isolati già registrati. Creazione, dettaglio e persistenza del punto 3 sono registrati nella sezione seguente. Linux/Federico resta da verificare.
+
+
+Osservazione di Davide durante le prove di validazione: occasionalmente, incollando valori nei campi, sembra comparire uno spazio iniziale; la possibile dipendenza dal testo copiato è un’ipotesi, non una causa accertata. Non viene registrato un difetto aggiuntivo come riprodotto né introdotta una normalizzazione automatica. Nei controlli successivi di lunghezza isolare il caso usando la sequenza prevista senza spazi; eventuali ulteriori osservazioni restano distinte dagli esiti dei test.
+
+
+### Creazione e dettaglio Windows — 12 dicembre 2026
+
+Revisione della prova: `722365e1a92bc9221b45b17ae5181264393dccaf`, frontend identico a c1e6629. Esiti confermati personalmente da Davide; Linux/Federico resta da verificare.
+
+| Gruppo | Esito confermato personalmente da Davide |
+| --- | --- |
+| 3a · Creazione e doppio clic | Con i dati del caso SPEC-DEMO-026/revisione 1, QUOTE-DEMO-026 e quantità 20, Davide conferma doppio clic rapido su Crea commessa con un solo POST a work-orders, HTTP 201, conferma «Commessa salvata» e apertura del dettaglio. ID restituito `b93ce3e8-c06d-49c3-af05-ae95d9e07c03`, codice `PF-T06-W01`, quantità 20, stato CREATED |
+| 3a · Osservazione sulla lettura | Davide segnala in Network una lettura annullata seguita da una lettura con HTTP 200, senza problemi visibili nell’interfaccia. È compatibile con StrictMode dello sviluppo e con l’annullamento dell’effetto precedente; non viene dichiarata misurata la causa della singola cancellazione. Il POST resta uno solo come confermato sopra |
+| 3b · Dettaglio completo | Davide conferma SPEC-DEMO-026/revisione 1, titolo Supporto dimostrativo, materiale MAT-DEMO-AL, tolleranze ±0,1 mm; operazioni ordinate 1 · CUT — Taglio del grezzo, 2 · DRILL — Foratura; QUOTE-DEMO-026 con stato ACCEPTED e quantità 20. Creata il `2026-12-12T17:42:08.246513Z · UTC`. Tutti i valori attesi e l’ordine delle operazioni sono confermati per la commessa b93ce3e8-c06d-49c3-af05-ae95d9e07c03 |
+| 3c · Ricerca per ID | Davide conferma il percorso Cerca un’altra commessa → inserimento di `b93ce3e8-c06d-49c3-af05-ae95d9e07c03` → Cerca per ID, con apertura del dettaglio dello stesso ID, codice PF-T06-W01 e dati invariati. In Network la lettura GET si conclude con HTTP 200 |
+| 3d · Collegamento diretto | Davide conferma l’apertura della commessa in una nuova scheda: URL con UUID `b93ce3e8-c06d-49c3-af05-ae95d9e07c03` senza parametri OAuth, nome e ruolo production visibili, tutti i dati invariati e createdAt `2026-12-12T17:42:08.246513Z · UTC`. Risposta HTTP 200 |
+| 3e · Refresh del dettaglio creato | Davide conferma dopo F5 lo stesso UUID b93ce3e8-c06d-49c3-af05-ae95d9e07c03 nell’URL senza parametri OAuth, nome e ruolo production visibili, tutti i dati invariati incluso createdAt `2026-12-12T17:42:08.246513Z · UTC` e lettura GET conclusa con HTTP 200. Nessuna schermata bianca o ciclo di reindirizzamento |
+| 3f · Rilettura dopo riavvio | Dopo il riavvio del solo processo Produzione, Davide conferma F5 sul dettaglio con lo stesso ID b93ce3e8-c06d-49c3-af05-ae95d9e07c03, codice PF-T06-W01, tutti i dati invariati, createdAt `2026-12-12T17:42:08.246513Z · UTC` e lettura GET conclusa con HTTP 200. La commessa creata prima del riavvio è nuovamente leggibile dallo stesso database |
+
+Preparazione tecnica della rilettura dopo riavvio, distinta dalle conferme personali: identificato il processo Java sulla porta 8080, PID 21780, e verificati percorso e SHA-256 del JAR invariato. Arrestato solo quel processo e avviato lo stesso JAR: nuovo PID Produzione 30636, health HTTP 200. Frontend invariato sul PID 8144; Keycloak dce51792fb48 e PostgreSQL 7622055a4fec ancora healthy con le stesse identità e volume protoforge-tsk05_production-data conservato. Nessun container riavviato o ricreato, nessun reimport e nessun volume rimosso. Questi riscontri tecnici attestano il solo riavvio del processo; la rilettura personale successiva è registrata separatamente nel gruppo 3f.
+
+Punto 3 del piano completato con le conferme 3a–3f su 722365e. Gli esiti del punto 4 sono registrati nella sezione seguente; nessuna verifica dei casi ancora pendenti è anticipata.
+
+
+### Errori applicativi Windows — 12 dicembre 2026
+
+Revisione delle prove: `722365e1a92bc9221b45b17ae5181264393dccaf`, frontend identico a c1e6629. Esiti confermati personalmente da Davide; Linux/Federico resta da verificare. Il 400 server generico è verificato dai test isolati: il modulo non invia i dati che falliscono la validazione locale.
+
+| Gruppo | Esito confermato personalmente da Davide |
+| --- | --- |
+| 4a · Codice duplicato | Ripetendo il codice PF-T06-W01 con quantità 20, SPEC-DEMO-026/revisione 1 e QUOTE-DEMO-026, Davide conferma POST con HTTP 409, messaggio «Codice già presente», campi conservati e permanenza sul modulo. Non compare una nuova conferma «Commessa salvata» |
+| 4b · Preventivo rifiutato | Con codice PF-T06-W02, quantità 20, SPEC-DEMO-026/revisione 1 e QUOTE-DEMO-REJECTED, Davide conferma POST con HTTP 422, messaggio «Prerequisiti non utilizzabili», campi conservati e nessuna conferma di salvataggio |
+| 4c · Specifica non approvata | Con codice PF-T06-W03, quantità 20, SPEC-DEMO-DRAFT/revisione 1 e QUOTE-DEMO-DRAFT, Davide conferma POST con HTTP 422, messaggio «Prerequisiti non utilizzabili», campi conservati e nessuna conferma di salvataggio |
+| 4d · Quantità incoerente | Con codice PF-T06-W04, quantità 19, SPEC-DEMO-026/revisione 1 e QUOTE-DEMO-026, Davide conferma POST con HTTP 422, messaggio «Prerequisiti non utilizzabili», campi conservati e nessuna conferma di salvataggio |
+| 4e · UUID assente dalla ricerca | Cercando `ca65d948-0701-4a81-83b8-aa7982d92a10` dal modulo di ricerca, Davide conferma GET con HTTP 404, messaggio «Commessa non trovata», nome e ruolo ancora visibili, nessun nuovo login e nessuna schermata bianca |
+
+Punto 4 completato con le conferme 4a–4e su 722365e. Il 400 generico resta attribuito ai test isolati, non a una richiesta manuale del browser. Ruoli e sessione del punto 5 sono documentati nella sezione seguente.
+
+
+### Ruoli e sessione Windows — 12 dicembre 2026
+
+Revisione delle prove: `722365e1a92bc9221b45b17ae5181264393dccaf`, frontend identico a c1e6629. Esiti confermati personalmente da Davide; Linux/Federico resta da verificare.
+
+| Gruppo | Esito confermato personalmente da Davide |
+| --- | --- |
+| 5a · Cambio account e diagnostica viewer | Davide conferma Esci con ritorno alla homepage senza nome/ruolo, nuovo accesso come viewer-demo e Diagnostica con «Accesso negato», HTTP 403, nome del viewer visibile e ruolo «Nessun ruolo production». Nessun nuovo login o redirect automatico nei 15 secondi di osservazione |
+| 5b · Creazione negata al viewer | Davide conferma i link Commesse e Nuova commessa visibili al viewer e l’invio con PF-T06-W05, quantità 20, SPEC-DEMO-026/revisione 1 e QUOTE-DEMO-026: POST con HTTP 403, «Accesso negato», campi e identità del viewer conservati, nessun nuovo login e nessuna conferma di salvataggio |
+| 5c · Lettura negata al viewer | Cercando la commessa esistente b93ce3e8-c06d-49c3-af05-ae95d9e07c03 come viewer-demo, Davide conferma GET con HTTP 403, «Accesso negato», identità del viewer ancora visibile, nessun dato della commessa mostrato e nessun nuovo login automatico |
+| 5d · Primo tentativo di scadenza | **Parziale, 401 non confermato.** Davide riferisce di aver atteso 7 minuti e premuto Rileggi commessa; l’interfaccia gli ha chiesto di riaccedere. Ha premuto il pulsante di riaccesso e, autenticato, ha ottenuto di nuovo HTTP 403. Non ha verificato in Network lo status della richiesta precedente al riaccesso; l’intervallo di 15 secondi senza azioni automatiche non è attestato. Sono confermati la richiesta di nuovo accesso e il recupero tramite clic esplicito, non un 401 osservato o la sua causa |
+| 5e · Preparazione della ripetizione | Davide conferma di essere sul dettaglio della commessa come viewer con «Accesso negato», Preserve log attivo, filtro work-orders e GET 403 individuato nella colonna Status/Stato di Network. Questa conferma prepara la seconda attesa; non attesta ancora un 401 o i 15 secondi senza automatismi |
+| 5f · HTTP 401 e assenza di automatismi | Nella seconda prova preparata in 5e, Davide conferma esplicitamente HTTP 401 in Network; nei 15 secondi successivi nessun login, redirect o nuova richiesta automatica. Non ha premuto Accedi di nuovo. Questo è l’esito positivo del controllo richiesto; il tentativo parziale 5d resta conservato separatamente |
+| 5g · Rientro produzione | Davide conferma il rientro come production-demo, con nome e ruolo production visibili e Diagnostica con HTTP 200, prima della prova di PostgreSQL spento |
+
+Punto 5 completato con le conferme 5a–5g su 722365e. Il 401 è stato osservato nella sessione viewer, dopo i 403, anziché nella sessione production indicata nel piano: verifica la gestione comune della sessione scaduta, indipendente dal ruolo. Non viene attestata una seconda prova manuale di scadenza come production. Guasti e accessibilità sono documentati nelle sezioni seguenti; Linux/Federico resta pendente.
+
+
+### Guasti e recupero Windows — 12 dicembre 2026
+
+Revisione delle prove: `722365e1a92bc9221b45b17ae5181264393dccaf`, frontend identico a c1e6629. Preparazione dell’account production-demo confermata da Davide in 5g. I riscontri tecnici di arresto/ripristino dei servizi sono distinti dai risultati personali del browser. Linux/Federico resta da verificare.
+
+Preparazione tecnica del caso PostgreSQL indisponibile: verificato il container `7622055a4fec810718303f2bd7eb27a55c2ea55ac079d6280b8b2f649ace93b2`, progetto protoforge-tsk05, e arrestato soltanto quel container, passato a exited durante la prova. Volume protoforge-tsk05_production-data conservato. Keycloak dce51792fb48 resta healthy; frontend sul PID 8144 e Produzione sul PID 30636 restano in ascolto, con health Produzione HTTP 200. Nessuna ricreazione, modifica al realm o rimozione di volumi. Sono riscontri tecnici distinti dall’esito personale della richiesta applicativa, registrato in 6a.
+
+| Gruppo | Esito confermato personalmente da Davide |
+| --- | --- |
+| 6a · PostgreSQL indisponibile | Con il solo PostgreSQL TSK-05 fermo e cercando la commessa esistente b93ce3e8-c06d-49c3-af05-ae95d9e07c03 come production-demo, Davide conferma GET con HTTP 503, messaggio «Database non disponibile», nome e ruolo production ancora visibili e nessuna schermata bianca |
+| 6b · Recupero PostgreSQL | Dopo il ripristino dello stesso container e senza riavviare Produzione, Davide conferma Rileggi commessa con GET HTTP 200, errore scomparso e dettaglio PF-T06-W01 con dati invariati, incluso createdAt `2026-12-12T17:42:08.246513Z · UTC` |
+| 6c · Produzione indisponibile | Con il solo processo Produzione fermo e dopo F5 sul dettaglio, Davide conferma GET con HTTP 502, messaggio «Produzione non è raggiungibile» distinto dal database indisponibile, nome e ruolo production visibili e nessuna schermata bianca |
+| 6d · Status reale della Diagnostica | Durante lo stesso arresto di Produzione, Davide conferma il GET diagnostics con HTTP 502 in Network e HTTP 502 mostrato nella pagina, messaggio di Produzione non raggiungibile e identità conservata. I due status coincidono |
+| 6e · Recupero della Diagnostica | Dopo il riavvio di Produzione, Davide conferma Ripeti la verifica con HTTP 200 sia in Network sia nella pagina, collegamento riuscito, errore scomparso e identità production conservata |
+| 6f · Recupero della commessa | Dopo il ripristino di Produzione, Davide conferma ricerca dell’ID b93ce3e8-c06d-49c3-af05-ae95d9e07c03 con GET HTTP 200, dettaglio PF-T06-W01 e dati invariati, incluso createdAt `2026-12-12T17:42:08.246513Z · UTC` |
+
+Ripristino tecnico di PostgreSQL: avviato lo stesso container 7622055a4fec810718303f2bd7eb27a55c2ea55ac079d6280b8b2f649ace93b2, ora running/healthy, con volume protoforge-tsk05_production-data invariato. Keycloak conserva ID dce51792fb48 e stato healthy; frontend PID 8144 e Produzione PID 30636 restano gli stessi. Nessuna ricreazione o rimozione di volumi e nessun riavvio del processo Produzione per questo ripristino.
+
+Il recupero personale di PostgreSQL è confermato in 6b.
+
+Preparazione tecnica del caso Produzione indisponibile: verificati il PID 30636 sulla porta 8080 e il percorso del JAR della prova; arrestato soltanto quel processo e verificata l’assenza di un listener sulla porta 8080. Frontend PID 8144 ancora in ascolto e HTTP 200; Keycloak dce51792fb48 e PostgreSQL 7622055a4fec ancora healthy. Nessun container arrestato o ricreato per questo caso, volume conservato. L’esito applicativo del proxy è attestato separatamente nei gruppi 6c–6d.
+
+Il 502 del dettaglio e la corrispondenza dello status diagnostico sono confermati in 6c–6d.
+
+Ripristino tecnico di Produzione: verificata libera la porta 8080, PostgreSQL healthy e SHA-256 del JAR invariato `28a6c653eafb12dcd9f3f0daf94131709749707b62cde151908595beb086ba66`. Riavviato lo stesso JAR con lo stesso Java; nuovo PID Produzione 21440, health HTTP 200. Frontend PID 8144 e container Keycloak dce51792fb48/PostgreSQL 7622055a4fec invariati e attivi, nessun intervento sui volumi. Il recupero personale nell’interfaccia è attestato separatamente nei gruppi 6e–6f.
+
+Punto 6 completato con le conferme 6a–6f su 722365e; corrispondenza dello status diagnostico 502/200 confermata in 6d–6e. Le conferme del punto 7 sono registrate sotto.
+
+
+### Accessibilità e console Windows — 12 dicembre 2026
+
+Revisione delle prove: `722365e1a92bc9221b45b17ae5181264393dccaf`, frontend identico a c1e6629. Esiti confermati personalmente da Davide; Linux/Federico resta da verificare. La diagnostica con status reale 502/200 è già confermata nei gruppi 6d–6e.
+
+| Gruppo | Esito confermato personalmente da Davide |
+| --- | --- |
+| 7a · Tastiera | Davide conferma navigazione con Tab, Shift+Tab e Invio: link Vai al contenuto visibile al focus e funzionante, percorso Commesse → Nuova commessa tramite link da tastiera, cinque campi e pulsante Crea commessa raggiungibili con focus visibile e senza blocchi. Invio del modulo vuoto con Invio: cinque errori obbligatori, focus su Codice commessa e nessun POST |
+| 7b · Layout a 320 px | Davide conferma a larghezza 320 px tutte e tre le pagine ricerca, creazione e dettaglio utilizzabili: menu e azioni raggiungibili, campi e dati leggibili, nessuna sovrapposizione e nessuno scorrimento orizzontale della pagina |
+| 7c · Console | Davide conferma diagnostica, ricerca della commessa esistente e invio del modulo con campi vuoti, senza ricaricare la pagina: nessun errore JavaScript dell’applicazione e nessuna informazione sensibile rilevata nella Console |
+
+Controllo tecnico separato sui soli otto log temporanei creati per Vite e Produzione (avvio e due riavvii): ricerca di stringhe con struttura JWT, 0 corrispondenze in ciascun file, senza riportarne il contenuto. Questo controllo non viene attribuito a Davide e non sostituisce la verifica personale della console.
+
+Punto 7 completato con le conferme 7a–7c su 722365e. I sette punti del piano manuale Windows sono completati, con la variante di account del controllo 401 dichiarata sopra. Il rilievo iniziale dell’UUID e il primo tentativo parziale di scadenza restano conservati, insieme alle ripetizioni positive.
+
+
+### Consegna alla revisione applicativa — 12 dicembre 2026
+
+Le evidenze Windows della matrice sono complete: controlli automatici sulla revisione correttiva c1e6629 e prove personali sui rispettivi SHA indicati sopra, senza trasferire esiti a Linux. La consegna documentale conserva esattamente il frontend c1e6629 provato nel browser su 722365e. Nessuna nuova modifica applicativa dopo le conferme di Davide.
+
+La PR #22 riporta l’head effettivo della consegna e gli esiti della nuova esecuzione dei quattro controlli automatici su quell’head, con versioni, exit code e conteggio dei test. La ripetizione finale usa la stessa toolchain Windows e confronta nuovamente manifest, pin e hash del lockfile con e0aa453; npm ci non viene ripetuto perché dipendenze già installate e lockfile invariato. La guida development contiene i comandi Linux e PowerShell per il modulo e le verifiche.
+
+Stato **In revisione**: consegna alla review applicativa di Federico, con tutte le colonne Linux ancora **Da verificare**. La review dovrà ripetere su Linux i controlli automatici e i sette punti manuali, registrando la propria revisione e gli eventuali rilievi; nessuna approvazione applicativa o integrazione è attestata qui. Nessun nuovo test Maven, Postman o smoke backend: API e backend restano invariati. Nessun HAR, screenshot o valore sensibile acquisito; browser/versione non annotati durante la prova personale. L’osservazione sullo spazio incollato resta priva di una causa riprodotta.
+
+Controlli documentali finali: 34 file nell’ambito, quattro Markdown; 69 collegamenti relativi/ancore risolti e 18 tabelle con 155 righe coerenti; dodici criteri e colonne Linux invariati rispetto alla preparazione. Frontend identico a c1e6629 e diff senza errori di spaziatura. La consegna modifica soltanto frontend e i quattro documenti pertinenti già previsti. Contratti, backend, realm, Postman, smoke, dipendenze e versioni comuni restano invariati. Nessun reimport, ricreazione di container o volume rimosso; i recuperi sono documentati sopra. Nessun merge eseguito: chiusura e integrazione restano passaggi successivi.
