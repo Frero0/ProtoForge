@@ -25,3 +25,16 @@ describe('confine OIDC', () => {
     expect(displayIdentity('invalid', { name: 'production-demo' }).role).toBe('Nessun ruolo production');
   });
 });
+
+
+describe('allowlist del ritorno alle pagine di commessa', () => {
+  it.each(['/diagnostica', '/commesse', '/commesse/nuova', '/commesse/1e230650-4da9-4c06-9647-f41fd5062001'])(
+    'accetta soltanto un percorso interno esatto: %s', path => expect(returnPath({ returnTo: path })).toBe(path));
+  it.each(['https://localhost:5173/commesse', 'http://localhost:5173/commesse', '//localhost:5173/commesse',
+    '\\external.invalid', '/commesse\\nuova', '/commesse/%6euova', '/%63ommesse', '/commesse/%252f',
+    '/commesse/../diagnostica', '/commesse/', '/commesse/UUID', '/commesse/nuova?x=1', '/commesse#x', '/auth/callback',
+    '/commesse/1e230650-4da9-4c06-9647-f41fd5062001/extra', '/commesse/1e230650-4da9-4c06-9647-f41fd5062001\n',
+    ' /commesse', null, 42])('rifiuta destinazioni estranee o codificate: %j', path => {
+      expect(returnPath({ returnTo: path })).toBe('/diagnostica');
+    });
+});
