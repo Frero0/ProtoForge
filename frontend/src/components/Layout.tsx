@@ -10,7 +10,7 @@ export function Layout({ children }: { children: ReactNode }) {
     <a className={styles.skip} href="#contenuto">Vai al contenuto</a>
     <header className={styles.header}>
       <NavLink className={styles.brand} to="/">ProtoForge<span>Laboratorio di produzione</span></NavLink>
-      <nav aria-label="Navigazione principale"><NavLink to="/" end>Inizio</NavLink><NavLink to="/diagnostica">Diagnostica</NavLink></nav>
+      <nav aria-label="Navigazione principale"><NavLink to="/" end>Inizio</NavLink><NavLink to="/commesse">Commesse</NavLink><NavLink to="/diagnostica">Diagnostica</NavLink></nav>
       {identity && <div className={styles.account}><span>{identity.name}<small>{identity.role}</small></span>
         <button className={styles.secondary} disabled={session.status === 'redirecting'} onClick={() => void session.logout()}>Esci</button></div>}
     </header>

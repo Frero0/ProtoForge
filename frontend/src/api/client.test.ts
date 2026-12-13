@@ -10,7 +10,7 @@ function fixture(response = new Response('{"service":"production"}', { status: 2
 describe('client HTTP: destinazione e bearer', () => {
   it('invia il bearer soltanto alla API propria e vieta redirect del trasporto', async () => {
     const { client, transport } = fixture();
-    await expect(client.get('/api/production/diagnostics')).resolves.toEqual({ service: 'production' });
+    await expect(client.get('/api/production/diagnostics')).resolves.toEqual({ data: { service: 'production' }, status: 200 });
     expect(transport).toHaveBeenCalledWith(`${origin}/api/production/diagnostics`, expect.objectContaining({
       headers: { Accept: 'application/json', Authorization: 'Bearer test-only-token' }, redirect: 'error', credentials: 'omit', cache: 'no-store',
     }));

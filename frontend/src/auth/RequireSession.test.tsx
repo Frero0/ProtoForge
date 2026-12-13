@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router';
 import { StrictMode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -12,18 +13,18 @@ function session(status: Session['status']): Session {
 describe('guardia delle route', () => {
   it('avvia un solo login anonimo, anche con StrictMode', async () => {
     const value = session('anonymous');
-    render(<StrictMode><SessionContext.Provider value={value}><RequireSession><p>Riservato</p></RequireSession></SessionContext.Provider></StrictMode>);
+    render(<StrictMode><MemoryRouter><SessionContext.Provider value={value}><RequireSession><p>Riservato</p></RequireSession></SessionContext.Provider></MemoryRouter></StrictMode>);
     await waitFor(() => expect(value.login).toHaveBeenCalledOnce());
     expect(screen.queryByText('Riservato')).not.toBeInTheDocument();
   });
   it.each(['loading', 'redirecting', 'ended', 'error'] as const)('non rilancia il login in stato %s', status => {
     const value = session(status);
-    render(<SessionContext.Provider value={value}><RequireSession><p>Riservato</p></RequireSession></SessionContext.Provider>);
+    render(<MemoryRouter><SessionContext.Provider value={value}><RequireSession><p>Riservato</p></RequireSession></SessionContext.Provider></MemoryRouter>);
     expect(value.login).not.toHaveBeenCalled(); expect(screen.queryByText('Riservato')).not.toBeInTheDocument();
   });
   it('lascia passare una sessione autenticata senza decidere il ruolo per il servizio', () => {
     const value = session('authenticated');
-    render(<SessionContext.Provider value={value}><RequireSession><p>Riservato</p></RequireSession></SessionContext.Provider>);
+    render(<MemoryRouter><SessionContext.Provider value={value}><RequireSession><p>Riservato</p></RequireSession></SessionContext.Provider></MemoryRouter>);
     expect(screen.getByText('Riservato')).toBeInTheDocument(); expect(value.login).not.toHaveBeenCalled();
   });
 });

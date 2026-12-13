@@ -423,3 +423,31 @@ Su Linux usare `python3`, con ricevuta nuova fuori dal repository, ad esempio un
 Nel browser eseguire il piano AC05-03–10 della scheda, guidando la persona un gruppo alla volta: login production-demo e diagnostica 200, link/refresh/pagina sconosciuta, uscita con sessione Keycloak chiusa e nuovo login viewer-demo (403), cambio inverso, token realmente scaduto oltre la tolleranza del servizio (401 senza loop), storage, PKCE e guasti separati. Gli account demo usano la password locale documentata sopra. Il nome e il ruolo mostrati sono informativi: l’autorizzazione è verificata dal backend.
 
 User/token sono soltanto in memoria e si perdono al refresh. Lo stato temporaneo del redirect usa il default della libreria con pulizia; non confonderlo con User. Non c’è rinnovo automatico. Il logout acquisisce l’ID token prima della pulizia e lo usa solo come hint all’end-session, poi torna alla pagina pubblica. Keycloak non raggiungibile prima del login produce un messaggio nell’app; un’uscita remota fallita non viene mostrata come riuscita. Nessun token, codice o verificatore deve essere copiato in log, HAR, screenshot, PR o evidenze. Registrare un esito manuale solo dopo la conferma personale; la PR resta in bozza fino a tali conferme.
+
+
+## Commesse nel browser — TSK-06
+
+La [scheda TSK-06](tasks/TSK-06-work-order-form-detail.md) definisce ambito, decisioni e verifiche. Si riutilizzano toolchain, client OIDC e stack isolato della [base TSK-05](#base-react-e-login-locale--tsk-05): non servono nuove dipendenze, variabili d’ambiente o configurazioni. Versioni Node/npm, manifest e lockfile restano invariati. Attivare fnm nel solo terminale come sopra, dalla radice del nuovo checkout; i comandi seguenti funzionano in Bash e PowerShell:
+
+```text
+cd frontend
+npm ci --no-audit --no-fund
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+In un checkout nuovo, `npm ci` prepara le dipendenze già presenti nel lockfile. Se sono già installate sullo stesso lockfile invariato non occorre ripetere l’installazione; registrare il confronto dell’hash con la base. I test includono validazione pura, confronto dei vincoli con OpenAPI, client HTTP, esito non confermato, doppio invio, sessione e route. Le fixture sono lette direttamente da `contracts/production/` tramite import `?raw` nei soli test, senza copie o servizi reali; non fanno parte del bundle applicativo. Questi esiti non certificano la prova browser a 320 px o l’integrazione con Keycloak/PostgreSQL.
+
+Per le prove reali, soltanto dopo il via alla sessione guidata, riutilizzare i propri container TSK-05 esistenti: nessun reimport del realm, ricreazione o rimozione di volumi. Verificare che le porte siano libere o già usate dai propri processi e avviare Produzione e Vite secondo la guida precedente. Da `frontend/`, con fnm attivo:
+
+```text
+npm run dev
+```
+
+Aprire `http://localhost:5173/commesse` per cercare un UUID completo o seguire «Nuova commessa» verso `/commesse/nuova`; il dettaglio è `/commesse/{orderId}`. Le tre route con percorsi validi richiedono la sessione e i link restano visibili al viewer: il 403 viene deciso da Produzione e non cancella la sessione. Un UUID malformato è respinto localmente prima del login con «ID non valido», senza chiamare l’API; l’allowlist del ritorno continua ad ammettere soltanto i percorsi previsti con UUID valido. Il refresh perde User in memoria e il nuovo passaggio OIDC riporta alla route ammessa, senza introdurre rinnovo dei token.
+
+Il modulo parte vuoto; i placeholder sono soltanto esempi del contratto. Nessuna correzione automatica dei valori e nessun elenco o ricerca per codice. La conferma compare solo dopo 201 valido, poi si apre il dettaglio dell’ID restituito; il dettaglio rilegge gli snapshot dal servizio e indica UTC. Conservare il collegamento. Se rete o timeout interrompono il POST, l’esito resta non confermato e non parte un altro invio automatico: un nuovo invio può ricevere 409 e il recupero tramite codice non è disponibile. Un 400 server è generico; gli errori associati ai campi sono quelli della validazione locale.
+
+Nel piano manuale, fermare separatamente il solo PostgreSQL della prova (servizio Compose `postgres`, con Produzione già avviata) per il 503 DATABASE_UNAVAILABLE e il solo processo Produzione per il 502 del proxy. Ripristinare gli stessi processi/container senza rimuovere dati. La diagnostica mostra lo status HTTP effettivo, anche sugli errori; senza risposta HTTP non inventa un codice. Seguire i punti 1–7 della scheda, uno alla volta con conferma personale, usando `PF-T06-W01` e codici successivi su Windows e `PF-T06-L01` su Linux. Non servono Postman o smoke backend aggiuntivi, perché le API sono invariate; non esportare HAR, screenshot o valori contenenti token.
