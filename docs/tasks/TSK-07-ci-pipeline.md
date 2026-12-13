@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: in-revisione
 aggiornato: 2026-12-13
 ---
 # TSK-07 — Build e test automatici su pull request e main
@@ -77,16 +77,16 @@ Le colonne raccolgono evidenze distinte: **CI** (run su GitHub, con link, SHA ed
 
 | ID | Risultato osservabile | Verifica prevista | CI | Linux — Federico | Windows — Davide |
 | --- | --- | --- | --- | --- | --- |
-| AC07-01 | Il workflow parte su PR verso `main` e su push a `main`; permessi `contents: read`, nessun segreto, niente `pull_request_target`, action fissate per SHA | Lettura del file e run effettivi da entrambi gli eventi | Da verificare | Da verificare: lettura del workflow e delle impostazioni Actions | Non previsto |
-| AC07-02 | Frontend con Node 26.15.0 e npm 12.2.3; `npm ci` e i quattro controlli con exit 0; lockfile invariato a fine job; stesso numero di test della revisione (221 alla base b146272), nessuno saltato | Log del job con versioni, exit code e riepilogo Vitest; confronto con l’esecuzione locale sulla stessa revisione | Da verificare | Da verificare: stessi comandi sull’head | Da verificare: stessi comandi sull’head |
-| AC07-03 | Backend con Java 25.0.5.1+2 e Maven 3.10.2 dal Wrapper; Magazzino 4 e Produzione 26 test, 0 falliti e 0 saltati; PostgreSQL di Testcontainers visibile nei log | Log dei due job: `java -version`, versione Maven, riepilogo Surefire e avvio di `postgres:18.7` | Da verificare | Non previsto: codice e POM invariati | Non previsto: codice e POM invariati, CI solo Linux |
-| AC07-04 | Run verde sia a cache vuota sia con cache ripristinata | Primo run senza cache e run successivo con cache ripristinata nei log | Da verificare | Non previsto | Non previsto |
-| AC07-05 | `ci` rosso se un job fallisce, è annullato o saltato | Fallimento provocato in AC07-06; annullamento manuale di un run sulla PR di prova; caso saltato tramite lettura della condizione del job | Da verificare | Non previsto | Non previsto |
-| AC07-06 | Su `chore/tsk-07-prova-rossa`, una violazione di `rules-of-hooks` e un test Magazzino fallito rendono rossi i job pertinenti e `ci`; sul branch reale tutto verde | PR di prova mai integrata, confronto con il run della PR applicativa | Da verificare | Non previsto | Non previsto |
-| AC07-07 | Plugin 7.1.1 e le due regole attivi; lint con exit 0; `src/` invariato | Manifest, lockfile e configurazione ESLint; diff vuoto su `frontend/src/`; lint nel job e in locale | Da verificare | Da verificare: lint e diff | Da verificare: lint nell’esecuzione di AC07-02 |
+| AC07-01 | Il workflow parte su PR verso `main` e su push a `main`; permessi `contents: read`, nessun segreto, niente `pull_request_target`, action fissate per SHA | Lettura del file e run effettivi da entrambi gli eventi | Superato per PR su d207d94: evento `pull_request`, [run 49144768681](https://github.com/Frero0/ProtoForge/actions/runs/49144768681); push su `main` in AC07-08 | Superato su d207d94: `contents: read`, nessun `secrets`, niente `pull_request_target`, tre action per SHA con versione a commento, `timeout-minutes` su ogni job; Actions abilitato | Non previsto |
+| AC07-02 | Frontend con Node 26.15.0 e npm 12.2.3; `npm ci` e i quattro controlli con exit 0; lockfile invariato a fine job; stesso numero di test della revisione (221 alla base b146272), nessuno saltato | Log del job con versioni, exit code e riepilogo Vitest; confronto con l’esecuzione locale sulla stessa revisione | Superato su d207d94, [run 49144768681](https://github.com/Frero0/ProtoForge/actions/runs/49144768681) tentativi 1 e 2: Node v26.15.0, npm 12.2.3, `npm ci` 230 pacchetti, quattro controlli e controllo finale riusciti; 221 test in 9 file, nessuno saltato | Superato sul contenuto frontend di d207d94: stessi comandi exit 0, 221 test in 9 file, nessuno saltato; lockfile `0711c8dc…01c3` uguale prima/dopo `npm ci` | Superato su baff2e9, [review di Davide](https://github.com/Frero0/ProtoForge/pull/26#pullrequestreview-6321440731): Node v26.15.0 e npm 12.2.3 via fnm; `npm ci` (231 pacchetti), lint, typecheck, test e build exit 0; 221 test in 9 file, 0 falliti e 0 saltati; lockfile `0711c8dc…01c3` invariato, stato Git pulito |
+| AC07-03 | Backend con Java 25.0.5.1+2 e Maven 3.10.2 dal Wrapper; Magazzino 4 e Produzione 26 test, 0 falliti e 0 saltati; PostgreSQL di Testcontainers visibile nei log | Log dei due job: `java -version`, versione Maven, riepilogo Surefire e avvio di `postgres:18.7` | Superato su d207d94, [run 49144768681](https://github.com/Frero0/ProtoForge/actions/runs/49144768681): Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS), Apache Maven 3.10.2, Docker 29.4.2; Produzione 26 e Magazzino 4 test, 0 falliti e 0 saltati; pull e avvio di `postgres:18.7` nei log | Non previsto: codice e POM invariati | Non previsto: codice e POM invariati, CI solo Linux |
+| AC07-04 | Run verde sia a cache vuota sia con cache ripristinata | Primo run senza cache e run successivo con cache ripristinata nei log | Superato su d207d94: [run 49144768681](https://github.com/Frero0/ProtoForge/actions/runs/49144768681) tentativo 1 con cache npm, Maven e Wrapper non trovate e poi salvate; tentativo 2 con le stesse chiavi ripristinate, tutto verde | Non previsto | Non previsto |
+| AC07-05 | `ci` rosso se un job fallisce, è annullato o saltato | Fallimento provocato in AC07-06; annullamento manuale di un run sulla PR di prova; caso saltato tramite lettura della condizione del job | Superato: [run 49145130479](https://github.com/Frero0/ProtoForge/actions/runs/49145130479) tentativo 1 con job falliti e `ci` rosso; tentativo 2 annullato, `production` e `inventory` annullati e `ci` rosso. Caso saltato verificato sulla condizione: ogni esito diverso da `success` fa fallire `ci` | Non previsto | Non previsto |
+| AC07-06 | Su `chore/tsk-07-prova-rossa`, una violazione di `rules-of-hooks` e un test Magazzino fallito rendono rossi i job pertinenti e `ci`; sul branch reale tutto verde | PR di prova mai integrata, confronto con il run della PR applicativa | Superato su 27ced5d ([PR #27](https://github.com/Frero0/ProtoForge/pull/27)), [run 49145130479](https://github.com/Frero0/ProtoForge/actions/runs/49145130479): `frontend` rosso per `rules-of-hooks`, `inventory` rosso per ProvaRossaTest, `production` verde, `ci` rosso; branch reale verde in [run 49144768681](https://github.com/Frero0/ProtoForge/actions/runs/49144768681) | Non previsto | Non previsto |
+| AC07-07 | Plugin 7.1.1 e le due regole attivi; lint con exit 0; `src/` invariato | Manifest, lockfile e configurazione ESLint; diff vuoto su `frontend/src/`; lint nel job e in locale | Superato su d207d94, [run 49144768681](https://github.com/Frero0/ProtoForge/actions/runs/49144768681): lint exit 0 con un solo avviso `exhaustive-deps` in RequireSession.tsx | Superato sul contenuto di d207d94: lint exit 0, 0 errori e 1 avviso; diff vuoto su `frontend/src/` | Superato su baff2e9, [review di Davide](https://github.com/Frero0/ProtoForge/pull/26#pullrequestreview-6321440731): lint exit 0, 0 errori e 1 avviso `exhaustive-deps` in RequireSession.tsx; plugin 7.1.1 con le sole due regole; `frontend/src/` invariato rispetto a main |
 | AC07-08 | Il run da push su `main` dopo lo squash è verde sullo SHA integrato | Run dell’evento push con lo SHA del commit di squash | Da verificare | Non previsto | Non previsto |
 | AC07-09 | Protezione attiva: una PR rossa non è integrabile e una PR arretrata deve essere aggiornata; configurazione registrata. Nessun tentativo reale di force push | Pagina della PR di prova dopo il merge applicativo (rossa e arretrata); configurazione del ruleset trascritta nella scheda | Da verificare | Da verificare: impostazione e trascrizione del ruleset | Non previsto |
-| AC07-10 | Diff nell’ambito; [sviluppo](../development.md) descrive job, comandi, riproduzione locale e lettura di un run rosso | Controllo del diff e lettura della guida | Non previsto | Da verificare: diff e guida | Da verificare: lettura della guida nella review |
+| AC07-10 | Diff nell’ambito; [sviluppo](../development.md) descrive job, comandi, riproduzione locale e lettura di un run rosso | Controllo del diff e lettura della guida | Non previsto | Superato su d207d94: diff limitato a `.github/`, manifest, lockfile, `eslint.config.js` e documenti; sezione CI in sviluppo con job, comandi, riproduzione locale e lettura di un run rosso | Superato su baff2e9, [review di Davide](https://github.com/Frero0/ProtoForge/pull/26#pullrequestreview-6321440731): otto file nell’ambito; guida CI comprensibile per job, comandi, riproduzione locale e individuazione del controllo fallito |
 
 ## Piano dell’incaricato
 
@@ -134,3 +134,75 @@ Il video CI del 3/12 non è stato visionato e la sintesi CI/CD della docente va 
 Base remota verificata con fetch: `b146272a91919a6b7ae076d1f1cbf6ea9053eb20`, corrispondente alla revisione attesa. Preparazione nel branch dedicato e in un worktree separato fuori dal clone; checkout e altri worktree conservati. Lette le fonti indicate nei riferimenti, i due POM, il manifest, `.npmrc`, `.node-version` ed `eslint.config.js`. Consultate il 13 dicembre la guida Adoptium citata (JDK 25.0.5.1+2 fra le versioni corrette per CVE-2026-114938) e i metadati del registro npm di `eslint-plugin-react-hooks` 7.1.1 (peer ESLint fino a `^10.0.0`), senza installare nulla.
 
 Questa consegna riguarda soltanto quattro Markdown: la scheda, la riga e il raccordo nel registro, le frasi su TSK-07 in STATE e la riga in INDEX. Nessun workflow, codice, installazione, servizio o test applicativo. Il prossimo passaggio è la review di Davide, con conferma delle decisioni proposte e dei criteri; dal merge decorre Pronta, senza PR di stato successive.
+
+### Presa in carico applicativa — 13 dicembre 2026
+
+Federico prende in carico TSK-07; revisore Davide. La preparazione [PR #24](https://github.com/Frero0/ProtoForge/pull/24) è approvata da Davide su `43892a5` e integrata con squash in `765952f88c7485fb1594fe26c489e7be0165c8c3`, unico parent `b146272` e albero identico all’head approvato. Base applicativa verificata con fetch: origin/main `765952f88c7485fb1594fe26c489e7be0165c8c3`, nessun commit successivo. Branch `chore/tsk-07-ci` in un worktree separato fuori dal clone; checkout, file locali non versionati e altri worktree conservati. Node 26.15.0 e npm 12.2.3 tramite fnm attivato soltanto nel terminale.
+
+**Controlli iniziali dalle fonti ufficiali, 13 dicembre 2026.**
+
+| Elemento | Esito |
+| --- | --- |
+| GitHub Actions nella repository | Abilitato, tutte le action ammesse; fissaggio per SHA non imposto dalla repository, applicato dal workflow |
+| Runner | `ubuntu-26.04` presente nell’elenco ufficiale delle immagini (x64); oggi coincide con `ubuntu-latest`, che non viene usato. L’immagine dichiara Docker Server 29.4.2 |
+| Action, ultima release e SHA del commit | `actions/checkout` v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1`; `actions/setup-node` v7.2.0 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`; `actions/setup-java` v6.3.0 `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
+| Notazione Java | L’API Adoptium elenca `25.0.5.1+2-LTS` con semver `25.0.5+100000002.0.LTS`; setup-java v6.3.0 accetta la notazione JEP 322 `25.0.5.1+2`. La versione effettiva si controlla nel log con `java -version` |
+
+Le cache usano le funzioni integrate di setup-node e setup-java: `actions/cache` non serve.
+
+**Rilevamento del plugin su una copia di `frontend/` a `765952f`**, con `eslint-plugin-react-hooks` 7.1.1 e ESLint 10.16.0, senza toccare il worktree: con `recommended` 3 errori (`react-hooks/refs` in SessionProvider.tsx; `react-hooks/set-state-in-effect` in Diagnostics.tsx e WorkOrderDetail.tsx) e 1 avviso; con le sole `rules-of-hooks` ed `exhaustive-deps`, 0 errori e 1 avviso `exhaustive-deps` in RequireSession.tsx, exit 0. Il risultato coincide con il rilevamento preliminare.
+
+**Piano esecutivo.** Segue il [piano dell’incaricato](#piano-dellincaricato): workflow, plugin con le due regole e guida in sviluppo; verifiche locali Linux con hash del lockfile; PR verso main con run verde e secondo run con cache ripristinata; PR di prova `chore/tsk-07-prova-rossa`, non draft e mai da integrare, con run rosso e run annullato; registrazione delle evidenze e passaggio In revisione. Merge, ruleset e chiusura restano passaggi successivi alla review.
+
+### Consegna alla revisione applicativa — 13 dicembre 2026
+
+**Modifiche.** Nuovo workflow [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) con i job `frontend`, `production`, `inventory` e `ci`, secondo la tabella delle decisioni. `eslint-plugin-react-hooks` 7.1.1 in `devDependencies`, versione esatta, con le sole `rules-of-hooks` (error) ed `exhaustive-deps` (warn) sui file di `src/`. Il lockfile aggiunge 36 pacchetti di sviluppo, dipendenze del plugin, senza rimuoverne o aggiornarne altri: `npm ci` installa ora 230 pacchetti. Nuova sezione CI in [sviluppo](../development.md#integrazione-continua--tsk-07). Nessuna modifica a `src/`, POM, `.npmrc`, `.node-version`, contratti o realm. Le decisioni della preparazione restano invariate.
+
+Scelte esecutive entro le decisioni:
+- Java richiesto come `25.0.5.1+2`. Il log di setup-java riporta la semver Adoptium `25.0.5+100000002.0.LTS`, mentre `java -version` riporta esattamente Temurin-25.0.5.1+2. Un controllo nel job fallisce se la JDK o Maven 3.10.2 non corrispondono.
+- Cache tramite setup-node (download npm, chiave dal lockfile) e setup-java (dipendenze Maven per servizio, chiave da POM e `maven-wrapper.properties`; distribuzione del Wrapper in una voce separata). La cache della JDK di setup-java è disattivata, come previsto per le voci non elencate.
+- Checkout senza credenziali persistite. Il job `frontend` termina controllando che manifest, lockfile e albero di `frontend/` siano invariati.
+- Il gruppo di concorrenza è per numero di PR sulle `pull_request` e per `github.run_id` sui push.
+
+**Verifiche locali Linux, Federico.** Worktree separato; Node v26.15.0 e npm 12.2.3 tramite fnm nel solo terminale. Sul contenuto frontend poi registrato in d207d94: `npm ci --no-audit --no-fund` 230 pacchetti, `npm run lint` exit 0 con 0 errori e 1 avviso, `npm run typecheck` exit 0, `npm test` exit 0 con **221 test in 9 file, tutti superati**, `npm run build` exit 0. Lockfile SHA-256 `3821a6ed…f90c` alla base, `0711c8dc…01c3` dopo l’aggiunta del plugin, invariato prima e dopo `npm ci` e i controlli. `git status` senza altre modifiche, nessun cambiamento in `frontend/src/`. Il backend non è rieseguito in locale: codice e POM sono invariati e fa fede la CI. JDK locale Temurin 25.0.4.1+1, diversa dalla patch fissata in CI.
+
+**Run della CI.** Runner `ubuntu-26.04`, immagine 20261129.15.1.
+
+| Run | Evento e SHA | Esito |
+| --- | --- | --- |
+| [49144768681, tentativo 1](https://github.com/Frero0/ProtoForge/actions/runs/49144768681) | `pull_request`, PR #26, d207d94 | Tutti i job verdi; cache npm, Maven e Wrapper non trovate e poi salvate; download della JDK 25.0.5.1+2 |
+| [49144768681, tentativo 2](https://github.com/Frero0/ProtoForge/actions/runs/49144768681) | Stesso evento e SHA | Tutti i job verdi con cache npm, Maven e Wrapper ripristinate dalle stesse chiavi |
+| [49145130479, tentativo 1](https://github.com/Frero0/ProtoForge/actions/runs/49145130479) | `pull_request`, PR #27, 27ced5d | `frontend` fallito (`useState` chiamato in una condizione, 1 errore e 1 avviso), `inventory` fallito (5 test, 1 fallimento voluto), `production` verde, `ci` fallito |
+| [49145130479, tentativo 2](https://github.com/Frero0/ProtoForge/actions/runs/49145130479) | Stesso evento e SHA, annullato con `gh run cancel` | `production` e `inventory` annullati, `frontend` fallito prima dell’annullamento, `ci` fallito |
+
+Nei due run verdi: Node v26.15.0, npm 12.2.3, 221 test in 9 file; Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS), Apache Maven 3.10.2, Docker server 29.4.2; Produzione 26 e Magazzino 4 test con 0 fallimenti, 0 errori e 0 saltati; Testcontainers scarica e avvia `postgres:18.7`. Unica annotazione l’avviso `exhaustive-deps` noto.
+
+**PR di prova.** La [PR #27](https://github.com/Frero0/ProtoForge/pull/27) «PROVA, NON INTEGRARE», non draft, parte dall’head verde d207d94 di `chore/tsk-07-ci` e aggiunge soltanto `frontend/src/ProvaRossa.tsx` e un test Magazzino che fallisce. Resta aperta, non va revisionata né integrata, e serve anche per AC07-09 dopo il merge applicativo.
+
+**Aggiornamento da main.** Durante la consegna main è avanzato a `eb7a7c3`, integrazione della preparazione di TSK-08 con soli Markdown; la PR #26 era in conflitto e il workflow `pull_request` non partiva. Il branch è aggiornato con un merge di main, senza riscrivere la storia: conflitto soltanto nel registro, risolto conservando la riga e il paragrafo di TSK-08 e aggiornando solo la riga TSK-07. Frontend, backend e workflow restano identici a d207d94, quindi i controlli locali e i run sopra restano validi; la preparazione di TSK-08 non aggiunge codice da sottoporre al plugin.
+
+**Da completare.** Windows su Davide: `npm ci`, lint, typecheck, test e build sull’head della PR, con il lockfile cambiato. Dopo la review: merge con squash, run da push su `main` (AC07-08), ruleset e prova del blocco (AC07-09), chiusura della PR di prova senza merge, chiusura documentale. L’esito di `ci` sull’head finale di questa consegna è riportato in un commento alla [PR #26](https://github.com/Frero0/ProtoForge/pull/26). TSK-07 è **In revisione**: questa registrazione non attesta review, integrazione o protezione di `main`.
+
+### Recepimento della review — 13 dicembre 2026
+
+Fonte: [review di Davide](https://github.com/Frero0/ProtoForge/pull/26#pullrequestreview-6321440731) su `baff2e944f701fdfd7944e03769a3fda622165d3`, con main `eb7a7c3`. Tipo COMMENT, senza approvazione: dopo il recepimento Davide verifica il nuovo head.
+
+**Evidenze Windows attestate da Davide.** Worktree separato di revisione, PowerShell 7.7.0 su Windows NT 10.0.26300, fnm 1.39.0 attivato soltanto nel processo, Node v26.15.0 e npm 12.2.3. In `frontend/`:
+
+| Comando | Exit | Esito dichiarato |
+| --- | --- | --- |
+| `npm ci --no-audit --no-fund` | 0 | Installazione pulita, 231 pacchetti su Windows |
+| `npm run lint` | 0 | 0 errori, 1 avviso `react-hooks/exhaustive-deps` in RequireSession.tsx:14:6 |
+| `npm run typecheck` | 0 | Nessun errore |
+| `npm test` | 0 | Vitest 5.1.2: 221 test in 9 file, 0 falliti e 0 saltati |
+| `npm run build` | 0 | Typecheck e build Vite 8.4.2 riusciti |
+
+Lockfile SHA-256 `0711c8dcb1c2d40783348c39eef75b50e46b038ddfdad023d4189be6002401c3` invariato prima e dopo, `git status --porcelain` vuoto. Nessun test backend locale, come previsto. Il conteggio dei pacchetti installati è 231 su Windows e 230 su Linux; il lockfile è lo stesso.
+
+**Controlli della review.** Davide dichiara otto file nell’ambito, con `frontend/src/`, backend e POM, contratti, realm, Compose, `.npmrc` e `.node-version` invariati rispetto a main. Il workflow è conforme alla tabella delle decisioni; il plugin 7.1.1 ha soltanto le due regole; il lockfile aggiunge 36 pacchetti senza rimuoverne o modificarne altri. Decisioni e criteri AC07-01–10 sono identici a main, con evidenze aggiornate; riga e paragrafo di TSK-08 sono conservati nel merge di main. Davide ha letto direttamente i log dei run 49144768681 (tentativi 1 e 2), 49145845288 e 49145130479 (tentativi 1 e 2), con esiti coincidenti con quelli registrati sopra. Il caso di job saltato è verificato soltanto staticamente. I punti da discutere della PR sono ritenuti coerenti con implementazione e log.
+
+| Rilievo | Recepimento |
+| --- | --- |
+| «Prossima azione» in STATE descriveva ancora come futuri il merge della preparazione e la presa in carico | Aggiornata allo stato effettivo, con i passaggi successivi in ordine; aggiornato anche il punto TSK-07 di STATE. Nessuna modifica a criteri, decisioni, codice o workflow |
+
+Le colonne Windows di AC07-02, AC07-07 e AC07-10 riportano le verifiche attestate dalla review; le altre restano «Non previsto». AC07-08 e AC07-09 restano da verificare dopo il merge: run da push sullo SHA integrato, ruleset, prova del blocco con la PR #27, poi chiusura senza merge della PR di prova e chiusura documentale. TSK-07 resta **In revisione** fino alla chiusura documentale; l’approvazione finale di Davide sul nuovo head e il merge della PR #26 sono passaggi distinti, non attestati da questa registrazione.
