@@ -107,6 +107,11 @@ describe('route e recupero nel browser simulato', () => {
     transport.mockImplementation(() => Promise.resolve(jsonResponse(attempt('productionReleased')))); start(); await ready('Riserva rilasciata');
     await act(async () => { done(jsonResponse(attempt())); }); expect(screen.queryByRole('heading', { name: 'Riserva confermata' })).not.toBeInTheDocument();
   });
+  it.each([['DEMAND_OUT_OF_RANGE', 422, 'Il fabbisogno supera i limiti'], ['ORDER_NOT_FOUND', 404, 'Commessa non trovata']])(
+    'messaggio distinto per %s', async (code, status, message) => {
+      transport.mockImplementation(() => Promise.resolve(jsonResponse({ type: 'about:blank', title: 'Errore', code, status }, Number(status), 'application/problem+json')));
+      start(); expect(await screen.findByRole('alert')).toHaveTextContent(String(message));
+    });
   it('rifiuto visibile con richiesto e disponibile storici e senza nuovo invio', async () => {
     transport.mockImplementation(() => Promise.resolve(jsonResponse(attempt('productionRejected')))); start(); await ready('Richiesta rifiutata');
     expect(screen.getByText(/richiesto 20.000 PCE; disponibile 10.000 PCE/)).toBeInTheDocument();

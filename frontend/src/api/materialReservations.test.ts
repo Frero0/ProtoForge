@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createApiClient } from './client';
 import { readReservation, reservationCommand } from './materialReservations';
 import { jsonResponse } from '../test/productionFixtures';
-import { attempt, key, orderId, requestId, reservationDemo } from '../test/reservationFixtures';
+import { attempt, key, orderId, requestId, reservationDemo, reservationContract } from '../test/reservationFixtures';
 function fixture(response = jsonResponse(attempt(), 201)) {
   const transport = vi.fn<typeof fetch>().mockResolvedValue(response); const unauthorized = vi.fn();
   const api = createApiClient({ origin: 'http://localhost:5173', token: () => 'test-only-token', unauthorized, transport });
@@ -50,6 +50,16 @@ describe('client unico e operazioni della riserva', () => {
     const { api } = fixture(jsonResponse({}, status)); await expect(reservationCommand(api, orderId, 'request', key))
       .rejects.toMatchObject({ kind: 'invalid', outcomeUnconfirmed: true });
   });
+  it.each([['VALIDATION_ERROR', 400], ['UNSUPPORTED_MEDIA_TYPE', 415], ['ORDER_NOT_FOUND', 404], ['REQUEST_NOT_FOUND', 404],
+    ['DEMAND_NOT_DEFINED', 422], ['DEMAND_OUT_OF_RANGE', 422], ['IDEMPOTENCY_KEY_REUSED', 409], ['RESERVATION_NOT_ACTIVE', 409]])(
+    'mantiene il rifiuto certo %s senza confonderlo con un guasto', async (code, status) => {
+      const base = reservationContract.paths['/api/production/work-orders/{orderId}/material-reservations'].post.responses['400'].content['application/problem+json'].example;
+      const problem = { ...base, code, status, requestId, stateUrl: `/api/production/work-orders/${orderId}/material-reservations/${requestId}` };
+      const { api, transport } = fixture(jsonResponse(problem, Number(status), 'application/problem+json'));
+      await expect(reservationCommand(api, orderId, code === 'RESERVATION_NOT_ACTIVE' ? 'release' : 'request', key))
+        .rejects.toMatchObject({ code, status, outcomeUnconfirmed: false });
+      expect(transport).toHaveBeenCalledOnce();
+    });
   it('un successo incompleto o associato ad altro ordine non conferma', async () => {
     const { api, transport } = fixture(jsonResponse({ status: 'RESERVED' }, 201));
     await expect(reservationCommand(api, orderId, 'request', key)).rejects.toMatchObject({ outcomeUnconfirmed: true });
