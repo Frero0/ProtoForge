@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: in-corso
 aggiornato: 2026-12-13
 ---
 # TSK-08 — Riserva materiali nel browser
@@ -168,3 +168,13 @@ Base remota verificata con fetch: `b146272a91919a6b7ae076d1f1cbf6ea9053eb20`, co
 La consegna riguarda soltanto i quattro Markdown ammessi, con controlli di collegamenti relativi/ancore, tabelle, criteri AC08-01–12, perimetro e `git diff --check`. Risultati effettivi e head finale sono riportati nella PR. Nessun codice, installazione, servizio, test applicativo o prova browser eseguito; tutte le colonne Linux/Windows restano da verificare. Clone principale, modifiche locali, branch e altri worktree conservati.
 
 Il prossimo passaggio per TSK-08 è la review documentale di Federico; Pronta decorre dal merge della preparazione. L'implementazione richiederà presa in carico separata e PR applicativa aggiornata da main con TSK-07 integrata e relativi controlli superati prima della sua integrazione. La conclusione richiede criteri verificati, review e merge applicativo verificato, poi la registrazione di chiusura sul branch previsto.
+
+### Presa in carico applicativa — 13 dicembre 2026
+
+Davide prende in carico TSK-08, revisore Federico. La preparazione PR #25 è integrata in origin/main `eb7a7c3aa0a72272e89d272508e3c9f515d28aec`, verificato con fetch e base del branch `feat/frontend-material-reservations`, in un worktree separato fuori dal clone. Clone principale, modifiche locali e checkout preesistenti conservati. La registrazione storica della preparazione sopra mantiene le condizioni del momento della consegna; da questa presa in carico lo stato è **In corso**.
+
+Piano esecutivo: (1) primo commit soltanto Markdown con presa in carico e stato nei quattro documenti TSK-08; (2) test isolati per identità, chiave durevole, conflitti, stati e recupero; (3) estensione compatibile del client unico, validazione dei dati e timeout delle riserve; (4) route, allowlist e schermate con comandi espliciti e rilascio confermato; (5) lint, typecheck, test e build, versioni e hash del lockfile prima/dopo, controllo del perimetro e guida/evidenze TSK-08; (6) push e PR in bozza verso main. Le prove browser Windows iniziano soltanto su indicazione di Davide, seguendo i punti 1–8 uno alla volta con conferma personale; Linux/Federico resta da verificare. Nessun merge della PR.
+
+Precisazioni operative della review: dopo 409 ACTIVE_RESERVATION_EXISTS senza decision la chiave nuova **non è consumata**: conservarla senza associarla al tentativo bloccante e senza descriverla come comando incerto, anche dopo F5. La lettura del bloccante non può consumare o scartare tale chiave; testare il ritorno al dettaglio e la sua successiva riutilizzazione esplicita. Nella prova manuale 4, prima di fermare Magazzino rilasciare un'eventuale riserva attiva oppure usare un'altra commessa senza tentativo attivo, altrimenti il conflitto locale non prova UNKNOWN.
+
+Nessuna variazione di contratto, backend o dipendenze prevista. I file e le parti documentali TSK-07 restano di competenza della sua attività. Se la sua PR applicativa arriva su main, aggiornare questo branch mediante merge (senza rebase o force push), ripetere i controlli e verificare il check ci. In assenza di tale integrazione TSK-08 può essere revisionata, ma non integrata.
