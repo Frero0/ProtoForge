@@ -25,7 +25,7 @@ export const fieldLabels: Record<OrderField, string> = {
   specificationRevision: 'Revisione della specifica', quoteId: 'ID preventivo',
 };
 function matches(value: string, pattern: string) {
-  // Il solo $ di JavaScript ammette una newline finale: deve corrispondere l'intero valore.
+  // Senza il flag m, $ indica la fine dell'input; confrontare comunque l'intero valore.
   return new RegExp(pattern).exec(value)?.[0] === value;
 }
 function validText(value: unknown, rules: { pattern: string; maxLength: number }): value is string {
