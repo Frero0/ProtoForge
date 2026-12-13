@@ -1,0 +1,136 @@
+---
+stato_documento: preparazione
+aggiornato: 2026-12-13
+---
+# TSK-07 — Build e test automatici su pull request e main
+
+## Risultato e riferimenti
+
+Nella fase 5 «Interfaccia e CI» della [sequenza](../project-sequence.md#5--interfaccia-e-ci), dopo TSK-05 e TSK-06 e accanto alla preparazione di TSK-08, questa attività introduce l’**integrazione continua** (CI): ogni modifica proposta viene costruita e verificata automaticamente su una macchina pulita, invece di affidarsi soltanto alle prove sui due PC. Lo strumento è **GitHub Actions**, il servizio di GitHub che esegue un *workflow* (un file YAML versionato in `.github/workflows/`) su una macchina virtuale temporanea, il *runner*. Il workflow è diviso in *job*, gruppi di passi eseguiti in parallelo; l’esito di un job compare nella pull request come *check*.
+
+Risultato atteso: per ogni pull request verso `main` e per ogni push su `main`, il frontend esegue installazione pulita, lint, controllo dei tipi, test e build; Produzione e Magazzino eseguono `./mvnw -B verify` con PostgreSQL reale tramite Testcontainers. Un unico check riassuntivo, `ci`, diventa obbligatorio per integrare in `main`, che viene protetto da una regola del repository (*ruleset*). Il plugin `react-hooks` entra nel lint con due regole. La CI usa le versioni e i comandi effettivi del progetto, già documentati in [sviluppo](../development.md#installazione-pulita-e-controlli-frontend) e nelle schede precedenti.
+
+Riferimenti: [ADR-0003](../adr/0003-versioni-bootstrap-proposta.md), che rinvia al task che introduce la CI la scelta della patch Java; [ADR-0004](../adr/0004-persistenza-prima-commessa-proposta.md), per Testcontainers e test saltati non validi; [ADR-0006](../adr/0006-base-frontend-proposta.md), per toolchain e verifiche frontend; [TSK-04](TSK-04-material-reservations.md) per i conteggi dei test Maven; seguiti `engines`/`engine-strict` e `react-hooks` dal [recepimento della review di TSK-05](TSK-05-react-base-local-login.md#recepimento-della-review--10-dicembre-2026); conteggio dei test frontend nelle [evidenze Linux di TSK-06](TSK-06-work-order-form-detail.md#evidenze-linux-di-federico--13-dicembre-2026); ricognizioni del corso del [2 dicembre](../course-updates/2026-12-02.md) e del [4 dicembre](../course-updates/2026-12-04.md). L’esempio Java 21 delle slide CI/CD illustra il meccanismo e non sostituisce Java 25.
+
+Responsabile **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La registrazione **Pronta decorre dal merge di questa preparazione**, approvata da Davide; prima dell’integrazione è proposta. Con il merge diventa corrente senza successive PR di stato. Preparazione, presa in carico, verifica dei criteri, review e integrazione applicativa sono passaggi distinti: questa preparazione non avvia lo sviluppo né dichiara superato alcun criterio.
+
+## Ambito
+
+Nell’esecuzione si possono modificare:
+
+- `.github/`, per il nuovo workflow;
+- `frontend/package.json`, `frontend/package-lock.json` ed `frontend/eslint.config.js`, per il plugin `react-hooks`;
+- i documenti pertinenti: almeno [sviluppo](../development.md), questa scheda e i documenti di stato.
+
+Anche `frontend/.npmrc` e i due `pom.xml` rientrano in TSK-07, ma non se ne prevedono modifiche: la CI usa i pin e i comandi esistenti.
+
+## Esclusioni
+
+- `src/` di frontend e backend, contratti, realm Keycloak, Postman e Compose locale.
+- TSK-08 (interfaccia della riserva), preparata in parallelo; TSK-15 (Nginx, immagini, Compose production); TSK-17 (Kubernetes).
+- Pubblicazione di artefatti o immagini e qualsiasi deploy.
+- Prove end-to-end con Keycloak, smoke Python, Newman e `tools/testing/material-reservations-distributed.py`: possibile seguito, non richiesto qui.
+- Coverage, Dependabot e scansioni di sicurezza.
+
+## Dipendenze e decisioni
+
+I comandi reali esistono su `main`: `./mvnw -B verify` per Produzione e Magazzino da TSK-03/04, i controlli npm da TSK-05/06. TSK-06 è Conclusa e non ci sono altre dipendenze aperte. TSK-08 non dipende da TSK-07 e viceversa; l’ordine di integrazione è trattato nel [piano delle verifiche](#ordine-con-tsk-08).
+
+### Decisioni proposte
+
+Sono scelte esecutive entro ADR-0003, ADR-0004 e ADR-0006: non serve un nuovo ADR. Diventano confermate con la review di Davide su questa preparazione; fino ad allora sono proposte.
+
+| Tema | Proposta | Motivazione |
+| --- | --- | --- |
+| Piattaforma | GitHub Actions, un solo workflow CI in `.github/workflows/` | La repository è già su GitHub; nessun servizio esterno o account aggiuntivo. Un solo file rende leggibile l’intera pipeline |
+| Eventi | `pull_request` verso `main` e `push` su `main`, senza filtri sui percorsi | Un check obbligatorio deve comparire su ogni PR: con filtri, una PR soltanto documentale lascerebbe `ci` in attesa e non integrabile. Il run su `main` verifica lo squash effettivamente integrato |
+| Concorrenza | Un gruppo per workflow e ref; annullare il run superato solo per le PR | Un nuovo push sulla stessa PR rende inutile il run precedente. Su `main` ogni commit integrato conserva il proprio esito |
+| Sicurezza | Permessi `contents: read`; nessun segreto; niente `pull_request_target`; action fissate per SHA completo con la versione a commento; `timeout-minutes` per ogni job | Il codice della PR non riceve token in scrittura né segreti. Un tag può essere spostato, uno SHA no. Il timeout chiude un run bloccato, per esempio un container che non parte |
+| Runner | `ubuntu-26.04` esplicito, non `ubuntu-latest` | `ubuntu-latest` cambia immagine nel tempo senza modifiche alla repository; un’etichetta fissa rende visibile e deliberato ogni cambio |
+| Job frontend | Node da `frontend/.node-version` (26.15.0), poi npm 12.2.3 prima di `npm ci --no-audit --no-fund`; quindi `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`; a fine job lockfile invariato, altrimenti errore | Node 26.15.0 distribuisce npm 11.21.3: con `engine-strict` e `engines` esatti `npm ci` fallirebbe. Stessi comandi della guida locale; il controllo finale rende visibile un lockfile modificato dalla pipeline |
+| Job production e inventory | Un job per servizio: Temurin 25.0.5.1+2, Maven dal Wrapper, `./mvnw -B verify` nella directory del servizio | Stesso comando delle prove locali; il Wrapper scarica Maven 3.10.2 con il checksum versionato. Il checkout deve essere completo: i POM leggono `contracts/` e `tools/dataset/` con percorsi relativi |
+| PostgreSQL | Testcontainers usa il Docker del runner e l’immagine `postgres:18.7` dichiarata nei test; nessun blocco `services:`. Senza Docker i test devono fallire, non essere saltati | ADR-0004: PostgreSQL reale e test saltati non validi. I test attuali non usano `disabledWithoutDocker`, quindi senza Docker falliscono; un container gestito dal workflow duplicherebbe quello dei test |
+| Cache | Dipendenze Maven e distribuzione del Wrapper, chiave dai POM e da `maven-wrapper.properties`; cache dei download npm, chiave dal lockfile. Niente `node_modules` né immagini Docker | Riduce i download senza cambiare il risultato: `npm ci` ricrea comunque `node_modules`; le immagini sono grandi e il pull è già rapido |
+| Check riassuntivo | Job `ci` che dipende da tutti gli altri, gira sempre (`if: always()`) e fallisce se uno non è `success`; è l’unico check richiesto | Un solo nome stabile per la protezione di `main`. GitHub considera superato un check richiesto *saltato*: il controllo esplicito tratta come rossi anche job falliti, annullati o saltati |
+| Patch Java della CI | Temurin **25.0.5.1+2** | ADR-0003 chiede di fissare la patch CI nel task che la introduce. Questa versione corregge CVE-2026-114938 secondo la [guida Adoptium del 18 novembre 2026](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell) e resta nella linea 25 accettata. Le patch dei PC locali non cambiano con questo task |
+| `engines` ed `engine-strict` | Restano i pin esatti; il manifest non cambia per questo seguito. Aggiornare Node richiede una PR che modifica insieme `.node-version` ed `engines` | La CI legge `.node-version` e installa npm esatto: pin e pipeline restano allineati. Un pin esatto con `engine-strict` rende immediato un disallineamento, con `npm ci` che fallisce invece di usare silenziosamente un’altra versione |
+| Plugin `react-hooks` | `eslint-plugin-react-hooks` **7.1.1** in versione esatta; attive soltanto `rules-of-hooks` (error) ed `exhaustive-deps` (warn), senza il preset `recommended` | Controlla le regole degli hook senza refactor di `src/`. Il peer dichiarato ammette ESLint `^10.0.0` (metadati del registro npm consultati il 13 dicembre 2026). Nuove dipendenze transitive nel lockfile, da motivare nella consegna |
+| Protezione di `main` | Ruleset impostato a mano da Federico: PR obbligatoria, check `ci` richiesto, branch aggiornato rispetto a `main`, niente force push o cancellazione, nessun bypass, nessuna approvazione obbligatoria nelle impostazioni | Rende la CI vincolante anche per chi amministra. «Branch aggiornato» impedisce di integrare un branch verificato contro un `main` ormai cambiato. La review resta convenzione del team, come nella procedura, senza blocchi tecnici quando un membro non è disponibile |
+| Attivazione della protezione | Dopo il merge applicativo e il primo run verde su `main`, prima del merge di TSK-08 | GitHub permette di richiedere un check solo dopo averlo visto eseguito; attivarla prima di TSK-08 garantisce che anche quella PR passi dalla CI |
+
+**Rilevamento preliminare del plugin**, su b146272 e da ripetere nell’esecuzione: con il preset `recommended`, 3 errori (regole del compiler `refs` e `set-state-in-effect`) e 1 avviso; con le sole due regole classiche, 0 errori e 1 avviso `exhaustive-deps` in [RequireSession.tsx](../../frontend/src/auth/RequireSession.tsx). Le regole del compiler e l’avviso restano seguiti: lint con avvisi termina comunque con exit 0 e `src/` non cambia in TSK-07.
+
+## Branch
+
+| Uso | Branch e base | Destinazione |
+| --- | --- | --- |
+| Preparazione documentale | `docs/tsk-07-preparazione`, da origin/main `b146272a91919a6b7ae076d1f1cbf6ea9053eb20`, verificato con fetch il 13 dicembre 2026 | PR verso `main`, review di Davide; dal merge decorre Pronta |
+| Esecuzione applicativa | `chore/tsk-07-ci`, da `main` aggiornato dopo il merge della preparazione; SHA di partenza annotato alla presa in carico | PR verso `main`, review di Davide, merge con squash |
+| Prova del rosso | `chore/tsk-07-prova-rossa`, dall’head di `chore/tsk-07-ci` con due errori voluti | PR verso `main` **mai integrata**, chiusa dopo la prova del blocco |
+| Chiusura documentale | `docs/tsk-07-chiusura`, da `main` aggiornato dopo il merge applicativo verificato | PR verso `main`, con registrazione Conclusa decorrente dal suo merge |
+
+Ogni branch usa un worktree separato fuori dal clone. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e pubblica gli esiti nella PR senza modificare il branch dell’autore.
+
+## Criteri di accettazione
+
+Le colonne raccolgono evidenze distinte: **CI** (run su GitHub, con link, SHA ed esiti dei job), **Linux — Federico** e **Windows — Davide**. «Non previsto» indica che quella verifica non serve per il criterio. Le celle restano da verificare finché non vengono registrati esiti effettivi.
+
+| ID | Risultato osservabile | Verifica prevista | CI | Linux — Federico | Windows — Davide |
+| --- | --- | --- | --- | --- | --- |
+| AC07-01 | Il workflow parte su PR verso `main` e su push a `main`; permessi `contents: read`, nessun segreto, niente `pull_request_target`, action fissate per SHA | Lettura del file e run effettivi da entrambi gli eventi | Da verificare | Da verificare: lettura del workflow e delle impostazioni Actions | Non previsto |
+| AC07-02 | Frontend con Node 26.15.0 e npm 12.2.3; `npm ci` e i quattro controlli con exit 0; lockfile invariato a fine job; stesso numero di test della revisione (221 alla base b146272), nessuno saltato | Log del job con versioni, exit code e riepilogo Vitest; confronto con l’esecuzione locale sulla stessa revisione | Da verificare | Da verificare: stessi comandi sull’head | Da verificare: stessi comandi sull’head |
+| AC07-03 | Backend con Java 25.0.5.1+2 e Maven 3.10.2 dal Wrapper; Magazzino 4 e Produzione 26 test, 0 falliti e 0 saltati; PostgreSQL di Testcontainers visibile nei log | Log dei due job: `java -version`, versione Maven, riepilogo Surefire e avvio di `postgres:18.7` | Da verificare | Non previsto: codice e POM invariati | Non previsto: codice e POM invariati, CI solo Linux |
+| AC07-04 | Run verde sia a cache vuota sia con cache ripristinata | Primo run senza cache e run successivo con cache ripristinata nei log | Da verificare | Non previsto | Non previsto |
+| AC07-05 | `ci` rosso se un job fallisce, è annullato o saltato | Fallimento provocato in AC07-06; annullamento manuale di un run sulla PR di prova; caso saltato tramite lettura della condizione del job | Da verificare | Non previsto | Non previsto |
+| AC07-06 | Su `chore/tsk-07-prova-rossa`, una violazione di `rules-of-hooks` e un test Magazzino fallito rendono rossi i job pertinenti e `ci`; sul branch reale tutto verde | PR di prova mai integrata, confronto con il run della PR applicativa | Da verificare | Non previsto | Non previsto |
+| AC07-07 | Plugin 7.1.1 e le due regole attivi; lint con exit 0; `src/` invariato | Manifest, lockfile e configurazione ESLint; diff vuoto su `frontend/src/`; lint nel job e in locale | Da verificare | Da verificare: lint e diff | Da verificare: lint nell’esecuzione di AC07-02 |
+| AC07-08 | Il run da push su `main` dopo lo squash è verde sullo SHA integrato | Run dell’evento push con lo SHA del commit di squash | Da verificare | Non previsto | Non previsto |
+| AC07-09 | Protezione attiva: una PR rossa non è integrabile e una PR arretrata deve essere aggiornata; configurazione registrata. Nessun tentativo reale di force push | Pagina della PR di prova dopo il merge applicativo (rossa e arretrata); configurazione del ruleset trascritta nella scheda | Da verificare | Da verificare: impostazione e trascrizione del ruleset | Non previsto |
+| AC07-10 | Diff nell’ambito; [sviluppo](../development.md) descrive job, comandi, riproduzione locale e lettura di un run rosso | Controllo del diff e lettura della guida | Non previsto | Da verificare: diff e guida | Da verificare: lettura della guida nella review |
+
+## Piano dell’incaricato
+
+Piano di riferimento della preparazione, secondo la [procedura](README.md#avvio); Federico lo sviluppa alla presa in carico. Ordine previsto:
+
+1. Implementazione su `chore/tsk-07-ci`: workflow, plugin con le due regole, guida in [sviluppo](../development.md). Ripetere prima il rilevamento del plugin e controllare l’etichetta del runner e le versioni correnti delle action.
+2. PR verso `main` con run verde e verifiche locali Linux.
+3. PR di prova rossa da `chore/tsk-07-prova-rossa`, con run rosso e un run annullato.
+4. Review di Davide, comprese le verifiche Windows sull’head.
+5. Merge con squash della PR applicativa.
+6. Run da push su `main` verde sullo SHA dello squash.
+7. Impostazione del ruleset.
+8. Prova del blocco sulla PR di prova, ora rossa e arretrata.
+9. Chiusura della PR di prova senza merge.
+10. PR di chiusura `docs/tsk-07-chiusura`.
+
+## Piano delle verifiche e operazioni manuali
+
+### Nella CI
+
+I log del run sono l’evidenza principale: annotare link, evento, SHA, esito di ogni job e le righe con versioni e conteggi. Per AC07-04 il primo run parte senza cache; il secondo deve mostrare la cache ripristinata. Nessun valore sensibile può comparire nei log, perché il workflow non usa segreti.
+
+### Nel clone locale
+
+**Linux — Federico.** Nel worktree dell’esecuzione, con fnm attivo solo nel terminale come nella [guida](../development.md#installazione-affiancata-della-toolchain): `npm ci --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` in `frontend/`, confronto del lockfile prima/dopo e diff vuoto su `frontend/src/`.
+
+**Windows — Davide.** Sull’head della PR applicativa, in PowerShell da `frontend/`, gli stessi cinque comandi: il lockfile cambia, quindi `npm ci` è necessario. Registrare versioni, exit code e numero di test. Il backend Windows non è richiesto: codice e POM non cambiano e la CI è solo Linux.
+
+### Operazioni manuali su GitHub
+
+Richiedono l’accesso personale all’account e alla repository, non il solo clone: verificare che Actions sia abilitato; annullare a mano un run sulla PR di prova; impostare il ruleset (Federico); controllare il blocco del merge sulla PR di prova; chiuderla senza integrarla. Non provare un force push reale.
+
+### Ordine con TSK-08
+
+Chi integra per secondo tra TSK-07 e TSK-08 aggiorna il proprio branch da `main` e ripete i controlli; lo fa l’autore di quella PR. Se TSK-08 viene integrata prima, il plugin `react-hooks` va verificato anche sul suo codice. Dopo l’attivazione del ruleset, ogni PR, compresa la chiusura di TSK-07, deve essere aggiornata rispetto a `main` prima del merge.
+
+### Pendenti dichiarati
+
+Il video CI del 3/12 non è stato visionato e la sintesi CI/CD della docente va ricontrollata su Moodle. Non bloccano TSK-07: si registrano se e quando vengono consultati.
+
+## Evidenze e passaggio di consegne
+
+### Preparazione documentale — 13 dicembre 2026
+
+Base remota verificata con fetch: `b146272a91919a6b7ae076d1f1cbf6ea9053eb20`, corrispondente alla revisione attesa. Preparazione nel branch dedicato e in un worktree separato fuori dal clone; checkout e altri worktree conservati. Lette le fonti indicate nei riferimenti, i due POM, il manifest, `.npmrc`, `.node-version` ed `eslint.config.js`. Consultate il 13 dicembre la guida Adoptium citata (JDK 25.0.5.1+2 fra le versioni corrette per CVE-2026-114938) e i metadati del registro npm di `eslint-plugin-react-hooks` 7.1.1 (peer ESLint fino a `^10.0.0`), senza installare nulla.
+
+Questa consegna riguarda soltanto quattro Markdown: la scheda, la riga e il raccordo nel registro, le frasi su TSK-07 in STATE e la riga in INDEX. Nessun workflow, codice, installazione, servizio o test applicativo. Il prossimo passaggio è la review di Davide, con conferma delle decisioni proposte e dei criteri; dal merge decorre Pronta, senza PR di stato successive.
