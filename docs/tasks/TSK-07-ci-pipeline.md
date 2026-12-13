@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: in-corso
 aggiornato: 2026-12-13
 ---
 # TSK-07 — Build e test automatici su pull request e main
@@ -134,3 +134,22 @@ Il video CI del 3/12 non è stato visionato e la sintesi CI/CD della docente va 
 Base remota verificata con fetch: `b146272a91919a6b7ae076d1f1cbf6ea9053eb20`, corrispondente alla revisione attesa. Preparazione nel branch dedicato e in un worktree separato fuori dal clone; checkout e altri worktree conservati. Lette le fonti indicate nei riferimenti, i due POM, il manifest, `.npmrc`, `.node-version` ed `eslint.config.js`. Consultate il 13 dicembre la guida Adoptium citata (JDK 25.0.5.1+2 fra le versioni corrette per CVE-2026-114938) e i metadati del registro npm di `eslint-plugin-react-hooks` 7.1.1 (peer ESLint fino a `^10.0.0`), senza installare nulla.
 
 Questa consegna riguarda soltanto quattro Markdown: la scheda, la riga e il raccordo nel registro, le frasi su TSK-07 in STATE e la riga in INDEX. Nessun workflow, codice, installazione, servizio o test applicativo. Il prossimo passaggio è la review di Davide, con conferma delle decisioni proposte e dei criteri; dal merge decorre Pronta, senza PR di stato successive.
+
+### Presa in carico applicativa — 13 dicembre 2026
+
+Federico prende in carico TSK-07; revisore Davide. La preparazione [PR #24](https://github.com/Frero0/ProtoForge/pull/24) è approvata da Davide su `43892a5` e integrata con squash in `765952f88c7485fb1594fe26c489e7be0165c8c3`, unico parent `b146272` e albero identico all’head approvato. Base applicativa verificata con fetch: origin/main `765952f88c7485fb1594fe26c489e7be0165c8c3`, nessun commit successivo. Branch `chore/tsk-07-ci` in un worktree separato fuori dal clone; checkout, file locali non versionati e altri worktree conservati. Node 26.15.0 e npm 12.2.3 tramite fnm attivato soltanto nel terminale.
+
+**Controlli iniziali dalle fonti ufficiali, 13 dicembre 2026.**
+
+| Elemento | Esito |
+| --- | --- |
+| GitHub Actions nella repository | Abilitato, tutte le action ammesse; fissaggio per SHA non imposto dalla repository, applicato dal workflow |
+| Runner | `ubuntu-26.04` presente nell’elenco ufficiale delle immagini (x64); oggi coincide con `ubuntu-latest`, che non viene usato. L’immagine dichiara Docker Server 29.4.2 |
+| Action, ultima release e SHA del commit | `actions/checkout` v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1`; `actions/setup-node` v7.2.0 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`; `actions/setup-java` v6.3.0 `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
+| Notazione Java | L’API Adoptium elenca `25.0.5.1+2-LTS` con semver `25.0.5+100000002.0.LTS`; setup-java v6.3.0 accetta la notazione JEP 322 `25.0.5.1+2`. La versione effettiva si controlla nel log con `java -version` |
+
+Le cache usano le funzioni integrate di setup-node e setup-java: `actions/cache` non serve.
+
+**Rilevamento del plugin su una copia di `frontend/` a `765952f`**, con `eslint-plugin-react-hooks` 7.1.1 e ESLint 10.16.0, senza toccare il worktree: con `recommended` 3 errori (`react-hooks/refs` in SessionProvider.tsx; `react-hooks/set-state-in-effect` in Diagnostics.tsx e WorkOrderDetail.tsx) e 1 avviso; con le sole `rules-of-hooks` ed `exhaustive-deps`, 0 errori e 1 avviso `exhaustive-deps` in RequireSession.tsx, exit 0. Il risultato coincide con il rilevamento preliminare.
+
+**Piano esecutivo.** Segue il [piano dell’incaricato](#piano-dellincaricato): workflow, plugin con le due regole e guida in sviluppo; verifiche locali Linux con hash del lockfile; PR verso main con run verde e secondo run con cache ripristinata; PR di prova `chore/tsk-07-prova-rossa`, non draft e mai da integrare, con run rosso e run annullato; registrazione delle evidenze e passaggio In revisione. Merge, ruleset e chiusura restano passaggi successivi alla review.
