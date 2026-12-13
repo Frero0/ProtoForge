@@ -10,6 +10,7 @@ export function ReservationSection({ orderId }: { orderId: string }) {
   const [view, setView] = useState(() => localView(orderId));
   const [error, setError] = useState<unknown>();
   const [busy, setBusy] = useState(false);
+  const knownId = view.local.command?.requestId ?? view.local.lastRequestId;
   const sending = useRef(false); const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   async function request() {
@@ -30,7 +31,7 @@ export function ReservationSection({ orderId }: { orderId: string }) {
     {!!(error || view.error) && <ReservationFailure error={error || view.error} />}
     {view.local.command?.state === 'uncertain' && <p role="status">Esito incerto del precedente invio. Ripeti esplicitamente con la stessa chiave per ritrovare il tentativo.</p>}
     <div className={styles.actions}>
-      {view.local.lastRequestId && <Link to={reservationPath(orderId, view.local.lastRequestId)}>Apri il tentativo noto</Link>}
+      {knownId && <Link to={reservationPath(orderId, knownId)}>Apri il tentativo noto</Link>}
       <button disabled={busy || !!view.error} onClick={() => void request()}>{busy ? 'Richiesta in corso…'
         : view.local.command?.requestId ? 'Rileggi il tentativo noto' : 'Richiedi materiali'}</button>
     </div>

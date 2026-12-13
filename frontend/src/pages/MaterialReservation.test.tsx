@@ -123,4 +123,66 @@ describe('route e recupero nel browser simulato', () => {
     transport.mockImplementation(() => Promise.resolve(jsonResponse(attempt('productionReleased')))); start(); await ready('Riserva rilasciata');
     expect(readLocal(orderId, localStorage).command).toBeUndefined(); expect(transport.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
   });
+  it.each([401, 403])('dopo un invio incerto il %i non elimina l’avviso, neppure dopo F5', async status => {
+    transport.mockImplementation((_url, options) => options?.method === 'POST' ? Promise.reject(new TypeError('rete'))
+      : Promise.resolve(jsonResponse(demo.examples.createdResponse)));
+    const opened = start(`/commesse/${orderId}`);
+    fireEvent.click(await screen.findByRole('button', { name: 'Richiedi materiali' }));
+    await screen.findByText(/Esito incerto del precedente invio/);
+    const savedKey = readLocal(orderId, localStorage).command!.key;
+    transport.mockImplementation((_url, options) => Promise.resolve(options?.method === 'POST'
+      ? jsonResponse({}, status) : jsonResponse(demo.examples.createdResponse)));
+    fireEvent.click(screen.getByRole('button', { name: 'Richiedi materiali' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(status === 401 ? 'Sessione terminata' : 'Accesso negato'));
+    expect(readLocal(orderId, localStorage).command).toEqual({ key: savedKey, state: 'uncertain' });
+    expect(screen.getByText(/Esito incerto del precedente invio/)).toBeInTheDocument();
+    opened.unmount(); start(`/commesse/${orderId}`); await screen.findByRole('button', { name: 'Richiedi materiali' });
+    expect(screen.getByText(/Esito incerto del precedente invio/)).toBeInTheDocument();
+    expect(transport.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(2);
+  });
+  it.each(['record non valido', 'lettura non disponibile', 'scrittura non disponibile'])(
+    'con memoria locale: %s mostra GET e consente recupero/rilascio da URL, ma blocca nuove richieste', async mode => {
+      if (mode === 'record non valido') localStorage.setItem(storageKey(orderId), '{bad');
+      const method = mode === 'scrittura non disponibile' ? 'setItem' : 'getItem';
+      const storageFailure = mode === 'record non valido' ? undefined : vi.spyOn(Storage.prototype, method)
+        .mockImplementation(() => { throw new Error('storage'); });
+      try {
+        let current = attempt('productionUnknown');
+        transport.mockImplementation((_url, options) => {
+          if (options?.method === 'POST') { current = attempt(); current.localVersion = 3; }
+          if (options?.method === 'PUT') { current = attempt('productionReleased'); current.localVersion = 5; }
+          return Promise.resolve(jsonResponse(current));
+        });
+        start(); await ready('Riserva non confermata: esito incerto');
+        expect(screen.getByRole('alert')).toHaveTextContent('Memoria locale');
+        expect(screen.getByText('Totale richiesto')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Rileggi tentativo' }));
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Rileggi tentativo' })).toBeEnabled());
+        fireEvent.click(screen.getByRole('button', { name: 'Riconcilia tentativo' })); await ready();
+        fireEvent.click(screen.getByRole('button', { name: 'Rilascia riserva' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Conferma rilascio totale' })); await ready('Riserva rilasciata');
+        expect(screen.getByRole('alert')).toHaveTextContent('Memoria locale');
+        expect(screen.getByRole('button', { name: 'Nuovo tentativo' })).toBeDisabled();
+        expect(transport.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
+        for (const [url, options] of transport.mock.calls) {
+          expect(String(url)).toContain(`/work-orders/${orderId}/material-reservations/${requestId}`);
+          if (options?.method === 'POST') expect(String(url)).toMatch(/\/reconcile$/);
+          if (options?.method === 'PUT') expect(String(url)).toMatch(/\/release$/);
+        }
+        if (mode === 'record non valido') expect(localStorage.getItem(storageKey(orderId))).toBe('{bad');
+      } finally { storageFailure?.mockRestore(); }
+    });
+  it('un vecchio link non sostituisce il tentativo noto legato al comando salvato', async () => {
+    const boundId = '00000000-0000-0000-0000-000000000001';
+    localStorage.setItem(storageKey(orderId), JSON.stringify({ command: { key, state: 'bound', requestId: boundId }, lastRequestId: requestId }));
+    transport.mockImplementation(url => Promise.resolve(String(url).includes('material-reservations')
+      ? jsonResponse(attempt('productionReleased')) : jsonResponse(demo.examples.createdResponse)));
+    const detail = start(`/commesse/${orderId}`);
+    expect(await screen.findByRole('link', { name: 'Apri il tentativo noto' })).toHaveAttribute('href', reservationPath(orderId, boundId));
+    detail.unmount(); start(); await ready('Riserva rilasciata');
+    expect(readLocal(orderId, localStorage).lastRequestId).toBe(boundId);
+    fireEvent.click(screen.getByRole('link', { name: 'Torna alla commessa' }));
+    expect(await screen.findByRole('link', { name: 'Apri il tentativo noto' })).toHaveAttribute('href', reservationPath(orderId, boundId));
+    expect(readLocal(orderId, localStorage).command).toEqual({ key, state: 'bound', requestId: boundId });
+  });
 });

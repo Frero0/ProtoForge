@@ -6,7 +6,7 @@ import { record, sameId, terminal, type Attempt } from './model';
 type StoragePort = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export type LocalReservation = { command?: { key: string; state: 'available' | 'uncertain' | 'bound'; requestId?: string }; lastRequestId?: string };
 export const storageKey = (orderId: string) => `protoforge.material-reservation.${orderId.toLowerCase()}`;
-const storageError = () => new Error('Memoria locale non disponibile o dati della riserva non validi. Nessun nuovo comando è stato inviato.');
+const storageError = () => new Error('Memoria locale non disponibile o dati della riserva non validi.');
 export function readLocal(orderId: string, storage: StoragePort): LocalReservation {
   try {
     const raw = storage.getItem(storageKey(orderId)); if (!raw) return {};
@@ -27,6 +27,7 @@ function save(orderId: string, storage: StoragePort, value: LocalReservation) {
 }
 export class ReservationWorkflow {
   private busy = false;
+  storageWarning?: Error;
   constructor(private api: ApiClient, private orderId: string, private storage: StoragePort,
     private uuid: () => string = () => crypto.randomUUID()) {}
   private observe(attempt: Attempt, key?: string) {
@@ -34,12 +35,17 @@ export class ReservationWorkflow {
     // Il collegamento può indicare il bloccante; la chiave libera non gli appartiene.
     if (key && local.command?.key === key) local.command = { key, state: 'bound', requestId: attempt.requestId };
     if (local.command?.requestId && sameId(local.command.requestId, attempt.requestId) && terminal(attempt.status)) delete local.command;
-    local.lastRequestId = attempt.requestId; save(this.orderId, this.storage, local);
+    local.lastRequestId = local.command?.requestId ?? attempt.requestId; save(this.orderId, this.storage, local);
     return attempt;
+  }
+  private rememberKnown(attempt: Attempt) {
+    // L'ID viene dall'URL: la memoria del browser non è un prerequisito delle API del tentativo.
+    try { this.observe(attempt); this.storageWarning = undefined; }
+    catch { this.storageWarning = storageError(); }
   }
   async read(id: string, signal?: AbortSignal) {
     const data = await readReservation(this.api, this.orderId, id, signal);
-    if (!signal?.aborted) this.observe(data);
+    if (!signal?.aborted) this.rememberKnown(data);
     return data;
   }
   async request(): Promise<ReservationResult | undefined> {
@@ -51,6 +57,7 @@ export class ReservationWorkflow {
         return { kind: 'attempt', attempt: await this.read(local.command.requestId), httpStatus: 200 };
       }
       const key = local.command?.key ?? this.uuid();
+      const previouslyUncertain = local.command?.state === 'uncertain';
       if (!isOrderId(key)) throw storageError();
       local.command = { key, state: 'uncertain' }; save(this.orderId, this.storage, local);
       try {
@@ -69,7 +76,8 @@ export class ReservationWorkflow {
         } else if (error instanceof ApiError && error.code === 'IDEMPOTENCY_KEY_REUSED' && !error.outcomeUnconfirmed) {
           delete local.command; save(this.orderId, this.storage, local);
         } else if (error instanceof ApiError && !error.outcomeUnconfirmed) {
-          local.command = { key, state: 'available' }; save(this.orderId, this.storage, local);
+          const unresolved = previouslyUncertain && (error.kind === 'unauthorized' || error.kind === 'forbidden');
+          local.command = { key, state: unresolved ? 'uncertain' : 'available' }; save(this.orderId, this.storage, local);
         }
         throw error;
       }
@@ -85,7 +93,7 @@ export class ReservationWorkflow {
       if (terminal(latest.status) || (operation === 'reconcile' && latest.status === 'RESERVED')
         || (operation === 'release' && latest.status !== 'RESERVED')) return { kind: 'attempt', attempt: latest, httpStatus: 200 };
       const result = await reservationCommand(this.api, this.orderId, operation, id);
-      if (result.kind === 'attempt') this.observe(result.attempt);
+      if (result.kind === 'attempt') this.rememberKnown(result.attempt);
       return result;
     } finally { this.busy = false; }
   }

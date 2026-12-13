@@ -12,6 +12,7 @@ import styles from './WorkOrders.module.css';
 function ReservationPage({ orderId, requestId }: { orderId: string; requestId: string }) {
   const workflow = useReservationWorkflow(orderId); const navigate = useNavigate(); const location = useLocation();
   const [attempt, setAttempt] = useState<Attempt>(); const [error, setError] = useState<unknown>();
+  const [storageWarning, setStorageWarning] = useState(false);
   const [busy, setBusy] = useState(true); const [confirm, setConfirm] = useState(false);
   const active = useRef(false); const alive = useRef(true); const cancelButton = useRef<HTMLButtonElement>(null);
   const releaseButton = useRef<HTMLButtonElement>(null); const revision = useRef<Attempt | undefined>(undefined);
@@ -29,7 +30,7 @@ function ReservationPage({ orderId, requestId }: { orderId: string; requestId: s
     alive.current = true; const controller = new AbortController();
     void workflow.read(requestId, controller.signal).then(data => { if (!controller.signal.aborted) accept(data); })
       .catch(failure => { if (!controller.signal.aborted) setError(failure); })
-      .finally(() => { if (!controller.signal.aborted) setBusy(false); });
+      .finally(() => { if (!controller.signal.aborted) { setBusy(false); setStorageWarning(!!workflow.storageWarning); } });
     return () => { alive.current = false; controller.abort(); };
   }, [workflow, requestId]);
   useEffect(() => { if (confirm) cancelButton.current?.focus(); }, [confirm]);
@@ -48,7 +49,7 @@ function ReservationPage({ orderId, requestId }: { orderId: string; requestId: s
         }
       }
     } catch (failure) { if (alive.current) setError(failure); }
-    finally { active.current = false; if (alive.current) setBusy(false); }
+    finally { active.current = false; if (alive.current) { setBusy(false); setStorageWarning(!!workflow.storageWarning); } }
   }
   return <section className={styles.page}><h1>Tentativo di riserva materiali</h1>
     <div className={styles.actions}><Link to={`/commesse/${orderId}`}>Torna alla commessa</Link>
@@ -56,6 +57,10 @@ function ReservationPage({ orderId, requestId }: { orderId: string; requestId: s
     <p>Conserva questo collegamento: la storia chiusa non è recuperabile senza link.</p>
     {!!(location.state as { blocked?: boolean } | null)?.blocked && <p role="status">Un tentativo è già attivo. È stato aperto il tentativo bloccante; la nuova chiave è rimasta libera.</p>}
     {busy && <p role="status">Operazione in corso…</p>}
+    {storageWarning && <div role="alert" className={styles.error}><h2>Memoria locale non disponibile</h2>
+      <p>La memoria non è accessibile o il record non è valido. I dati ricevuti dal servizio restano visibili.
+        Puoi rileggere, riconciliare o rilasciare questo tentativo usando l’ID nel collegamento.
+        Le nuove richieste sono bloccate finché la memoria locale non torna utilizzabile.</p></div>}
     {error !== undefined && <ReservationFailure error={error} />}
     {attempt && <>{error !== undefined && <p>Seguono i dati dell’ultima osservazione valida; il comando successivo non è confermato.</p>}
       <ReservationView attempt={attempt} historical={error !== undefined || busy} /></>}
@@ -63,7 +68,7 @@ function ReservationPage({ orderId, requestId }: { orderId: string; requestId: s
       <button disabled={busy} onClick={() => void execute('read')}>Rileggi tentativo</button>
       {attempt && ['PENDING', 'UNKNOWN', 'RELEASE_PENDING'].includes(attempt.status) && <button disabled={busy} onClick={() => void execute('reconcile')}>Riconcilia tentativo</button>}
       {attempt?.status === 'RESERVED' && <button ref={releaseButton} disabled={busy} onClick={() => setConfirm(true)}>Rilascia riserva</button>}
-      {attempt && terminal(attempt.status) && <button disabled={busy} onClick={() => void execute('request')}>Nuovo tentativo</button>}
+      {attempt && terminal(attempt.status) && <button disabled={busy || storageWarning} onClick={() => void execute('request')}>Nuovo tentativo</button>}
     </div>
     {confirm && <div role="dialog" aria-labelledby="release-title" className={styles.group} onKeyDown={event => {
       if (event.key === 'Escape') { setConfirm(false); releaseButton.current?.focus(); }
