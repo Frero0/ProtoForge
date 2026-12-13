@@ -1,5 +1,5 @@
 ---
-stato_documento: in-revisione
+stato_documento: conclusa
 aggiornato: 2026-12-13
 ---
 # TSK-06 — Modulo e dettaglio della commessa nel browser
@@ -10,7 +10,7 @@ Nella fase 5 «Interfaccia e CI» della [sequenza](../project-sequence.md#5--int
 
 Riferimenti: [US02](../requirements/US02.md), [roadmap](../roadmap.md), [TSK-03](TSK-03-first-persistent-work-order.md), [contratto](../../contracts/production/README.md), [OpenAPI](../../contracts/production/work-orders-v1.openapi.json) e [dataset](../../contracts/production/work-orders-demo-data.json); base applicativa e chiusura di [TSK-05](TSK-05-react-base-local-login.md#chiusura-documentale--10-dicembre-2026), [ADR-0006 Accettata](../adr/0006-base-frontend-proposta.md). Il contratto ammette soltanto POST di creazione e GET per ID: nessuna nuova API è necessaria.
 
-Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). TSK-06 è **In revisione**, con implementazione e verifiche Windows completate e consegna nella [PR #22](https://github.com/Frero0/ProtoForge/pull/22). La preparazione PR #21 è approvata da Federico su 9cee5f4 e integrata in e0aa453, base del branch applicativo. Le evidenze sotto distinguono revisioni, controlli automatici ed esiti confermati personalmente da Davide. Le evidenze Linux di Federico sono registrate dal rapporto su 8396f44 e i quattro rilievi della review sono recepiti sotto. Approvazione finale e integrazione restano condizioni necessarie alla chiusura; questa registrazione non le certifica.
+Responsabile **Davide**, revisore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). TSK-06 è **Conclusa** nella presente registrazione: la [PR #22](https://github.com/Frero0/ProtoForge/pull/22), approvata da Federico su b9af9f1 nella [review finale](https://github.com/Frero0/ProtoForge/pull/22#pullrequestreview-6321045930), è integrata con squash in c61cc9a, unico parent e0aa453 e albero identico all’head approvato. Le evidenze Windows e Linux conservano revisioni, attribuzioni e limiti già registrati. La [chiusura documentale](#chiusura-documentale--13-dicembre-2026) distingue l’applicativo già integrato dalla presente registrazione: prima dell’integrazione della relativa PR documentale, Conclusa è proposta; con l’integrazione diventa corrente, senza ulteriori PR di stato.
 
 ## Ambito
 
@@ -395,3 +395,20 @@ Fonte: [review CHANGES_REQUESTED di Federico](https://github.com/Frero0/ProtoFor
 Il recepimento parte da 8396f44 sullo stesso branch e worktree, con origin/main e0aa453 verificati tramite fetch. Il diff ammesso comprende soltanto Markdown e una riga di commento in model.ts. La consegna prevede sul nuovo head npm run lint, npm run typecheck, npm test e npm run build su Windows, confronto dell’hash del lockfile e git diff --check; SHA ed esiti effettivi della ripetizione sono riportati nel commento di consegna della PR. Nessuna nuova prova manuale o modifica ai servizi è richiesta per questo diff.
 
 TSK-06 resta **In revisione**, con evidenze Windows e Linux registrate. Approvazione finale del nuovo head e integrazione sono le condizioni ancora necessarie alla chiusura; questa registrazione non attesta tali passaggi né dichiara Conclusa l’attività. Il recepimento e i limiti restano documentati anche dopo l’integrazione, senza una PR aggiuntiva per riscriverne lo stato storico.
+
+
+### Chiusura documentale — 13 dicembre 2026
+
+Responsabile **Davide**, revisore **Federico**. Il branch docs/tsk-06-chiusura parte da origin/main **c61cc9ab455ac8f4030a26283ec446aa887b7ef7**, verificato con fetch e identico alla revisione attesa, in un **worktree separato fuori dal clone**. Checkout, modifiche locali, branch e altri worktree sono conservati. Il piano documentale comprende verifica di approvazione e squash, aggiornamento dei cinque Markdown pertinenti e controlli di ambito, collegamenti, tabelle e conservazione esatta dei criteri e delle evidenze.
+
+La [PR #22](https://github.com/Frero0/ProtoForge/pull/22) è approvata da Federico su **b9af9f120b169bf1f1e71fed696ba09f261036cc**, nella [review 6321045930](https://github.com/Frero0/ProtoForge/pull/22#pullrequestreview-6321045930). Il ricontrollo finale conferma il recepimento dei quattro rilievi e l’assenza di bloccanti; il codice eseguibile è identico a quello provato su Linux in 8396f44. Gli esiti Windows sul nuovo head sono nel [commento di consegna](https://github.com/Frero0/ProtoForge/pull/22#issuecomment-7676438142); evidenze e limiti Linux sono nel [rapporto di Federico](https://github.com/Frero0/ProtoForge/pull/22#issuecomment-7676293785) e nelle sezioni precedenti.
+
+Integrazione applicativa verificata indipendentemente dallo stato della PR: squash **c61cc9ab455ac8f4030a26283ec446aa887b7ef7**, con unico parent **e0aa4535d34d94ad8833664278e769bd58d054c5**. Il suo albero e quello dell’head approvato b9af9f1 sono entrambi **10abab2a98aa24a873e6340d7e5552ecab632cea**. L’identità dell’albero conferma che il contenuto integrato coincide con quello approvato.
+
+Questa registrazione porta TSK-06 **Conclusa** nel registro e nei documenti di stato, conseguentemente all’applicativo approvato e integrato. Prima dell’integrazione della relativa PR documentale, la registrazione Conclusa è proposta e soggetta alla review di Federico; con l’integrazione diventa corrente, senza PR di stato successive. La chiusura applicativa già verificata e l’integrazione della sua registrazione documentale sono passaggi distinti.
+
+La chiusura modifica soltanto i cinque Markdown previsti: nessuna variazione al codice, ai criteri o alle colonne di evidenza. Storia, prove Windows/Linux e limiti restano invariati e attribuiti alle rispettive persone e revisioni. In questa PR non sono eseguiti nuovi test applicativi né avviati o arrestati servizi/container; non sono necessarie nuove installazioni o prove browser.
+
+La fase 5 prosegue con la preparazione separata di TSK-07 secondo la sequenza, responsabile Federico e revisore Davide; questa chiusura non crea la sua scheda o riga del registro. Restano i seguiti engines/engine-strict e plugin react-hooks per TSK-07, e la classificazione dell’esito incerto di un POST con 502/503 insorti dopo l’inoltro per TSK-08, già registrata nel recepimento della review sopra. Moodle, A03 e PR2 del 18 dicembre restano questioni separate.
+
+Controlli documentali della chiusura: soltanto i cinque Markdown ammessi; 107 collegamenti relativi/ancore risolti e 19 tabelle con 174 righe coerenti; confronto esatto dei dodici criteri e delle colonne di evidenza con c61cc9a, senza differenze. Storia precedente invariata, nessun percorso personale aggiunto e git diff --check pulito.
