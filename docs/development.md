@@ -1,6 +1,6 @@
 ---
 stato: riserva-materiali-verificata-su-linux
-aggiornato: 2026-12-06
+aggiornato: 2026-12-13
 ---
 # Ambiente di sviluppo
 
@@ -451,3 +451,29 @@ Aprire `http://localhost:5173/commesse` per cercare un UUID completo o seguire �
 Il modulo parte vuoto; i placeholder sono soltanto esempi del contratto. Nessuna correzione automatica dei valori e nessun elenco o ricerca per codice. La conferma compare solo dopo 201 valido, poi si apre il dettaglio dell’ID restituito; il dettaglio rilegge gli snapshot dal servizio e indica UTC. Conservare il collegamento. Se rete o timeout interrompono il POST, l’esito resta non confermato e non parte un altro invio automatico: un nuovo invio può ricevere 409 e il recupero tramite codice non è disponibile. Un 400 server è generico; gli errori associati ai campi sono quelli della validazione locale.
 
 Nel piano manuale, fermare separatamente il solo PostgreSQL della prova (servizio Compose `postgres`, con Produzione già avviata) per il 503 DATABASE_UNAVAILABLE e il solo processo Produzione per il 502 del proxy. Ripristinare gli stessi processi/container senza rimuovere dati. La diagnostica mostra lo status HTTP effettivo, anche sugli errori; senza risposta HTTP non inventa un codice. Seguire i punti 1–7 della scheda, uno alla volta con conferma personale, usando `PF-T06-W01` e codici successivi su Windows e `PF-T06-L01` su Linux. Non servono Postman o smoke backend aggiuntivi, perché le API sono invariate; non esportare HAR, screenshot o valori contenenti token.
+
+
+## Integrazione continua — TSK-07
+
+Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce e verifica automaticamente ogni pull request verso `main` e ogni push su `main`, senza filtri sui percorsi. Decisioni, criteri ed evidenze sono nella [scheda TSK-07](tasks/TSK-07-ci-pipeline.md). Gira su runner GitHub `ubuntu-26.04`, con permessi in sola lettura, senza segreti e con action fissate per SHA.
+
+| Job | Che cosa fa | Comandi |
+| --- | --- | --- |
+| `frontend` | Node da `frontend/.node-version`, poi npm 12.2.3; installazione pulita e quattro controlli; alla fine verifica che manifest, lockfile e albero di `frontend/` non siano cambiati | `npm ci --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
+| `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
+| `ci` | Gira sempre dopo gli altri tre e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
+
+`ci` è l’unico check da richiedere per integrare in `main`. Sulle PR un nuovo push annulla il run precedente della stessa PR; sui push a `main` ogni run resta indipendente. Le cache conservano soltanto i download npm e, per ciascun servizio, le dipendenze Maven e la distribuzione del Wrapper: chiavi dal lockfile, dal POM e da `maven-wrapper.properties`. `node_modules`, JDK e immagini Docker non vengono messi in cache.
+
+### Riprodurre un job in locale
+
+I comandi sono quelli già documentati sopra e funzionano allo stesso modo sui due PC: per il frontend la [sequenza di controlli](#installazione-pulita-e-controlli-frontend) con Node/npm attivati tramite fnm; per i servizi `./mvnw -B verify` (`.\mvnw.cmd -B verify` in PowerShell) con Docker attivo. Le patch Java dei PC possono differire da quella della CI, che è fissata nel workflow. Dopo `npm ci` e i controlli, `git status --short` deve restare pulito: un lockfile modificato fa fallire il job `frontend`.
+
+### Leggere un run rosso
+
+Nella PR, la sezione dei check mostra `CI / ci` e i tre job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
+- Nel job `frontend`, il passo rosso indica il controllo: errori ESLint con file e riga, errori TypeScript, test Vitest falliti con il nome del caso, build, oppure «Lockfile e albero invariati» se un comando ha modificato file versionati.
+- Nei job dei servizi, «Versioni di Java, Maven e Docker» fallisce se la JDK o Maven non corrispondono; in «Maven verify» cercare `Tests run:` e le righe `FAILURE`/`ERROR` di Surefire, con il nome della classe e del test. Se Docker non è disponibile i test di persistenza falliscono, non vengono saltati.
+- Un job annullato o saltato rende comunque rosso `ci`: rilanciare il run dalla pagina Actions se l’annullamento non era voluto.
+
+Correggere sul branch e fare push: il nuovo run sostituisce quello precedente della PR.
