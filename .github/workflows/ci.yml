@@ -1,0 +1,133 @@
+# Build e test automatici di ProtoForge (TSK-07).
+# Decisioni e criteri: docs/tasks/TSK-07-ci-pipeline.md; guida: docs/development.md.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# PR: un gruppo per PR, il run superato viene annullato.
+# Push su main: un gruppo per run, nessun annullamento: ogni commit integrato conserva il proprio esito.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  frontend:
+    name: frontend
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: npm 12.2.3
+        run: npm install --global npm@12.2.3 --no-audit --no-fund
+      - name: Versioni di Node e npm
+        run: |
+          node --version
+          npm --version
+          test "$(node --version)" = "v$(cat .node-version)"
+          test "$(npm --version)" = "12.2.3"
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Lockfile e albero invariati
+        run: |
+          git diff --exit-code -- package.json package-lock.json
+          git status --porcelain -- .
+          test -z "$(git status --porcelain -- .)"
+
+  production:
+    name: production
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend/services/production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25.0.5.1+2
+          cache: maven
+          cache-dependency-path: |
+            backend/services/production/pom.xml
+            backend/services/production/.mvn/wrapper/maven-wrapper.properties
+          cache-jdk: false
+      - name: Versioni di Java, Maven e Docker
+        run: |
+          java -version 2>&1 | tee "$RUNNER_TEMP/java-version.txt"
+          grep -qF 'Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)' "$RUNNER_TEMP/java-version.txt"
+          ./mvnw -B -version | tee "$RUNNER_TEMP/maven-version.txt"
+          grep -qF 'Apache Maven 3.10.2 ' "$RUNNER_TEMP/maven-version.txt"
+          docker version --format 'Docker server {{.Server.Version}}'
+      - name: Maven verify
+        run: ./mvnw -B verify
+
+  inventory:
+    name: inventory
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend/services/inventory
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25.0.5.1+2
+          cache: maven
+          cache-dependency-path: |
+            backend/services/inventory/pom.xml
+            backend/services/inventory/.mvn/wrapper/maven-wrapper.properties
+          cache-jdk: false
+      - name: Versioni di Java, Maven e Docker
+        run: |
+          java -version 2>&1 | tee "$RUNNER_TEMP/java-version.txt"
+          grep -qF 'Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)' "$RUNNER_TEMP/java-version.txt"
+          ./mvnw -B -version | tee "$RUNNER_TEMP/maven-version.txt"
+          grep -qF 'Apache Maven 3.10.2 ' "$RUNNER_TEMP/maven-version.txt"
+          docker version --format 'Docker server {{.Server.Version}}'
+      - name: Maven verify
+        run: ./mvnw -B verify
+
+  ci:
+    name: ci
+    if: ${{ always() }}
+    needs: [frontend, production, inventory]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Esito dei job
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null
