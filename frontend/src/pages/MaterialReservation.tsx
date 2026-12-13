@@ -1,0 +1,80 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { RequireSession } from '../auth/RequireSession';
+import { isOrderId } from '../routing';
+import { ApiError } from '../api/client';
+import { sameObservation, terminal, type Attempt } from '../reservations/model';
+import { useReservationWorkflow } from '../reservations/useReservationWorkflow';
+import { ReservationFailure } from '../components/ReservationFailure';
+import { ReservationView } from '../components/ReservationView';
+import { reservationPath } from '../components/ReservationSection';
+import styles from './WorkOrders.module.css';
+function ReservationPage({ orderId, requestId }: { orderId: string; requestId: string }) {
+  const workflow = useReservationWorkflow(orderId); const navigate = useNavigate(); const location = useLocation();
+  const [attempt, setAttempt] = useState<Attempt>(); const [error, setError] = useState<unknown>();
+  const [busy, setBusy] = useState(true); const [confirm, setConfirm] = useState(false);
+  const active = useRef(false); const alive = useRef(true); const cancelButton = useRef<HTMLButtonElement>(null);
+  const releaseButton = useRef<HTMLButtonElement>(null); const revision = useRef<Attempt | undefined>(undefined);
+  function accept(data: Attempt) {
+    const previous = revision.current;
+    if (previous && data.localVersion < previous.localVersion) return;
+    if (previous && ((data.localVersion === previous.localVersion && !sameObservation(data, previous))
+      || (terminal(previous.status) && data.status !== previous.status)
+      || (previous.intent === 'RELEASE' && data.intent !== 'RELEASE')
+      || (previous.lastObserved && data.lastObserved && (data.lastObserved.version < previous.lastObserved.version
+        || (data.lastObserved.version === previous.lastObserved.version && !sameObservation(data.lastObserved, previous.lastObserved)))))) throw new ApiError('invalid', 200);
+    revision.current = data; setAttempt(data);
+  }
+  useEffect(() => {
+    alive.current = true; const controller = new AbortController();
+    void workflow.read(requestId, controller.signal).then(data => { if (!controller.signal.aborted) accept(data); })
+      .catch(failure => { if (!controller.signal.aborted) setError(failure); })
+      .finally(() => { if (!controller.signal.aborted) setBusy(false); });
+    return () => { alive.current = false; controller.abort(); };
+  }, [workflow, requestId]);
+  useEffect(() => { if (confirm) cancelButton.current?.focus(); }, [confirm]);
+  async function execute(operation: 'read' | 'reconcile' | 'release' | 'request') {
+    if (active.current) return;
+    active.current = true; setBusy(true); setError(undefined); setConfirm(false);
+    try {
+      if (operation === 'read') {
+        const data = await workflow.read(requestId); if (alive.current) accept(data);
+      } else {
+        const result = operation === 'request' ? await workflow.request() : await workflow[operation](requestId);
+        if (result && alive.current) {
+          const id = result.kind === 'attempt' ? result.attempt.requestId : result.kind === 'rejected' ? result.decision.requestId : result.requestId;
+          if (id !== requestId) void navigate(reservationPath(orderId, id), { state: { blocked: result.kind === 'blocked' } });
+          else if (result.kind === 'attempt') accept(result.attempt);
+        }
+      }
+    } catch (failure) { if (alive.current) setError(failure); }
+    finally { active.current = false; if (alive.current) setBusy(false); }
+  }
+  return <section className={styles.page}><h1>Tentativo di riserva materiali</h1>
+    <div className={styles.actions}><Link to={`/commesse/${orderId}`}>Torna alla commessa</Link>
+      <Link to={reservationPath(orderId, requestId)}>Collegamento a questo tentativo</Link></div>
+    <p>Conserva questo collegamento: la storia chiusa non è recuperabile senza link.</p>
+    {!!(location.state as { blocked?: boolean } | null)?.blocked && <p role="status">Un tentativo è già attivo. È stato aperto il tentativo bloccante; la nuova chiave è rimasta libera.</p>}
+    {busy && <p role="status">Operazione in corso…</p>}
+    {error !== undefined && <ReservationFailure error={error} />}
+    {attempt && <>{error !== undefined && <p>Seguono i dati dell’ultima osservazione valida; il comando successivo non è confermato.</p>}
+      <ReservationView attempt={attempt} historical={error !== undefined || busy} /></>}
+    <div className={styles.actions}>
+      <button disabled={busy} onClick={() => void execute('read')}>Rileggi tentativo</button>
+      {attempt && ['PENDING', 'UNKNOWN', 'RELEASE_PENDING'].includes(attempt.status) && <button disabled={busy} onClick={() => void execute('reconcile')}>Riconcilia tentativo</button>}
+      {attempt?.status === 'RESERVED' && <button ref={releaseButton} disabled={busy} onClick={() => setConfirm(true)}>Rilascia riserva</button>}
+      {attempt && terminal(attempt.status) && <button disabled={busy} onClick={() => void execute('request')}>Nuovo tentativo</button>}
+    </div>
+    {confirm && <div role="dialog" aria-labelledby="release-title" className={styles.group} onKeyDown={event => {
+      if (event.key === 'Escape') { setConfirm(false); releaseButton.current?.focus(); }
+    }}><h2 id="release-title">Confermi il rilascio totale?</h2><p>Tutti i materiali della riserva saranno liberati. L’operazione non elimina la commessa.</p>
+      <div className={styles.actions}><button ref={cancelButton} onClick={() => { setConfirm(false); releaseButton.current?.focus(); }}>Annulla</button>
+        <button disabled={busy} onClick={() => void execute('release')}>Conferma rilascio totale</button></div></div>}
+  </section>;
+}
+export function MaterialReservation() {
+  const { orderId, requestId } = useParams();
+  if (!isOrderId(orderId) || !isOrderId(requestId)) return <section><h1>ID non valido</h1>
+    <p>Servono due UUID completi. Nessun login o richiesta API è stato avviato.</p><Link to="/commesse">Torna alla ricerca</Link></section>;
+  return <RequireSession><ReservationPage key={`${orderId}/${requestId}`} orderId={orderId} requestId={requestId} /></RequireSession>;
+}
