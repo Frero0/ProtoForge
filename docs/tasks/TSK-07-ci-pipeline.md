@@ -1,6 +1,6 @@
 ---
-stato_documento: in-revisione
-aggiornato: 2026-12-13
+stato_documento: conclusa
+aggiornato: 2026-12-14
 ---
 # TSK-07 — Build e test automatici su pull request e main
 
@@ -12,7 +12,7 @@ Risultato atteso: per ogni pull request verso `main` e per ogni push su `main`, 
 
 Riferimenti: [ADR-0003](../adr/0003-versioni-bootstrap-proposta.md), che rinvia al task che introduce la CI la scelta della patch Java; [ADR-0004](../adr/0004-persistenza-prima-commessa-proposta.md), per Testcontainers e test saltati non validi; [ADR-0006](../adr/0006-base-frontend-proposta.md), per toolchain e verifiche frontend; [TSK-04](TSK-04-material-reservations.md) per i conteggi dei test Maven; seguiti `engines`/`engine-strict` e `react-hooks` dal [recepimento della review di TSK-05](TSK-05-react-base-local-login.md#recepimento-della-review--10-dicembre-2026); conteggio dei test frontend nelle [evidenze Linux di TSK-06](TSK-06-work-order-form-detail.md#evidenze-linux-di-federico--13-dicembre-2026); ricognizioni del corso del [2 dicembre](../course-updates/2026-12-02.md) e del [4 dicembre](../course-updates/2026-12-04.md). L’esempio Java 21 delle slide CI/CD illustra il meccanismo e non sostituisce Java 25.
 
-Responsabile **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La registrazione **Pronta decorre dal merge di questa preparazione**, approvata da Davide; prima dell’integrazione è proposta. Con il merge diventa corrente senza successive PR di stato. Preparazione, presa in carico, verifica dei criteri, review e integrazione applicativa sono passaggi distinti: questa preparazione non avvia lo sviluppo né dichiara superato alcun criterio.
+Responsabile **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). TSK-07 è **Conclusa** nella presente registrazione: la [PR #26](https://github.com/Frero0/ProtoForge/pull/26), approvata da Davide su 9172cb6, è integrata con squash in 49d1e41, unico parent eb7a7c3 e albero identico all’head approvato; run su `main` e protezione di `main` verificati. La [chiusura documentale](#chiusura-documentale--14-dicembre-2026) distingue l’applicativo già integrato dalla presente registrazione: prima dell’integrazione della relativa PR documentale, Conclusa è proposta; con l’integrazione diventa corrente, senza ulteriori PR di stato. Pronta decorreva dal merge della preparazione PR #24 in 765952f.
 
 ## Ambito
 
@@ -84,8 +84,8 @@ Le colonne raccolgono evidenze distinte: **CI** (run su GitHub, con link, SHA ed
 | AC07-05 | `ci` rosso se un job fallisce, è annullato o saltato | Fallimento provocato in AC07-06; annullamento manuale di un run sulla PR di prova; caso saltato tramite lettura della condizione del job | Superato: [run 49145130479](https://github.com/Frero0/ProtoForge/actions/runs/49145130479) tentativo 1 con job falliti e `ci` rosso; tentativo 2 annullato, `production` e `inventory` annullati e `ci` rosso. Caso saltato verificato sulla condizione: ogni esito diverso da `success` fa fallire `ci` | Non previsto | Non previsto |
 | AC07-06 | Su `chore/tsk-07-prova-rossa`, una violazione di `rules-of-hooks` e un test Magazzino fallito rendono rossi i job pertinenti e `ci`; sul branch reale tutto verde | PR di prova mai integrata, confronto con il run della PR applicativa | Superato su 27ced5d ([PR #27](https://github.com/Frero0/ProtoForge/pull/27)), [run 49145130479](https://github.com/Frero0/ProtoForge/actions/runs/49145130479): `frontend` rosso per `rules-of-hooks`, `inventory` rosso per ProvaRossaTest, `production` verde, `ci` rosso; branch reale verde in [run 49144768681](https://github.com/Frero0/ProtoForge/actions/runs/49144768681) | Non previsto | Non previsto |
 | AC07-07 | Plugin 7.1.1 e le due regole attivi; lint con exit 0; `src/` invariato | Manifest, lockfile e configurazione ESLint; diff vuoto su `frontend/src/`; lint nel job e in locale | Superato su d207d94, [run 49144768681](https://github.com/Frero0/ProtoForge/actions/runs/49144768681): lint exit 0 con un solo avviso `exhaustive-deps` in RequireSession.tsx | Superato sul contenuto di d207d94: lint exit 0, 0 errori e 1 avviso; diff vuoto su `frontend/src/` | Superato su baff2e9, [review di Davide](https://github.com/Frero0/ProtoForge/pull/26#pullrequestreview-6321440731): lint exit 0, 0 errori e 1 avviso `exhaustive-deps` in RequireSession.tsx; plugin 7.1.1 con le sole due regole; `frontend/src/` invariato rispetto a main |
-| AC07-08 | Il run da push su `main` dopo lo squash è verde sullo SHA integrato | Run dell’evento push con lo SHA del commit di squash | Da verificare | Non previsto | Non previsto |
-| AC07-09 | Protezione attiva: una PR rossa non è integrabile e una PR arretrata deve essere aggiornata; configurazione registrata. Nessun tentativo reale di force push | Pagina della PR di prova dopo il merge applicativo (rossa e arretrata); configurazione del ruleset trascritta nella scheda | Da verificare | Da verificare: impostazione e trascrizione del ruleset | Non previsto |
+| AC07-08 | Il run da push su `main` dopo lo squash è verde sullo SHA integrato | Run dell’evento push con lo SHA del commit di squash | Superato su 49d1e41, [run 49148047411](https://github.com/Frero0/ProtoForge/actions/runs/49148047411): evento `push` su `main`, quattro job `success` | Non previsto | Non previsto |
+| AC07-09 | Protezione attiva: una PR rossa non è integrabile e una PR arretrata deve essere aggiornata; configurazione registrata. Nessun tentativo reale di force push | Pagina della PR di prova dopo il merge applicativo (rossa e arretrata); configurazione del ruleset trascritta nella scheda | Superato il 14 dicembre 2026: con il ruleset attivo la [PR #27](https://github.com/Frero0/ProtoForge/pull/27) su 4953553 risulta con `ci` richiesto e fallito, `BEHIND` e merge bloccato; chiusa senza merge | Superato: ruleset 29481825 impostato da Federico e trascritto dalla lettura delle API; nessun tentativo di merge o force push | Non previsto |
 | AC07-10 | Diff nell’ambito; [sviluppo](../development.md) descrive job, comandi, riproduzione locale e lettura di un run rosso | Controllo del diff e lettura della guida | Non previsto | Superato su d207d94: diff limitato a `.github/`, manifest, lockfile, `eslint.config.js` e documenti; sezione CI in sviluppo con job, comandi, riproduzione locale e lettura di un run rosso | Superato su baff2e9, [review di Davide](https://github.com/Frero0/ProtoForge/pull/26#pullrequestreview-6321440731): otto file nell’ambito; guida CI comprensibile per job, comandi, riproduzione locale e individuazione del controllo fallito |
 
 ## Piano dell’incaricato
@@ -206,3 +206,44 @@ Lockfile SHA-256 `0711c8dcb1c2d40783348c39eef75b50e46b038ddfdad023d4189be6002401
 | «Prossima azione» in STATE descriveva ancora come futuri il merge della preparazione e la presa in carico | Aggiornata allo stato effettivo, con i passaggi successivi in ordine; aggiornato anche il punto TSK-07 di STATE. Nessuna modifica a criteri, decisioni, codice o workflow |
 
 Le colonne Windows di AC07-02, AC07-07 e AC07-10 riportano le verifiche attestate dalla review; le altre restano «Non previsto». AC07-08 e AC07-09 restano da verificare dopo il merge: run da push sullo SHA integrato, ruleset, prova del blocco con la PR #27, poi chiusura senza merge della PR di prova e chiusura documentale. TSK-07 resta **In revisione** fino alla chiusura documentale; l’approvazione finale di Davide sul nuovo head e il merge della PR #26 sono passaggi distinti, non attestati da questa registrazione.
+
+### Run su main e protezione — 13 e 14 dicembre 2026
+
+**Integrazione applicativa.** La [PR #26](https://github.com/Frero0/ProtoForge/pull/26) è approvata da Davide su **9172cb6b8137d0bc0608ec2a2259552be3ed8fc2** nella [review 6321497891](https://github.com/Frero0/ProtoForge/pull/26#pullrequestreview-6321497891) del 13 dicembre alle 18:36:48 UTC, dopo il recepimento della review COMMENT su baff2e9. Prima del merge erano verificati: head invariato, nessuna richiesta di modifiche aperta, `ci` success e main a eb7a7c3. Il merge con squash vincolato all’head approvato è avvenuto alle 18:38:09 UTC: commit **49d1e41fe4cbe3bd9f3acf8e052725430cd94858**, unico parent **eb7a7c3aa0a72272e89d272508e3c9f515d28aec**. L’albero del commit e quello dell’head approvato sono entrambi **8f29dc82102dd34de46fa128d056269cc6a5d651**. Il branch `chore/tsk-07-ci` è conservato.
+
+**AC07-08, run da push su main.** Il [run 49148047411](https://github.com/Frero0/ProtoForge/actions/runs/49148047411), evento `push` su `main` con SHA 49d1e41, termina con `success` su runner `ubuntu-26.04`, immagine 20261129.15.1.
+
+| Job | Esito e valori dal log |
+| --- | --- |
+| `frontend` | `success`; Node v26.15.0, npm 12.2.3; 221 test in 9 file superati |
+| `production` | `success`; Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS), Apache Maven 3.10.2, Docker server 29.4.2; 26 test, 0 fallimenti, 0 errori, 0 saltati; container `postgres:18.7` avviato da Testcontainers |
+| `inventory` | `success`; stesse versioni; 4 test, 0 fallimenti, 0 errori, 0 saltati; container `postgres:18.7` avviato |
+| `ci` | `success`; riporta `success` per i tre job |
+
+Le cache risultano non trovate nel run su `main`, come previsto: GitHub non rende disponibili su `main` le cache create dai branch delle PR, e questo primo run ha creato le cache di `main`. AC07-04 resta dimostrato dai run della PR.
+
+**Aggiornamento della PR di prova.** Dopo lo squash la PR #27 era in conflitto con `main`. Il branch `chore/tsk-07-prova-rossa` è stato aggiornato con un merge di 9172cb6, l’head approvato della PR #26, e non di `main`: doveva restare arretrato rispetto a 49d1e41. Il nuovo head è **4953553c759fcb22dc2b29f7ab77b0d03f7d802d**, senza force push. Unito a `main`, aggiunge soltanto `frontend/src/ProvaRossa.tsx` e `ProvaRossaTest.java`. Nel [run 49148475363](https://github.com/Frero0/ProtoForge/actions/runs/49148475363), evento `pull_request`, `frontend` fallisce per `rules-of-hooks` (1 errore, 1 avviso), `inventory` per il test voluto (5 test, 1 fallimento), `production` termina verde e `ci` fallisce.
+
+**AC07-09, protezione di main.** Ruleset impostato da Federico il 14 dicembre alle 13:56:36 UTC e letto in sola lettura tramite le API alle 13:59:26 UTC:
+
+| Voce | Valore |
+| --- | --- |
+| Identificativo e nome | 29481825, `protezione-main`, ruleset della repository |
+| Stato e target | `active`; branch, include `~DEFAULT_BRANCH` (`main`), nessuna esclusione |
+| Bypass | Nessuno; `current_user_can_bypass: never` |
+| Cancellazione e force push | Regole `deletion` e `non_fast_forward` attive |
+| Pull request | Obbligatoria; 0 approvazioni richieste, nessun revisore obbligatorio, nessun obbligo di code owner, ultima push o risoluzione delle discussioni; metodi ammessi merge, squash e rebase |
+| Parametro predefinito | `require_extra_approval_for_unattributed_changes: true`, attivo per impostazione predefinita. Secondo la documentazione GitHub chiede un’approvazione in più soltanto per PR aperte da Copilot senza autore umano e non ha effetto con zero approvazioni richieste |
+| Check richiesti | Soltanto `ci`, emesso da GitHub Actions; `strict_required_status_checks_policy: true`, cioè branch aggiornato rispetto a `main` |
+
+La configurazione corrisponde alla decisione «Protezione di main». Alla stessa ora la [PR #27](https://github.com/Frero0/ProtoForge/pull/27), head 4953553, risultava: `ci` unico check richiesto e fallito; `frontend` e `inventory` falliti ma non richiesti; stato di merge `BEHIND`, indietro di un commit rispetto a `main`; merge non consentito, anche senza possibilità di forzarlo come amministratore. Non sono stati tentati merge o force push. La PR è stata chiusa senza merge alle 14:00:07 UTC, con un commento di riepilogo; il branch di prova è conservato.
+
+### Chiusura documentale — 14 dicembre 2026
+
+Responsabile **Federico**, revisore **Davide**. Il branch `docs/tsk-07-chiusura` parte da origin/main **49d1e41fe4cbe3bd9f3acf8e052725430cd94858**, verificato con fetch e identico alla revisione attesa, in un worktree separato fuori dal clone. Checkout, file locali non versionati, branch e altri worktree sono conservati.
+
+L’applicativo è approvato e integrato come descritto sopra: approvazione di Davide su 9172cb6, squash 49d1e41, unico parent eb7a7c3 e albero 8f29dc8 identico all’head approvato. AC07-08 e AC07-09 sono verificati; gli altri criteri conservano le evidenze CI, Linux e Windows già registrate. Questa registrazione porta TSK-07 **Conclusa** nel registro e nei documenti di stato. Prima dell’integrazione della relativa PR documentale, la registrazione Conclusa è proposta e soggetta alla review di Davide; con l’integrazione diventa corrente, senza PR di stato successive.
+
+La chiusura modifica soltanto Markdown: questa scheda, la riga TSK-07 del registro, i punti TSK-07 di STATE, la riga TSK-07 di INDEX e una nota sulla protezione di `main` nella guida di sviluppo. Criteri, decisioni, codice, workflow ed evidenze precedenti sono invariati, salvo le celle di AC07-08 e AC07-09. Non sono eseguiti nuovi test applicativi.
+
+Seguiti fuori da TSK-07: le regole del compiler `react-hooks` e l’avviso `exhaustive-deps` in RequireSession.tsx; prove end-to-end, smoke, Newman e runner distribuito in CI; coverage, Dependabot e scansioni di sicurezza. Restano da ricontrollare il video CI del 3/12 e la sintesi CI/CD della docente. Con la protezione attiva, ogni PR verso `main`, compresa questa, richiede `ci` verde e branch aggiornato prima del merge.
