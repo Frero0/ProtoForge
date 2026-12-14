@@ -1,6 +1,6 @@
 ---
 stato: riserva-materiali-verificata-su-linux
-aggiornato: 2026-12-13
+aggiornato: 2026-12-14
 ---
 # Ambiente di sviluppo
 
@@ -464,6 +464,8 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | `ci` | Gira sempre dopo gli altri tre e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
 
 `ci` è l’unico check da richiedere per integrare in `main`. Sulle PR un nuovo push annulla il run precedente della stessa PR; sui push a `main` ogni run resta indipendente. Le cache conservano soltanto i download npm e, per ciascun servizio, le dipendenze Maven e la distribuzione del Wrapper: chiavi dal lockfile, dal POM e da `maven-wrapper.properties`. `node_modules`, JDK e immagini Docker non vengono messi in cache.
+
+**Protezione di main.** Il ruleset `protezione-main` applica a `main` le regole decise in TSK-07: ogni modifica passa da una pull request con il check `ci` verde e con il branch aggiornato rispetto a `main`; force push e cancellazione sono vietati e nessuno può aggirare le regole. Le impostazioni non impongono approvazioni: la review resta una convenzione del team. Se GitHub indica il branch come arretrato, aggiornarlo da `main` (pulsante «Update branch» o merge di `main` nel branch) e attendere il nuovo run prima del merge. Configurazione trascritta nella [scheda TSK-07](tasks/TSK-07-ci-pipeline.md#run-su-main-e-protezione--13-e-14-dicembre-2026).
 
 ### Riprodurre un job in locale
 
