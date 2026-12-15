@@ -16,7 +16,7 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 | T05 | Completamento e qualità | Produzione e Qualità scambiano eventi; rilavorazione dello stesso pezzo e deduplicazione verificate | Proposto |
 | T06 | Fermo e ripristino | Manutenzione e Produzione realizzano US03 con decisioni umane e gestione di eventi vecchi/duplicati | Proposto |
 | T07 | Verticale completo | Frontend, ingress, provider esterni, ruoli e quattro servizi in Compose production mode; demo dei percorsi e dei fallimenti | Base React e accesso locale integrati tramite TSK-05/PR #19; commessa nel browser integrata tramite TSK-06/PR #22 in c61cc9a; riserva nel browser integrata con TSK-08/PR #28 in 8c43688; resto del verticale da pianificare nel dettaglio |
-| T08 | Addizionali per obiettivo voto pieno | Ulteriore comunicazione, Kubernetes e servizio terzo utile; evidenze per ciascuno | Obiettivo confermato; gRPC/rabbit da precisare e A03 da scegliere |
+| T08 | Addizionali per obiettivo voto pieno e tecnologie del corso | Ulteriore comunicazione, Kubernetes e servizio terzo utile; osservabilità, resilienza, Kafka/Redis e transazioni distribuite (TSK-19, TSK-21–TSK-23); evidenze per ciascuno | Obiettivo confermato; gRPC/rabbit da precisare e A03 da scegliere; TSK-19 e TSK-21–TSK-23 pianificati dalla regola del 15 dicembre |
 
 La configurazione della sicurezza inizia con T02 e cresce nei task successivi; T07 chiude l'integrazione completa. Frontend e infrastruttura possono procedere in attività parallele con contratti stabili, ciascuna su un checkout separato.
 
@@ -32,12 +32,16 @@ Per ogni incremento: criterio osservabile nella scheda, verifiche appropriate, i
 Prima della demo: percorso conforme, rilavorazione, conflitto materiali, fermo/ripristino, accesso negato, dipendenza indisponibile ed evento duplicato.
 Allineare [matrice requisiti](requirements/README.md), architettura e presentazione a ciò che è realmente dimostrabile.
 
+## Tecnologie del corso — 15 dicembre 2026
+
+Regola del team: ogni tecnologia o strumento che la docente mostra o usa a lezione sarà impiegato nel progetto, programmato in una fase successiva e non anticipato nel task in corso. Restano studio per l'orale i soli concetti senza strumento. La [sequenza](project-sequence.md#gli-altri-argomenti-del-corso) assegna a ogni tecnologia fase, task ed evidenza attesa; la [ricognizione del 15 dicembre](course-updates/2026-12-15.md) riporta l'esito del confronto con il piano. I nuovi TSK-21–TSK-23 confluiscono in T08 e, come gli altri task pianificati, diventano attività solo con la preparazione nel registro.
+
 ## Integrazione del piano — 2 dicembre 2026
 
-La [sequenza illustrata](project-sequence.md) dettaglia il percorso in dieci fasi, numerate da 1 a 10, con i task TSK-01–TSK-20 nell'ordine di lavoro. I numeri delle fasi descrivono lo schema; T00–T08 restano gli incrementi generali della tabella e TSK identifica i task. Stato e responsabilità correnti appartengono al registro, anche mentre una PR è ancora in revisione.
+La [sequenza illustrata](project-sequence.md) dettaglia il percorso in dieci fasi, numerate da 1 a 10, con i task TSK-01–TSK-23 nell'ordine di lavoro; TSK-21–TSK-23 si svolgono nella fase 9, prima di TSK-20. I numeri delle fasi descrivono lo schema; T00–T08 restano gli incrementi generali della tabella e TSK identifica i task. Stato e responsabilità correnti appartengono al registro, anche mentre una PR è ancora in revisione.
 
 Il frontend cresce durante gli incrementi: percorsi e mockup nella fase 1; base React, commessa e riserva nel browser nella fase 5, dopo le rispettive API; lavorazioni, qualità e macchine nelle fasi 6–7. La fase 8 completa login esterni, percorsi e verifiche dell'intera webapp. Ogni attività frontend deve avere una propria scheda: non amplia implicitamente un task backend già assegnato.
 
 Dalle fasi 03–04 proponiamo build/test automatici sulle PR e su main, con GitHub Actions, e prove PostgreSQL reale per il primo caso persistente, valutando Testcontainers. Immagini e avvio integrato crescono con i componenti disponibili; l'integrazione non attende la fine di tutto il dominio. Le scelte concrete richiedono le attività pertinenti.
 
-La [ricognizione del corso](course-updates/2026-12-02.md) documenta Kubernetes completo, CI/CD, livelli di test e osservabilità. Questa resta un possibile plus da concordare. La dipendenza di TSK-03 dal bootstrap è soddisfatta; restano scheda, incaricato, revisore, dati, contratto, migrazioni e permessi da concordare. Il piano documentale non la sblocca.
+La [ricognizione del corso](course-updates/2026-12-02.md) documenta Kubernetes completo, CI/CD, livelli di test e osservabilità. L'osservabilità, allora possibile plus, è pianificata in TSK-19 secondo la regola del 15 dicembre. La dipendenza di TSK-03 dal bootstrap è soddisfatta; restano scheda, incaricato, revisore, dati, contratto, migrazioni e permessi da concordare. Il piano documentale non la sblocca.

@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="4447" viewBox="0 0 940 4447" role="img" aria-labelledby="map-title map-desc" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="4898" viewBox="0 0 940 4898" role="img" aria-labelledby="map-title map-desc" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
 <title id="map-title">ProtoForge: fasi e task del progetto, dall'avvio alla dimostrazione</title>
-<desc id="map-desc">Dieci fasi lette dall'alto in basso, ciascuna con obiettivo ed esito. Ogni task occupa una riga nella corsia Backend, Frontend o Piattaforma, con le tecnologie principali; una sola freccia collega i task in ordine da TSK-01 a TSK-20. Le sezioni con lo stesso numero sono spiegate in project-sequence.md.</desc>
+<desc id="map-desc">Dieci fasi lette dall'alto in basso, ciascuna con obiettivo ed esito. Ogni task occupa una riga nella corsia Backend, Frontend o Piattaforma, con le tecnologie principali; una sola freccia collega i task in ordine fino alla dimostrazione TSK-20; TSK-21–TSK-23, aggiunti dopo, si svolgono nella fase 9 prima di TSK-20. Le sezioni con lo stesso numero sono spiegate in project-sequence.md.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
-<rect width="940" height="4447" fill="#fbfcfe"/>
+<rect width="940" height="4898" fill="#fbfcfe"/>
 <text x="20.0" y="38.0" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="start" letter-spacing="1.1">PROTOFORGE · PERCORSO DEL PROGETTO · TAASS 2026/27</text>
 <text x="20.0" y="72.0" font-size="27" font-weight="800" fill="#0f2a44" text-anchor="start" >Dal progetto alla webapp: fasi e task</text>
-<text x="20.0" y="100.0" font-size="14" font-weight="normal" fill="#475569" text-anchor="start" >Leggi dall'alto in basso: la freccia segue l'ordine di lavoro da TSK-01 a TSK-20.</text>
+<text x="20.0" y="100.0" font-size="14" font-weight="normal" fill="#475569" text-anchor="start" >Leggi dall'alto in basso: la freccia segue l'ordine di lavoro fino alla dimostrazione TSK-20.</text>
 <text x="20.0" y="120.0" font-size="14" font-weight="normal" fill="#475569" text-anchor="start" >La colonna indica dove si lavora: back e front si alternano, ogni schermata segue l'API che usa.</text>
 <text x="20.0" y="140.0" font-size="14" font-weight="normal" fill="#475569" text-anchor="start" >A sinistra di ogni fase: obiettivo ed esito da verificare.</text>
 <rect x="20.0" y="154" width="140.0" height="22" rx="11" fill="#0f2a44"/>
@@ -20,15 +20,15 @@
 <text class="scope" x="613.1" y="169.0" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle" >Compose production</text>
 <rect x="684.2" y="154" width="98.7" height="22" rx="11" fill="#0f2a44"/>
 <text class="scope" x="733.6" y="169.0" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle" >3 addizionali</text>
-<rect x="206.0" y="192" width="231.3" height="4055.0" rx="14" fill="#f3f7fc"/>
+<rect x="206.0" y="192" width="231.3" height="4487.0" rx="14" fill="#f3f7fc"/>
 <rect x="212.0" y="200" width="219.3" height="44" rx="10" fill="#ffffff" stroke="#2f6db5" stroke-width="1.5"/>
 <text x="321.7" y="221.0" font-size="13" font-weight="800" fill="#1f4f8a" text-anchor="middle" letter-spacing="1.5">BACKEND</text>
 <text x="321.7" y="237.0" font-size="11.5" font-weight="normal" fill="#64748b" text-anchor="middle" >servizi Spring e dati</text>
-<rect x="445.3" y="192" width="231.3" height="4055.0" rx="14" fill="#f2faf6"/>
+<rect x="445.3" y="192" width="231.3" height="4487.0" rx="14" fill="#f2faf6"/>
 <rect x="451.3" y="200" width="219.3" height="44" rx="10" fill="#ffffff" stroke="#1f8a5b" stroke-width="1.5"/>
 <text x="561.0" y="221.0" font-size="13" font-weight="800" fill="#17694a" text-anchor="middle" letter-spacing="1.5">FRONTEND</text>
 <text x="561.0" y="237.0" font-size="11.5" font-weight="normal" fill="#64748b" text-anchor="middle" >webapp React</text>
-<rect x="684.7" y="192" width="231.3" height="4055.0" rx="14" fill="#f7f4fd"/>
+<rect x="684.7" y="192" width="231.3" height="4487.0" rx="14" fill="#f7f4fd"/>
 <rect x="690.7" y="200" width="219.3" height="44" rx="10" fill="#ffffff" stroke="#6d4bc2" stroke-width="1.5"/>
 <text x="800.3" y="221.0" font-size="13" font-weight="800" fill="#53389a" text-anchor="middle" letter-spacing="1.5">PIATTAFORMA</text>
 <text x="800.3" y="237.0" font-size="11.5" font-weight="normal" fill="#64748b" text-anchor="middle" >CI, infrastruttura, deploy</text>
@@ -173,9 +173,9 @@
 <text class="gut" x="34.0" y="3260.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >browser, con login</text>
 <text class="gut" x="34.0" y="3276.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >esterni e stack completo</text>
 <text class="gut" x="34.0" y="3292.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >in Compose.</text>
-<rect class="frame" x="20" y="3350.0" width="900" height="588.0" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
-<path d="M32,3350.0 H202 V3938.0 H32 A12,12 0 0 1 20,3926.0 V3362.0 A12,12 0 0 1 32,3350.0 z" fill="#eef2f7"/>
-<line x1="202" y1="3350.0" x2="202" y2="3938.0" stroke="#cbd5e1" stroke-width="1"/>
+<rect class="frame" x="20" y="3350.0" width="900" height="1020.0" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+<path d="M32,3350.0 H202 V4370.0 H32 A12,12 0 0 1 20,4358.0 V3362.0 A12,12 0 0 1 32,3350.0 z" fill="#eef2f7"/>
+<line x1="202" y1="3350.0" x2="202" y2="4370.0" stroke="#cbd5e1" stroke-width="1"/>
 <circle cx="51" cy="3391" r="17" fill="#0f2a44"/>
 <text class="gut" x="51.0" y="3396.5" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle" >9</text>
 <text class="gut" x="34.0" y="3430.0" font-size="15" font-weight="800" fill="#0f2a44" text-anchor="start" >Addizionali</text>
@@ -183,27 +183,28 @@
 <text class="gut badge" x="85.2" y="3454.5" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" >A01 · A02 · A03</text>
 <text class="gut" x="34.0" y="3483.0" font-size="10.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1">OBIETTIVO</text>
 <text class="gut" x="34.0" y="3499.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >Le tre estensioni delle</text>
-<text class="gut" x="34.0" y="3515.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >linee guida richieste per</text>
-<text class="gut" x="34.0" y="3531.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >puntare al voto pieno.</text>
-<text class="gut" x="34.0" y="3559.0" font-size="10.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1">ESITO</text>
-<text class="gut" x="34.0" y="3575.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >Un'evidenza dimostrabile</text>
-<text class="gut" x="34.0" y="3591.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >e spiegabile per ciascun</text>
-<text class="gut" x="34.0" y="3607.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >addizionale.</text>
-<rect class="frame" x="20" y="3968.0" width="900" height="269.0" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
-<path d="M32,3968.0 H202 V4237.0 H32 A12,12 0 0 1 20,4225.0 V3980.0 A12,12 0 0 1 32,3968.0 z" fill="#eef2f7"/>
-<line x1="202" y1="3968.0" x2="202" y2="4237.0" stroke="#cbd5e1" stroke-width="1"/>
-<circle cx="51" cy="4009" r="17" fill="#0f2a44"/>
-<text class="gut" x="51.0" y="4014.5" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle" >10</text>
-<text class="gut" x="34.0" y="4048.0" font-size="15" font-weight="800" fill="#0f2a44" text-anchor="start" >Dimostrazione</text>
-<rect x="34" y="4058.0" width="78.9" height="21" rx="10.5" fill="#ffffff" stroke="#cbd5e1"/>
-<text class="gut badge" x="73.5" y="4072.5" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" >Discussione</text>
-<text class="gut" x="34.0" y="4101.0" font-size="10.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1">OBIETTIVO</text>
-<text class="gut" x="34.0" y="4117.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >Ripetere, mostrare e</text>
-<text class="gut" x="34.0" y="4133.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >spiegare il sistema</text>
-<text class="gut" x="34.0" y="4149.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >realmente costruito.</text>
-<text class="gut" x="34.0" y="4177.0" font-size="10.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1">ESITO</text>
-<text class="gut" x="34.0" y="4193.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >Demo, presentazione e UML</text>
-<text class="gut" x="34.0" y="4209.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >coerenti con il codice.</text>
+<text class="gut" x="34.0" y="3515.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >linee guida, poi le</text>
+<text class="gut" x="34.0" y="3531.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >tecnologie del corso non</text>
+<text class="gut" x="34.0" y="3547.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >ancora usate.</text>
+<text class="gut" x="34.0" y="3575.0" font-size="10.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1">ESITO</text>
+<text class="gut" x="34.0" y="3591.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >Un'evidenza dimostrabile</text>
+<text class="gut" x="34.0" y="3607.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >e spiegabile per ciascun</text>
+<text class="gut" x="34.0" y="3623.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >task.</text>
+<rect class="frame" x="20" y="4400.0" width="900" height="269.0" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+<path d="M32,4400.0 H202 V4669.0 H32 A12,12 0 0 1 20,4657.0 V4412.0 A12,12 0 0 1 32,4400.0 z" fill="#eef2f7"/>
+<line x1="202" y1="4400.0" x2="202" y2="4669.0" stroke="#cbd5e1" stroke-width="1"/>
+<circle cx="51" cy="4441.0" r="17" fill="#0f2a44"/>
+<text class="gut" x="51.0" y="4446.5" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle" >10</text>
+<text class="gut" x="34.0" y="4480.0" font-size="15" font-weight="800" fill="#0f2a44" text-anchor="start" >Dimostrazione</text>
+<rect x="34" y="4490.0" width="78.9" height="21" rx="10.5" fill="#ffffff" stroke="#cbd5e1"/>
+<text class="gut badge" x="73.5" y="4504.5" font-size="11" font-weight="700" fill="#475569" text-anchor="middle" >Discussione</text>
+<text class="gut" x="34.0" y="4533.0" font-size="10.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1">OBIETTIVO</text>
+<text class="gut" x="34.0" y="4549.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >Ripetere, mostrare e</text>
+<text class="gut" x="34.0" y="4565.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >spiegare il sistema</text>
+<text class="gut" x="34.0" y="4581.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >realmente costruito.</text>
+<text class="gut" x="34.0" y="4609.0" font-size="10.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1">ESITO</text>
+<text class="gut" x="34.0" y="4625.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >Demo, presentazione e UML</text>
+<text class="gut" x="34.0" y="4641.0" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >coerenti con il codice.</text>
 <path d="M800.3,519.5 V597.5 Q800.3,607.5 790.3,607.5 H331.7 Q321.7,607.5 321.7,617.5 V695.5" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M321.7,809.5 V1026.5" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M321.7,1140.5 V1349.5" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
@@ -221,7 +222,11 @@
 <path d="M800.3,3289.5 V3319.8 Q800.3,3329.8 790.3,3329.8 H331.7 Q321.7,3329.8 321.7,3339.8 V3370.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M321.7,3484.0 V3489.0 Q321.7,3499.0 331.7,3499.0 H790.3 Q800.3,3499.0 800.3,3509.0 V3514.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M800.3,3628.0 V3633.0 Q800.3,3643.0 790.3,3643.0 H331.7 Q321.7,3643.0 321.7,3653.0 V3658.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-<path d="M321.7,3772.0 V4044.5" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M321.7,3772.0 V3777.0 Q321.7,3787.0 331.7,3787.0 H790.3 Q800.3,3787.0 800.3,3797.0 V3802.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M800.3,3916.0 V3921.0 Q800.3,3931.0 790.3,3931.0 H331.7 Q321.7,3931.0 321.7,3941.0 V3946.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M321.7,4060.0 V4090.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M321.7,4204.0 V4234.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M321.7,4348.0 V4476.5" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M220.0,325.5 H646.7 L662.7,341.5 V385.5 H220.0 z" fill="#fffbea" stroke="#d6b656" stroke-width="1.3"/>
 <path d="M646.7,325.5 V341.5 H662.7" fill="none" stroke="#d6b656" stroke-width="1.3"/>
 <text class="boxtext" x="234.0" y="352.5" font-size="12.5" font-weight="normal" fill="#5b4a12" text-anchor="start" data-box="220.0,325.5,442.7,60.0">Storie US02 e US03, glossario, confini dei quattro servizi.</text>
@@ -393,6 +398,8 @@
 <text class="boxtext chip" x="731.9" y="3613.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3516.0,224.0,112">Minikube</text>
 <rect class="chipbg" x="768.5" y="3601.0" width="55.3" height="18" rx="9" fill="#e2d8f7"/>
 <text class="boxtext chip" x="796.2" y="3613.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3516.0,224.0,112">kubectl</text>
+<rect class="chipbg" x="829.8" y="3601.0" width="61.2" height="18" rx="9" fill="#e2d8f7"/>
+<text class="boxtext chip" x="860.4" y="3613.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3516.0,224.0,112">Headlamp</text>
 <rect x="209.7" y="3660.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
 <text class="boxtext" x="222.7" y="3680.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,3660.0,224.0,112">TSK-18</text>
 <text class="boxtext" x="222.7" y="3700.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,3660.0,224.0,112">Servizio di terze parti</text>
@@ -402,37 +409,67 @@
 <text class="boxtext chip" x="240.7" y="3757.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3660.0,224.0,112">A03</text>
 <rect class="chipbg" x="264.7" y="3745.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
 <text class="boxtext chip" x="304.1" y="3757.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3660.0,224.0,112">API esterna</text>
-<rect x="688.3" y="3804.0" width="224.0" height="112" rx="10" fill="#ffffff" stroke="#6d4bc2" stroke-width="1.8" stroke-dasharray="7 5"/>
-<text class="boxtext" x="701.3" y="3824.0" font-size="11" font-weight="800" fill="#53389a" text-anchor="start" letter-spacing="1" data-box="688.3,3804.0,224.0,112">TSK-19  ·  PLUS FACOLTATIVO</text>
+<rect x="688.3" y="3804.0" width="224.0" height="112" rx="10" fill="#f1ecfb" stroke="#6d4bc2" stroke-width="1.8"/>
+<text class="boxtext" x="701.3" y="3824.0" font-size="11" font-weight="800" fill="#53389a" text-anchor="start" letter-spacing="1" data-box="688.3,3804.0,224.0,112">TSK-19</text>
 <text class="boxtext" x="701.3" y="3844.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="688.3,3804.0,224.0,112">Osservabilità</text>
 <text class="boxtext" x="701.3" y="3863.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3804.0,224.0,112">Log, metriche e tracce</text>
 <text class="boxtext" x="701.3" y="3879.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3804.0,224.0,112">su un caso concreto</text>
 <rect class="chipbg" x="701.3" y="3889.0" width="90.7" height="18" rx="9" fill="#e2d8f7"/>
 <text class="boxtext chip" x="746.7" y="3901.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3804.0,224.0,112">OpenTelemetry</text>
-<rect x="220.0" y="4046.5" width="682.0" height="112" rx="10" fill="#0f2a44" stroke="#0f2a44" stroke-width="1.8"/>
-<text class="boxtext" x="233.0" y="4066.5" font-size="11" font-weight="800" fill="#9cc3ee" text-anchor="start" letter-spacing="1" data-box="220.0,4046.5,682.0,112">TSK-20</text>
-<text class="boxtext" x="233.0" y="4086.5" font-size="14.5" font-weight="800" fill="#ffffff" text-anchor="start" data-box="220.0,4046.5,682.0,112">Dimostrazione e consegna finale</text>
-<text class="boxtext" x="233.0" y="4105.5" font-size="12.5" font-weight="normal" fill="#dbe7f5" text-anchor="start" data-box="220.0,4046.5,682.0,112">Le due storie dal browser, Postman per le API, Docker e Kubernetes per la configurazione.</text>
-<text class="boxtext" x="233.0" y="4121.5" font-size="12.5" font-weight="normal" fill="#dbe7f5" text-anchor="start" data-box="220.0,4046.5,682.0,112">Presentazione, UML e topologia RabbitMQ coerenti con ciò che è stato realizzato.</text>
-<rect class="chipbg" x="233.0" y="4131.5" width="37.6" height="18" rx="9" fill="#24476b"/>
-<text class="boxtext chip" x="251.8" y="4143.5" font-size="10.5" font-weight="700" fill="#e2ecf7" text-anchor="middle" data-box="220.0,4046.5,682.0,112">Demo</text>
-<rect class="chipbg" x="276.6" y="4131.5" width="55.3" height="18" rx="9" fill="#24476b"/>
-<text class="boxtext chip" x="304.2" y="4143.5" font-size="10.5" font-weight="700" fill="#e2ecf7" text-anchor="middle" data-box="220.0,4046.5,682.0,112">Postman</text>
-<rect class="chipbg" x="337.9" y="4131.5" width="36.0" height="18" rx="9" fill="#24476b"/>
-<text class="boxtext chip" x="355.9" y="4143.5" font-size="10.5" font-weight="700" fill="#e2ecf7" text-anchor="middle" data-box="220.0,4046.5,682.0,112">UML</text>
-<rect class="chipbg" x="379.9" y="4131.5" width="90.7" height="18" rx="9" fill="#24476b"/>
-<text class="boxtext chip" x="425.3" y="4143.5" font-size="10.5" font-weight="700" fill="#e2ecf7" text-anchor="middle" data-box="220.0,4046.5,682.0,112">presentazione</text>
-<line x1="20" y1="4271.0" x2="920" y2="4271.0" stroke="#e2e8f0"/>
-<text x="20.0" y="4299.0" font-size="11.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1.1">COME LEGGERE LO SCHEMA</text>
-<path d="M20,4323 H56" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-<text x="66.0" y="4328.0" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" >ordine di lavoro</text>
-<rect x="195" y="4313" width="34" height="19" rx="5" fill="#ffffff" stroke="#6d4bc2" stroke-width="1.6" stroke-dasharray="6 4"/>
-<text x="238.0" y="4328.0" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" >plus facoltativo, fuori dal percorso</text>
-<path d="M490,4313 H516 L525,4322 V4332 H490 z" fill="#fffbea" stroke="#d6b656" stroke-width="1.3"/>
-<text x="534.0" y="4328.0" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" >materiale condiviso, non è un task</text>
-<rect x="20" y="4345" width="50" height="18" rx="9" fill="#d6e4f7"/>
-<text x="80.0" y="4359.0" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" >tecnologie principali del task</text>
-<text x="20.0" y="4389.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >Le schermate possono partire con dati simulati del contratto; il collegamento all'API reale va poi verificato.</text>
-<text x="20.0" y="4408.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >TSK-05–TSK-20: scomposizione pianificata, da formalizzare nel registro prima della presa in carico.</text>
-<text x="20.0" y="4427.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >Stato e assegnazioni: BOARD e STATE. Dettagli di fasi e task nelle sezioni con lo stesso numero.</text>
+<rect x="209.7" y="3948.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
+<text class="boxtext" x="222.7" y="3968.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,3948.0,224.0,112">TSK-21</text>
+<text class="boxtext" x="222.7" y="3988.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,3948.0,224.0,112">Resilienza fra servizi</text>
+<text class="boxtext" x="222.7" y="4007.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3948.0,224.0,112">Timeout, retry, bulkhead,</text>
+<text class="boxtext" x="222.7" y="4023.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3948.0,224.0,112">circuit breaker, fallback</text>
+<rect class="chipbg" x="222.7" y="4033.0" width="84.8" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="265.1" y="4045.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3948.0,224.0,112">Resilience4j</text>
+<rect class="chipbg" x="313.5" y="4033.0" width="61.2" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="344.1" y="4045.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3948.0,224.0,112">WireMock</text>
+<rect x="209.7" y="4092.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
+<text class="boxtext" x="222.7" y="4112.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,4092.0,224.0,112">TSK-22</text>
+<text class="boxtext" x="222.7" y="4132.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,4092.0,224.0,112">Kafka e Redis</text>
+<text class="boxtext" x="222.7" y="4151.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4092.0,224.0,112">Laboratori sugli esempi</text>
+<text class="boxtext" x="222.7" y="4167.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4092.0,224.0,112">ufficiali, versione citata</text>
+<rect class="chipbg" x="222.7" y="4177.0" width="43.5" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="244.4" y="4189.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4092.0,224.0,112">Kafka</text>
+<rect class="chipbg" x="272.2" y="4177.0" width="43.5" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="293.9" y="4189.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4092.0,224.0,112">Redis</text>
+<rect class="chipbg" x="321.7" y="4177.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="361.1" y="4189.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4092.0,224.0,112">Ordini/Pass</text>
+<rect x="209.7" y="4236.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
+<text class="boxtext" x="222.7" y="4256.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,4236.0,224.0,112">TSK-23</text>
+<text class="boxtext" x="222.7" y="4276.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,4236.0,224.0,112">Transazioni distribuite</text>
+<text class="boxtext" x="222.7" y="4295.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4236.0,224.0,112">Saga e 2PC, streaming</text>
+<text class="boxtext" x="222.7" y="4311.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4236.0,224.0,112">gRPC, con evidenze</text>
+<rect class="chipbg" x="222.7" y="4321.0" width="37.6" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="241.5" y="4333.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4236.0,224.0,112">saga</text>
+<rect class="chipbg" x="266.3" y="4321.0" width="36.0" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="284.3" y="4333.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4236.0,224.0,112">2PC</text>
+<rect class="chipbg" x="308.3" y="4321.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="347.8" y="4333.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4236.0,224.0,112">gRPC stream</text>
+<rect x="220.0" y="4478.5" width="682.0" height="112" rx="10" fill="#0f2a44" stroke="#0f2a44" stroke-width="1.8"/>
+<text class="boxtext" x="233.0" y="4498.5" font-size="11" font-weight="800" fill="#9cc3ee" text-anchor="start" letter-spacing="1" data-box="220.0,4478.5,682.0,112">TSK-20</text>
+<text class="boxtext" x="233.0" y="4518.5" font-size="14.5" font-weight="800" fill="#ffffff" text-anchor="start" data-box="220.0,4478.5,682.0,112">Dimostrazione e consegna finale</text>
+<text class="boxtext" x="233.0" y="4537.5" font-size="12.5" font-weight="normal" fill="#dbe7f5" text-anchor="start" data-box="220.0,4478.5,682.0,112">Le due storie dal browser, Postman per le API, Docker e Kubernetes per la configurazione.</text>
+<text class="boxtext" x="233.0" y="4553.5" font-size="12.5" font-weight="normal" fill="#dbe7f5" text-anchor="start" data-box="220.0,4478.5,682.0,112">Presentazione, UML e topologia RabbitMQ coerenti con ciò che è stato realizzato.</text>
+<rect class="chipbg" x="233.0" y="4563.5" width="37.6" height="18" rx="9" fill="#24476b"/>
+<text class="boxtext chip" x="251.8" y="4575.5" font-size="10.5" font-weight="700" fill="#e2ecf7" text-anchor="middle" data-box="220.0,4478.5,682.0,112">Demo</text>
+<rect class="chipbg" x="276.6" y="4563.5" width="55.3" height="18" rx="9" fill="#24476b"/>
+<text class="boxtext chip" x="304.2" y="4575.5" font-size="10.5" font-weight="700" fill="#e2ecf7" text-anchor="middle" data-box="220.0,4478.5,682.0,112">Postman</text>
+<rect class="chipbg" x="337.9" y="4563.5" width="36.0" height="18" rx="9" fill="#24476b"/>
+<text class="boxtext chip" x="355.9" y="4575.5" font-size="10.5" font-weight="700" fill="#e2ecf7" text-anchor="middle" data-box="220.0,4478.5,682.0,112">UML</text>
+<rect class="chipbg" x="379.9" y="4563.5" width="90.7" height="18" rx="9" fill="#24476b"/>
+<text class="boxtext chip" x="425.3" y="4575.5" font-size="10.5" font-weight="700" fill="#e2ecf7" text-anchor="middle" data-box="220.0,4478.5,682.0,112">presentazione</text>
+<line x1="20" y1="4703.0" x2="920" y2="4703.0" stroke="#e2e8f0"/>
+<text x="20.0" y="4731.0" font-size="11.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1.1">COME LEGGERE LO SCHEMA</text>
+<path d="M20,4755 H56" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<text x="66.0" y="4760.0" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" >ordine di lavoro</text>
+<path d="M195,4745 H221 L230,4754 V4764 H195 z" fill="#fffbea" stroke="#d6b656" stroke-width="1.3"/>
+<text x="239.0" y="4760.0" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" >materiale condiviso, non è un task</text>
+<rect x="20" y="4777.0" width="50" height="18" rx="9" fill="#d6e4f7"/>
+<text x="80.0" y="4791.0" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" >tecnologie principali del task</text>
+<text x="20.0" y="4821.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >Le schermate possono partire con dati simulati del contratto; il collegamento all'API reale va poi verificato.</text>
+<text x="20.0" y="4840.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >I task senza riga nel registro sono scomposizione pianificata, da formalizzare prima della presa in carico.</text>
+<text x="20.0" y="4859.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >TSK-21–TSK-23 sono stati aggiunti dopo, senza rinumerare: si svolgono nella fase 9, prima di TSK-20.</text>
+<text x="20.0" y="4878.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >Stato e assegnazioni: BOARD e STATE. Dettagli di fasi e task nelle sezioni con lo stesso numero.</text>
 </svg>

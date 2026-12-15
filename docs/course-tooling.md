@@ -1,8 +1,14 @@
 ---
 stato: ricognizione
-aggiornato: 2026-12-02
+aggiornato: 2026-12-15
 ---
 # Tecnologie del corso e strumenti per la dimostrazione
+
+## Regola del team del 15 dicembre 2026
+
+Ogni tecnologia o strumento che la docente mostra o usa a lezione sarà impiegato nel progetto. Si programma in una fase successiva della [sequenza](project-sequence.md#gli-altri-argomenti-del-corso), con task ed evidenza attesa, e non si anticipa nel task in corso. Restano esclusi i soli concetti senza strumento, come quelli della sezione Legacy Architectures, che sono studio per l'orale. La [ricognizione del 15 dicembre](course-updates/2026-12-15.md) riporta la decisione e l'esito del confronto con il piano.
+
+Impiegare una tecnologia non significa inserirla nel flusso principale: i limiti documentati sotto restano validi.
 
 ## Aggiornamento del 2 dicembre
 
@@ -11,7 +17,7 @@ La [nuova ricognizione](course-updates/2026-12-02.md) integra questo inventario 
 ## Metodo e limiti
 Verificati il 27 novembre: contenuti delle sezioni Moodle TAASS 3771, POM ufficiale della fase Docker e dispense originali indicate in [SOURCES](../context/SOURCES.md), SRC-07–11.
 Le registrazioni non sono state visionate; non sono state compilate tutte le versioni degli esempi. Questa ricognizione non certifica la copertura integrale di ogni lezione o domanda orale.
-Distinguere obblighi delle linee guida, scelte della PR2 e strumenti presenti nel corso: un argomento spiegato non diventa automaticamente un servizio di ProtoForge.
+Distinguere obblighi delle linee guida, scelte della PR2 e strumenti presenti nel corso: un argomento spiegato non diventa automaticamente un servizio di ProtoForge, ma riceve un task pianificato secondo la regola.
 
 ## Riscontro e uso previsto
 | Tecnologia / strumento | Riscontro nelle fonti | Applicazione o dimostrazione da preparare |
@@ -19,19 +25,21 @@ Distinguere obblighi delle linee guida, scelte della PR2 e strumenti presenti ne
 | Java, Spring Boot, Maven | POM Docker SRC-09: Java 25, Boot 4.1.1, Web MVC e Data JPA | Versioni proposte per il bootstrap; verificare compatibilità e wrapper nei due ambienti. Spiegare build, package, avvio e dipendenze |
 | PostgreSQL | Dipendenza nel POM; esempi Docker A pp. 18–21 | Dati posseduti dal servizio, connessioni, persistenza e isolamento. Il client SQL preciso è una scelta del team |
 | REST / HTTP | Sezione REST e successive applicazioni split | Contratti, metodi, codici di stato, validazione e fallimenti; verifiche tramite Postman |
-| Docker CLI, Docker Desktop, reti | Docker A pp. 9–11; Docker B pp. 6–15; sezione 9 | Build immagini, container, porte, reti, volumi, log e arresto. Desktop è interfaccia didattica, non dipendenza obbligatoria se si usa CLI |
+| Docker CLI, Docker Desktop, reti | Docker A pp. 9–11; Docker B pp. 6–15; sezione 9 | Build immagini, container, porte, reti, volumi, log e arresto. Desktop è in uso sul PC Windows; non è una dipendenza del progetto per chi usa la CLI |
 | Docker Compose | Esempi e materiali della sezione 9 | Avvio coordinato e configurazione riproducibile; verificare i comandi quando introdotti |
 | Nginx | Indicazioni sugli esempi split/frontend nella sezione 9 | Ingresso HTTP e frontend in container; asset statici, proxy e percorso della richiesta. Scelta finale da registrare |
-| RabbitMQ e management UI | Sezione 11; RabbitMQ Part B p. 2, porta 15672 | Eventi del verticale; osservare exchange, queue, binding, consumer e messaggi. Capire ack, ridelivery e duplicati |
-| gRPC e Protocol Buffers | Sezione 10, inclusi streaming; dispense gRPC A/B | Spiegare contratto .proto, stub e tipi di chiamata; integrazione nel progetto da deliberare oppure esempio isolato da riprodurre |
-| Kafka | Sezione 11: codice di esempio logger e materiali Kafka | Conoscere topic, partizioni, offset e consumer group; decidere eventuale laboratorio separato o requisito addizionale utile |
-| Redis | Sezione 12: esempio abbinato a versioni Kafka di Ordini e Pass | Studiare stato e deduplicazione nell'esempio corretto; non mischiare automaticamente branch RabbitMQ e Kafka |
-| Idempotenza, outbox, 2PC/saga | Sezione 12, dispense e registrazioni indicate | Spiegare failure window e compromessi; usare le garanzie necessarie al verticale, concordando esplicitamente eventuale outbox |
-| Kubernetes, Minikube, kubectl e Headlamp | Sezione 13 riletta il 2/12: PDF completo, 31 pagine, aggiornamento 30/11 | Manifest, configurazione, storage persistente, rete, Ingress e ispezione; addizionale del progetto da dettagliare |
-| CI/CD e GitHub Actions | Nuova sezione 14, slide del 30/11 pp. 7–12 e 22–26 | Proporre build/test su PR e main con versioni accettate; immagini versionate e rilascio progressivi. Nessun workflow dichiarato già presente |
-| JUnit, Mockito, Spring Boot Test/MockMvc, WireMock, H2, Testcontainers | Slide CI/CD pp. 13–19 | Distinguere regole isolate, servizio e infrastruttura reale; proporre Testcontainers/PostgreSQL per TSK-03. Non introdurre tutte le dipendenze in blocco |
-| Pact e Spring Cloud Contract | Slide CI/CD pp. 20–21 | Valutare test dei contratti quando esiste uno scambio concreto fra componenti |
-| Log, metriche, tracce e OpenTelemetry | Slide CI/CD p. 27; osservabilità nei plus delle linee guida | Preparazione didattica e possibile plus motivato, ancora da concordare |
+| RabbitMQ e management UI | Sezione 11; RabbitMQ Part B p. 2, porta 15672 | Eventi del verticale (TSK-10, TSK-12); osservare exchange, queue, binding, consumer e messaggi. Capire ack, ridelivery e duplicati |
+| gRPC e Protocol Buffers | Sezione 10, inclusi streaming; dispense gRPC A/B | Contratto .proto, stub e tipi di chiamata: scambio unario in TSK-16, streaming in TSK-23 salvo diversa scelta in TSK-16 |
+| Kafka | Sezione 11: codice di esempio logger e materiali Kafka | Laboratorio pianificato in TSK-22: topic, partizioni, offset e consumer group sull'esempio ufficiale |
+| Redis | Sezione 12: esempio abbinato a versioni Kafka di Ordini e Pass | Laboratorio pianificato in TSK-22: stato e deduplicazione nell'esempio corretto; non mischiare automaticamente branch RabbitMQ e Kafka |
+| Idempotenza, outbox, 2PC/saga | Sezione 12, dispense e registrazioni indicate | Idempotenza e decisione sull'outbox in TSK-10; saga e 2PC con evidenze in TSK-23. Spiegare failure window e compromessi |
+| Kubernetes, Minikube, kubectl e Headlamp | Sezione 13 riletta il 2/12: PDF completo, 31 pagine, aggiornamento 30/11 | TSK-17: manifest, configurazione, storage persistente, rete, Ingress, Job/CronJob e ispezione dei Pod anche con Headlamp |
+| CI/CD e GitHub Actions | Nuova sezione 14, slide del 30/11 pp. 7–12 e 22–26 | Build/test su PR e main in TSK-07; immagini versionate in TSK-15; strategie di rilascio dimostrate in TSK-17 |
+| JUnit, Mockito, Spring Boot Test/MockMvc, WireMock, H2, Testcontainers | Slide CI/CD pp. 13–19 | Distinguere regole isolate, servizio e infrastruttura reale. Testcontainers/PostgreSQL da TSK-03; H2 come test rapido in TSK-10, senza sostituire PostgreSQL; WireMock in TSK-21. Non introdurre tutte le dipendenze in blocco |
+| Pact e Spring Cloud Contract | Slide CI/CD pp. 20–21 | Test dei contratti negli scambi concreti fra componenti: TSK-10 per gli eventi, TSK-16 per il canale ulteriore; libreria scelta nella scheda |
+| Log, metriche, tracce e OpenTelemetry | Slide CI/CD p. 27; osservabilità nei plus delle linee guida | TSK-19, previsto: una richiesta seguita fra servizi su un caso concreto |
+| Timeout, retry, bulkhead, circuit breaker, fallback, Resilience4j | Sezione 16, slide del 10 e 11/12 | TSK-21, a partire dalla chiamata Produzione→Magazzino; fallback e stato in attesa decisi nella scheda |
+| Service mesh e Istio | Sezione 16, slide del 10 e 11/12 | Confronto con la libreria documentato in TSK-17; adozione decisa nella scheda |
 | Postman | Richiesta esplicita del team; non trovata una risorsa dedicata nelle sezioni lette | Usare collection riproducibili per le API effettive; [criteri](testing/postman.md). Non viene dichiarato confermato l'uso orale da parte della docente |
 | Spring Security, JWT, OAuth2 / provider esterni | Linee guida progetto SRC-04; PR2 | Trattare autenticazione e autorizzazione fin dall'incremento pertinente. Keycloak è la scelta progettuale della PR2, non verificata come strumento mostrato dalla docente |
 | Migrazioni DB, eventuale Flyway | Proposta di organizzazione del progetto | Scegliere e motivare; Flyway non risulta dal POM Docker ispezionato e non viene presentato come tecnologia del corso confermata |
@@ -43,9 +51,9 @@ Moodle associa Redis alle versioni Kafka di Ordini e Pass; consultare le istruzi
 
 ## Preparazione all'orale
 Per ogni componente effettivamente usato, entrambi devono saper spiegare scopo, configurazione, contratto, un caso riuscito e un fallimento, ed eseguire la dimostrazione.
-Per gli altri argomenti del corso, concordare piccoli esercizi riproducibili su branch o directory dedicati, citando la versione dell'esempio ufficiale. La loro realizzazione richiede attività assegnate; non sono già disponibili.
+Le tecnologie del corso senza un ruolo utile nel verticale si impiegano in laboratori pianificati (TSK-22, TSK-23): esercizi riproducibili su branch o directory dedicati, con la versione dell'esempio ufficiale citata. Diventano lavoro quando la scheda è pronta; non sono già disponibili. I concetti senza strumento, come quelli della sezione Legacy Architectures, restano studio per l'orale.
 Postman, interfaccia RabbitMQ e CLI Docker accompagnano la demo del verticale. Un client SQL e gli strumenti di rete del browser possono aiutare l'ispezione, ma la loro marca non è prescritta dalle fonti controllate.
-Non aggiungere Kafka, Redis o un'altra comunicazione al flusso principale solo per elencare più dipendenze: l'eventuale adozione deve soddisfare un requisito concordato. Lo studio pratico può usare esempi separati.
+Kafka, Redis o un'altra comunicazione entrano nel flusso principale solo se un requisito concordato lo richiede, non per elencare più dipendenze. Altrimenti si impiegano nei laboratori pianificati, che restano evidenze distinte dal verticale.
 
 ## Evidenze ancora da produrre
 Al 27 novembre nessuna collection reale, esecuzione di laboratorio o demo applicativa era stata verificata. Per gli esiti successivi consultare il [registro](tasks/BOARD.md) e le schede: l'inventario storico non sostituisce le evidenze di TSK-02 nella relativa PR. Pianificare le relative attività nel [registro](tasks/BOARD.md), con fonte, obiettivo e criteri osservabili.
