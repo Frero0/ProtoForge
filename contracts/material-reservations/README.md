@@ -1,6 +1,6 @@
 ---
-stato: concordato
-aggiornato: 2026-12-06
+stato: concordato-con-proposta-additiva
+aggiornato: 2026-12-15
 ---
 # Riserva materiali: contratto concordato per TSK-04
 
@@ -11,6 +11,8 @@ Contratto e dataset concordati il 5 dicembre 2026 sulla revisione corretta [`dea
 - [OpenAPI 3.1](material-reservations-v1.openapi.json): campi, vincoli e risposte concordati.
 - [Dataset](material-reservations-demo-data.json): ricette e giacenze inventate, esempi e scenari di accettazione.
 - [Contratto accettato della commessa](../production/README.md): create/get rimangono invariati, compreso additionalProperties=false e status CREATED. La nuova risorsa materiali espone lo snapshot separato; nessun nuovo campo viene aggiunto a WorkOrder.
+
+**Modifica additiva proposta, non ancora concordata.** L’[ADR-0007 Proposta](../../docs/adr/0007-pianificazione-lavorazioni-proposta.md) di TSK-09 aggiunge al solo rilascio di Produzione il 409 RESERVATION_IN_USE: una riserva RESERVED non si rilascia mentre il piano della commessa ha lavorazioni assegnate o completate. Il resto di questo contratto è invariato. Fino alla registrazione dell’accordo nell’ADR la modifica resta proposta; regole del piano nel [contratto della pianificazione](../work-planning/README.md#rilascio-della-riserva-bloccato-dal-piano).
 
 ## Origine, quantità e stabilità del fabbisogno
 
@@ -58,7 +60,7 @@ I percorsi sono relativi al servizio indicato. Gli URL e le porte runtime non ve
 | Produzione | POST /api/production/work-orders/{orderId}/material-reservations, Idempotency-Key UUID, corpo {} | 201 confermato; replay 200; incerto 202; rifiuto 409/422 |
 | Produzione | GET /api/production/work-orders/{orderId}/material-reservations/{requestId} | 200 con snapshot e stato locale, anche UNKNOWN/REJECTED |
 | Produzione | POST /api/production/work-orders/{orderId}/material-reservations/{requestId}/reconcile, {} | 200 finale anche REJECTED, oppure 202 non risolto |
-| Produzione | PUT /api/production/work-orders/{orderId}/material-reservations/{requestId}/release, {} | 200 RELEASED oppure 202 RELEASE_PENDING |
+| Produzione | PUT /api/production/work-orders/{orderId}/material-reservations/{requestId}/release, {} | 200 RELEASED oppure 202 RELEASE_PENDING; 409 RESERVATION_IN_USE se il piano ha lavorazioni assegnate o completate (proposta ADR-0007) |
 | Magazzino | PUT /api/inventory/reservation-requests/{requestId}, InventoryRequest | 201 RESERVED; replay 200 RESERVED/RELEASED; rifiuto 409/422 |
 | Magazzino | GET /api/inventory/reservation-requests/{requestId} | 200 decisione corrente, anche REJECTED/RELEASED |
 | Magazzino | PUT /api/inventory/reservation-requests/{requestId}/release, {} | 200 RELEASED, anche duplicato |
@@ -95,12 +97,12 @@ PersistedRejectionProblem dichiara tutte le proprietà, inclusa decision, nello 
 | 400 | VALIDATION_ERROR: JSON malformato, corpo mancante/null/sconosciuto, UUID o quantità/formati non validi, righe duplicate |
 | 401 / 403 | Token non valido / chiamante non ammesso **a quel servizio** |
 | 404 | ORDER_NOT_FOUND, REQUEST_NOT_FOUND (anche associazione ordine/tentativo errata o proprietà applicativa diversa), MATERIAL_NOT_FOUND sulla lettura stock |
-| 409 | INSUFFICIENT_STOCK, ACTIVE_RESERVATION_EXISTS, IDEMPOTENCY_KEY_REUSED, REQUEST_CONTENT_CONFLICT, RESERVATION_NOT_ACTIVE |
+| 409 | INSUFFICIENT_STOCK, ACTIVE_RESERVATION_EXISTS, IDEMPOTENCY_KEY_REUSED, REQUEST_CONTENT_CONFLICT, RESERVATION_NOT_ACTIVE; RESERVATION_IN_USE solo sul rilascio di Produzione (proposta ADR-0007) |
 | 415 | UNSUPPORTED_MEDIA_TYPE: comandi con Content-Type diverso da application/json |
 | 422 | DEMAND_NOT_DEFINED, DEMAND_OUT_OF_RANGE in Produzione; MATERIAL_NOT_USABLE da Magazzino e propagato come rifiuto certo |
 | 503 | DATABASE_UNAVAILABLE oppure, solo Magazzino, DECISION_TEMPORARILY_UNAVAILABLE per lock/deadlock con rollback. Effetto remoto non deducibile dal solo stato HTTP |
 
-Prima firma/issuer/audience/tempi, poi client/ruolo/permesso, quindi contenuto, associazione delle risorse e regole. Un chiamante senza permesso non riceve dettagli sull'esistenza. In Produzione, una chiave valida ma legata ad altro ordine dà IDEMPOTENCY_KEY_REUSED; altrimenti si verifica esistenza ordine e tentativo attivo, poi il fabbisogno se non ancora congelato. In Magazzino, un replay viene confrontato prima di nuovi controlli sul catalogo; nuova richiesta: materiali/unità, unicità attiva e infine disponibilità. Nessuna priorità è promessa tra più campi di input errati.
+Prima firma/issuer/audience/tempi, poi client/ruolo/permesso, quindi contenuto, associazione delle risorse e regole. Un chiamante senza permesso non riceve dettagli sull'esistenza. In Produzione, una chiave valida ma legata ad altro ordine dà IDEMPOTENCY_KEY_REUSED; altrimenti si verifica esistenza ordine e tentativo attivo, poi il fabbisogno se non ancora congelato. In Magazzino, un replay viene confrontato prima di nuovi controlli sul catalogo; nuova richiesta: materiali/unità, unicità attiva e infine disponibilità. Nel rilascio di Produzione, proposta ADR-0007: dopo l’associazione commessa/tentativo (404), se il tentativo è RESERVED e il piano della commessa ha almeno una lavorazione ASSIGNED o COMPLETED, 409 RESERVATION_IN_USE con requestId e stateUrl, prima di salvare l’intenzione RELEASE e senza rete; negli altri stati valgono le transizioni sotto. Il controllo e le assegnazioni si serializzano sulla commessa. Nessuna priorità è promessa tra più campi di input errati.
 
 Produzione valida il rifiuto remoto completo e copia decision in lastObserved nella seconda transazione locale, prima di restituire il 409/422 di dominio. Non ricostruisce ID, righe, tempi, versione o dettagli mancanti e non esegue GET aggiuntive per completarli. La risposta locale conserva la stessa decision autorevole e usa il riferimento **locale** allo stato. Non inoltra URL interni o corpi non validati. Un errore di autenticazione della dipendenza non diventa il 403 dell'utente già autorizzato: mantiene il tentativo incerto con technicalCause DEPENDENCY_AUTHORIZATION_FAILED e 202 quando registrabile. Decisione mancante, incompleta o incoerente e risposta remota malformata: DEPENDENCY_PROTOCOL_ERROR, stato UNKNOWN e nessun falso REJECTED locale; 400/415 o REQUEST_CONTENT_CONFLICT inattesi sulla richiesta generata internamente: DEPENDENCY_REJECTED_REQUEST. Sono guasti di configurazione/protocollo da correggere, senza cambiare arbitrariamente snapshot o identità. Un 5xx o trasporto non raggiungibile produce DEPENDENCY_UNAVAILABLE; timeout DEPENDENCY_TIMEOUT. Non sono insufficienza di materiale.
 
@@ -116,7 +118,7 @@ ProductionAttempt espone intent, status, localVersion, demand e lastObserved qua
 | Replay POST in PENDING/UNKNOWN | 202, nessun invio; occorre reconcile |
 | Replay POST in RESERVED / RELEASED | 200 con stato attuale del tentativo, nessun nuovo effetto |
 | Replay POST in REJECTED | Stesso rifiuto 409/422, senza rivalutazione |
-| RESERVED + release | Salva RELEASE/RELEASE_PENDING prima della rete; poi RELEASED oppure rimane RELEASE_PENDING |
+| RESERVED + release | Salva RELEASE/RELEASE_PENDING prima della rete; poi RELEASED oppure rimane RELEASE_PENDING. Proposta ADR-0007: con lavorazioni assegnate o completate, 409 RESERVATION_IN_USE senza intenzione né rete |
 | RELEASE_PENDING + release o replay POST | 202, nessuna nuova riserva; usare reconcile |
 | RELEASED + release | 200, nessun effetto |
 | PENDING/UNKNOWN/REJECTED + release | 409 RESERVATION_NOT_ACTIVE; creazione incerta da risolvere prima |
