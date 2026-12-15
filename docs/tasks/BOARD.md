@@ -1,6 +1,6 @@
 ---
 stato: primo-incremento-definito
-aggiornato: 2026-12-13
+aggiornato: 2026-12-15
 ---
 # Registro delle attività
 
@@ -20,8 +20,11 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 | TSK-06 | Modulo e dettaglio della commessa nel browser | Davide | Federico | Conclusa | Evidenze Windows/Linux e review finale su b9af9f1; PR #22 integrata in c61cc9a, unico parent e0aa453 e albero identico verificati. Decorrenza della registrazione sotto | [Scheda](TSK-06-work-order-form-detail.md) |
 | TSK-07 | Build e test automatici su pull request e main | Federico | Davide | Conclusa | Evidenze CI, Linux e Windows; PR #26 approvata da Davide su 9172cb6 e integrata in 49d1e41, unico parent eb7a7c3 e albero identico verificati; run su main verde e ruleset di main attivo. Decorrenza della registrazione nella scheda | [Scheda](TSK-07-ci-pipeline.md) |
 | TSK-08 | Richiesta, esito e rilascio della riserva nel browser | Davide | Federico | Conclusa | PR #28 approvata su a2a6777 e integrata in 8c43688; unico parent e albero verificati, evidenze Windows e Linux nella scheda. Conclusa decorre dall’integrazione di questa registrazione documentale | [Scheda](TSK-08-material-reservation-ui.md) |
+| TSK-09 | Pianificazione e completamento delle lavorazioni | Federico | Davide | Pronta | TSK-03 e TSK-04 Concluse; ADR-0007, contratto e criteri nella preparazione. Proposta fino all’integrazione della preparazione; Pronta decorre da quell’integrazione, dopo la review di Davide e la registrazione del suo accordo nell’ADR | [Scheda](TSK-09-pianificazione-lavorazioni.md) |
 
 Per TSK-08, responsabile e autore Davide, revisore Federico: eccezione specifica all’accordo operativo del 2 dicembre concordata il 13 dicembre 2026. La [chiusura documentale](TSK-08-material-reservation-ui.md#chiusura-documentale--15-dicembre-2026) registra l’applicativo approvato e integrato con PR #28. Prima dell’integrazione della relativa PR documentale Conclusa è proposta; con l’integrazione diventa corrente senza PR di stato successive. Evidenze Windows, automatiche Linux e conferme personali di Federico restano distinte nella scheda. Nessun task successivo è assegnato o avviato da questa registrazione.
+
+Per TSK-09, responsabile e autore Federico, revisore Davide, secondo l’accordo operativo del 2 dicembre; le responsabilità previste per TSK-10 e TSK-11 sono nella [sequenza](../project-sequence.md#6--lavorazioni-e-qualità) finché quei task non hanno una riga. La [preparazione](TSK-09-pianificazione-lavorazioni.md) introduce riga e scheda: prima della sua integrazione la registrazione è Proposta; con l’integrazione TSK-09 diventa Pronta, senza PR di stato successive.
 
 Per TSK-05, i nominativi sopra costituiscono l’eccezione specifica all’accordo operativo del 2 dicembre; decisioni tecniche e ambito sono accettati nell’[accordo del 9 dicembre](../adr/0006-base-frontend-proposta.md#accordo-del-team-del-9-dicembre-2026). Storico della preparazione: la conferma di Federico è avvenuta nella review della PR #18, approvata e integrata in d5eb9ae; da quell’integrazione decorreva Pronta, senza PR di stato successive. L’installazione Node/npm è il primo passo della presa in carico su ciascun PC, non una condizione di Pronta. TSK-07, responsabile Federico e revisore Davide, ha scheda e riga introdotte dalla propria preparazione, separata dalla PR #18; decorrenza di Pronta nella riga e nella scheda.
 

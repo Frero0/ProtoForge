@@ -49,10 +49,10 @@ Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attivi
 | TSK-06 | Modulo e dettaglio della commessa nel browser | Frontend | React | TSK-05; contratto e API di TSK-03 |
 | TSK-07 | Build e test automatici su pull request e main | Piattaforma | GitHub Actions, Testcontainers | Comandi reali di build; Docker nella pipeline |
 | TSK-08 | Richiesta ed esito della riserva nel browser | Frontend | React | TSK-05/06; contratto e API di TSK-04 |
-| TSK-09 | Pianificazione e completamento delle lavorazioni | Backend | JPA | Commessa; dati di risorse e macchine da definire |
-| TSK-10 | Servizio Qualità ed eventi di completamento ed esito | Backend | RabbitMQ e interfaccia di gestione, DLQ, idempotenza, test di contratto degli eventi, H2 | TSK-09; contratti degli eventi e identità dei pezzi; decisione sull'outbox |
+| TSK-09 | Pianificazione e completamento delle lavorazioni | Backend | JPA | Commessa TSK-03 e riserva TSK-04; anagrafica, regole e contratto in [ADR-0007](adr/0007-pianificazione-lavorazioni-proposta.md) e [contratto](../contracts/work-planning/README.md) |
+| TSK-10 | Servizio Qualità ed eventi di completamento ed esito | Backend | RabbitMQ e interfaccia di gestione, DLQ, idempotenza, test di contratto degli eventi, H2 | TSK-09; contratti degli eventi; regola degli ID pezzo di ADR-0007; decisione sull'outbox |
 | TSK-11 | Schermate di lavorazioni, verifiche e rilavorazione | Frontend | React | Base React; contratti di TSK-09/10 |
-| TSK-12 | Servizio Manutenzione, fermi e ripristini | Backend | RabbitMQ | Contratti US03; proprietà dei dati delle macchine |
+| TSK-12 | Servizio Manutenzione, fermi e ripristini | Backend | RabbitMQ | Contratti US03; anagrafica delle macchine di Produzione, riferita per ID (ADR-0007) |
 | TSK-13 | Schermate di stato macchine e ripianificazione | Frontend | React | TSK-05; contratti di TSK-12 |
 | TSK-14 | Login Google/GitHub tramite Keycloak, rinnovo e uscita | Frontend | OAuth2/OIDC | Accesso locale TSK-05; configurazione dei provider |
 | TSK-15 | Ingresso Nginx e stack completo in Compose production | Piattaforma | Nginx, Docker Compose, immagini versionate dalla pipeline | Quattro servizi, frontend e provider integrabili |
@@ -161,9 +161,11 @@ Con due API di dominio disponibili portiamo il primo percorso nel browser e rend
 
 **Obiettivo:** completare US02 con lavorazioni, controllo qualità ed eventuale rilavorazione tramite eventi. **Esito:** lo stesso pezzo controllato più volte; eventi duplicati senza effetti.
 
-**TSK-09** prepara pianificazione, assegnazione e completamento delle lavorazioni in Produzione, con decisioni esplicite su operatori, macchine e relativi dati. **TSK-10** introduce il servizio Qualità e gli scambi concordati: il completamento di una lavorazione produce un evento che Qualità riceve tramite RabbitMQ. Definiamo messaggi, stati e transizioni prima di collegare i servizi. Ogni servizio conserva i propri dati e deve gestire messaggi ripetuti e fallimenti.
+**TSK-09** prepara pianificazione, assegnazione e completamento delle lavorazioni in Produzione, con decisioni esplicite su operatori, macchine e relativi dati: sono nell'[ADR-0007](adr/0007-pianificazione-lavorazioni-proposta.md) e nella [scheda](tasks/TSK-09-pianificazione-lavorazioni.md). **TSK-10** introduce il servizio Qualità e gli scambi concordati: il completamento di una lavorazione produce un evento che Qualità riceve tramite RabbitMQ. Definiamo messaggi, stati e transizioni prima di collegare i servizi. Ogni servizio conserva i propri dati e deve gestire messaggi ripetuti e fallimenti.
 
-**TSK-11** realizza le viste delle lavorazioni da controllare e degli esiti e permette le azioni previste per il ruolo pertinente. Il responsabile della produzione mantiene la decisione sulla rilavorazione. Più controlli sullo stesso pezzo non creano nuovi manufatti: l'identità va conservata anche nelle schermate.
+**TSK-11** realizza le viste delle lavorazioni da controllare e degli esiti e permette le azioni previste per il ruolo pertinente. Il responsabile della produzione mantiene la decisione sulla rilavorazione. Più controlli sullo stesso pezzo non creano nuovi manufatti: l'identità va conservata anche nelle schermate. Mostra anche il nuovo rifiuto del rilascio della riserva introdotto da TSK-09.
+
+**Responsabilità previste.** Federico è autore e Davide revisore di TSK-09 e TSK-10; per TSK-11 Davide è autore e Federico revisore. Il contratto degli eventi non viene scritto in parallelo da entrambi. Il [registro](tasks/BOARD.md) resta autorevole: TSK-10 e TSK-11 diventano attività quando vi compare la loro riga.
 
 Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; una notifica push o WebSocket sarebbe una scelta ulteriore da valutare. Stabiliamo quindi come aggiornare la vista senza rappresentare come immediatamente conclusa un'operazione asincrona.
 
