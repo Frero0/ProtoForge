@@ -6,6 +6,7 @@ import { useProductionApi } from '../api/useProductionApi';
 import { readWorkOrder } from '../api/workOrders';
 import { ApiFailure } from '../components/ApiFailure';
 import { WorkOrderView } from '../components/WorkOrderView';
+import { ReservationSection } from '../components/ReservationSection';
 import { isOrderId } from '../routing';
 import type { WorkOrder } from '../workOrders/model';
 import styles from './WorkOrders.module.css';
@@ -31,7 +32,7 @@ function OrderDetail({ id }: { id: string }) {
     {created && <div className={styles.success} role="status"><h2>Commessa salvata</h2><p>ID: <code>{id}</code>. Conserva questo collegamento per riaprire il dettaglio.</p></div>}
     {result.state === 'loading' && <p role="status">Caricamento della commessa…</p>}
     {result.state === 'error' && <><ApiFailure error={result.error} /><button onClick={() => setAttempt(n => n + 1)}>Rileggi commessa</button></>}
-    {result.state === 'ready' && <><p className={styles.meta}>HTTP {result.status} · Dati salvati in Produzione</p><WorkOrderView order={result.order} /></>}
+    {result.state === 'ready' && <><p className={styles.meta}>HTTP {result.status} · Dati salvati in Produzione</p><WorkOrderView order={result.order} /><ReservationSection key={id} orderId={id} /></>}
   </section>;
 }
 export function WorkOrderDetail() {

@@ -479,3 +479,37 @@ Nella PR, la sezione dei check mostra `CI / ci` e i tre job. Se `ci` è rosso, i
 - Un job annullato o saltato rende comunque rosso `ci`: rilanciare il run dalla pagina Actions se l’annullamento non era voluto.
 
 Correggere sul branch e fare push: il nuovo run sostituisce quello precedente della PR.
+
+## Riserva materiali nel browser — TSK-08
+
+La [scheda TSK-08](tasks/TSK-08-material-reservation-ui.md) definisce ambito, criteri e otto gruppi di prove personali. Dal dettaglio di una commessa si apre «Riserva materiali»: richiedere il fabbisogno è un comando esplicito, non una lettura di scorte. Il risultato apre `/commesse/{orderId}/riserve/{requestId}`; conservare questo collegamento per rilettura e F5. I due UUID sono verificati prima del login e di ogni API. Il ritorno OIDC ammette questa forma esatta oltre alle route esistenti, senza destinazioni esterne o codificate.
+
+Si usano Node/npm e dipendenze già fissati. In un nuovo checkout attivare la versione esistente secondo la [guida della toolchain](#installazione-affiancata-della-toolchain), poi in `frontend/`:
+
+```text
+npm ci --no-audit --no-fund
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Non occorre ripetere `npm ci` se le dipendenze sono già installate sullo stesso lockfile. Registrare versioni, SHA, exit code, conteggi e hash SHA-256 del lockfile prima/dopo; manifest, pin e configurazioni restano invariati per TSK-08. I test usano le fixture originali da `contracts/material-reservations/` e `contracts/production/` tramite import `?raw` nei soli test. Non richiedono servizi reali e non certificano browser, tastiera, 320 px o commit distribuiti.
+
+### Identità e recupero esplicito
+
+La nuova chiave UUID viene salvata per commessa in localStorage prima del POST. Il record `protoforge.material-reservation.{orderId}` separa il comando dal collegamento all'ultimo tentativo noto. Non contiene token. Una chiave incerta senza ID si riusa soltanto su comando esplicito; quando il requestId è noto, si rilegge prima di ripetere. PENDING, UNKNOWN e RELEASE_PENDING consentono rilettura o riconciliazione manuale. RESERVED conferma la riserva e consente il rilascio totale con conferma annullabile; non verifica Magazzino né avvia lavorazioni. REJECTED e RELEASED consentono un nuovo tentativo esplicito.
+
+Un 409 ACTIVE_RESERVATION_EXISTS **senza decision** apre il bloccante ma lascia la chiave nuova libera, senza associarle il requestId bloccante o renderla incerta, anche dopo F5. La lettura o la chiusura del bloccante non scartano quella chiave: può essere riusata dopo la chiusura. Un 409 **con decision** descrive invece il nuovo tentativo rifiutato, distinto dal bloccante. La chiave legata a un tentativo si scarta soltanto su REJECTED, RELEASED o IDEMPOTENCY_KEY_REUSED; consultare un vecchio collegamento non elimina la chiave di un altro tentativo. La storia chiusa non è recuperabile senza link: l'API non offre un elenco.
+
+Le risposte vengono validate per stato e associazione degli ID. Un replay HTTP 200 può essere RELEASED; reconcile 200 può essere REJECTED. Rete, timeout, 502/503, altri 5xx o risposta non valida dopo un comando lasciano esito incerto e identità conservata. Nessun retry, polling o reconcile automatico. I timeout del client unico sono GET 10 s, richiesta e rilascio 15 s, reconcile 20 s; le nuove opzioni non cambiano la creazione/lettura commessa TSK-06. Le carenze mostrano richiesto e disponibile al momento della decisione, non giacenze attuali.
+
+### Stack e prove personali
+
+Avviare lo stack solo dopo l'indicazione di Davide per la sessione guidata. Riutilizzare il proprio progetto Compose e volume. Per le riserve servono **entrambi** i servizi e la configurazione applicativa della [guida TSK-04](#magazzino-e-riserva-materiali--tsk-04), oltre al frontend e al login locale TSK-05. Eseguire il provisioning conservativo `tools/development/provision-inventory.py --project` indicando il nome del proprio progetto; il file privato `infra/.env.inventory` resta locale. Dopo un Keycloak ricreato ripetere il provisioning e il login. Il solo riavvio di Keycloak non richiede un reimport.
+
+Il seed `run-service.py inventory --seed` è ammesso solo su inventory vuoto, mai per ripetere le prove su dati esistenti. Usare `tools/development/run-service.py inventory` e `tools/development/run-service.py production` in due terminali, con `python3` su Linux o `python` su Windows come nella guida TSK-04; i wrapper caricano la configurazione locale. In `frontend/`, `npm run dev`, poi `http://localhost:5173`. Non avviare il solo JAR Produzione senza quella configurazione. Non rimuovere volumi né fermare processi altrui.
+
+Seguire i punti 1–8 della scheda uno alla volta con conferma personale: route/login/F5; due commesse da 20 su SPEC-DEMO-026/1 e QUOTE-DEMO-026 per conferma e insufficienza; chiave persa e conflitto locale; UNKNOWN e recupero; rilascio pendente; permessi/sessione; guasti separati; tastiera e 320 px. **Nel punto 4, prima di fermare Magazzino rilasciare una riserva attiva o usare un'altra commessa senza tentativo attivo**: altrimenti il conflitto locale non prova l'indisponibilità remota. Gli altri rifiuti e la risposta persa restano nei test isolati. Alla fine rilasciare le riserve della propria prova, risolvendo gli stati pendenti con reconcile. Nessun token in log, file, screenshot o HAR; il browser non chiama Magazzino.
+
+Stato della consegna, SHA, esiti automatici e prove personali per ciascun sistema sono nella [scheda TSK-08](tasks/TSK-08-material-reservation-ui.md#evidenze-e-passaggio-di-consegne). TSK-07 applicativa e chiusura documentale sono incorporate da main tramite merge. Verificare ci sull'head della PR prima dell'integrazione TSK-08. Ogni ulteriore aggiornamento da main avviene mediante merge e ripetizione dei controlli pertinenti. Le modifiche di TSK-08 non alterano le parti condivise di TSK-07.
