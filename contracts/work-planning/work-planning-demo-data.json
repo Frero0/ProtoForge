@@ -1,0 +1,2265 @@
+{
+  "status": "proposed",
+  "purpose": "Dataset di accettazione TSK-09 proposto con ADR-0007: anagrafica simulata di macchine e operatori posseduta da Produzione, esempi e scenari. Dati inventati, non seed operativo. La disponibilità delle macchine è simulata e raggiunge le regole tramite una porta che TSK-12 sostituirà.",
+  "sources": {
+    "workOrders": "contracts/production/work-orders-demo-data.json",
+    "materialReservations": "contracts/material-reservations/material-reservations-demo-data.json"
+  },
+  "operationCodes": [
+    "CUT",
+    "DRILL",
+    "MILL"
+  ],
+  "machines": [
+    {
+      "id": "MC-SAW-01",
+      "name": "Sega a nastro 1",
+      "operationCodes": [
+        "CUT"
+      ],
+      "simulatedAvailability": "AVAILABLE"
+    },
+    {
+      "id": "MC-SAW-02",
+      "name": "Sega a nastro 2",
+      "operationCodes": [
+        "CUT"
+      ],
+      "simulatedAvailability": "AVAILABLE"
+    },
+    {
+      "id": "MC-DRL-01",
+      "name": "Trapano a colonna 1",
+      "operationCodes": [
+        "DRILL"
+      ],
+      "simulatedAvailability": "AVAILABLE"
+    },
+    {
+      "id": "MC-CNC-01",
+      "name": "Centro di lavoro 1",
+      "operationCodes": [
+        "CUT",
+        "DRILL",
+        "MILL"
+      ],
+      "simulatedAvailability": "AVAILABLE"
+    },
+    {
+      "id": "MC-CNC-02",
+      "name": "Centro di lavoro 2",
+      "operationCodes": [
+        "DRILL",
+        "MILL"
+      ],
+      "simulatedAvailability": "STOPPED"
+    }
+  ],
+  "operators": [
+    {
+      "id": "OP-01",
+      "name": "Operatore dimostrativo 1",
+      "qualifiedCodes": [
+        "CUT",
+        "DRILL"
+      ]
+    },
+    {
+      "id": "OP-02",
+      "name": "Operatore dimostrativo 2",
+      "qualifiedCodes": [
+        "CUT"
+      ]
+    },
+    {
+      "id": "OP-03",
+      "name": "Operatore dimostrativo 3",
+      "qualifiedCodes": [
+        "DRILL",
+        "MILL"
+      ]
+    },
+    {
+      "id": "OP-04",
+      "name": "Operatore dimostrativo 4",
+      "qualifiedCodes": [
+        "MILL"
+      ]
+    },
+    {
+      "id": "OP-05",
+      "name": "Operatore dimostrativo 5",
+      "qualifiedCodes": [
+        "CUT",
+        "MILL"
+      ]
+    }
+  ],
+  "examples": {
+    "pf026OrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+    "pfDemo005OrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+    "assignmentCommand": {
+      "machineId": "MC-SAW-01",
+      "operatorId": "OP-02"
+    },
+    "reassignmentCommand": {
+      "machineId": "MC-SAW-02",
+      "operatorId": "OP-02"
+    },
+    "emptyCommand": {},
+    "resourcesInitial": {
+      "machines": [
+        {
+          "id": "MC-SAW-01",
+          "name": "Sega a nastro 1",
+          "operationCodes": [
+            "CUT"
+          ],
+          "availability": "AVAILABLE",
+          "currentAssignment": null
+        },
+        {
+          "id": "MC-SAW-02",
+          "name": "Sega a nastro 2",
+          "operationCodes": [
+            "CUT"
+          ],
+          "availability": "AVAILABLE",
+          "currentAssignment": null
+        },
+        {
+          "id": "MC-DRL-01",
+          "name": "Trapano a colonna 1",
+          "operationCodes": [
+            "DRILL"
+          ],
+          "availability": "AVAILABLE",
+          "currentAssignment": null
+        },
+        {
+          "id": "MC-CNC-01",
+          "name": "Centro di lavoro 1",
+          "operationCodes": [
+            "CUT",
+            "DRILL",
+            "MILL"
+          ],
+          "availability": "AVAILABLE",
+          "currentAssignment": null
+        },
+        {
+          "id": "MC-CNC-02",
+          "name": "Centro di lavoro 2",
+          "operationCodes": [
+            "DRILL",
+            "MILL"
+          ],
+          "availability": "STOPPED",
+          "currentAssignment": null
+        }
+      ],
+      "operators": [
+        {
+          "id": "OP-01",
+          "name": "Operatore dimostrativo 1",
+          "qualifiedCodes": [
+            "CUT",
+            "DRILL"
+          ],
+          "currentAssignment": null
+        },
+        {
+          "id": "OP-02",
+          "name": "Operatore dimostrativo 2",
+          "qualifiedCodes": [
+            "CUT"
+          ],
+          "currentAssignment": null
+        },
+        {
+          "id": "OP-03",
+          "name": "Operatore dimostrativo 3",
+          "qualifiedCodes": [
+            "DRILL",
+            "MILL"
+          ],
+          "currentAssignment": null
+        },
+        {
+          "id": "OP-04",
+          "name": "Operatore dimostrativo 4",
+          "qualifiedCodes": [
+            "MILL"
+          ],
+          "currentAssignment": null
+        },
+        {
+          "id": "OP-05",
+          "name": "Operatore dimostrativo 5",
+          "qualifiedCodes": [
+            "CUT",
+            "MILL"
+          ],
+          "currentAssignment": null
+        }
+      ]
+    },
+    "resourcesWithAssignment": {
+      "machines": [
+        {
+          "id": "MC-SAW-01",
+          "name": "Sega a nastro 1",
+          "operationCodes": [
+            "CUT"
+          ],
+          "availability": "AVAILABLE",
+          "currentAssignment": {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "sequence": 1
+          }
+        },
+        {
+          "id": "MC-SAW-02",
+          "name": "Sega a nastro 2",
+          "operationCodes": [
+            "CUT"
+          ],
+          "availability": "AVAILABLE",
+          "currentAssignment": null
+        },
+        {
+          "id": "MC-DRL-01",
+          "name": "Trapano a colonna 1",
+          "operationCodes": [
+            "DRILL"
+          ],
+          "availability": "AVAILABLE",
+          "currentAssignment": null
+        },
+        {
+          "id": "MC-CNC-01",
+          "name": "Centro di lavoro 1",
+          "operationCodes": [
+            "CUT",
+            "DRILL",
+            "MILL"
+          ],
+          "availability": "AVAILABLE",
+          "currentAssignment": null
+        },
+        {
+          "id": "MC-CNC-02",
+          "name": "Centro di lavoro 2",
+          "operationCodes": [
+            "DRILL",
+            "MILL"
+          ],
+          "availability": "STOPPED",
+          "currentAssignment": null
+        }
+      ],
+      "operators": [
+        {
+          "id": "OP-01",
+          "name": "Operatore dimostrativo 1",
+          "qualifiedCodes": [
+            "CUT",
+            "DRILL"
+          ],
+          "currentAssignment": null
+        },
+        {
+          "id": "OP-02",
+          "name": "Operatore dimostrativo 2",
+          "qualifiedCodes": [
+            "CUT"
+          ],
+          "currentAssignment": {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "sequence": 1
+          }
+        },
+        {
+          "id": "OP-03",
+          "name": "Operatore dimostrativo 3",
+          "qualifiedCodes": [
+            "DRILL",
+            "MILL"
+          ],
+          "currentAssignment": null
+        },
+        {
+          "id": "OP-04",
+          "name": "Operatore dimostrativo 4",
+          "qualifiedCodes": [
+            "MILL"
+          ],
+          "currentAssignment": null
+        },
+        {
+          "id": "OP-05",
+          "name": "Operatore dimostrativo 5",
+          "qualifiedCodes": [
+            "CUT",
+            "MILL"
+          ],
+          "currentAssignment": null
+        }
+      ]
+    },
+    "planInitial": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "materialsReserved": true,
+      "nextSequence": 1,
+      "operations": [
+        {
+          "sequence": 1,
+          "code": "CUT",
+          "description": "Taglio del grezzo",
+          "status": "UNASSIGNED",
+          "version": 0,
+          "assignments": []
+        },
+        {
+          "sequence": 2,
+          "code": "DRILL",
+          "description": "Foratura",
+          "status": "UNASSIGNED",
+          "version": 0,
+          "assignments": []
+        }
+      ]
+    },
+    "planAfterFirstOperation": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "materialsReserved": true,
+      "nextSequence": 2,
+      "operations": [
+        {
+          "sequence": 1,
+          "code": "CUT",
+          "description": "Taglio del grezzo",
+          "status": "COMPLETED",
+          "version": 3,
+          "assignments": [
+            {
+              "machineId": "MC-SAW-01",
+              "operatorId": "OP-02",
+              "assignedAt": "2026-12-16T09:00:00Z",
+              "operationVersion": 1
+            },
+            {
+              "machineId": "MC-SAW-02",
+              "operatorId": "OP-02",
+              "assignedAt": "2026-12-16T09:05:00Z",
+              "operationVersion": 2
+            }
+          ],
+          "completion": {
+            "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+            "completedAt": "2026-12-16T11:30:00Z",
+            "operationVersion": 3,
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          }
+        },
+        {
+          "sequence": 2,
+          "code": "DRILL",
+          "description": "Foratura",
+          "status": "UNASSIGNED",
+          "version": 0,
+          "assignments": []
+        }
+      ]
+    },
+    "planNotReserved": {
+      "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+      "workOrderCode": "PF-DEMO-005",
+      "quantity": 5,
+      "materialsReserved": false,
+      "nextSequence": 1,
+      "operations": [
+        {
+          "sequence": 1,
+          "code": "MILL",
+          "description": "Fresatura",
+          "status": "UNASSIGNED",
+          "version": 0,
+          "assignments": []
+        }
+      ]
+    },
+    "operationAssigned": {
+      "sequence": 1,
+      "code": "CUT",
+      "description": "Taglio del grezzo",
+      "status": "ASSIGNED",
+      "version": 1,
+      "assignments": [
+        {
+          "machineId": "MC-SAW-01",
+          "operatorId": "OP-02",
+          "assignedAt": "2026-12-16T09:00:00Z",
+          "operationVersion": 1
+        }
+      ]
+    },
+    "operationReassigned": {
+      "sequence": 1,
+      "code": "CUT",
+      "description": "Taglio del grezzo",
+      "status": "ASSIGNED",
+      "version": 2,
+      "assignments": [
+        {
+          "machineId": "MC-SAW-01",
+          "operatorId": "OP-02",
+          "assignedAt": "2026-12-16T09:00:00Z",
+          "operationVersion": 1
+        },
+        {
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "assignedAt": "2026-12-16T09:05:00Z",
+          "operationVersion": 2
+        }
+      ]
+    },
+    "operationCompleted": {
+      "sequence": 1,
+      "code": "CUT",
+      "description": "Taglio del grezzo",
+      "status": "COMPLETED",
+      "version": 3,
+      "assignments": [
+        {
+          "machineId": "MC-SAW-01",
+          "operatorId": "OP-02",
+          "assignedAt": "2026-12-16T09:00:00Z",
+          "operationVersion": 1
+        },
+        {
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "assignedAt": "2026-12-16T09:05:00Z",
+          "operationVersion": 2
+        }
+      ],
+      "completion": {
+        "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+        "completedAt": "2026-12-16T11:30:00Z",
+        "operationVersion": 3,
+        "machineId": "MC-SAW-02",
+        "operatorId": "OP-02"
+      }
+    },
+    "problems": {
+      "VALIDATION_ERROR": {
+        "type": "about:blank",
+        "title": "Richiesta non valida",
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "errors": [
+          {
+            "field": "machineId",
+            "message": "Formato non valido"
+          }
+        ]
+      },
+      "ORDER_NOT_FOUND": {
+        "type": "about:blank",
+        "title": "Commessa non trovata",
+        "status": 404,
+        "code": "ORDER_NOT_FOUND"
+      },
+      "OPERATION_NOT_FOUND": {
+        "type": "about:blank",
+        "title": "Lavorazione non presente nella commessa",
+        "status": 404,
+        "code": "OPERATION_NOT_FOUND"
+      },
+      "OPERATION_ALREADY_COMPLETED": {
+        "type": "about:blank",
+        "title": "Lavorazione già completata",
+        "status": 409,
+        "code": "OPERATION_ALREADY_COMPLETED"
+      },
+      "MATERIALS_NOT_RESERVED": {
+        "type": "about:blank",
+        "title": "Materiali della commessa non riservati",
+        "status": 409,
+        "code": "MATERIALS_NOT_RESERVED"
+      },
+      "OPERATION_OUT_OF_SEQUENCE": {
+        "type": "about:blank",
+        "title": "Lavorazione non ancora assegnabile: ne precede una non completata",
+        "status": 409,
+        "code": "OPERATION_OUT_OF_SEQUENCE"
+      },
+      "MACHINE_STOPPED": {
+        "type": "about:blank",
+        "title": "Macchina ferma",
+        "status": 409,
+        "code": "MACHINE_STOPPED"
+      },
+      "MACHINE_BUSY": {
+        "type": "about:blank",
+        "title": "Macchina già impegnata da un'altra lavorazione assegnata",
+        "status": 409,
+        "code": "MACHINE_BUSY"
+      },
+      "OPERATOR_BUSY": {
+        "type": "about:blank",
+        "title": "Operatore già impegnato in un'altra lavorazione assegnata",
+        "status": 409,
+        "code": "OPERATOR_BUSY"
+      },
+      "OPERATION_NOT_ASSIGNED": {
+        "type": "about:blank",
+        "title": "Lavorazione non assegnata",
+        "status": 409,
+        "code": "OPERATION_NOT_ASSIGNED"
+      },
+      "UNSUPPORTED_MEDIA_TYPE": {
+        "type": "about:blank",
+        "title": "Tipo di contenuto non supportato",
+        "status": 415,
+        "code": "UNSUPPORTED_MEDIA_TYPE"
+      },
+      "MACHINE_NOT_FOUND": {
+        "type": "about:blank",
+        "title": "Macchina sconosciuta",
+        "status": 422,
+        "code": "MACHINE_NOT_FOUND"
+      },
+      "OPERATOR_NOT_FOUND": {
+        "type": "about:blank",
+        "title": "Operatore sconosciuto",
+        "status": 422,
+        "code": "OPERATOR_NOT_FOUND"
+      },
+      "MACHINE_INCOMPATIBLE": {
+        "type": "about:blank",
+        "title": "Macchina incompatibile con la lavorazione",
+        "status": 422,
+        "code": "MACHINE_INCOMPATIBLE"
+      },
+      "OPERATOR_NOT_QUALIFIED": {
+        "type": "about:blank",
+        "title": "Operatore non qualificato per la lavorazione",
+        "status": 422,
+        "code": "OPERATOR_NOT_QUALIFIED"
+      },
+      "DATABASE_UNAVAILABLE": {
+        "type": "about:blank",
+        "title": "Database temporaneamente non disponibile",
+        "status": 503,
+        "code": "DATABASE_UNAVAILABLE"
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "pf026-sequence-reassignment-completion",
+      "criteria": [
+        "AC09-01",
+        "AC09-04",
+        "AC09-08",
+        "AC09-09",
+        "AC09-10",
+        "AC09-13"
+      ],
+      "setup": [
+        {
+          "action": "createWorkOrder",
+          "alias": "PF026",
+          "request": "contracts/production/work-orders-demo-data.json#/examples/create"
+        },
+        {
+          "action": "reserveMaterials",
+          "alias": "PF026",
+          "expect": {
+            "status": "RESERVED"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "action": "getWorkOrder",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "workOrderStatus": "CREATED",
+            "saveAs": "orderBefore"
+          }
+        },
+        {
+          "n": 2,
+          "action": "getPlan",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "materialsReserved": true,
+            "nextSequence": 1,
+            "operations": [
+              {
+                "sequence": 1,
+                "code": "CUT",
+                "status": "UNASSIGNED",
+                "version": 0
+              },
+              {
+                "sequence": 2,
+                "code": "DRILL",
+                "status": "UNASSIGNED",
+                "version": 0
+              }
+            ]
+          }
+        },
+        {
+          "n": 3,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 2,
+          "body": {
+            "machineId": "MC-DRL-01",
+            "operatorId": "OP-01"
+          },
+          "expect": {
+            "http": 409,
+            "code": "OPERATION_OUT_OF_SEQUENCE"
+          }
+        },
+        {
+          "n": 4,
+          "action": "complete",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 409,
+            "code": "OPERATION_NOT_ASSIGNED"
+          }
+        },
+        {
+          "n": 5,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 3,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 404,
+            "code": "OPERATION_NOT_FOUND"
+          }
+        },
+        {
+          "n": 6,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1,
+            "assignments": 1
+          }
+        },
+        {
+          "n": 7,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1,
+            "assignments": 1,
+            "sameAsStep": 6
+          }
+        },
+        {
+          "n": 8,
+          "action": "getResources",
+          "expect": {
+            "http": 200,
+            "machineAssignment": {
+              "MC-SAW-01": [
+                "PF026",
+                1
+              ]
+            },
+            "operatorAssignment": {
+              "OP-02": [
+                "PF026",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "n": 9,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 2,
+            "assignments": 2
+          }
+        },
+        {
+          "n": 10,
+          "action": "getResources",
+          "expect": {
+            "http": 200,
+            "machineAssignment": {
+              "MC-SAW-01": null,
+              "MC-SAW-02": [
+                "PF026",
+                1
+              ]
+            },
+            "operatorAssignment": {
+              "OP-02": [
+                "PF026",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "n": 11,
+          "action": "complete",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 3,
+            "assignments": 2,
+            "completionMachine": "MC-SAW-02"
+          }
+        },
+        {
+          "n": 12,
+          "action": "complete",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 3,
+            "sameAsStep": 11
+          }
+        },
+        {
+          "n": 13,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 409,
+            "code": "OPERATION_ALREADY_COMPLETED"
+          }
+        },
+        {
+          "n": 14,
+          "action": "getResources",
+          "expect": {
+            "http": 200,
+            "machineAssignment": {
+              "MC-SAW-02": null
+            },
+            "operatorAssignment": {
+              "OP-02": null
+            }
+          }
+        },
+        {
+          "n": 15,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 2,
+          "body": {
+            "machineId": "MC-DRL-01",
+            "operatorId": "OP-01"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1,
+            "assignments": 1
+          }
+        },
+        {
+          "n": 16,
+          "action": "complete",
+          "order": "PF026",
+          "sequence": 2,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 2
+          }
+        },
+        {
+          "n": 17,
+          "action": "getPlan",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "nextSequence": null,
+            "operations": [
+              {
+                "sequence": 1,
+                "code": "CUT",
+                "status": "COMPLETED",
+                "version": 3
+              },
+              {
+                "sequence": 2,
+                "code": "DRILL",
+                "status": "COMPLETED",
+                "version": 2
+              }
+            ]
+          }
+        },
+        {
+          "n": 18,
+          "action": "getWorkOrder",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "workOrderStatus": "CREATED",
+            "equalsSaved": "orderBefore"
+          }
+        }
+      ]
+    },
+    {
+      "id": "incompatible-and-stopped-resources",
+      "criteria": [
+        "AC09-02",
+        "AC09-03",
+        "AC09-14"
+      ],
+      "setup": [
+        {
+          "action": "createWorkOrder",
+          "alias": "PF026",
+          "request": "contracts/production/work-orders-demo-data.json#/examples/create"
+        },
+        {
+          "action": "reserveMaterials",
+          "alias": "PF026",
+          "expect": {
+            "status": "RESERVED"
+          }
+        },
+        {
+          "action": "createWorkOrder",
+          "alias": "PFD005",
+          "request": "contracts/production/work-orders-demo-data.json#/examples/secondCreate"
+        },
+        {
+          "action": "reserveMaterials",
+          "alias": "PFD005",
+          "expect": {
+            "status": "RESERVED"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-DRL-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 422,
+            "code": "MACHINE_INCOMPATIBLE"
+          }
+        },
+        {
+          "n": 2,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-04"
+          },
+          "expect": {
+            "http": 422,
+            "code": "OPERATOR_NOT_QUALIFIED"
+          }
+        },
+        {
+          "n": 3,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-DRL-01",
+            "operatorId": "OP-04"
+          },
+          "expect": {
+            "http": 422,
+            "code": "MACHINE_INCOMPATIBLE"
+          }
+        },
+        {
+          "n": 4,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-XXX-99",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 422,
+            "code": "MACHINE_NOT_FOUND"
+          }
+        },
+        {
+          "n": 5,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-99"
+          },
+          "expect": {
+            "http": 422,
+            "code": "OPERATOR_NOT_FOUND"
+          }
+        },
+        {
+          "n": 6,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 422,
+            "code": "MACHINE_INCOMPATIBLE"
+          }
+        },
+        {
+          "n": 7,
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-02",
+            "operatorId": "OP-04"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_STOPPED"
+          }
+        },
+        {
+          "n": 8,
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 422,
+            "code": "OPERATOR_NOT_QUALIFIED"
+          }
+        },
+        {
+          "n": 9,
+          "action": "getPlan",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "nextSequence": 1,
+            "operations": [
+              {
+                "sequence": 1,
+                "code": "MILL",
+                "status": "UNASSIGNED",
+                "version": 0
+              }
+            ]
+          }
+        },
+        {
+          "n": 10,
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-04"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1,
+            "assignments": 1
+          }
+        },
+        {
+          "n": 11,
+          "action": "getPlan",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "nextSequence": 1,
+            "operations": [
+              {
+                "sequence": 1,
+                "code": "CUT",
+                "status": "UNASSIGNED",
+                "version": 0
+              },
+              {
+                "sequence": 2,
+                "code": "DRILL",
+                "status": "UNASSIGNED",
+                "version": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "materials-not-reserved",
+      "criteria": [
+        "AC09-05"
+      ],
+      "setup": [
+        {
+          "action": "createWorkOrder",
+          "alias": "PF026",
+          "request": "contracts/production/work-orders-demo-data.json#/examples/create"
+        },
+        {
+          "action": "createWorkOrder",
+          "alias": "PF027",
+          "request": {
+            "code": "PF-027",
+            "quantity": 20,
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "quoteId": "QUOTE-DEMO-026"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "action": "getPlan",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "materialsReserved": false,
+            "nextSequence": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MATERIALS_NOT_RESERVED"
+          }
+        },
+        {
+          "n": 3,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 2,
+          "body": {
+            "machineId": "MC-DRL-01",
+            "operatorId": "OP-01"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MATERIALS_NOT_RESERVED"
+          }
+        },
+        {
+          "n": 4,
+          "action": "reserveMaterials",
+          "order": "PF026",
+          "expect": {
+            "status": "RESERVED"
+          }
+        },
+        {
+          "n": 5,
+          "action": "reserveMaterials",
+          "order": "PF027",
+          "expect": {
+            "status": "REJECTED",
+            "reasonCode": "INSUFFICIENT_STOCK"
+          }
+        },
+        {
+          "n": 6,
+          "action": "assign",
+          "order": "PF027",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MATERIALS_NOT_RESERVED"
+          }
+        },
+        {
+          "n": 7,
+          "action": "releaseReservation",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "status": "RELEASED"
+          }
+        },
+        {
+          "n": 8,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MATERIALS_NOT_RESERVED"
+          }
+        },
+        {
+          "n": 9,
+          "action": "reserveMaterials",
+          "order": "PF026",
+          "expect": {
+            "status": "RESERVED"
+          }
+        },
+        {
+          "n": 10,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1,
+            "assignments": 1
+          }
+        }
+      ],
+      "notes": "PENDING, UNKNOWN e RELEASE_PENDING non sono riproducibili con i soli dati demo: si provano nei test automatici con guasti controllati della dipendenza. Nessuno dei passi assign chiama Magazzino."
+    },
+    {
+      "id": "machine-and-operator-conflicts",
+      "criteria": [
+        "AC09-06",
+        "AC09-07",
+        "AC09-08"
+      ],
+      "setup": [
+        {
+          "action": "createWorkOrder",
+          "alias": "PF026",
+          "request": "contracts/production/work-orders-demo-data.json#/examples/create"
+        },
+        {
+          "action": "reserveMaterials",
+          "alias": "PF026",
+          "expect": {
+            "status": "RESERVED"
+          }
+        },
+        {
+          "action": "createWorkOrder",
+          "alias": "PFD005",
+          "request": "contracts/production/work-orders-demo-data.json#/examples/secondCreate"
+        },
+        {
+          "action": "reserveMaterials",
+          "alias": "PFD005",
+          "expect": {
+            "status": "RESERVED"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-05"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1,
+            "assignments": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_BUSY"
+          }
+        },
+        {
+          "n": 3,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-05"
+          },
+          "expect": {
+            "http": 409,
+            "code": "OPERATOR_BUSY"
+          }
+        },
+        {
+          "n": 4,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-05"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_BUSY"
+          }
+        },
+        {
+          "n": 5,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1,
+            "assignments": 1
+          }
+        },
+        {
+          "n": 6,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_BUSY"
+          }
+        },
+        {
+          "n": 7,
+          "action": "getPlan",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "nextSequence": 1,
+            "operations": [
+              {
+                "sequence": 1,
+                "code": "CUT",
+                "status": "ASSIGNED",
+                "version": 1
+              },
+              {
+                "sequence": 2,
+                "code": "DRILL",
+                "status": "UNASSIGNED",
+                "version": 0
+              }
+            ]
+          }
+        },
+        {
+          "n": 8,
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-04"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 2,
+            "assignments": 2
+          }
+        },
+        {
+          "n": 9,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-05"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 2,
+            "assignments": 2
+          }
+        },
+        {
+          "n": 10,
+          "action": "complete",
+          "order": "PFD005",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 3
+          }
+        },
+        {
+          "n": 11,
+          "action": "complete",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 3
+          }
+        },
+        {
+          "n": 12,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 2,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-01"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1,
+            "assignments": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "release-blocked-by-plan",
+      "criteria": [
+        "AC09-11"
+      ],
+      "setup": [
+        {
+          "action": "createWorkOrder",
+          "alias": "PF026",
+          "request": "contracts/production/work-orders-demo-data.json#/examples/create"
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "action": "reserveMaterials",
+          "order": "PF026",
+          "expect": {
+            "status": "RESERVED"
+          }
+        },
+        {
+          "n": 2,
+          "action": "releaseReservation",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "status": "RELEASED"
+          }
+        },
+        {
+          "n": 3,
+          "action": "reserveMaterials",
+          "order": "PF026",
+          "expect": {
+            "status": "RESERVED"
+          }
+        },
+        {
+          "n": 4,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1,
+            "assignments": 1
+          }
+        },
+        {
+          "n": 5,
+          "action": "releaseReservation",
+          "order": "PF026",
+          "expect": {
+            "http": 409,
+            "code": "RESERVATION_IN_USE",
+            "attemptStatus": "RESERVED",
+            "stock": {
+              "MAT-DEMO-AL": "10.000",
+              "MAT-DEMO-AUX": "7.500"
+            }
+          }
+        },
+        {
+          "n": 6,
+          "action": "complete",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 2
+          }
+        },
+        {
+          "n": 7,
+          "action": "releaseReservation",
+          "order": "PF026",
+          "expect": {
+            "http": 409,
+            "code": "RESERVATION_IN_USE",
+            "attemptStatus": "RESERVED",
+            "stock": {
+              "MAT-DEMO-AL": "10.000",
+              "MAT-DEMO-AUX": "7.500"
+            }
+          }
+        }
+      ],
+      "notes": "Il 409 è deciso da Produzione prima di salvare l'intenzione RELEASE e senza chiamare Magazzino; la disponibilità è letta in Magazzino con il ruolo inventory. Il passo 2 è la regressione di TSK-04 senza lavorazioni."
+    }
+  ],
+  "concurrencyScenarios": [
+    {
+      "id": "machine-race",
+      "criteria": [
+        "AC09-06"
+      ],
+      "setup": "PF026 e PFD005 creati e RESERVED, piani vuoti",
+      "parallel": [
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-02"
+          }
+        },
+        {
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-04"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 200
+            },
+            {
+              "http": 409,
+              "code": "MACHINE_BUSY"
+            }
+          ],
+          [
+            {
+              "http": 409,
+              "code": "MACHINE_BUSY"
+            },
+            {
+              "http": 200
+            }
+          ]
+        ],
+        "invariant": "Una sola lavorazione ASSIGNED su MC-CNC-01; nessun 500; il perdente resta UNASSIGNED con versione 0"
+      }
+    },
+    {
+      "id": "operator-race",
+      "criteria": [
+        "AC09-07"
+      ],
+      "setup": "PF026 e PFD005 creati e RESERVED, piani vuoti",
+      "parallel": [
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-05"
+          }
+        },
+        {
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-05"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 200
+            },
+            {
+              "http": 409,
+              "code": "OPERATOR_BUSY"
+            }
+          ],
+          [
+            {
+              "http": 409,
+              "code": "OPERATOR_BUSY"
+            },
+            {
+              "http": 200
+            }
+          ]
+        ],
+        "invariant": "Una sola lavorazione ASSIGNED a OP-05; nessun 500; il perdente resta UNASSIGNED con versione 0"
+      }
+    },
+    {
+      "id": "first-assignment-race",
+      "criteria": [
+        "AC09-08",
+        "AC09-15"
+      ],
+      "setup": "PF026 creato e RESERVED, piano mai scritto",
+      "parallel": [
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-01"
+          }
+        },
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          }
+        }
+      ],
+      "expect": {
+        "all": [
+          {
+            "http": 200
+          },
+          {
+            "http": 200
+          }
+        ],
+        "invariant": "Righe del piano create una sola volta; versione finale 2 con due voci di storico nell'ordine di serializzazione; nessun duplicato o 500"
+      }
+    },
+    {
+      "id": "assign-release-race",
+      "criteria": [
+        "AC09-11"
+      ],
+      "setup": "PF026 creato e RESERVED, piano vuoto",
+      "parallel": [
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          }
+        },
+        {
+          "action": "releaseReservation",
+          "order": "PF026"
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 200
+            },
+            {
+              "http": 409,
+              "code": "RESERVATION_IN_USE"
+            }
+          ],
+          [
+            {
+              "http": 409,
+              "code": "MATERIALS_NOT_RESERVED"
+            },
+            {
+              "http": 200,
+              "status": "RELEASED"
+            }
+          ]
+        ],
+        "invariant": "Mai una lavorazione ASSIGNED con la riserva rilasciata o in RELEASE_PENDING"
+      }
+    },
+    {
+      "id": "completion-race",
+      "criteria": [
+        "AC09-09"
+      ],
+      "setup": "PF026 RESERVED, lavorazione 1 ASSIGNED",
+      "parallel": [
+        {
+          "action": "complete",
+          "order": "PF026",
+          "sequence": 1
+        },
+        {
+          "action": "complete",
+          "order": "PF026",
+          "sequence": 1
+        }
+      ],
+      "expect": {
+        "all": [
+          {
+            "http": 200,
+            "status": "COMPLETED"
+          },
+          {
+            "http": 200,
+            "status": "COMPLETED"
+          }
+        ],
+        "invariant": "Stessi completionId, completedAt e operationVersion nelle due risposte; un solo completamento salvato"
+      }
+    }
+  ],
+  "permissions": {
+    "criteria": [
+      "AC09-12"
+    ],
+    "routes": [
+      "GET /api/production/resources",
+      "GET /api/production/work-orders/{orderId}/work-plan",
+      "PUT /api/production/work-orders/{orderId}/work-plan/operations/{sequence}/assignment",
+      "POST /api/production/work-orders/{orderId}/work-plan/operations/{sequence}/completion"
+    ],
+    "matrix": [
+      {
+        "caller": "nessun token",
+        "http": 401
+      },
+      {
+        "caller": "token malformato, scaduto o con audience errata",
+        "http": 401
+      },
+      {
+        "caller": "viewer-demo (nessun ruolo production)",
+        "http": 403
+      },
+      {
+        "caller": "production-demo",
+        "http": "esito di dominio della rotta"
+      }
+    ],
+    "precedence": "401/403 precedono 415, 400 e 404: un viewer su commessa inesistente riceve 403, non ORDER_NOT_FOUND."
+  },
+  "validationCounterexamples": [
+    {
+      "id": "assignment-missing-operator",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": "MC-SAW-01"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-unknown-field",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "operatorId": "OP-02",
+        "note": "x"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-null-machine",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": null,
+        "operatorId": "OP-02"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-number-operator",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "operatorId": 2
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-lowercase",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": "mc-saw-01",
+        "operatorId": "OP-02"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-empty-id",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": "",
+        "operatorId": "OP-02"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-trailing-lf",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": "MC-SAW-01\n",
+        "operatorId": "OP-02"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-trailing-space",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "operatorId": "OP-02 "
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-too-long",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "operatorId": "OP-02"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-leading-hyphen",
+      "schema": "AssignmentCommand",
+      "value": {
+        "machineId": "-MC",
+        "operatorId": "OP-02"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-array",
+      "schema": "AssignmentCommand",
+      "value": [],
+      "expectedValid": false
+    },
+    {
+      "id": "assignment-null",
+      "schema": "AssignmentCommand",
+      "value": null,
+      "expectedValid": false
+    },
+    {
+      "id": "completion-with-field",
+      "schema": "EmptyCommand",
+      "value": {
+        "operatorId": "OP-02"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "completion-null",
+      "schema": "EmptyCommand",
+      "value": null,
+      "expectedValid": false
+    },
+    {
+      "id": "sequence-zero",
+      "schema": "OperationSequence",
+      "value": 0,
+      "expectedValid": false
+    },
+    {
+      "id": "sequence-negative",
+      "schema": "OperationSequence",
+      "value": -1,
+      "expectedValid": false
+    },
+    {
+      "id": "sequence-overflow",
+      "schema": "OperationSequence",
+      "value": 2147483648,
+      "expectedValid": false
+    },
+    {
+      "id": "sequence-decimal",
+      "schema": "OperationSequence",
+      "value": 1.5,
+      "expectedValid": false
+    },
+    {
+      "id": "sequence-string",
+      "schema": "OperationSequence",
+      "value": "abc",
+      "expectedValid": false
+    },
+    {
+      "id": "order-id-malformed",
+      "schema": "Uuid",
+      "value": "1e230650-4da9-4c06-9647-f41fd506200",
+      "expectedValid": false
+    },
+    {
+      "id": "order-id-trailing-lf",
+      "schema": "Uuid",
+      "value": "1e230650-4da9-4c06-9647-f41fd5062001\n",
+      "expectedValid": false
+    },
+    {
+      "id": "unassigned-with-version",
+      "schema": "WorkOperation",
+      "value": {
+        "sequence": 1,
+        "code": "CUT",
+        "description": "Taglio del grezzo",
+        "status": "UNASSIGNED",
+        "version": 1,
+        "assignments": []
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assigned-without-history",
+      "schema": "WorkOperation",
+      "value": {
+        "sequence": 1,
+        "code": "CUT",
+        "description": "Taglio del grezzo",
+        "status": "ASSIGNED",
+        "version": 1,
+        "assignments": []
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "assigned-with-completion",
+      "schema": "WorkOperation",
+      "value": {
+        "sequence": 1,
+        "code": "CUT",
+        "description": "Taglio del grezzo",
+        "status": "ASSIGNED",
+        "version": 1,
+        "assignments": [
+          {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:00:00Z",
+            "operationVersion": 1
+          }
+        ],
+        "completion": {
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "completedAt": "2026-12-16T11:30:00Z",
+          "operationVersion": 3,
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "completed-without-completion",
+      "schema": "WorkOperation",
+      "value": {
+        "sequence": 1,
+        "code": "CUT",
+        "description": "Taglio del grezzo",
+        "status": "COMPLETED",
+        "version": 3,
+        "assignments": [
+          {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:00:00Z",
+            "operationVersion": 1
+          },
+          {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:05:00Z",
+            "operationVersion": 2
+          }
+        ]
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "completed-local-time",
+      "schema": "WorkOperation",
+      "value": {
+        "sequence": 1,
+        "code": "CUT",
+        "description": "Taglio del grezzo",
+        "status": "COMPLETED",
+        "version": 3,
+        "assignments": [
+          {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:00:00Z",
+            "operationVersion": 1
+          },
+          {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:05:00Z",
+            "operationVersion": 2
+          }
+        ],
+        "completion": {
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "completedAt": "2026-12-16T12:30:00+01:00",
+          "operationVersion": 3,
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "problem-unknown-code",
+      "schema": "Problem",
+      "value": {
+        "type": "about:blank",
+        "title": "x",
+        "status": 409,
+        "code": "PLAN_LOCKED"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "problem-extra-field",
+      "schema": "Problem",
+      "value": {
+        "type": "about:blank",
+        "title": "Macchina già impegnata da un'altra lavorazione assegnata",
+        "status": 409,
+        "code": "MACHINE_BUSY",
+        "stack": "..."
+      },
+      "expectedValid": false
+    }
+  ],
+  "semanticCounterexamples": [
+    {
+      "id": "assigned-version-mismatch",
+      "value": {
+        "sequence": 1,
+        "code": "CUT",
+        "description": "Taglio del grezzo",
+        "status": "ASSIGNED",
+        "version": 2,
+        "assignments": [
+          {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:00:00Z",
+            "operationVersion": 1
+          }
+        ]
+      },
+      "reason": "La versione di una lavorazione ASSIGNED coincide con operationVersion dell'ultima assegnazione"
+    },
+    {
+      "id": "history-not-increasing",
+      "value": {
+        "sequence": 1,
+        "code": "CUT",
+        "description": "Taglio del grezzo",
+        "status": "ASSIGNED",
+        "version": 2,
+        "assignments": [
+          {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:05:00Z",
+            "operationVersion": 2
+          },
+          {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:00:00Z",
+            "operationVersion": 1
+          }
+        ]
+      },
+      "reason": "Le voci di storico sono in ordine strettamente crescente di operationVersion"
+    },
+    {
+      "id": "completion-version-mismatch",
+      "value": {
+        "sequence": 1,
+        "code": "CUT",
+        "description": "Taglio del grezzo",
+        "status": "COMPLETED",
+        "version": 3,
+        "assignments": [
+          {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:00:00Z",
+            "operationVersion": 1
+          },
+          {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:05:00Z",
+            "operationVersion": 2
+          }
+        ],
+        "completion": {
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "completedAt": "2026-12-16T11:30:00Z",
+          "operationVersion": 2,
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02"
+        }
+      },
+      "reason": "completion.operationVersion coincide con version e supera di uno l'ultima assegnazione"
+    },
+    {
+      "id": "completion-other-machine",
+      "value": {
+        "sequence": 1,
+        "code": "CUT",
+        "description": "Taglio del grezzo",
+        "status": "COMPLETED",
+        "version": 3,
+        "assignments": [
+          {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:00:00Z",
+            "operationVersion": 1
+          },
+          {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02",
+            "assignedAt": "2026-12-16T09:05:00Z",
+            "operationVersion": 2
+          }
+        ],
+        "completion": {
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "completedAt": "2026-12-16T11:30:00Z",
+          "operationVersion": 3,
+          "machineId": "MC-SAW-01",
+          "operatorId": "OP-02"
+        }
+      },
+      "reason": "Il completamento riporta macchina e operatore dell'ultima assegnazione"
+    },
+    {
+      "id": "next-sequence-wrong",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "materialsReserved": true,
+        "nextSequence": 1,
+        "operations": [
+          {
+            "sequence": 1,
+            "code": "CUT",
+            "description": "Taglio del grezzo",
+            "status": "COMPLETED",
+            "version": 3,
+            "assignments": [
+              {
+                "machineId": "MC-SAW-01",
+                "operatorId": "OP-02",
+                "assignedAt": "2026-12-16T09:00:00Z",
+                "operationVersion": 1
+              },
+              {
+                "machineId": "MC-SAW-02",
+                "operatorId": "OP-02",
+                "assignedAt": "2026-12-16T09:05:00Z",
+                "operationVersion": 2
+              }
+            ],
+            "completion": {
+              "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+              "completedAt": "2026-12-16T11:30:00Z",
+              "operationVersion": 3,
+              "machineId": "MC-SAW-02",
+              "operatorId": "OP-02"
+            }
+          },
+          {
+            "sequence": 2,
+            "code": "DRILL",
+            "description": "Foratura",
+            "status": "UNASSIGNED",
+            "version": 0,
+            "assignments": []
+          }
+        ]
+      },
+      "reason": "nextSequence è la prima lavorazione non completata, null se tutte completate"
+    }
+  ],
+  "pieceIdentityExamples": [
+    {
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "first": "PF-026-P001",
+      "last": "PF-026-P020",
+      "requirementLabel": "P-020 di AC02-07"
+    },
+    {
+      "workOrderCode": "PF-DEMO-005",
+      "quantity": 5,
+      "first": "PF-DEMO-005-P001",
+      "last": "PF-DEMO-005-P005"
+    },
+    {
+      "workOrderCode": "PF-999",
+      "quantity": 999,
+      "first": "PF-999-P001",
+      "last": "PF-999-P999"
+    },
+    {
+      "workOrderCode": "PF-1000",
+      "quantity": 1000,
+      "first": "PF-1000-P0001",
+      "last": "PF-1000-P1000"
+    },
+    {
+      "workOrderCode": "PF-MAX",
+      "quantity": 2147483647,
+      "first": "PF-MAX-P0000000001",
+      "last": "PF-MAX-P2147483647"
+    }
+  ]
+}

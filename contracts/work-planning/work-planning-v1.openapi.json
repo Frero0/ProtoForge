@@ -1,0 +1,1760 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProtoForge — pianificazione e completamento delle lavorazioni (proposto)",
+    "version": "0.1.0",
+    "description": "Contratto TSK-09 proposto con ADR-0007; non API già implementata. Ambito: anagrafica simulata di macchine e operatori, piano delle lavorazioni di una commessa, assegnazione con storico e completamento idempotente per stato. Preserva work-orders-v1.openapi.json; la modifica additiva al rilascio della riserva è in material-reservations-v1.openapi.json. Semantica, vincoli fra campi e precedenze nel README adiacente."
+  },
+  "x-status": "proposed",
+  "x-adr": "../../docs/adr/0007-pianificazione-lavorazioni-proposta.md",
+  "servers": [
+    {
+      "url": "/",
+      "description": "Percorsi relativi al servizio Produzione; URL runtime fissati durante l'esecuzione."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Pianificazione",
+      "description": "Piano delle lavorazioni governato da Produzione (US02)."
+    }
+  ],
+  "paths": {
+    "/api/production/resources": {
+      "get": {
+        "tags": [
+          "Pianificazione"
+        ],
+        "operationId": "getWorkResources",
+        "x-service": "production",
+        "summary": "Legge macchine e operatori dell'anagrafica simulata",
+        "description": "Anagrafica simulata posseduta da Produzione, letta dal dataset confezionato. availability proviene dalla porta di disponibilità; currentAssignment dalle lavorazioni ASSIGNED. Nessuna scrittura, nessun filtro o paginazione.",
+        "security": [
+          {
+            "productionBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "responses": {
+          "200": {
+            "description": "Anagrafica con disponibilità e impegni correnti.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkResources"
+                },
+                "examples": {
+                  "initial": {
+                    "value": {
+                      "machines": [
+                        {
+                          "id": "MC-SAW-01",
+                          "name": "Sega a nastro 1",
+                          "operationCodes": [
+                            "CUT"
+                          ],
+                          "availability": "AVAILABLE",
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "MC-SAW-02",
+                          "name": "Sega a nastro 2",
+                          "operationCodes": [
+                            "CUT"
+                          ],
+                          "availability": "AVAILABLE",
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "MC-DRL-01",
+                          "name": "Trapano a colonna 1",
+                          "operationCodes": [
+                            "DRILL"
+                          ],
+                          "availability": "AVAILABLE",
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "MC-CNC-01",
+                          "name": "Centro di lavoro 1",
+                          "operationCodes": [
+                            "CUT",
+                            "DRILL",
+                            "MILL"
+                          ],
+                          "availability": "AVAILABLE",
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "MC-CNC-02",
+                          "name": "Centro di lavoro 2",
+                          "operationCodes": [
+                            "DRILL",
+                            "MILL"
+                          ],
+                          "availability": "STOPPED",
+                          "currentAssignment": null
+                        }
+                      ],
+                      "operators": [
+                        {
+                          "id": "OP-01",
+                          "name": "Operatore dimostrativo 1",
+                          "qualifiedCodes": [
+                            "CUT",
+                            "DRILL"
+                          ],
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "OP-02",
+                          "name": "Operatore dimostrativo 2",
+                          "qualifiedCodes": [
+                            "CUT"
+                          ],
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "OP-03",
+                          "name": "Operatore dimostrativo 3",
+                          "qualifiedCodes": [
+                            "DRILL",
+                            "MILL"
+                          ],
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "OP-04",
+                          "name": "Operatore dimostrativo 4",
+                          "qualifiedCodes": [
+                            "MILL"
+                          ],
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "OP-05",
+                          "name": "Operatore dimostrativo 5",
+                          "qualifiedCodes": [
+                            "CUT",
+                            "MILL"
+                          ],
+                          "currentAssignment": null
+                        }
+                      ]
+                    }
+                  },
+                  "withAssignment": {
+                    "value": {
+                      "machines": [
+                        {
+                          "id": "MC-SAW-01",
+                          "name": "Sega a nastro 1",
+                          "operationCodes": [
+                            "CUT"
+                          ],
+                          "availability": "AVAILABLE",
+                          "currentAssignment": {
+                            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                            "workOrderCode": "PF-026",
+                            "sequence": 1
+                          }
+                        },
+                        {
+                          "id": "MC-SAW-02",
+                          "name": "Sega a nastro 2",
+                          "operationCodes": [
+                            "CUT"
+                          ],
+                          "availability": "AVAILABLE",
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "MC-DRL-01",
+                          "name": "Trapano a colonna 1",
+                          "operationCodes": [
+                            "DRILL"
+                          ],
+                          "availability": "AVAILABLE",
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "MC-CNC-01",
+                          "name": "Centro di lavoro 1",
+                          "operationCodes": [
+                            "CUT",
+                            "DRILL",
+                            "MILL"
+                          ],
+                          "availability": "AVAILABLE",
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "MC-CNC-02",
+                          "name": "Centro di lavoro 2",
+                          "operationCodes": [
+                            "DRILL",
+                            "MILL"
+                          ],
+                          "availability": "STOPPED",
+                          "currentAssignment": null
+                        }
+                      ],
+                      "operators": [
+                        {
+                          "id": "OP-01",
+                          "name": "Operatore dimostrativo 1",
+                          "qualifiedCodes": [
+                            "CUT",
+                            "DRILL"
+                          ],
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "OP-02",
+                          "name": "Operatore dimostrativo 2",
+                          "qualifiedCodes": [
+                            "CUT"
+                          ],
+                          "currentAssignment": {
+                            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                            "workOrderCode": "PF-026",
+                            "sequence": 1
+                          }
+                        },
+                        {
+                          "id": "OP-03",
+                          "name": "Operatore dimostrativo 3",
+                          "qualifiedCodes": [
+                            "DRILL",
+                            "MILL"
+                          ],
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "OP-04",
+                          "name": "Operatore dimostrativo 4",
+                          "qualifiedCodes": [
+                            "MILL"
+                          ],
+                          "currentAssignment": null
+                        },
+                        {
+                          "id": "OP-05",
+                          "name": "Operatore dimostrativo 5",
+                          "qualifiedCodes": [
+                            "CUT",
+                            "MILL"
+                          ],
+                          "currentAssignment": null
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata: controlli del resource server preservati. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm production. Corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Database di Produzione non disponibile o attesa di lock esaurita, con rollback. Nessun effetto parziale; ripetere lo stesso comando è sicuro perché i comandi sono idempotenti per stato.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Database temporaneamente non disponibile",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/production/work-orders/{orderId}/work-plan": {
+      "parameters": [
+        {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "description": "UUID della commessa (TSK-03). UUID valido ma assente: 404 ORDER_NOT_FOUND."
+        }
+      ],
+      "get": {
+        "tags": [
+          "Pianificazione"
+        ],
+        "operationId": "getWorkPlan",
+        "x-service": "production",
+        "summary": "Legge il piano delle lavorazioni di una commessa",
+        "description": "Una riga per lavorazione dello snapshot salvato della commessa. Prima della prima assegnazione riuscita il piano non ha righe persistite: la risposta le deriva dallo snapshot come UNASSIGNED con versione 0, senza scrivere. Non chiama Magazzino.",
+        "security": [
+          {
+            "productionBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "responses": {
+          "200": {
+            "description": "Piano corrente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkPlan"
+                },
+                "examples": {
+                  "initial": {
+                    "value": {
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "workOrderCode": "PF-026",
+                      "quantity": 20,
+                      "materialsReserved": true,
+                      "nextSequence": 1,
+                      "operations": [
+                        {
+                          "sequence": 1,
+                          "code": "CUT",
+                          "description": "Taglio del grezzo",
+                          "status": "UNASSIGNED",
+                          "version": 0,
+                          "assignments": []
+                        },
+                        {
+                          "sequence": 2,
+                          "code": "DRILL",
+                          "description": "Foratura",
+                          "status": "UNASSIGNED",
+                          "version": 0,
+                          "assignments": []
+                        }
+                      ]
+                    }
+                  },
+                  "afterFirstOperation": {
+                    "value": {
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "workOrderCode": "PF-026",
+                      "quantity": 20,
+                      "materialsReserved": true,
+                      "nextSequence": 2,
+                      "operations": [
+                        {
+                          "sequence": 1,
+                          "code": "CUT",
+                          "description": "Taglio del grezzo",
+                          "status": "COMPLETED",
+                          "version": 3,
+                          "assignments": [
+                            {
+                              "machineId": "MC-SAW-01",
+                              "operatorId": "OP-02",
+                              "assignedAt": "2026-12-16T09:00:00Z",
+                              "operationVersion": 1
+                            },
+                            {
+                              "machineId": "MC-SAW-02",
+                              "operatorId": "OP-02",
+                              "assignedAt": "2026-12-16T09:05:00Z",
+                              "operationVersion": 2
+                            }
+                          ],
+                          "completion": {
+                            "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+                            "completedAt": "2026-12-16T11:30:00Z",
+                            "operationVersion": 3,
+                            "machineId": "MC-SAW-02",
+                            "operatorId": "OP-02"
+                          }
+                        },
+                        {
+                          "sequence": 2,
+                          "code": "DRILL",
+                          "description": "Foratura",
+                          "status": "UNASSIGNED",
+                          "version": 0,
+                          "assignments": []
+                        }
+                      ]
+                    }
+                  },
+                  "notReserved": {
+                    "value": {
+                      "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+                      "workOrderCode": "PF-DEMO-005",
+                      "quantity": 5,
+                      "materialsReserved": false,
+                      "nextSequence": 1,
+                      "operations": [
+                        {
+                          "sequence": 1,
+                          "code": "MILL",
+                          "description": "Fresatura",
+                          "status": "UNASSIGNED",
+                          "version": 0,
+                          "assignments": []
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "UUID malformato.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Richiesta non valida",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR",
+                  "errors": [
+                    {
+                      "field": "machineId",
+                      "message": "Formato non valido"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata: controlli del resource server preservati. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm production. Corpo non contrattualizzato."
+          },
+          "404": {
+            "description": "Commessa assente.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "ORDER_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Commessa non trovata",
+                  "status": 404,
+                  "code": "ORDER_NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database di Produzione non disponibile o attesa di lock esaurita, con rollback. Nessun effetto parziale; ripetere lo stesso comando è sicuro perché i comandi sono idempotenti per stato.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Database temporaneamente non disponibile",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/production/work-orders/{orderId}/work-plan/operations/{sequence}/assignment": {
+      "parameters": [
+        {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "description": "UUID della commessa (TSK-03). UUID valido ma assente: 404 ORDER_NOT_FOUND."
+        },
+        {
+          "name": "sequence",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/OperationSequence"
+          },
+          "description": "Sequence della lavorazione nello snapshot della commessa. Intero valido ma assente nella commessa: 404 OPERATION_NOT_FOUND."
+        }
+      ],
+      "put": {
+        "tags": [
+          "Pianificazione"
+        ],
+        "operationId": "assignOperation",
+        "x-service": "production",
+        "summary": "Assegna o riassegna macchina e operatore a una lavorazione",
+        "description": "Decisione del responsabile della produzione. Richiede riserva RESERVED nello stato locale di Produzione, senza chiamate remote; ammessa solo sulla prima lavorazione non completata. Stessa coppia già assegnata: 200 senza nuovo effetto. Coppia diversa: riassegnazione con nuova voce di storico. La prima assegnazione riuscita crea le righe del piano nella stessa transazione. Precedenza dei controlli nel README.",
+        "security": [
+          {
+            "productionBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentCommand"
+              },
+              "examples": {
+                "assignment": {
+                  "value": {
+                    "machineId": "MC-SAW-01",
+                    "operatorId": "OP-02"
+                  }
+                },
+                "reassignment": {
+                  "value": {
+                    "machineId": "MC-SAW-02",
+                    "operatorId": "OP-02"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lavorazione ASSIGNED dopo il commit locale; anche ripetizione senza effetto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/WorkOperation"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": "ASSIGNED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "assigned": {
+                    "value": {
+                      "sequence": 1,
+                      "code": "CUT",
+                      "description": "Taglio del grezzo",
+                      "status": "ASSIGNED",
+                      "version": 1,
+                      "assignments": [
+                        {
+                          "machineId": "MC-SAW-01",
+                          "operatorId": "OP-02",
+                          "assignedAt": "2026-12-16T09:00:00Z",
+                          "operationVersion": 1
+                        }
+                      ]
+                    }
+                  },
+                  "reassigned": {
+                    "value": {
+                      "sequence": 1,
+                      "code": "CUT",
+                      "description": "Taglio del grezzo",
+                      "status": "ASSIGNED",
+                      "version": 2,
+                      "assignments": [
+                        {
+                          "machineId": "MC-SAW-01",
+                          "operatorId": "OP-02",
+                          "assignedAt": "2026-12-16T09:00:00Z",
+                          "operationVersion": 1
+                        },
+                        {
+                          "machineId": "MC-SAW-02",
+                          "operatorId": "OP-02",
+                          "assignedAt": "2026-12-16T09:05:00Z",
+                          "operationVersion": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo o parametri non validi, prima di qualsiasi effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Richiesta non valida",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR",
+                  "errors": [
+                    {
+                      "field": "machineId",
+                      "message": "Formato non valido"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata: controlli del resource server preservati. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm production. Corpo non contrattualizzato."
+          },
+          "404": {
+            "description": "Commessa assente o lavorazione non presente nella commessa.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "ORDER_NOT_FOUND",
+                            "OPERATION_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "ORDER_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Commessa non trovata",
+                      "status": 404,
+                      "code": "ORDER_NOT_FOUND"
+                    }
+                  },
+                  "OPERATION_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lavorazione non presente nella commessa",
+                      "status": 404,
+                      "code": "OPERATION_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stato della commessa o delle risorse incompatibile con l'assegnazione; nessun effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "OPERATION_ALREADY_COMPLETED",
+                            "MATERIALS_NOT_RESERVED",
+                            "OPERATION_OUT_OF_SEQUENCE",
+                            "MACHINE_STOPPED",
+                            "MACHINE_BUSY",
+                            "OPERATOR_BUSY"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "OPERATION_ALREADY_COMPLETED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lavorazione già completata",
+                      "status": 409,
+                      "code": "OPERATION_ALREADY_COMPLETED"
+                    }
+                  },
+                  "MATERIALS_NOT_RESERVED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Materiali della commessa non riservati",
+                      "status": 409,
+                      "code": "MATERIALS_NOT_RESERVED"
+                    }
+                  },
+                  "OPERATION_OUT_OF_SEQUENCE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lavorazione non ancora assegnabile: ne precede una non completata",
+                      "status": 409,
+                      "code": "OPERATION_OUT_OF_SEQUENCE"
+                    }
+                  },
+                  "MACHINE_STOPPED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina ferma",
+                      "status": 409,
+                      "code": "MACHINE_STOPPED"
+                    }
+                  },
+                  "MACHINE_BUSY": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina già impegnata da un'altra lavorazione assegnata",
+                      "status": 409,
+                      "code": "MACHINE_BUSY"
+                    }
+                  },
+                  "OPERATOR_BUSY": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Operatore già impegnato in un'altra lavorazione assegnata",
+                      "status": 409,
+                      "code": "OPERATOR_BUSY"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Tipo di contenuto non supportato",
+                  "status": 415,
+                  "code": "UNSUPPORTED_MEDIA_TYPE"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Macchina o operatore sconosciuti, oppure incompatibili con il codice della lavorazione (AC02-04); nessun effetto.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 422
+                        },
+                        "code": {
+                          "enum": [
+                            "MACHINE_NOT_FOUND",
+                            "OPERATOR_NOT_FOUND",
+                            "MACHINE_INCOMPATIBLE",
+                            "OPERATOR_NOT_QUALIFIED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "MACHINE_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina sconosciuta",
+                      "status": 422,
+                      "code": "MACHINE_NOT_FOUND"
+                    }
+                  },
+                  "OPERATOR_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Operatore sconosciuto",
+                      "status": 422,
+                      "code": "OPERATOR_NOT_FOUND"
+                    }
+                  },
+                  "MACHINE_INCOMPATIBLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina incompatibile con la lavorazione",
+                      "status": 422,
+                      "code": "MACHINE_INCOMPATIBLE"
+                    }
+                  },
+                  "OPERATOR_NOT_QUALIFIED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Operatore non qualificato per la lavorazione",
+                      "status": 422,
+                      "code": "OPERATOR_NOT_QUALIFIED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database di Produzione non disponibile o attesa di lock esaurita, con rollback. Nessun effetto parziale; ripetere lo stesso comando è sicuro perché i comandi sono idempotenti per stato.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Database temporaneamente non disponibile",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/production/work-orders/{orderId}/work-plan/operations/{sequence}/completion": {
+      "parameters": [
+        {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "description": "UUID della commessa (TSK-03). UUID valido ma assente: 404 ORDER_NOT_FOUND."
+        },
+        {
+          "name": "sequence",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/OperationSequence"
+          },
+          "description": "Sequence della lavorazione nello snapshot della commessa. Intero valido ma assente nella commessa: 404 OPERATION_NOT_FOUND."
+        }
+      ],
+      "post": {
+        "tags": [
+          "Pianificazione"
+        ],
+        "operationId": "completeOperation",
+        "x-service": "production",
+        "summary": "Registra il completamento di una lavorazione assegnata",
+        "description": "Registrato dal ruolo production sull'intera quantità della commessa. Idempotente per stato: su una lavorazione COMPLETED restituisce 200 con lo stesso completamento, senza nuovo effetto. Salva completionId, operationVersion e completedAt UTC; libera macchina e operatore. Nessun evento pubblicato in TSK-09.",
+        "security": [
+          {
+            "productionBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyCommand"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lavorazione COMPLETED dopo il commit locale; anche ripetizione con identico completamento.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/WorkOperation"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": "COMPLETED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "completed": {
+                    "value": {
+                      "sequence": 1,
+                      "code": "CUT",
+                      "description": "Taglio del grezzo",
+                      "status": "COMPLETED",
+                      "version": 3,
+                      "assignments": [
+                        {
+                          "machineId": "MC-SAW-01",
+                          "operatorId": "OP-02",
+                          "assignedAt": "2026-12-16T09:00:00Z",
+                          "operationVersion": 1
+                        },
+                        {
+                          "machineId": "MC-SAW-02",
+                          "operatorId": "OP-02",
+                          "assignedAt": "2026-12-16T09:05:00Z",
+                          "operationVersion": 2
+                        }
+                      ],
+                      "completion": {
+                        "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+                        "completedAt": "2026-12-16T11:30:00Z",
+                        "operationVersion": 3,
+                        "machineId": "MC-SAW-02",
+                        "operatorId": "OP-02"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo diverso da {} o parametri non validi.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Richiesta non valida",
+                  "status": 400,
+                  "code": "VALIDATION_ERROR",
+                  "errors": [
+                    {
+                      "field": "machineId",
+                      "message": "Formato non valido"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata: controlli del resource server preservati. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm production. Corpo non contrattualizzato."
+          },
+          "404": {
+            "description": "Commessa assente o lavorazione non presente nella commessa.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "ORDER_NOT_FOUND",
+                            "OPERATION_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "ORDER_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Commessa non trovata",
+                      "status": 404,
+                      "code": "ORDER_NOT_FOUND"
+                    }
+                  },
+                  "OPERATION_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lavorazione non presente nella commessa",
+                      "status": 404,
+                      "code": "OPERATION_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lavorazione non assegnata: nessun completamento registrato.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "OPERATION_NOT_ASSIGNED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Lavorazione non assegnata",
+                  "status": 409,
+                  "code": "OPERATION_NOT_ASSIGNED"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Tipo di contenuto non supportato",
+                  "status": 415,
+                  "code": "UNSUPPORTED_MEDIA_TYPE"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database di Produzione non disponibile o attesa di lock esaurita, con rollback. Nessun effetto parziale; ripetere lo stesso comando è sicuro perché i comandi sono idempotenti per stato.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Database temporaneamente non disponibile",
+                  "status": 503,
+                  "code": "DATABASE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "productionBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience protoforge-production; ruolo realm production, verificato alle rotte e ai metodi applicativi."
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?![\\s\\S])",
+        "minLength": 36,
+        "maxLength": 36
+      },
+      "UtcInstant": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z(?![\\s\\S])",
+        "description": "Istante UTC con suffisso Z, assegnato dal servizio."
+      },
+      "ResourceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])",
+        "description": "Identificativo di macchina o operatore dell'anagrafica simulata di Produzione. Confronto esatto, nessuna normalizzazione."
+      },
+      "OperationCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "Codice di lavorazione come nello snapshot della commessa (TSK-03)."
+      },
+      "OperationSequence": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      "EmptyCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "AssignmentCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "operatorId": {
+            "$ref": "#/components/schemas/ResourceId"
+          }
+        },
+        "required": [
+          "machineId",
+          "operatorId"
+        ]
+      },
+      "AssignmentRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "operatorId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "assignedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "operationVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          }
+        },
+        "required": [
+          "machineId",
+          "operatorId",
+          "assignedAt",
+          "operationVersion"
+        ]
+      },
+      "Completion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "completionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "completedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "operationVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 2,
+            "maximum": 9223372036854775807
+          },
+          "machineId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "operatorId": {
+            "$ref": "#/components/schemas/ResourceId"
+          }
+        },
+        "required": [
+          "completionId",
+          "completedAt",
+          "operationVersion",
+          "machineId",
+          "operatorId"
+        ]
+      },
+      "WorkOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sequence": {
+            "$ref": "#/components/schemas/OperationSequence"
+          },
+          "code": {
+            "$ref": "#/components/schemas/OperationCode"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNASSIGNED",
+              "ASSIGNED",
+              "COMPLETED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9223372036854775807
+          },
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignmentRecord"
+            },
+            "description": "Storico completo, in ordine crescente di operationVersion; l'ultima voce è l'assegnazione corrente o quella completata."
+          },
+          "completion": {
+            "$ref": "#/components/schemas/Completion"
+          }
+        },
+        "required": [
+          "sequence",
+          "code",
+          "description",
+          "status",
+          "version",
+          "assignments"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "UNASSIGNED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "version": {
+                  "const": 0
+                },
+                "assignments": {
+                  "maxItems": 0
+                }
+              },
+              "not": {
+                "required": [
+                  "completion"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "ASSIGNED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "version": {
+                  "minimum": 1
+                },
+                "assignments": {
+                  "minItems": 1
+                }
+              },
+              "not": {
+                "required": [
+                  "completion"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "COMPLETED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "version": {
+                  "minimum": 2
+                },
+                "assignments": {
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "completion"
+              ]
+            }
+          }
+        ]
+      },
+      "WorkPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "materialsReserved": {
+            "type": "boolean",
+            "description": "Vero se lo stato locale di Produzione ha un tentativo di riserva RESERVED per la commessa. Nessuna chiamata a Magazzino."
+          },
+          "nextSequence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OperationSequence"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prima lavorazione non completata, l'unica assegnabile; null se tutte sono completate."
+          },
+          "operations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/WorkOperation"
+            },
+            "description": "Una riga per lavorazione dello snapshot della commessa, in ordine di sequence."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "quantity",
+          "materialsReserved",
+          "nextSequence",
+          "operations"
+        ]
+      },
+      "CurrentAssignment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])"
+          },
+          "sequence": {
+            "$ref": "#/components/schemas/OperationSequence"
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "sequence"
+        ]
+      },
+      "Machine": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "operationCodes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/OperationCode"
+            }
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "STOPPED"
+            ],
+            "description": "Disponibilità nota a Produzione, letta tramite la porta di disponibilità: in TSK-09 simulata dal dataset."
+          },
+          "currentAssignment": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CurrentAssignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "operationCodes",
+          "availability",
+          "currentAssignment"
+        ]
+      },
+      "Operator": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "qualifiedCodes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/OperationCode"
+            }
+          },
+          "currentAssignment": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CurrentAssignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "qualifiedCodes",
+          "currentAssignment"
+        ]
+      },
+      "WorkResources": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Machine"
+            }
+          },
+          "operators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Operator"
+            }
+          }
+        },
+        "required": [
+          "machines",
+          "operators"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "ORDER_NOT_FOUND",
+              "OPERATION_NOT_FOUND",
+              "OPERATION_ALREADY_COMPLETED",
+              "MATERIALS_NOT_RESERVED",
+              "OPERATION_OUT_OF_SEQUENCE",
+              "MACHINE_STOPPED",
+              "MACHINE_BUSY",
+              "OPERATOR_BUSY",
+              "OPERATION_NOT_ASSIGNED",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "MACHINE_NOT_FOUND",
+              "OPERATOR_NOT_FOUND",
+              "MACHINE_INCOMPATIBLE",
+              "OPERATOR_NOT_QUALIFIED",
+              "DATABASE_UNAVAILABLE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ]
+      }
+    }
+  }
+}
