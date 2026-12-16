@@ -114,7 +114,7 @@ Nessuna nuova dipendenza, né di runtime né di test.
 | 2. Dataset nel JAR, anagrafica e porta | Fatto; JAR verificato con `unzip -l` | `pom.xml`, `demo/LocalResourceCatalog.java`, `demo/SimulatedMachineAvailability.java` |
 | 3. Regole e servizio | Fatto, compila | `domain/Planning.java`, `application/WorkPlanning.java`, `persistence/JpaPlanStore.java` (traduce gli indici in MACHINE_BUSY/OPERATOR_BUSY) |
 | 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto, compila | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `JpaMaterialStore.release` |
-| 5. Test Maven | Da fare | Regole isolate; database con gare JDBC e upgrade da V2 popolata; HTTP con decoder reale, validatore minimo degli schemi OpenAPI, interprete degli scenari, gateway di Magazzino simulato con giacenze (30 AL, 10 ST, 10 AUX), gare con barriera (commesse diverse: spia su `JpaPlanStore.operatorHolder` dopo i controlli; stessa commessa: barriera prima dell'invio), sostituzione della porta, permessi, 400/415/404, lock tenuto → 503 |
+| 5. Test Maven | Fatto: `./mvnw -B verify` di Produzione 51 test, 0 saltati (`WorkPlanningTests` 18, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `ProductionApplicationTests` 26) | `src/test/.../WorkPlanningTests.java`, `ContractSchema.java`, `FakeInventory.java`, `PlanningDatabase.java`. Scelta d'autore: `RequestRejectedHandler` in `SecurityConfiguration` restituisce il Problem 400 per URL rifiutati dal firewall (es. `%0A` nell'UUID), prima dell'autenticazione |
 | 6. Runner distribuito Python | Da fare | `tools/testing/work-planning-distributed.py`, riusa `Rig` del runner TSK-04 |
 | 7. Postman, guida, verifiche complete, PR | Da fare | `tools/postman/`, `docs/development.md` |
 

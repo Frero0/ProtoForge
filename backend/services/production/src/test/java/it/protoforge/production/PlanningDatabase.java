@@ -25,7 +25,7 @@ final class PlanningDatabase {
 
     static String url(String database) {
         return "jdbc:postgresql://" + POSTGRES.getHost() + ":" + POSTGRES.getMappedPort(5432) + "/" + database
-                + "?connectTimeout=2&socketTimeout=5";
+                + "?connectTimeout=1&socketTimeout=3&cancelSignalTimeout=1";
     }
     static Connection app(String database) throws SQLException {
         var c = DriverManager.getConnection(url(database), "production_app", "production-test-only");
