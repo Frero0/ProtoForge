@@ -1,0 +1,154 @@
+---
+stato_documento: preparazione-concordata
+aggiornato: 2026-12-16
+---
+# TSK-09 — Pianificazione e completamento delle lavorazioni
+
+## Risultato e riferimenti
+
+Nella fase 6 «Lavorazioni e Qualità» della [sequenza](../project-sequence.md#6--lavorazioni-e-qualità), TSK-09 è il primo dei tre task: prepara in Produzione il lavoro che Qualità (TSK-10) e le schermate (TSK-11) useranno. Il responsabile della produzione legge il piano delle lavorazioni di una commessa, assegna a ciascuna una macchina e un operatore compatibili e disponibili, può cambiare idea finché la lavorazione non è completata e infine ne registra il completamento. Il sistema rifiuta con un motivo leggibile le scelte non ammesse e non lascia che la stessa macchina o lo stesso operatore lavorino su due lavorazioni nello stesso momento.
+
+Il risultato è un'API di Produzione verificata, non ancora un'interfaccia né uno scambio di eventi. Una **lavorazione** è una riga della specifica salvata nella commessa (per PF-026 il taglio CUT e la foratura DRILL), eseguita sull'intera quantità. Il **piano** è l'insieme delle lavorazioni di una commessa con il loro stato. L'**anagrafica** è l'elenco simulato di macchine e operatori con i codici di lavorazione che sanno eseguire.
+
+Riferimenti: [US02 AC02-04](../requirements/US02.md), [US03](../requirements/US03.md) per la futura fermata reale, [architettura](../architecture.md); ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [0005](../adr/0005-riserva-materiali-proposta.md); [ADR-0007 Accettata](../adr/0007-pianificazione-lavorazioni-proposta.md) per le decisioni di questo task. Il [contratto della pianificazione](../../contracts/work-planning/README.md), con [OpenAPI](../../contracts/work-planning/work-planning-v1.openapi.json) e [dataset](../../contracts/work-planning/work-planning-demo-data.json), definisce gli scambi; i contratti della [commessa](../../contracts/production/README.md) e della [riserva](../../contracts/material-reservations/README.md) restano validi, il secondo con la modifica additiva al rilascio concordata con l'ADR.
+
+Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è proposta fino alla propria integrazione su main; da quell'integrazione TSK-09 è Pronta, senza PR di stato successive.
+
+## Ambito
+
+L'esecuzione applicativa, dopo l'integrazione della preparazione, comprende soltanto il servizio Produzione e i documenti pertinenti:
+
+- Le quattro rotte del contratto: GET anagrafica, GET piano, PUT assegnazione, POST completamento, con ruolo realm `production` alle rotte e ai metodi applicativi.
+- Adattatore locale dell'anagrafica dal dataset confezionato nel JAR dalla fonte `contracts/work-planning/`, come il dataset della commessa; nessuna copia in `src/main/resources`.
+- Porta applicativa della disponibilità delle macchine, implementata ora dalla disponibilità simulata del dataset; TSK-12 potrà sostituirla senza toccare l'API.
+- Nuova migrazione Flyway di Produzione: righe del piano, storico delle assegnazioni, completamenti, indici univoci parziali per macchina e per operatore sulle lavorazioni ASSIGNED, unicità di commessa/sequence. JPA in validate.
+- Serializzazione sulla commessa per tutte le modifiche al piano e per il rilascio della riserva; controllo RESERVATION_IN_USE nel rilascio di Produzione, secondo la modifica additiva del contratto delle riserve.
+- Test automatici, collection Postman secondo le [convenzioni](../testing/postman.md) e aggiornamento della [guida di sviluppo](../development.md) con i comandi effettivamente provati.
+
+## Esclusioni
+
+La preparazione modifica soltanto documenti e contratti: questa scheda, ADR-0007 e indice degli ADR, la cartella `contracts/work-planning/`, il rilascio di Produzione nell'OpenAPI e nel README delle riserve, BOARD, STATE, INDEX, sequenza e la ricognizione del 15 dicembre per il collegamento al forum. Nessun codice applicativo, migrazione, modifica al realm o al frontend; TSK-01–TSK-08 restano invariati.
+
+L'esecuzione esclude: eventi, RabbitMQ e outbox (TSK-10); servizio Qualità e registrazione dei pezzi (TSK-10); interfaccia, compreso il nuovo 409 del rilascio (TSK-11); fermi reali, ripianificazione e servizio Manutenzione (TSK-12, TSK-13); legame fra operatore e utente, nuovi ruoli o client; calendari, completamenti parziali, consumo dei materiali, chiusura della commessa. Il contratto della commessa resta invariato, compreso lo stato CREATED. Magazzino non cambia. Non si anticipano tecnologie del corso pianificate in altre fasi.
+
+## Dipendenze e decisioni
+
+TSK-03 e TSK-04 sono Concluse: commessa con snapshot delle lavorazioni e riserva con stato locale in Produzione sono disponibili. TSK-08 è Conclusa e non è un prerequisito tecnico; il suo comportamento con il nuovo 409 è descritto sotto come seguito per TSK-11.
+
+Le decisioni, confermate da Federico e accettate dal team il 15 dicembre 2026, sono nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026), con motivazioni e alternative:
+
+| Tema | Decisione |
+| --- | --- |
+| Anagrafica | Simulata, posseduta da Produzione, versionata in `contracts/`; Manutenzione riferirà le stesse macchine per ID |
+| Compatibilità | Macchina e codici CUT/DRILL/MILL, operatore e codici qualificati; incompatibile o macchina ferma rifiutate con motivo |
+| Granularità e sequenza | Lavorazione = riga della specifica sull'intera quantità; UNASSIGNED, ASSIGNED, COMPLETED; riassegnabile con storico; assegnabile solo la prima non completata |
+| Esclusività | Una lavorazione assegnata per macchina e per operatore, vincolo nel database, nessun calendario, conflitti 409 |
+| Riserva | Assegnazione solo con riserva RESERVED nello stato locale, senza rete; rilascio bloccato con 409 se esistono lavorazioni assegnate o completate |
+| Commessa | Il piano è una risorsa nuova; WorkOrder resta CREATED |
+| Completamento | Ruolo `production`, idempotente per stato, con identificativo, versione e istante UTC; nessun evento |
+| Pezzi | ID deterministici dalla commessa, regola nell'ADR, implementazione in TSK-10 |
+| Responsabilità | TSK-09 nel [registro](BOARD.md); TSK-10 e TSK-11 previste nella [sequenza](../project-sequence.md#6--lavorazioni-e-qualità); nessun lavoro in parallelo sul contratto degli eventi |
+
+Scelte d'autore motivate nell'ADR e accettate nella review: percorsi e metodi, codici d'errore e loro precedenza, creazione delle righe del piano alla prima assegnazione riuscita, formato degli ID pezzo.
+
+**Accordo del team.** Registrato nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026) sulla review di Davide del 15 dicembre 2026, con i dettagli nelle [evidenze](#revisione-di-davide-e-accordo--15-dicembre-2026). La futura PR applicativa parte da main contenente questa preparazione integrata.
+
+**Seguito per TSK-11.** Nel frontend di TSK-08 il rilascio con un 409 dal codice non riconosciuto, come RESERVATION_IN_USE, viene trattato come risposta non valida: la funzione dei comandi della riserva lo converte in un errore «risposta inattesa» con esito incerto. La persona vede «Esito incerto», il messaggio generico di risposta inattesa e HTTP 409; il rilascio non viene confermato né ripetuto automaticamente e la chiave resta conservata. Il comportamento è prudente ma impreciso, perché il rifiuto è certo e senza effetti: TSK-11 dovrà riconoscere il nuovo codice e spiegarlo. TSK-09 non modifica il frontend.
+
+## Branch
+
+| Uso | Branch e base | Destinazione |
+| --- | --- | --- |
+| Preparazione documentale | `docs/tsk-09-preparazione`, da origin/main `68230b52884fc6cb49b1e21f716205b35167db69`, verificato con fetch il 15 dicembre 2026 | PR verso main, review di Davide; Pronta decorre dall'integrazione |
+| Esecuzione applicativa | `feat/work-planning`, da main aggiornato dopo l'integrazione della preparazione; annotare la revisione alla presa in carico | PR verso main con `ci` verde e branch aggiornato |
+| Chiusura documentale | `docs/tsk-09-chiusura`, da main aggiornato dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
+
+Worktree separato dal clone principale; modifiche locali e checkout preesistenti conservati. Il branch documentale non è la base dello sviluppo. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e pubblica gli esiti nella PR senza modificare il branch dell'autore.
+
+## Criteri di accettazione
+
+Sono criteri della futura esecuzione, non prove già svolte. Gli scenari e i passi citati sono nel [dataset](../../contracts/work-planning/work-planning-demo-data.json); «PostgreSQL reale» indica Testcontainers con le migrazioni effettive, come in ADR-0004.
+
+| ID | Scenario e risultato osservabile | Verifica prevista |
+| --- | --- | --- |
+| AC09-01 | Piano e anagrafica leggibili: PF-026 mostra CUT e DRILL, PF-DEMO-005 mostra MILL, tutte UNASSIGNED con versione 0 dallo snapshot salvato; GET non scrive righe; anagrafica con codici, disponibilità e impegni; 404 ORDER_NOT_FOUND per UUID valido assente | Test HTTP contro OpenAPI; PostgreSQL senza righe dopo GET; Postman |
+| AC09-02 | AC02-04, risorsa incompatibile: macchina incompatibile, operatore non qualificato, macchina o operatore sconosciuti danno 422 con il codice del motivo e la precedenza del contratto; nessuna riga creata | Scenario incompatible-and-stopped-resources, passi 1–6 e 8; database invariato; Postman |
+| AC09-03 | AC02-04, macchina ferma: MC-CNC-02 dà 409 MACHINE_STOPPED; un'alternativa compatibile riesce. La disponibilità arriva dalla porta: sostituendone l'implementazione nei test cambia l'esito senza toccare API o regole | Scenario incompatible-and-stopped-resources, passi 7 e 10; test con implementazione alternativa della porta |
+| AC09-04 | Sequenza: assegnare DRILL prima del completamento di CUT dà 409 OPERATION_OUT_OF_SEQUENCE; dopo il completamento riesce | Scenario pf026-sequence-reassignment-completion, passi 3 e 15 |
+| AC09-05 | Riserva non RESERVED: senza tentativo, REJECTED, RELEASED, PENDING, UNKNOWN o RELEASE_PENDING si ottiene 409 MATERIALS_NOT_RESERVED, senza alcuna chiamata a Magazzino | Scenario materials-not-reserved; PENDING/UNKNOWN/RELEASE_PENDING con guasti controllati della dipendenza; gateway osservato senza chiamate durante l'assegnazione |
+| AC09-06 | Conflitto macchina: una seconda lavorazione sulla stessa macchina dà 409 MACHINE_BUSY. Due assegnazioni realmente concorrenti di commesse diverse sulla stessa macchina: una riesce, l'altra 409, nessun 500 | Scenario machine-and-operator-conflicts; gara machine-race con due transazioni su PostgreSQL reale e barriera prima del commit, senza vincitore prefissato |
+| AC09-07 | Conflitto operatore: come AC09-06 per l'operatore, 409 OPERATOR_BUSY, anche sotto concorrenza reale | Scenario machine-and-operator-conflicts; gara operator-race su PostgreSQL reale |
+| AC09-08 | Riassegnazione con storico: stessa coppia senza effetto; coppia diversa aggiunge una voce e incrementa la versione; la risorsa sostituita torna libera; riassegnare verso una risorsa occupata lascia invariata l'assegnazione; la prima assegnazione concorrente crea le righe una sola volta | Scenari pf026-sequence-reassignment-completion e machine-and-operator-conflicts; gara first-assignment-race; vincoli verificati su PostgreSQL |
+| AC09-09 | Completamento e replay: COMPLETED con identificativo, versione e istante UTC; ripetere restituisce lo stesso completamento senza nuova scrittura, anche in due richieste concorrenti e dopo riavvio; macchina e operatore liberati; riassegnare dà 409 OPERATION_ALREADY_COMPLETED | Scenario pf026-sequence-reassignment-completion, passi 11–14; gara completion-race; riavvio del servizio con stesso volume |
+| AC09-10 | Completamento di una lavorazione non assegnata: 409 OPERATION_NOT_ASSIGNED, nessun completamento salvato | Scenario pf026-sequence-reassignment-completion, passo 4; database invariato |
+| AC09-11 | Rilascio bloccato: con lavorazione assegnata o completata il rilascio dà 409 RESERVATION_IN_USE prima di salvare l'intenzione RELEASE e senza chiamare Magazzino; tentativo e giacenze invariati. Senza lavorazioni il rilascio di TSK-04 funziona. In una gara fra assegnazione e rilascio vince uno solo | Scenario release-blocked-by-plan con giacenze lette in Magazzino; gara assign-release-race su PostgreSQL; regressione dei test di rilascio di TSK-04 |
+| AC09-12 | Permessi: sulle quattro rotte 401 senza token o con token non valido, scaduto o con audience errata; 403 per viewer-demo, anche su commessa inesistente; production-demo ammesso; autorizzazione di metodo attiva e diniego predefinito preservato | Test con decoder JWT reale come in TSK-03; matrice `permissions` del dataset; Postman con i due utenti demo |
+| AC09-13 | Commessa invariata: GET della commessa identica prima e dopo pianificazione e completamenti, stato CREATED, nessun nuovo campo; contratto e test di TSK-03 verdi | Scenario pf026-sequence-reassignment-completion, passi 1 e 18; regressione TSK-03 |
+| AC09-14 | Validazione ed errori: corpi e parametri non validi 400, Content-Type errato 415, Problem chiuso con codici stabili, precedenza dei controlli come nel contratto, nessun SQL o stack trace | Test contro OpenAPI con i `validationCounterexamples`; casi di precedenza degli scenari |
+| AC09-15 | Persistenza e dataset: migrazione su database vuoto e su Produzione già popolata da TSK-03/04 senza perdere dati; piano, storico e completamenti dopo riavvio di servizio e container; JAR con il dataset dalla fonte unica; anagrafica non caricata dalle migrazioni | PostgreSQL reale; confronto dell'hash del dataset nel JAR con la fonte; riavvio dello stack locale |
+| AC09-16 | Consegna riproducibile: build, test e JAR su Linux e Windows; `ci` verde; collection ed environment Postman puliti, con prove grafiche e limiti registrati | Linux: prove grafiche Postman di Federico; Windows: prove di Davide durante la review; runner, Maven e prove grafiche distinti nel rapporto |
+
+## Piano dell'incaricato
+
+Federico svilupperà il piano esecutivo alla presa in carico, annotandolo qui con la revisione di partenza. Sequenza suggerita, da precisare allora:
+
+1. Verificare base main, versioni gestite dal BOM e accordo registrato nell'ADR.
+2. Migrazione, entità e vincoli del piano; prove su PostgreSQL reale prima delle API, comprese le gare.
+3. Adattatore dell'anagrafica, porta della disponibilità e regole in ordine di precedenza.
+4. Rotte, autorizzazioni, errori; controllo nel rilascio della riserva e regressione TSK-04.
+5. Confezionamento del dataset nel JAR, guida di sviluppo, collection Postman e prove sui due sistemi.
+
+Nessuna nuova dipendenza di runtime è prevista; un'eventuale necessità va motivata qui.
+
+## Piano delle verifiche e operazioni manuali
+
+**Automatiche.** Regole isolate per compatibilità, sequenza, stati e versioni. Test HTTP con MockMvc e decoder JWT reale contro l'OpenAPI, risposte di errore comprese. PostgreSQL reale con le migrazioni per vincoli, indici parziali, serializzazione sulla commessa e rollback. Le gare del dataset (`concurrencyScenarios`) richiedono due connessioni realmente concorrenti con una barriera: una collection sequenziale non le dimostra. Verificare anche lo stato del database e le giacenze, non soltanto il codice HTTP. Regressioni di TSK-03 e TSK-04 pertinenti. I test saltati per Docker assente non soddisfano i criteri.
+
+**Manuali, Linux — Federico.** Sul proprio PC: stack locale avviato senza cancellare i volumi, token PKCE di `production-demo` e `viewer-demo`, nuova commessa con codice libero e ID salvato in variabile, riserva con chiave nuova. Percorso grafico in Postman: anagrafica → piano → rifiuti AC02-04 → assegnazione, ripetizione e riassegnazione → completamento e ripetizione → lavorazione successiva → rilascio bloccato → secondo ordine e conflitti → permessi. Le commesse del dataset possono già esistere: si usano codici nuovi, senza azzerare il database.
+
+**Manuali, Windows — Davide in revisione.** Build, test e JAR sul proprio PC e ripetizione della collection importata dagli export; esiti riportati nella PR e registrati dall'autore nella scheda.
+
+**Postman.** Collection della pianificazione ed environment con URL e dati demo, variabili vuote per token e ID creati. Ispezionare header, body, script, esempi e cookie prima di versionare. Gli export esistenti restano validi.
+
+## Evidenze e passaggio di consegne
+
+### Preparazione documentale — 15 dicembre 2026
+
+Base verificata con fetch: origin/main `68230b52884fc6cb49b1e21f716205b35167db69`. Worktree e branch dedicati; clone principale e suoi file non tracciati non toccati. Contenuto: questa scheda, ADR-0007, contratto `contracts/work-planning/`, modifica additiva al rilascio nel contratto delle riserve, aggiornamenti di registro, stato, indice e sequenza.
+
+Verifiche eseguite sulla preparazione:
+
+- JSON validi; OpenAPI 3.1 valida per la pianificazione e per le riserve modificate, con openapi-spec-validator 0.9.0 installato temporaneamente fuori dal progetto.
+- 36 esempi dell'OpenAPI della pianificazione e 76 di quella delle riserve validati contro i propri schemi JSON Schema 2020-12; 27 esempi del dataset validi; 28 controesempi di schema rifiutati; 5 incoerenze semantiche valide di schema e rilevate dai controlli fra campi.
+- Anagrafica: ID unici e conformi, ogni codice con almeno due macchine compatibili, almeno una disponibile, e due operatori qualificati; una macchina ferma; codici e lavorazioni coerenti con le specifiche di TSK-03, quantità 20 e 5, ID della commessa d'esempio uguale al dataset di TSK-03.
+- I 5 scenari sequenziali, 58 passi, rieseguiti da un simulatore delle regole e della precedenza con lo stock iniziale di TSK-04; le 5 gare provate in entrambi gli ordini di serializzazione. Una mutazione intenzionale di un esito atteso è stata rilevata.
+- Regola degli ID pezzo verificata sugli esempi, compresi `PF-026-P020`, la quantità massima e la lunghezza di 44 caratteri.
+- Pattern provati in Python e in ECMAScript, inclusi LF, CR/LF, spazi, tab e minuscole.
+- Modifica additiva all'OpenAPI delle riserve, limitata al rilascio di Produzione e al Problem condiviso: codice RESERVATION_IN_USE negli enum del Problem e del 409 del rilascio; condizione del Problem su requestId e stateUrl estesa al nuovo codice; descrizioni dell'API, del rilascio e del 409; annotazione x-proposed-change; esempio del 409 passato da example a examples, con l'esempio RESERVATION_NOT_ACTIVE conservato identico e uno nuovo per RESERVATION_IN_USE. Gli altri percorsi, schemi e il dataset delle riserve sono invariati. «Additiva» indica l'estensione di esiti e schemi, non un diff di sole aggiunte né un comportamento trasparente per il client attuale, che non riconosce il codice (TSK-11).
+- Frontend con Node 26.15.0 e npm 12.2.3 attivati nel solo terminale: `npm ci`, 360 test in 13 file superati, compresi quelli che leggono le fixture da `contracts/`; typecheck exit 0; lint senza errori con l'avviso già noto in RequireSession.tsx.
+- Collegamenti relativi e ancore dei file toccati risolti; `git diff --check` senza segnalazioni.
+
+Non eseguiti: build e test del backend, perché nessun codice applicativo cambia; prove Postman, Windows e di concorrenza reale, che appartengono all'esecuzione. I controlli documentali non dimostrano il comportamento runtime.
+
+Prossimo punto alla consegna della preparazione: review di Davide sulla PR e registrazione del suo accordo nell'ADR-0007; dopo l'integrazione, presa in carico applicativa da main aggiornato.
+
+### Revisione di Davide e accordo — 15 dicembre 2026
+
+[Review di Davide](https://github.com/Frero0/ProtoForge/pull/32#pullrequestreview-6354939265) **APPROVED** il 15 dicembre 2026 sull'head `336fc7b2627413e640a953058e36477f811f87c2` della [PR #32](https://github.com/Frero0/ProtoForge/pull/32), con base main `68230b52884fc6cb49b1e21f716205b35167db69` ancora corrente e branch senza divergenze. Sullo stesso head il [run CI 49580694033](https://github.com/Frero0/ProtoForge/actions/runs/49580694033) era verde per `ci`, frontend, production e inventory, insieme a GitGuardian. Nessun rilievo bloccante.
+
+Davide ha espresso l'accordo tecnico su decisioni 1–9, 409 RESERVATION_IN_USE, formato degli ID pezzo, quattro rotte, divisione fra 422 e 409 e creazione del piano alla prima assegnazione riuscita. La registrazione è nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026).
+
+Rilievi non bloccanti e recepimento, senza cambiare decisioni, regole, percorsi, codici d'errore, scenari o dati del dataset:
+
+| Rilievo | Recepimento |
+| --- | --- |
+| 1. «Nessun altro cambiamento» dell'OpenAPI delle riserve era troppo assoluto; «additiva» va precisata | Scheda, contratto delle riserve, ADR e descrizione della PR elencano ciò che cambia: codice negli enum, condizione del Problem, descrizioni, annotazione x-proposed-change ed esempio del 409 da example a examples, con RESERVATION_NOT_ACTIVE identico. «Additiva» indica l'estensione di esiti e schemi, non un diff di sole aggiunte né un cambiamento trasparente per il client attuale (TSK-11) |
+| 2. L'etichetta del collegamento al forum prometteva l'indice dei forum, mentre l'indirizzo apre il forum Annunci | Nella ricognizione del 15 dicembre l'indirizzo resta e l'etichetta diventa «Forum Annunci del corso» |
+
+Verifiche dichiarate da Davide sul PC Windows: tre JSON validi senza chiavi duplicate; entrambe le OpenAPI 3.1 valide con openapi-spec-validator 0.9.0 fuori dal repository; 36 e 76 esempi validi, 27 esempi del dataset validi, 28 controesempi rifiutati e 5 incoerenze semantiche rilevate; 211 collegamenti e ancore risolti; `git diff --check` pulito. Ha inoltre ricalcolato a mano gli scenari principali, l'anagrafica e gli ID pezzo.
+
+Limiti dichiarati da Davide: nessuna build o test applicativo locale, Postman, avvio di servizi, migrazione, confezionamento del JAR, gara reale su PostgreSQL o riavvio, perché l'implementazione non è nella PR; prove frontend e Linux dell'autore e controlli ECMAScript dei pattern non rieseguiti. L'approvazione non certifica comportamento runtime, integrazione o chiusura del task; un nuovo head richiede la sua verifica prima di estendere l'approvazione.
+
+I commit successivi a `336fc7b` sono soltanto registrazioni documentali: i due recepimenti, l'accordo nell'ADR e l'aggiornamento degli stati in contratti, registro, stato e indice. JSON e OpenAPI restano validi e i controlli della preparazione sono stati ripetuti; SHA e CI del nuovo head sono riportati nella PR.
+
+Prossimo punto: verifica di Davide del nuovo head e integrazione della preparazione, da cui TSK-09 è Pronta; poi presa in carico applicativa da main aggiornato.

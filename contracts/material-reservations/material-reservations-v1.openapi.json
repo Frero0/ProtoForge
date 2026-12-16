@@ -3,7 +3,7 @@
   "info": {
     "title": "ProtoForge — riserva materiali Produzione/Magazzino (concordato)",
     "version": "0.1.0",
-    "description": "Contratto TSK-04 concordato il 5 dicembre 2026; ADR-0005 Accettato sulla conferma esplicita di Federico anche per Davide, riferita alla revisione corretta dea342b35e7a1e47780f6c0dc4c949bb478222d3 della PR #14. Revisione formale finale e integrazione della preparazione completate tramite PR #14 il 6 dicembre 2026; TSK-04 Pronta. API non implementate. Preserva work-orders-v1.openapi.json. Vincoli semantici, precedenze e recupero nel README adiacente."
+    "description": "Contratto TSK-04 concordato il 5 dicembre 2026; ADR-0005 Accettato sulla conferma esplicita di Federico anche per Davide, riferita alla revisione corretta dea342b35e7a1e47780f6c0dc4c949bb478222d3 della PR #14. Revisione formale finale e integrazione della preparazione completate tramite PR #14 il 6 dicembre 2026; TSK-04 Pronta. API non implementate. Preserva work-orders-v1.openapi.json. Vincoli semantici, precedenze e recupero nel README adiacente. Modifica additiva concordata il 15 dicembre 2026 con ADR-0007 (TSK-09): 409 RESERVATION_IN_USE sul rilascio di Produzione quando il piano della commessa ha lavorazioni assegnate o completate."
   },
   "servers": [
     {
@@ -920,7 +920,7 @@
         ],
         "operationId": "releaseMaterialReservation",
         "summary": "Rilascia tutta la riserva",
-        "description": "RESERVED: persiste intenzione RELEASE prima del PUT remoto. RELEASE_PENDING: 202 senza nuovi effetti, usare reconcile. RELEASED: 200 senza rete. Nessuna scadenza, rilascio parziale o consumo.",
+        "description": "RESERVED: persiste intenzione RELEASE prima del PUT remoto. RELEASE_PENDING: 202 senza nuovi effetti, usare reconcile. RELEASED: 200 senza rete. Nessuna scadenza, rilascio parziale o consumo. ADR-0007: se il tentativo è RESERVED e il piano della commessa ha almeno una lavorazione ASSIGNED o COMPLETED, 409 RESERVATION_IN_USE prima di salvare l'intenzione RELEASE e senza chiamare Magazzino.",
         "security": [
           {
             "productionBearer": []
@@ -1156,7 +1156,7 @@
             }
           },
           "409": {
-            "description": "Tentativo non RESERVED: prima riconciliare PENDING/UNKNOWN; REJECTED non ha riserva.",
+            "description": "Tentativo non RESERVED (RESERVATION_NOT_ACTIVE: prima riconciliare PENDING/UNKNOWN; REJECTED non ha riserva) oppure, secondo ADR-0007, riserva impegnata da lavorazioni assegnate o completate (RESERVATION_IN_USE). Nessun effetto.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1171,20 +1171,36 @@
                         },
                         "code": {
                           "enum": [
-                            "RESERVATION_NOT_ACTIVE"
+                            "RESERVATION_NOT_ACTIVE",
+                            "RESERVATION_IN_USE"
                           ]
                         }
                       }
                     }
                   ]
                 },
-                "example": {
-                  "type": "about:blank",
-                  "title": "Tentativo non RESERVED: prima riconciliare PENDING/UNKNOWN; REJECTED non ha riserva.",
-                  "status": 409,
-                  "code": "RESERVATION_NOT_ACTIVE",
-                  "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
-                  "stateUrl": "/api/production/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/material-reservations/9a950650-4da9-4c06-9647-f41fd5062001"
+                "examples": {
+                  "reservationNotActive": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Tentativo non RESERVED: prima riconciliare PENDING/UNKNOWN; REJECTED non ha riserva.",
+                      "status": 409,
+                      "code": "RESERVATION_NOT_ACTIVE",
+                      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+                      "stateUrl": "/api/production/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/material-reservations/9a950650-4da9-4c06-9647-f41fd5062001"
+                    }
+                  },
+                  "reservationInUse": {
+                    "summary": "ADR-0007",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Riserva impegnata da lavorazioni assegnate o completate",
+                      "status": 409,
+                      "code": "RESERVATION_IN_USE",
+                      "requestId": "9a950650-4da9-4c06-9647-f41fd5062001",
+                      "stateUrl": "/api/production/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/material-reservations/9a950650-4da9-4c06-9647-f41fd5062001"
+                    }
+                  }
                 }
               }
             }
@@ -1204,6 +1220,15 @@
               "example": {}
             }
           }
+        },
+        "x-proposed-change": {
+          "status": "accepted",
+          "acceptedOn": "2026-12-15",
+          "adr": "../../docs/adr/0007-pianificazione-lavorazioni-proposta.md",
+          "agreement": "../../docs/adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026",
+          "addedCodes": [
+            "RESERVATION_IN_USE"
+          ]
         }
       }
     },
@@ -3049,7 +3074,8 @@
               "MATERIAL_NOT_USABLE",
               "DATABASE_UNAVAILABLE",
               "DECISION_TEMPORARILY_UNAVAILABLE",
-              "UNSUPPORTED_MEDIA_TYPE"
+              "UNSUPPORTED_MEDIA_TYPE",
+              "RESERVATION_IN_USE"
             ]
           },
           "detail": {
@@ -3103,7 +3129,8 @@
                     "ACTIVE_RESERVATION_EXISTS",
                     "REQUEST_CONTENT_CONFLICT",
                     "IDEMPOTENCY_KEY_REUSED",
-                    "RESERVATION_NOT_ACTIVE"
+                    "RESERVATION_NOT_ACTIVE",
+                    "RESERVATION_IN_USE"
                   ]
                 }
               }
