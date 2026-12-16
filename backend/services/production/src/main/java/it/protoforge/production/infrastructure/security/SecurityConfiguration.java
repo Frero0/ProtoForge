@@ -43,6 +43,17 @@ public class SecurityConfiguration {
                 .build();
     }
 
+    // The strict firewall stays: a rejected URL (e.g. encoded line feed in an ID) becomes the contract's 400 Problem.
+    @Bean
+    org.springframework.security.web.firewall.RequestRejectedHandler requestRejectedHandler() {
+        return (request, response, rejected) -> {
+            response.setStatus(400);
+            response.setContentType("application/problem+json");
+            response.getOutputStream().write("{\"type\":\"about:blank\",\"title\":\"Richiesta non valida\",\"status\":400,\"code\":\"VALIDATION_ERROR\"}"
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        };
+    }
+
     private static Collection<GrantedAuthority> realmRoles(Jwt jwt) {
         Object access = jwt.getClaims().get("realm_access");
         if (!(access instanceof Map<?, ?> realm) || !(realm.get("roles") instanceof Collection<?> roles)) {
