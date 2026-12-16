@@ -1,11 +1,11 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ProtoForge — pianificazione e completamento delle lavorazioni (proposto)",
+    "title": "ProtoForge — pianificazione e completamento delle lavorazioni (concordato)",
     "version": "0.1.0",
-    "description": "Contratto TSK-09 proposto con ADR-0007; non API già implementata. Ambito: anagrafica simulata di macchine e operatori, piano delle lavorazioni di una commessa, assegnazione con storico e completamento idempotente per stato. Preserva work-orders-v1.openapi.json; la modifica additiva al rilascio della riserva è in material-reservations-v1.openapi.json. Semantica, vincoli fra campi e precedenze nel README adiacente."
+    "description": "Contratto TSK-09 concordato il 15 dicembre 2026 con ADR-0007 Accettata; non API già implementata. Ambito: anagrafica simulata di macchine e operatori, piano delle lavorazioni di una commessa, assegnazione con storico e completamento idempotente per stato. Preserva work-orders-v1.openapi.json; la modifica additiva al rilascio della riserva è in material-reservations-v1.openapi.json. Semantica, vincoli fra campi e precedenze nel README adiacente."
   },
-  "x-status": "proposed",
+  "x-status": "accepted",
   "x-adr": "../../docs/adr/0007-pianificazione-lavorazioni-proposta.md",
   "servers": [
     {

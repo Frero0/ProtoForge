@@ -1,17 +1,17 @@
 ---
-stato: proposto
-aggiornato: 2026-12-15
+stato: concordato
+aggiornato: 2026-12-16
 ---
-# Pianificazione delle lavorazioni: contratto proposto per TSK-09
+# Pianificazione delle lavorazioni: contratto concordato per TSK-09
 
 Questo contratto descrive come il responsabile della produzione organizza le lavorazioni di una commessa. Per ogni lavorazione sceglie una macchina e un operatore compatibili e disponibili; quando il lavoro è finito ne registra il completamento. Produzione governa il piano; Magazzino resta proprietario delle riserve, Qualità e Manutenzione entreranno con TSK-10 e TSK-12.
 
-È una **proposta** dell'[ADR-0007](../../docs/adr/0007-pianificazione-lavorazioni-proposta.md), non un'API già disponibile. L'ADR conserva motivazioni e alternative; questo README e l'OpenAPI sono l'autorità di campi, esiti e regole. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-09](../../docs/tasks/TSK-09-pianificazione-lavorazioni.md).
+È concordato nell'[accordo del team del 15 dicembre 2026](../../docs/adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026) registrato nell'ADR-0007 Accettata; non è un'API già disponibile. L'ADR conserva motivazioni e alternative; questo README e l'OpenAPI sono l'autorità di campi, esiti e regole. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-09](../../docs/tasks/TSK-09-pianificazione-lavorazioni.md).
 
 - [OpenAPI 3.1](work-planning-v1.openapi.json): rotte, schemi, codici HTTP ed esempi.
 - [Dataset](work-planning-demo-data.json): anagrafica simulata di macchine e operatori, esempi, scenari di accettazione e controesempi.
 - [Contratto della commessa](../production/README.md): invariato. WorkOrder resta CREATED e non riceve nuovi campi.
-- [Contratto della riserva](../material-reservations/README.md): invariato salvo il nuovo 409 del rilascio di Produzione, proposto dallo stesso ADR.
+- [Contratto della riserva](../material-reservations/README.md): invariato salvo il nuovo 409 del rilascio di Produzione, concordato con lo stesso ADR.
 
 ## Risultato osservabile
 
@@ -95,7 +95,7 @@ Il completamento non controlla di nuovo riserva o disponibilità: la riserva non
 
 ## Rilascio della riserva bloccato dal piano
 
-Il materiale riservato serve alle lavorazioni pianificate. Per questo il rilascio di Produzione (PUT `.../material-reservations/{requestId}/release`) riceve un nuovo esito, **proposto** da ADR-0007 e indicato nel [contratto delle riserve](../material-reservations/README.md#operazioni-e-risposte): se il tentativo è RESERVED e il piano della commessa ha almeno una lavorazione ASSIGNED o COMPLETED, risponde 409 RESERVATION_IN_USE con `requestId` e `stateUrl` del tentativo. Lo decide prima di salvare l'intenzione RELEASE e senza chiamare Magazzino: giacenze e tentativo restano invariati. Senza lavorazioni assegnate o completate il rilascio funziona come in TSK-04.
+Il materiale riservato serve alle lavorazioni pianificate. Per questo il rilascio di Produzione (PUT `.../material-reservations/{requestId}/release`) riceve un nuovo esito, concordato con ADR-0007 e indicato nel [contratto delle riserve](../material-reservations/README.md#operazioni-e-risposte): se il tentativo è RESERVED e il piano della commessa ha almeno una lavorazione ASSIGNED o COMPLETED, risponde 409 RESERVATION_IN_USE con `requestId` e `stateUrl` del tentativo. Lo decide prima di salvare l'intenzione RELEASE e senza chiamare Magazzino: giacenze e tentativo restano invariati. Senza lavorazioni assegnate o completate il rilascio funziona come in TSK-04.
 
 Assegnazione e rilascio si serializzano sulla commessa: in una gara vince uno solo dei due e l'altro riceve il proprio 409. Consumo dei materiali e chiusura della riserva dopo il completamento restano fuori da TSK-09.
 

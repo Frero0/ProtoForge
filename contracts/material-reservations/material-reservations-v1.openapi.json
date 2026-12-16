@@ -3,7 +3,7 @@
   "info": {
     "title": "ProtoForge — riserva materiali Produzione/Magazzino (concordato)",
     "version": "0.1.0",
-    "description": "Contratto TSK-04 concordato il 5 dicembre 2026; ADR-0005 Accettato sulla conferma esplicita di Federico anche per Davide, riferita alla revisione corretta dea342b35e7a1e47780f6c0dc4c949bb478222d3 della PR #14. Revisione formale finale e integrazione della preparazione completate tramite PR #14 il 6 dicembre 2026; TSK-04 Pronta. API non implementate. Preserva work-orders-v1.openapi.json. Vincoli semantici, precedenze e recupero nel README adiacente. Modifica additiva proposta da ADR-0007 (TSK-09), non ancora concordata: 409 RESERVATION_IN_USE sul rilascio di Produzione quando il piano della commessa ha lavorazioni assegnate o completate."
+    "description": "Contratto TSK-04 concordato il 5 dicembre 2026; ADR-0005 Accettato sulla conferma esplicita di Federico anche per Davide, riferita alla revisione corretta dea342b35e7a1e47780f6c0dc4c949bb478222d3 della PR #14. Revisione formale finale e integrazione della preparazione completate tramite PR #14 il 6 dicembre 2026; TSK-04 Pronta. API non implementate. Preserva work-orders-v1.openapi.json. Vincoli semantici, precedenze e recupero nel README adiacente. Modifica additiva concordata il 15 dicembre 2026 con ADR-0007 (TSK-09): 409 RESERVATION_IN_USE sul rilascio di Produzione quando il piano della commessa ha lavorazioni assegnate o completate."
   },
   "servers": [
     {
@@ -920,7 +920,7 @@
         ],
         "operationId": "releaseMaterialReservation",
         "summary": "Rilascia tutta la riserva",
-        "description": "RESERVED: persiste intenzione RELEASE prima del PUT remoto. RELEASE_PENDING: 202 senza nuovi effetti, usare reconcile. RELEASED: 200 senza rete. Nessuna scadenza, rilascio parziale o consumo. Proposta ADR-0007: se il tentativo è RESERVED e il piano della commessa ha almeno una lavorazione ASSIGNED o COMPLETED, 409 RESERVATION_IN_USE prima di salvare l'intenzione RELEASE e senza chiamare Magazzino.",
+        "description": "RESERVED: persiste intenzione RELEASE prima del PUT remoto. RELEASE_PENDING: 202 senza nuovi effetti, usare reconcile. RELEASED: 200 senza rete. Nessuna scadenza, rilascio parziale o consumo. ADR-0007: se il tentativo è RESERVED e il piano della commessa ha almeno una lavorazione ASSIGNED o COMPLETED, 409 RESERVATION_IN_USE prima di salvare l'intenzione RELEASE e senza chiamare Magazzino.",
         "security": [
           {
             "productionBearer": []
@@ -1156,7 +1156,7 @@
             }
           },
           "409": {
-            "description": "Tentativo non RESERVED (RESERVATION_NOT_ACTIVE: prima riconciliare PENDING/UNKNOWN; REJECTED non ha riserva) oppure, proposta ADR-0007, riserva impegnata da lavorazioni assegnate o completate (RESERVATION_IN_USE). Nessun effetto.",
+            "description": "Tentativo non RESERVED (RESERVATION_NOT_ACTIVE: prima riconciliare PENDING/UNKNOWN; REJECTED non ha riserva) oppure, secondo ADR-0007, riserva impegnata da lavorazioni assegnate o completate (RESERVATION_IN_USE). Nessun effetto.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1191,7 +1191,7 @@
                     }
                   },
                   "reservationInUse": {
-                    "summary": "Proposta ADR-0007",
+                    "summary": "ADR-0007",
                     "value": {
                       "type": "about:blank",
                       "title": "Riserva impegnata da lavorazioni assegnate o completate",
@@ -1222,8 +1222,10 @@
           }
         },
         "x-proposed-change": {
-          "status": "proposed",
+          "status": "accepted",
+          "acceptedOn": "2026-12-15",
           "adr": "../../docs/adr/0007-pianificazione-lavorazioni-proposta.md",
+          "agreement": "../../docs/adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026",
           "addedCodes": [
             "RESERVATION_IN_USE"
           ]

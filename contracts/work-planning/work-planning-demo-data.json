@@ -1,6 +1,6 @@
 {
-  "status": "proposed",
-  "purpose": "Dataset di accettazione TSK-09 proposto con ADR-0007: anagrafica simulata di macchine e operatori posseduta da Produzione, esempi e scenari. Dati inventati, non seed operativo. La disponibilità delle macchine è simulata e raggiunge le regole tramite una porta che TSK-12 sostituirà.",
+  "status": "accepted",
+  "purpose": "Dataset di accettazione TSK-09 concordato con ADR-0007: anagrafica simulata di macchine e operatori posseduta da Produzione, esempi e scenari. Dati inventati, non seed operativo. La disponibilità delle macchine è simulata e raggiunge le regole tramite una porta che TSK-12 sostituirà.",
   "sources": {
     "workOrders": "contracts/production/work-orders-demo-data.json",
     "materialReservations": "contracts/material-reservations/material-reservations-demo-data.json"
