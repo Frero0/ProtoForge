@@ -90,15 +90,21 @@ Sono criteri della futura esecuzione, non prove già svolte. Gli scenari e i pas
 
 ## Piano dell'incaricato
 
-Federico svilupperà il piano esecutivo alla presa in carico, annotandolo qui con la revisione di partenza. Sequenza suggerita, da precisare allora:
+**Presa in carico del 16 dicembre 2026.** Branch `feat/work-planning` da origin/main `e0e10e6ea598a7b9949fb287d93a5523de72eb28`, verificato con fetch: è il merge della preparazione (PR #32), quindi contiene questa scheda, l'ADR-0007 Accettata e i contratti concordati. Worktree dedicato, separato dal clone principale.
 
-1. Verificare base main, versioni gestite dal BOM e accordo registrato nell'ADR.
-2. Migrazione, entità e vincoli del piano; prove su PostgreSQL reale prima delle API, comprese le gare.
-3. Adattatore dell'anagrafica, porta della disponibilità e regole in ordine di precedenza.
-4. Rotte, autorizzazioni, errori; controllo nel rilascio della riserva e regressione TSK-04.
-5. Confezionamento del dataset nel JAR, guida di sviluppo, collection Postman e prove sui due sistemi.
+Versioni effettive gestite dal BOM di Spring Boot 4.2.0, lette con `dependency:list`: Spring Framework 7.1.0, Spring Security 7.2.0, Hibernate ORM 7.4.15.Final, Flyway 12.11.0, driver PostgreSQL 42.7.14, Jackson 3.1.8, Testcontainers 2.0.5, JUnit 6.1.3. Nessuna versione viene cambiata.
 
-Nessuna nuova dipendenza di runtime è prevista; un'eventuale necessità va motivata qui.
+Piano esecutivo, nell'ordine:
+
+1. **Schema.** Migrazione Flyway `V3` di Produzione con tre tabelle: righe del piano (chiave commessa/sequence, collegata alla lavorazione dello snapshot), storico delle assegnazioni e completamenti (uno per lavorazione). Indici univoci parziali per macchina e per operatore sulle righe ASSIGNED, più uno per commessa che rende esplicito «una sola lavorazione assegnata per commessa». Controlli di coerenza fra stato, versione e risorse. Entità JPA con `ddl-auto=validate`. Prove su PostgreSQL reale prima delle API: vincoli, gare con due connessioni JDBC e barriera, migrazione su database vuoto e su un database portato prima a V2 e popolato come da TSK-03/04.
+2. **Anagrafica e disponibilità.** Il POM copia `contracts/work-planning/work-planning-demo-data.json` nel JAR sotto `demo/`, come il dataset della commessa; un adattatore locale legge macchine e operatori. La disponibilità passa da una porta applicativa, implementata dalla disponibilità simulata del dataset.
+3. **Regole.** Un oggetto di dominio applica i controlli nell'ordine del contratto (completata, stessa coppia, riserva, sequenza, riferimenti sconosciuti, compatibilità, macchina ferma, risorse impegnate), senza Spring, con test isolati. Il servizio applicativo blocca la riga della commessa (`SELECT … FOR UPDATE`, lo stesso lock già usato dal rilascio della riserva), crea le righe del piano alla prima assegnazione riuscita e traduce la violazione degli indici parziali in MACHINE_BUSY/OPERATOR_BUSY. GET in transazioni di sola lettura.
+4. **API e rilascio.** Quattro rotte con ruolo `production` nella catena di sicurezza e `@PreAuthorize` sul controller e sul servizio; Problem chiuso con i codici e i titoli del contratto. Nel rilascio della riserva, dopo l'associazione commessa/tentativo e prima di salvare l'intenzione RELEASE, il 409 RESERVATION_IN_USE quando il piano ha righe ASSIGNED o COMPLETED.
+5. **Test automatici (Maven, eseguiti anche in CI).** Test HTTP con decoder JWT reale; le risposte sono validate contro gli schemi dell'OpenAPI della pianificazione con un validatore minimo di JSON Schema scritto nei test, per evitare una nuova dipendenza. Gli scenari del dataset sono interpretati automaticamente; Magazzino è sostituito da un gateway di prova con giacenze simulate, che permette anche i guasti controllati (PENDING, UNKNOWN, RELEASE_PENDING) e conta le chiamate. Le gare del dataset usano una barriera: per commesse diverse dentro la transazione, prima delle scritture; per la stessa commessa prima dell'invio, perché il lock le serializza.
+6. **Prove distribuite (runner Python, non in CI).** Un nuovo runner riusa l'impianto di TSK-04 (due JVM reali, PostgreSQL usa e getta, emittente JWT isolato): ripete gli scenari con Magazzino reale validando ogni risposta contro l'OpenAPI, legge le giacenze, prova la gara assegnazione/rilascio, il riavvio di JVM e container e l'identità del dataset nel JAR con la fonte. Si rieseguono anche il runner di TSK-04 e le build di Produzione e Magazzino.
+7. **Consegna.** Collection ed environment Postman della pianificazione, guida di sviluppo con i soli comandi provati, rapporto nella PR.
+
+Nessuna nuova dipendenza, né di runtime né di test.
 
 ## Piano delle verifiche e operazioni manuali
 
