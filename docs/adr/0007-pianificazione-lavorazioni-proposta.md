@@ -1,10 +1,10 @@
 ---
-stato: proposta
-aggiornato: 2026-12-15
+stato: accettata
+aggiornato: 2026-12-16
 ---
 # ADR-0007 — Pianificazione e completamento delle lavorazioni
 
-Stato: **Proposta** il 15 dicembre 2026.
+Stato: **Accettata** il 15 dicembre 2026 da Federico e Davide; proposta iniziale della stessa data.
 Attività: [TSK-09](../tasks/TSK-09-pianificazione-lavorazioni.md), fase 6 «Lavorazioni e Qualità».
 Base documentale: main `68230b52884fc6cb49b1e21f716205b35167db69`.
 
@@ -14,13 +14,32 @@ Base documentale: main `68230b52884fc6cb49b1e21f716205b35167db69`.
 
 Le scelte già accettate restano il quadro: servizi autonomi con dati propri ([ADR-0002](0002-struttura-backend-proposta.md)), PostgreSQL/JPA/Flyway/Testcontainers e dati simulati in un adattatore locale ([ADR-0004](0004-persistenza-prima-commessa-proposta.md)), riserva dell'intero fabbisogno con stato locale in Produzione e rilascio totale esplicito ([ADR-0005](0005-riserva-materiali-proposta.md)). Il [contratto della commessa](../../contracts/production/README.md) offre lo snapshot delle lavorazioni ordinate, senza assegnazioni né avanzamento.
 
-Il [contratto proposto](../../contracts/work-planning/README.md) è l'autorità di campi, esiti e precedenze; questo ADR conserva motivazioni, alternative e conseguenze.
+Il [contratto concordato](../../contracts/work-planning/README.md) è l'autorità di campi, esiti e precedenze; questo ADR conserva motivazioni, alternative e conseguenze.
 
-## Conferma di Federico del 15 dicembre 2026
+## Accordo del team del 15 dicembre 2026
+
+**Accettata da Federico e Davide.** Fonte: la [review di Davide](https://github.com/Frero0/ProtoForge/pull/32#pullrequestreview-6354939265), APPROVED il 15 dicembre 2026 sull'head [`336fc7b2627413e640a953058e36477f811f87c2`](https://github.com/Frero0/ProtoForge/commit/336fc7b2627413e640a953058e36477f811f87c2) della [PR #32](https://github.com/Frero0/ProtoForge/pull/32), insieme alla conferma di Federico registrata sotto. Sullo stesso head la CI era verde. L'accordo di Davide è espresso nella sua review e non viene dedotto dal solo esito tecnico.
+
+Davide accetta:
+
+- le decisioni 1–9 come registrate in questo documento;
+- il 409 RESERVATION_IN_USE sul rilascio di Produzione, deciso prima di salvare l'intenzione RELEASE e senza chiamare Magazzino;
+- il formato degli ID pezzo `{codice}-P{n}`, con larghezza pari al maggiore fra 3 e le cifre della quantità;
+- le quattro rotte: GET dell'anagrafica, GET del piano della commessa, PUT dell'assegnazione e POST del completamento con `{}`, con la `sequence` come identificativo della lavorazione;
+- la divisione fra 422 per macchina o operatore sconosciuti, incompatibili o non qualificati e 409 per gli impedimenti di stato;
+- la creazione del piano alla prima assegnazione riuscita, con GET senza scritture e nessuna riga dopo un rifiuto.
+
+La review contiene due rilievi non bloccanti, sulla descrizione precisa della modifica al contratto delle riserve e sull'etichetta di un collegamento al forum. Sono recepiti con correzioni di testo descritte nella [scheda](../tasks/TSK-09-pianificazione-lavorazioni.md#revisione-di-davide-e-accordo--15-dicembre-2026). Le modifiche successive a `336fc7b` sono soltanto registrazioni documentali: quelle correzioni, questo accordo e l'aggiornamento degli stati. Decisioni, regole, percorsi, codici d'errore, scenari e dati del dataset non cambiano.
+
+L'accettazione riguarda le decisioni e i contratti; non certifica implementazione, integrazione o comportamento runtime, che appartengono all'esecuzione di TSK-09.
+
+### Conferma iniziale di Federico (storico)
 
 Federico ha confermato il 15 dicembre 2026 le decisioni 1–9 sotto. È la sua conferma, non l'accordo del team: l'accordo di Davide si registra in questo documento dopo la sua review della preparazione, come avvenuto per l'[ADR-0005](0005-riserva-materiali-proposta.md#accordo-del-team-del-5-dicembre-2026). Fino ad allora la decisione resta Proposta e la modifica al contratto delle riserve resta proposta. Le scelte d'autore descritte più avanti (percorsi, codici d'errore, creazione del piano, formato degli ID pezzo) fanno parte di ciò che la review esamina.
 
-## Decisione proposta
+Questo paragrafo conserva lo stato della proposta iniziale; l'accordo registrato sopra aggiorna lo stato corrente.
+
+## Decisione accettata
 
 ### 1. Anagrafica di macchine e operatori
 
@@ -101,7 +120,3 @@ Limiti accettati: dopo il completamento la riserva resta impegnata, perché cons
 ## Perimetro escluso
 
 Eventi, RabbitMQ e outbox; servizio Qualità e registrazione dei pezzi; interfaccia (TSK-11); legame fra operatore e utente; calendari; completamenti parziali; consumo dei materiali; fermi reali e ripianificazione (TSK-12, TSK-13). Nessuna modifica al realm, al contratto della commessa o a Magazzino. Le tecnologie del corso non ancora pianificate per questa fase non entrano nel task.
-
-## Accordo del team
-
-Da registrare dopo la review di Davide della preparazione TSK-09. Fino ad allora questa decisione e la modifica additiva al contratto delle riserve restano proposte.
