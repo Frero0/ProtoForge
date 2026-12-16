@@ -116,7 +116,7 @@ Nessuna nuova dipendenza, né di runtime né di test.
 | 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto, compila | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `JpaMaterialStore.release` |
 | 5. Test Maven | Fatto: `./mvnw -B verify` di Produzione 51 test, 0 saltati (`WorkPlanningTests` 18, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `ProductionApplicationTests` 26) | `src/test/.../WorkPlanningTests.java`, `ContractSchema.java`, `FakeInventory.java`, `PlanningDatabase.java`. Scelta d'autore: `RequestRejectedHandler` in `SecurityConfiguration` restituisce il Problem 400 per URL rifiutati dal firewall (es. `%0A` nell'UUID), prima dell'autenticazione |
 | 6. Runner distribuito Python | Fatto: `work-planning-distributed.py` tutti PASS (5 scenari con Magazzino reale, gara assegnazione/rilascio, riavvio JVM e PostgreSQL, SHA-256 del dataset nel JAR); regressione `material-reservations-distributed.py` tutti PASS; Magazzino `verify` 4 test | `tools/testing/work-planning-distributed.py` |
-| 7. Postman, guida, verifiche complete, PR | Da fare | `tools/postman/`, `docs/development.md` |
+| 7. Postman, guida, verifiche complete, PR | Fatto, salvo CI e prove manuali: collection eseguita da terminale su stack usa e getta (51 richieste, 112 asserzioni, 0 errori); frontend e `git diff --check` verdi; PR in bozza | `tools/postman/work-planning*.json`, `tools/postman/README.md`, `docs/development.md` |
 
 ## Piano delle verifiche e operazioni manuali
 
@@ -170,3 +170,20 @@ Limiti dichiarati da Davide: nessuna build o test applicativo locale, Postman, a
 I commit successivi a `336fc7b` sono soltanto registrazioni documentali: i due recepimenti, l'accordo nell'ADR e l'aggiornamento degli stati in contratti, registro, stato e indice. JSON e OpenAPI restano validi e i controlli della preparazione sono stati ripetuti; SHA e CI del nuovo head sono riportati nella PR.
 
 Prossimo punto: verifica di Davide del nuovo head e integrazione della preparazione, da cui TSK-09 è Pronta; poi presa in carico applicativa da main aggiornato.
+
+### Implementazione — 16 dicembre 2026
+
+Branch `feat/work-planning` da e0e10e6; rapporto completo, con l'esito di ogni criterio, nella PR. Verifiche eseguite su Linux (Java 25, Docker attivo, nessun test saltato):
+
+| Verifica | Esito |
+| --- | --- |
+| `./mvnw -B verify` Produzione | 51 test verdi: `WorkPlanningTests` 18, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `ProductionApplicationTests` 26 (regressione TSK-03/04) |
+| `./mvnw -B verify` Magazzino | 4 test verdi |
+| `work-planning-distributed.py` | Tutti PASS: cinque scenari con Magazzino reale, gara assegnazione/rilascio, riavvio di JVM e PostgreSQL, SHA-256 del dataset nel JAR uguale alla fonte |
+| `material-reservations-distributed.py` | Tutti PASS (regressione TSK-04) |
+| Collection da terminale (Newman 6.2.3 fuori dal repository) su stack Compose usa e getta con Keycloak reale | 51 richieste, 112 asserzioni, 0 errori, compresa la cartella dopo il riavvio; stack rimosso a fine prova, volumi demo intatti |
+| Frontend `npm ci`, test, typecheck, lint | 360 test verdi, typecheck pulito, lint senza errori (un avviso preesistente in `RequireSession.tsx`; frontend non modificato) |
+
+Scelte d'autore da valutare in revisione: test HTTP su porta reale anziché MockMvc, per includere filtri e firewall; Problem 400 `VALIDATION_ERROR` anche per gli URL rifiutati dal firewall di Spring Security (per esempio `%0A` in un UUID) tramite `RequestRejectedHandler`; `sequence` con zeri iniziali, segno o esponente rifiutata con 400; progetto Compose dedicato per la prova grafica, perché una riserva usata dal piano resta impegnata e il percorso consuma 20 AL su 30.
+
+Restano: `ci` sull'head della PR, percorso grafico Linux di Federico, prove Windows di Davide in revisione.
