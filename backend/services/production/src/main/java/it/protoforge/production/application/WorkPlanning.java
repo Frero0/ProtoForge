@@ -1,0 +1,86 @@
+package it.protoforge.production.application;
+
+import it.protoforge.production.domain.Planning.*;
+import it.protoforge.production.domain.WorkOrder;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@PreAuthorize("hasRole('production')")
+public class WorkPlanning {
+    public record MachineView(Machine machine, Availability availability, Holder holder) {}
+    public record OperatorView(Operator operator, Holder holder) {}
+    public record Resources(List<MachineView> machines, List<OperatorView> operators) {}
+
+    private final PlanStore store;
+    private final ResourceCatalog catalog;
+    private final MachineAvailability availability;
+    public WorkPlanning(PlanStore store, ResourceCatalog catalog, MachineAvailability availability) {
+        this.store = store; this.catalog = catalog; this.availability = availability;
+    }
+
+    @Transactional(readOnly = true)
+    public Resources resources() {
+        var machines = store.machineHolders();
+        var operators = store.operatorHolders();
+        return new Resources(
+                catalog.machines().stream().map(m -> new MachineView(m, availability.of(m.id()), machines.get(m.id()))).toList(),
+                catalog.operators().stream().map(o -> new OperatorView(o, operators.get(o.id()))).toList());
+    }
+
+    @Transactional(readOnly = true)
+    public Plan plan(UUID orderId) {
+        return plan(store.find(orderId).orElseThrow(() -> new Rejected(Reason.ORDER_NOT_FOUND)));
+    }
+
+    @Transactional
+    public Operation assign(UUID orderId, int sequence, String machineId, String operatorId) {
+        var plan = locked(orderId);
+        var outcome = plan.assign(sequence, machineId, operatorId, context(), now());
+        if (outcome.changed()) persist(plan, outcome.operation());
+        return outcome.operation();
+    }
+
+    @Transactional
+    public Operation complete(UUID orderId, int sequence) {
+        var plan = locked(orderId);
+        var outcome = plan.complete(sequence, UUID.randomUUID(), now());
+        if (outcome.changed()) store.save(orderId, outcome.operation());
+        return outcome.operation();
+    }
+
+    private Plan locked(UUID orderId) {
+        return plan(store.lock(orderId).orElseThrow(() -> new Rejected(Reason.ORDER_NOT_FOUND)));
+    }
+
+    // Rows exist for all operations or for none: they are created together by the first assignment.
+    private Plan plan(WorkOrder order) {
+        boolean reserved = store.materialsReserved(order.id());
+        var rows = store.operations(order);
+        if (rows.isEmpty()) return Plan.fromSnapshot(order, reserved);
+        return new Plan(order.id(), order.code(), order.quantity(), reserved, true, rows);
+    }
+
+    private void persist(Plan plan, Operation changed) {
+        if (plan.persisted()) store.save(plan.workOrderId(), changed);
+        else store.create(plan, changed);
+    }
+
+    private Context context() {
+        return new Context() {
+            public Optional<Machine> machine(String id) { return catalog.machines().stream().filter(m -> m.id().equals(id)).findFirst(); }
+            public Optional<Operator> operator(String id) { return catalog.operators().stream().filter(o -> o.id().equals(id)).findFirst(); }
+            public Availability availability(String machineId) { return availability.of(machineId); }
+            public Optional<Holder> machineHolder(String machineId) { return store.machineHolder(machineId); }
+            public Optional<Holder> operatorHolder(String operatorId) { return store.operatorHolder(operatorId); }
+        };
+    }
+
+    private static Instant now() { return Instant.now().truncatedTo(ChronoUnit.MICROS); }
+}
