@@ -115,7 +115,7 @@ Nessuna nuova dipendenza, né di runtime né di test.
 | 3. Regole e servizio | Fatto, compila | `domain/Planning.java`, `application/WorkPlanning.java`, `persistence/JpaPlanStore.java` (traduce gli indici in MACHINE_BUSY/OPERATOR_BUSY) |
 | 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto, compila | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `JpaMaterialStore.release` |
 | 5. Test Maven | Fatto: `./mvnw -B verify` di Produzione 51 test, 0 saltati (`WorkPlanningTests` 18, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `ProductionApplicationTests` 26) | `src/test/.../WorkPlanningTests.java`, `ContractSchema.java`, `FakeInventory.java`, `PlanningDatabase.java`. Scelta d'autore: `RequestRejectedHandler` in `SecurityConfiguration` restituisce il Problem 400 per URL rifiutati dal firewall (es. `%0A` nell'UUID), prima dell'autenticazione |
-| 6. Runner distribuito Python | Da fare | `tools/testing/work-planning-distributed.py`, riusa `Rig` del runner TSK-04 |
+| 6. Runner distribuito Python | Fatto: `work-planning-distributed.py` tutti PASS (5 scenari con Magazzino reale, gara assegnazione/rilascio, riavvio JVM e PostgreSQL, SHA-256 del dataset nel JAR); regressione `material-reservations-distributed.py` tutti PASS; Magazzino `verify` 4 test | `tools/testing/work-planning-distributed.py` |
 | 7. Postman, guida, verifiche complete, PR | Da fare | `tools/postman/`, `docs/development.md` |
 
 ## Piano delle verifiche e operazioni manuali
