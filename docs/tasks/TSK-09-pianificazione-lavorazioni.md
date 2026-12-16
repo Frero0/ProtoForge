@@ -106,6 +106,18 @@ Piano esecutivo, nell'ordine:
 
 Nessuna nuova dipendenza, né di runtime né di test.
 
+**Avanzamento** (aggiornato a ogni blocco concluso):
+
+| Passo | Stato | Dove |
+| --- | --- | --- |
+| 1. Schema `V3__work_plans.sql` ed entità | Fatto, compila; test PostgreSQL da scrivere | `db/migration/V3__work_plans.sql`, `persistence/PlanEntities.java` |
+| 2. Dataset nel JAR, anagrafica e porta | Fatto; JAR verificato con `unzip -l` | `pom.xml`, `demo/LocalResourceCatalog.java`, `demo/SimulatedMachineAvailability.java` |
+| 3. Regole e servizio | Fatto, compila | `domain/Planning.java`, `application/WorkPlanning.java`, `persistence/JpaPlanStore.java` (traduce gli indici in MACHINE_BUSY/OPERATOR_BUSY) |
+| 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto, compila | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `JpaMaterialStore.release` |
+| 5. Test Maven | Da fare | Regole isolate; database con gare JDBC e upgrade da V2 popolata; HTTP con decoder reale, validatore minimo degli schemi OpenAPI, interprete degli scenari, gateway di Magazzino simulato con giacenze (30 AL, 10 ST, 10 AUX), gare con barriera (commesse diverse: spia su `JpaPlanStore.operatorHolder` dopo i controlli; stessa commessa: barriera prima dell'invio), sostituzione della porta, permessi, 400/415/404, lock tenuto → 503 |
+| 6. Runner distribuito Python | Da fare | `tools/testing/work-planning-distributed.py`, riusa `Rig` del runner TSK-04 |
+| 7. Postman, guida, verifiche complete, PR | Da fare | `tools/postman/`, `docs/development.md` |
+
 ## Piano delle verifiche e operazioni manuali
 
 **Automatiche.** Regole isolate per compatibilità, sequenza, stati e versioni. Test HTTP con MockMvc e decoder JWT reale contro l'OpenAPI, risposte di errore comprese. PostgreSQL reale con le migrazioni per vincoli, indici parziali, serializzazione sulla commessa e rollback. Le gare del dataset (`concurrencyScenarios`) richiedono due connessioni realmente concorrenti con una barriera: una collection sequenziale non le dimostra. Verificare anche lo stato del database e le giacenze, non soltanto il codice HTTP. Regressioni di TSK-03 e TSK-04 pertinenti. I test saltati per Docker assente non soddisfano i criteri.
