@@ -110,7 +110,7 @@ Nessuna nuova dipendenza, né di runtime né di test.
 
 | Passo | Stato | Dove |
 | --- | --- | --- |
-| 1. Schema `V3__work_plans.sql` ed entità | Fatto, compila; test PostgreSQL da scrivere | `db/migration/V3__work_plans.sql`, `persistence/PlanEntities.java` |
+| 1. Schema `V3__work_plans.sql` ed entità | Fatto; `WorkPlanDatabaseTests` verde (upgrade da V2 popolata, vincoli, gare JDBC) e `PlanningRulesTest` verde | `db/migration/V3__work_plans.sql`, `persistence/PlanEntities.java` |
 | 2. Dataset nel JAR, anagrafica e porta | Fatto; JAR verificato con `unzip -l` | `pom.xml`, `demo/LocalResourceCatalog.java`, `demo/SimulatedMachineAvailability.java` |
 | 3. Regole e servizio | Fatto, compila | `domain/Planning.java`, `application/WorkPlanning.java`, `persistence/JpaPlanStore.java` (traduce gli indici in MACHINE_BUSY/OPERATOR_BUSY) |
 | 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto, compila | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `JpaMaterialStore.release` |
