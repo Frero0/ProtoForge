@@ -513,3 +513,54 @@ Il seed `run-service.py inventory --seed` è ammesso solo su inventory vuoto, ma
 Seguire i punti 1–8 della scheda uno alla volta con conferma personale: route/login/F5; due commesse da 20 su SPEC-DEMO-026/1 e QUOTE-DEMO-026 per conferma e insufficienza; chiave persa e conflitto locale; UNKNOWN e recupero; rilascio pendente; permessi/sessione; guasti separati; tastiera e 320 px. **Nel punto 4, prima di fermare Magazzino rilasciare una riserva attiva o usare un'altra commessa senza tentativo attivo**: altrimenti il conflitto locale non prova l'indisponibilità remota. Gli altri rifiuti e la risposta persa restano nei test isolati. Alla fine rilasciare le riserve della propria prova, risolvendo gli stati pendenti con reconcile. Nessun token in log, file, screenshot o HAR; il browser non chiama Magazzino.
 
 TSK-08 è integrata con PR #28; stato, decorrenza della chiusura ed evidenze distinte sono nella [scheda](tasks/TSK-08-material-reservation-ui.md#chiusura-documentale--15-dicembre-2026). Le PR successive richiedono main aggiornata e ci verde; gli aggiornamenti di branch usano merge, senza rebase o force push. Note non bloccanti della review: il token dura 300 s e Produzione ammette altri 60 s di tolleranza, quindi la prova 401 reale richiede più di 6 minuti senza ricaricare; in sviluppo React avvia due letture, la prima annullata, senza mutazioni duplicate. La storia chiusa resta recuperabile soltanto conservando il link del tentativo. Questa registrazione non assegna né avvia il task successivo.
+
+## Pianificazione delle lavorazioni — TSK-09
+
+TSK-09 aggiunge a Produzione l'anagrafica di macchine e operatori, il piano delle lavorazioni di una commessa, l'assegnazione e il completamento ([scheda](tasks/TSK-09-pianificazione-lavorazioni.md), [contratto](../contracts/work-planning/README.md)). La migrazione Flyway V3 crea solo tabelle vuote: anagrafica e disponibilità delle macchine sono simulate e lette dal dataset `contracts/work-planning/work-planning-demo-data.json`, che la build copia nel JAR (`demo/work-planning-demo-data.json`) senza copie in `src/main/resources`. Le rotte richiedono il ruolo `production`; Magazzino non viene mai chiamato dalla pianificazione.
+
+### Build e test
+
+```bash
+cd backend/services/production
+./mvnw -B verify
+cd ../inventory
+./mvnw -B verify
+cd ../../..
+```
+
+Docker è necessario: i test usano un PostgreSQL 18.7 reale (Testcontainers). `WorkPlanDatabaseTests` prova la migrazione su database vuoto e da V2 popolata, i vincoli e le gare su due connessioni; `WorkPlanningTests` esegue via HTTP, con il decoder JWT reale, gli scenari e le gare del dataset, la matrice dei permessi, i controesempi di validazione e i guasti del database, validando ogni risposta sull'OpenAPI.
+
+### Prova distribuita
+
+```bash
+python3 tools/testing/work-planning-distributed.py
+```
+
+Richiede i due JAR costruiti e gli stessi pacchetti Python del runner TSK-04, di cui riusa l'impianto: PostgreSQL temporaneo, due JVM, emittente JWT isolato. Esegue i cinque scenari del dataset con Magazzino reale e controlla le giacenze, la gara fra assegnazione e rilascio, il riavvio di JVM e PostgreSQL e l'hash del dataset nel JAR rispetto alla fonte. Non usa né modifica volumi Compose.
+
+### Stack per la prova Postman, senza cancellare volumi
+
+Una riserva usata dal piano resta impegnata: il percorso Postman consuma 20 AL su 30 e si esegue una volta per volume. Usare quindi un progetto Compose dedicato, che crea un volume nuovo e lascia intatti quelli esistenti:
+
+```bash
+docker compose -p protoforge-tsk09 -f infra/compose.yaml up -d --wait --wait-timeout 180
+python3 tools/development/provision-inventory.py --project protoforge-tsk09
+python3 tools/development/run-service.py inventory --seed
+```
+
+Il caricamento delle giacenze avviene una sola volta su database vuoto: quando il log mostra `Started InventoryApplication`, arrestarlo con Ctrl+C. Poi, in due terminali alla radice:
+
+```bash
+python3 tools/development/run-service.py inventory
+python3 tools/development/run-service.py production
+```
+
+Per la cartella di persistenza: Ctrl+C sul terminale di Produzione, quindi
+
+```bash
+docker compose -p protoforge-tsk09 -f infra/compose.yaml stop postgres
+docker compose -p protoforge-tsk09 -f infra/compose.yaml up -d --wait --wait-timeout 60 postgres
+python3 tools/development/run-service.py production
+```
+
+Alla fine `docker compose -p protoforge-tsk09 -f infra/compose.yaml stop` conserva container e volume. Procedura grafica nel [README Postman](../tools/postman/README.md#pianificazione-delle-lavorazioni--tsk-09). Questa sequenza è stata provata su Linux con un progetto usa e getta e con la collection eseguita da terminale (Newman 6.2.3 installato temporaneamente fuori dal repository): 51 richieste e 112 asserzioni senza errori, compresa la rilettura dopo il riavvio di Produzione e PostgreSQL. Non sostituisce la prova grafica.
