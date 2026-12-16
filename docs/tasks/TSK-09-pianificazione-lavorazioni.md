@@ -124,7 +124,7 @@ Verifiche eseguite sulla preparazione:
 - I 5 scenari sequenziali, 58 passi, rieseguiti da un simulatore delle regole e della precedenza con lo stock iniziale di TSK-04; le 5 gare provate in entrambi gli ordini di serializzazione. Una mutazione intenzionale di un esito atteso è stata rilevata.
 - Regola degli ID pezzo verificata sugli esempi, compresi `PF-026-P020`, la quantità massima e la lunghezza di 44 caratteri.
 - Pattern provati in Python e in ECMAScript, inclusi LF, CR/LF, spazi, tab e minuscole.
-- Modifica additiva: codice nell'enum del Problem e del 409 del rilascio, campi richiesti come RESERVATION_NOT_ACTIVE, nessun altro cambiamento dell'OpenAPI delle riserve.
+- Modifica additiva all'OpenAPI delle riserve, limitata al rilascio di Produzione e al Problem condiviso: codice RESERVATION_IN_USE negli enum del Problem e del 409 del rilascio; condizione del Problem su requestId e stateUrl estesa al nuovo codice; descrizioni dell'API, del rilascio e del 409; annotazione x-proposed-change; esempio del 409 passato da example a examples, con l'esempio RESERVATION_NOT_ACTIVE conservato identico e uno nuovo per RESERVATION_IN_USE. Gli altri percorsi, schemi e il dataset delle riserve sono invariati. «Additiva» indica l'estensione di esiti e schemi, non un diff di sole aggiunte né un comportamento trasparente per il client attuale, che non riconosce il codice (TSK-11).
 - Frontend con Node 26.15.0 e npm 12.2.3 attivati nel solo terminale: `npm ci`, 360 test in 13 file superati, compresi quelli che leggono le fixture da `contracts/`; typecheck exit 0; lint senza errori con l'avviso già noto in RequireSession.tsx.
 - Collegamenti relativi e ancore dei file toccati risolti; `git diff --check` senza segnalazioni.
 

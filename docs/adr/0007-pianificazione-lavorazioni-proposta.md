@@ -44,7 +44,7 @@ Assegnare richiede che lo stato locale di Produzione abbia per la commessa un te
 
 US02 elenca la scelta delle risorse (passo 2) prima della riserva (passo 3) e lascia aperto ordine e atomicità. Questa decisione **rovescia l'ordine elencato**: prima la riserva, poi l'assegnazione. Così nessuna risorsa viene impegnata per una commessa senza materiali e non servono compensazioni quando la riserva fallisce.
 
-Per conservare quella garanzia, il rilascio di Produzione risponde 409 RESERVATION_IN_USE se il tentativo è RESERVED e il piano ha lavorazioni assegnate o completate. È una modifica additiva al solo rilascio di Produzione nel [contratto delle riserve](../../contracts/material-reservations/README.md); Magazzino e gli altri esiti non cambiano. TSK-11 mostrerà il nuovo errore. Assegnazioni e rilascio si serializzano sulla commessa nel database di Produzione: non può esistere una lavorazione assegnata con la riserva rilasciata.
+Per conservare quella garanzia, il rilascio di Produzione risponde 409 RESERVATION_IN_USE se il tentativo è RESERVED e il piano ha lavorazioni assegnate o completate. È una modifica additiva al solo rilascio di Produzione nel [contratto delle riserve](../../contracts/material-reservations/README.md), che elenca con precisione ciò che cambia nell’OpenAPI; Magazzino e gli altri esiti non cambiano. «Additiva» indica l’estensione di esiti e schemi, non una compatibilità trasparente per il client attuale, che non riconosce il codice. TSK-11 mostrerà il nuovo errore. Assegnazioni e rilascio si serializzano sulla commessa nel database di Produzione: non può esistere una lavorazione assegnata con la riserva rilasciata.
 
 ### 6. Il piano è una risorsa nuova
 
