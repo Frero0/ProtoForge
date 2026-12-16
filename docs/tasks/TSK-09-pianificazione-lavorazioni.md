@@ -1,6 +1,6 @@
 ---
-stato_documento: preparazione
-aggiornato: 2026-12-15
+stato_documento: preparazione-concordata
+aggiornato: 2026-12-16
 ---
 # TSK-09 — Pianificazione e completamento delle lavorazioni
 
@@ -10,7 +10,7 @@ Nella fase 6 «Lavorazioni e Qualità» della [sequenza](../project-sequence.md#
 
 Il risultato è un'API di Produzione verificata, non ancora un'interfaccia né uno scambio di eventi. Una **lavorazione** è una riga della specifica salvata nella commessa (per PF-026 il taglio CUT e la foratura DRILL), eseguita sull'intera quantità. Il **piano** è l'insieme delle lavorazioni di una commessa con il loro stato. L'**anagrafica** è l'elenco simulato di macchine e operatori con i codici di lavorazione che sanno eseguire.
 
-Riferimenti: [US02 AC02-04](../requirements/US02.md), [US03](../requirements/US03.md) per la futura fermata reale, [architettura](../architecture.md); ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [0005](../adr/0005-riserva-materiali-proposta.md); [ADR-0007 Proposta](../adr/0007-pianificazione-lavorazioni-proposta.md) per le decisioni di questo task. Il [contratto della pianificazione](../../contracts/work-planning/README.md), con [OpenAPI](../../contracts/work-planning/work-planning-v1.openapi.json) e [dataset](../../contracts/work-planning/work-planning-demo-data.json), definisce gli scambi; i contratti della [commessa](../../contracts/production/README.md) e della [riserva](../../contracts/material-reservations/README.md) restano validi, il secondo con la modifica additiva al rilascio proposta dall'ADR.
+Riferimenti: [US02 AC02-04](../requirements/US02.md), [US03](../requirements/US03.md) per la futura fermata reale, [architettura](../architecture.md); ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [0005](../adr/0005-riserva-materiali-proposta.md); [ADR-0007 Accettata](../adr/0007-pianificazione-lavorazioni-proposta.md) per le decisioni di questo task. Il [contratto della pianificazione](../../contracts/work-planning/README.md), con [OpenAPI](../../contracts/work-planning/work-planning-v1.openapi.json) e [dataset](../../contracts/work-planning/work-planning-demo-data.json), definisce gli scambi; i contratti della [commessa](../../contracts/production/README.md) e della [riserva](../../contracts/material-reservations/README.md) restano validi, il secondo con la modifica additiva al rilascio concordata con l'ADR.
 
 Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è proposta fino alla propria integrazione su main; da quell'integrazione TSK-09 è Pronta, senza PR di stato successive.
 
@@ -35,7 +35,7 @@ L'esecuzione esclude: eventi, RabbitMQ e outbox (TSK-10); servizio Qualità e re
 
 TSK-03 e TSK-04 sono Concluse: commessa con snapshot delle lavorazioni e riserva con stato locale in Produzione sono disponibili. TSK-08 è Conclusa e non è un prerequisito tecnico; il suo comportamento con il nuovo 409 è descritto sotto come seguito per TSK-11.
 
-Le decisioni confermate da Federico il 15 dicembre 2026 sono nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md), con motivazioni e alternative:
+Le decisioni, confermate da Federico e accettate dal team il 15 dicembre 2026, sono nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026), con motivazioni e alternative:
 
 | Tema | Decisione |
 | --- | --- |
@@ -49,9 +49,9 @@ Le decisioni confermate da Federico il 15 dicembre 2026 sono nell'[ADR-0007](../
 | Pezzi | ID deterministici dalla commessa, regola nell'ADR, implementazione in TSK-10 |
 | Responsabilità | TSK-09 nel [registro](BOARD.md); TSK-10 e TSK-11 previste nella [sequenza](../project-sequence.md#6--lavorazioni-e-qualità); nessun lavoro in parallelo sul contratto degli eventi |
 
-Scelte d'autore da esaminare in review, motivate nell'ADR: percorsi e metodi, codici d'errore e loro precedenza, creazione delle righe del piano alla prima assegnazione riuscita, formato degli ID pezzo.
+Scelte d'autore motivate nell'ADR e accettate nella review: percorsi e metodi, codici d'errore e loro precedenza, creazione delle righe del piano alla prima assegnazione riuscita, formato degli ID pezzo.
 
-**Accordo pendente.** L'accordo di Davide si registra nell'ADR-0007 dopo la sua review della preparazione. La futura PR applicativa parte da main contenente questa preparazione integrata.
+**Accordo del team.** Registrato nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026) sulla review di Davide del 15 dicembre 2026, con i dettagli nelle [evidenze](#revisione-di-davide-e-accordo--15-dicembre-2026). La futura PR applicativa parte da main contenente questa preparazione integrata.
 
 **Seguito per TSK-11.** Nel frontend di TSK-08 il rilascio con un 409 dal codice non riconosciuto, come RESERVATION_IN_USE, viene trattato come risposta non valida: la funzione dei comandi della riserva lo converte in un errore «risposta inattesa» con esito incerto. La persona vede «Esito incerto», il messaggio generico di risposta inattesa e HTTP 409; il rilascio non viene confermato né ripetuto automaticamente e la chiave resta conservata. Il comportamento è prudente ma impreciso, perché il rifiuto è certo e senza effetti: TSK-11 dovrà riconoscere il nuovo codice e spiegarlo. TSK-09 non modifica il frontend.
 
@@ -130,4 +130,25 @@ Verifiche eseguite sulla preparazione:
 
 Non eseguiti: build e test del backend, perché nessun codice applicativo cambia; prove Postman, Windows e di concorrenza reale, che appartengono all'esecuzione. I controlli documentali non dimostrano il comportamento runtime.
 
-Prossimo punto: review di Davide sulla PR della preparazione e registrazione del suo accordo nell'ADR-0007; dopo l'integrazione, presa in carico applicativa da main aggiornato.
+Prossimo punto alla consegna della preparazione: review di Davide sulla PR e registrazione del suo accordo nell'ADR-0007; dopo l'integrazione, presa in carico applicativa da main aggiornato.
+
+### Revisione di Davide e accordo — 15 dicembre 2026
+
+[Review di Davide](https://github.com/Frero0/ProtoForge/pull/32#pullrequestreview-6354939265) **APPROVED** il 15 dicembre 2026 sull'head `336fc7b2627413e640a953058e36477f811f87c2` della [PR #32](https://github.com/Frero0/ProtoForge/pull/32), con base main `68230b52884fc6cb49b1e21f716205b35167db69` ancora corrente e branch senza divergenze. Sullo stesso head il [run CI 49580694033](https://github.com/Frero0/ProtoForge/actions/runs/49580694033) era verde per `ci`, frontend, production e inventory, insieme a GitGuardian. Nessun rilievo bloccante.
+
+Davide ha espresso l'accordo tecnico su decisioni 1–9, 409 RESERVATION_IN_USE, formato degli ID pezzo, quattro rotte, divisione fra 422 e 409 e creazione del piano alla prima assegnazione riuscita. La registrazione è nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026).
+
+Rilievi non bloccanti e recepimento, senza cambiare decisioni, regole, percorsi, codici d'errore, scenari o dati del dataset:
+
+| Rilievo | Recepimento |
+| --- | --- |
+| 1. «Nessun altro cambiamento» dell'OpenAPI delle riserve era troppo assoluto; «additiva» va precisata | Scheda, contratto delle riserve, ADR e descrizione della PR elencano ciò che cambia: codice negli enum, condizione del Problem, descrizioni, annotazione x-proposed-change ed esempio del 409 da example a examples, con RESERVATION_NOT_ACTIVE identico. «Additiva» indica l'estensione di esiti e schemi, non un diff di sole aggiunte né un cambiamento trasparente per il client attuale (TSK-11) |
+| 2. L'etichetta del collegamento al forum prometteva l'indice dei forum, mentre l'indirizzo apre il forum Annunci | Nella ricognizione del 15 dicembre l'indirizzo resta e l'etichetta diventa «Forum Annunci del corso» |
+
+Verifiche dichiarate da Davide sul PC Windows: tre JSON validi senza chiavi duplicate; entrambe le OpenAPI 3.1 valide con openapi-spec-validator 0.9.0 fuori dal repository; 36 e 76 esempi validi, 27 esempi del dataset validi, 28 controesempi rifiutati e 5 incoerenze semantiche rilevate; 211 collegamenti e ancore risolti; `git diff --check` pulito. Ha inoltre ricalcolato a mano gli scenari principali, l'anagrafica e gli ID pezzo.
+
+Limiti dichiarati da Davide: nessuna build o test applicativo locale, Postman, avvio di servizi, migrazione, confezionamento del JAR, gara reale su PostgreSQL o riavvio, perché l'implementazione non è nella PR; prove frontend e Linux dell'autore e controlli ECMAScript dei pattern non rieseguiti. L'approvazione non certifica comportamento runtime, integrazione o chiusura del task; un nuovo head richiede la sua verifica prima di estendere l'approvazione.
+
+I commit successivi a `336fc7b` sono soltanto registrazioni documentali: i due recepimenti, l'accordo nell'ADR e l'aggiornamento degli stati in contratti, registro, stato e indice. JSON e OpenAPI restano validi e i controlli della preparazione sono stati ripetuti; SHA e CI del nuovo head sono riportati nella PR.
+
+Prossimo punto: verifica di Davide del nuovo head e integrazione della preparazione, da cui TSK-09 è Pronta; poi presa in carico applicativa da main aggiornato.
