@@ -116,7 +116,7 @@ Nessuna nuova dipendenza, né di runtime né di test.
 | 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto, compila | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `JpaMaterialStore.release` |
 | 5. Test Maven | Fatto: `./mvnw -B verify` di Produzione 51 test, 0 saltati (`WorkPlanningTests` 18, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `ProductionApplicationTests` 26) | `src/test/.../WorkPlanningTests.java`, `ContractSchema.java`, `FakeInventory.java`, `PlanningDatabase.java`. Scelta d'autore: `RequestRejectedHandler` in `SecurityConfiguration` restituisce il Problem 400 per URL rifiutati dal firewall (es. `%0A` nell'UUID), prima dell'autenticazione |
 | 6. Runner distribuito Python | Fatto: `work-planning-distributed.py` tutti PASS (5 scenari con Magazzino reale, gara assegnazione/rilascio, riavvio JVM e PostgreSQL, SHA-256 del dataset nel JAR); regressione `material-reservations-distributed.py` tutti PASS; Magazzino `verify` 4 test | `tools/testing/work-planning-distributed.py` |
-| 7. Postman, guida, verifiche complete, PR | Fatto, salvo CI e prove manuali: collection eseguita da terminale su stack usa e getta (51 richieste, 112 asserzioni, 0 errori); frontend e `git diff --check` verdi; PR in bozza | `tools/postman/work-planning*.json`, `tools/postman/README.md`, `docs/development.md` |
+| 7. Postman, guida, verifiche complete, PR | Fatto: collection eseguita da terminale su stack usa e getta (51 richieste, 112 asserzioni, 0 errori); frontend e `git diff --check` verdi; `ci` verde; percorso grafico Linux il 18 dicembre. Restano le prove Windows di Davide in revisione | `tools/postman/work-planning*.json`, `tools/postman/README.md`, `docs/development.md` |
 
 ## Piano delle verifiche e operazioni manuali
 
@@ -187,3 +187,23 @@ Branch `feat/work-planning` da e0e10e6; rapporto completo, con l'esito di ogni c
 Scelte d'autore da valutare in revisione: test HTTP su porta reale anziché MockMvc, per includere filtri e firewall; Problem 400 `VALIDATION_ERROR` anche per gli URL rifiutati dal firewall di Spring Security (per esempio `%0A` in un UUID) tramite `RequestRejectedHandler`; `sequence` con zeri iniziali, segno o esponente rifiutata con 400; progetto Compose dedicato per la prova grafica, perché una riserva usata dal piano resta impegnata e il percorso consuma 20 AL su 30.
 
 Restano: `ci` sull'head della PR, percorso grafico Linux di Federico, prove Windows di Davide in revisione.
+
+### Prova grafica Linux — 18 dicembre 2026
+
+Eseguita da Federico in Postman sul proprio PC Linux, con i JAR costruiti dall'head `4675762` (Produzione 51 test e Magazzino 4 test verdi prima dell'avvio). Lo stack è il progetto Compose dedicato `protoforge-tsk09`, su volume nuovo, con provisioning e caricamento delle giacenze su database vuoto; i volumi esistenti non sono stati toccati. Token PKCE di `production-demo` e `viewer-demo` copiati solo nei valori locali dell'ambiente importato. Dopo ogni cartella che modifica dati, database di Produzione e giacenze di Magazzino sono stati confrontati con l'atteso.
+
+| Cartella | Esito |
+| --- | --- |
+| Percorso principale (01–26) | Tutti i test verdi. Piano: CUT COMPLETED versione 3 su MC-SAW-02 / OP-02 con storico SAW-01 → SAW-02, DRILL ASSIGNED versione 1; un solo completamento; riserva ancora RESERVED dopo i due 409 `RESERVATION_IN_USE`; commessa CREATED; riservati AL 20 e AUX 2.5 |
+| Conflitti e macchina ferma (30–39) | Tutti i test verdi. MILL della seconda commessa COMPLETED versione 2 su MC-CNC-01 / OP-04; DRILL COMPLETED versione 3 su MC-DRL-01 / OP-03 con storico OP-01 → OP-03; tre completamenti, nessuna lavorazione ASSIGNED; riservati AL 20, ST 5, AUX 3.75 |
+| Errori e permessi (40–52) | Tutti i test verdi: 401, 401, quattro 403, 404, quattro 400, 415; nessun dato cambiato |
+| Persistenza (60–61), dopo arresto di Produzione, `stop`/`up` di PostgreSQL sullo stesso volume e nuovo avvio | Tutti i test verdi: piano identico a quello salvato in 39, stesso completamento della 20; database invariato dopo il replay |
+
+Anomalie, nessuna attribuibile al servizio:
+
+- Primo tentativo del percorso principale con richieste inviate una alla volta: il token di `production-demo` (300 s) è scaduto dopo la richiesta 10 e dalla 11 in poi tutte le risposte sono state 401; le richieste 01–10 avevano dato gli esiti attesi. La riserva rimasta, senza lavorazioni, è stata rilasciata da terminale tramite Produzione con un token PKCE solo in memoria (200 RELEASED, giacenze tornate a quelle iniziali); poi la cartella è stata rieseguita per intero con token nuovi. Quella commessa e il suo tentativo RELEASED restano nel volume.
+- Nella ripetizione la richiesta 22 è stata inviata due volte, entrambe 409 senza scritture.
+- Per la cartella Persistenza PostgreSQL è stato prima riavviato con Produzione ancora attiva, per un arresto non riuscito; la sequenza è stata poi ripetuta nell'ordine della guida prima di eseguire 60–61.
+- Due riavvii del PC durante la sessione: lo stack è ripartito sullo stesso volume e il provisioning, ripetuto, non ha cambiato nulla.
+
+Pulizia: ambiente TSK-09 eliminato e reimportato dall'export pulito, token OAuth e cookie rimossi in Postman; servizi arrestati e stack fermato con `stop`, conservando container e volume.
