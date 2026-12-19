@@ -323,6 +323,39 @@
         }
       ]
     },
+    "openLotsEmpty": {
+      "lots": []
+    },
+    "openLots": {
+      "lots": [
+        {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "openedAt": "2026-12-16T14:30:02Z",
+          "counts": {
+            "awaitingInspection": 0,
+            "accepted": 19,
+            "rejected": 0,
+            "awaitingReinspection": 1
+          },
+          "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+        },
+        {
+          "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+          "workOrderCode": "PF-DEMO-005",
+          "quantity": 5,
+          "openedAt": "2026-12-16T15:00:02Z",
+          "counts": {
+            "awaitingInspection": 5,
+            "accepted": 0,
+            "rejected": 0,
+            "awaitingReinspection": 0
+          },
+          "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+        }
+      ]
+    },
     "problems": {
       "VALIDATION_ERROR": {
         "type": "about:blank",
@@ -398,6 +431,7 @@
       "AC10-14"
     ],
     "routes": [
+      "GET /api/quality/lots",
       "GET /api/quality/work-orders/{orderId}/lot",
       "GET /api/quality/work-orders/{orderId}/pieces/{pieceId}",
       "PUT /api/quality/work-orders/{orderId}/pieces/{pieceId}/inspections/{inspectionNumber}"
@@ -627,6 +661,160 @@
           "awaitingReinspection": 0
         },
         "pieces": []
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "open-lot-nothing-to-inspect",
+      "schema": "OpenLots",
+      "reason": "Un lotto con soli pezzi accettati o respinti non compare",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 19,
+              "rejected": 1,
+              "awaitingReinspection": 0
+            },
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+          },
+          {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "quantity": 5,
+            "openedAt": "2026-12-16T15:00:02Z",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+          }
+        ]
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "open-lot-without-url",
+      "schema": "OpenLots",
+      "reason": "Il riferimento al lotto è obbligatorio",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 19,
+              "rejected": 0,
+              "awaitingReinspection": 1
+            }
+          },
+          {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "quantity": 5,
+            "openedAt": "2026-12-16T15:00:02Z",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+          }
+        ]
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "open-lot-with-pieces",
+      "schema": "OpenLots",
+      "reason": "I pezzi si leggono dal lotto",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 19,
+              "rejected": 0,
+              "awaitingReinspection": 1
+            },
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+            "pieces": []
+          },
+          {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "quantity": 5,
+            "openedAt": "2026-12-16T15:00:02Z",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+          }
+        ]
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "open-lots-paginated",
+      "schema": "OpenLots",
+      "reason": "Nessuna paginazione",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 19,
+              "rejected": 0,
+              "awaitingReinspection": 1
+            },
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+          },
+          {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "quantity": 5,
+            "openedAt": "2026-12-16T15:00:02Z",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+          }
+        ],
+        "nextPage": 2
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "open-lots-null",
+      "schema": "OpenLots",
+      "reason": "Elenco vuoto, non null",
+      "value": {
+        "lots": null
       },
       "expectedValid": false
     },
@@ -878,9 +1066,423 @@
         },
         "pieces": []
       }
+    },
+    {
+      "id": "open-lots-order",
+      "schema": "OpenLots",
+      "rule": "open-lots-order",
+      "reason": "openedAt crescente",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "quantity": 5,
+            "openedAt": "2026-12-16T15:00:02Z",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+          },
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 19,
+              "rejected": 0,
+              "awaitingReinspection": 1
+            },
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-lots-duplicate",
+      "schema": "OpenLots",
+      "rule": "distinct-lots",
+      "reason": "Un solo lotto per commessa",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 19,
+              "rejected": 0,
+              "awaitingReinspection": 1
+            },
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+          },
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 19,
+              "rejected": 0,
+              "awaitingReinspection": 1
+            },
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+          },
+          {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "quantity": 5,
+            "openedAt": "2026-12-16T15:00:02Z",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-lots-unregistered-ignored",
+      "schema": "OpenLots",
+      "rule": "counts",
+      "reason": "I pezzi mai verificati contano: la somma è la quantità",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 19,
+              "rejected": 0,
+              "awaitingReinspection": 1
+            },
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+          },
+          {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "quantity": 5,
+            "openedAt": "2026-12-16T15:00:02Z",
+            "counts": {
+              "awaitingInspection": 1,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-lots-url-other-order",
+      "schema": "OpenLots",
+      "rule": "lot-url",
+      "reason": "lotUrl riporta la commessa della riga",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 19,
+              "rejected": 0,
+              "awaitingReinspection": 1
+            },
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+          },
+          {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "quantity": 5,
+            "openedAt": "2026-12-16T15:00:02Z",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+          }
+        ]
+      }
     }
   ],
   "scenarios": [
+    {
+      "id": "open-lots-list",
+      "criteria": [
+        "AC10-20"
+      ],
+      "shows": "Un lotto entra nell'elenco all'apertura, esce quando restano solo pezzi accettati o respinti, rientra dopo una rilavorazione ed esce quando è tutto accettato",
+      "setup": "PFD005 e PF026 con l'ultima lavorazione non ancora completata",
+      "steps": [
+        {
+          "n": 1,
+          "action": "listLots",
+          "expect": {
+            "http": 200,
+            "lots": [],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "openLot",
+          "order": "PFD005"
+        },
+        {
+          "n": 3,
+          "action": "listLots",
+          "expect": {
+            "http": 200,
+            "lots": [
+              {
+                "order": "PFD005",
+                "counts": {
+                  "awaitingInspection": 5,
+                  "accepted": 0,
+                  "rejected": 0,
+                  "awaitingReinspection": 0
+                }
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 4,
+          "action": "openLot",
+          "order": "PF026"
+        },
+        {
+          "n": 5,
+          "action": "listLots",
+          "expect": {
+            "http": 200,
+            "lots": [
+              {
+                "order": "PFD005",
+                "counts": {
+                  "awaitingInspection": 5,
+                  "accepted": 0,
+                  "rejected": 0,
+                  "awaitingReinspection": 0
+                }
+              },
+              {
+                "order": "PF026",
+                "counts": {
+                  "awaitingInspection": 20,
+                  "accepted": 0,
+                  "rejected": 0,
+                  "awaitingReinspection": 0
+                }
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 6,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "SURFACE_DEFECT"
+          },
+          "expect": {
+            "http": 201,
+            "status": "REJECTED"
+          }
+        },
+        {
+          "n": 7,
+          "action": "listLots",
+          "expect": {
+            "http": 200,
+            "lots": [
+              {
+                "order": "PFD005",
+                "counts": {
+                  "awaitingInspection": 4,
+                  "accepted": 0,
+                  "rejected": 1,
+                  "awaitingReinspection": 0
+                }
+              },
+              {
+                "order": "PF026",
+                "counts": {
+                  "awaitingInspection": 20,
+                  "accepted": 0,
+                  "rejected": 0,
+                  "awaitingReinspection": 0
+                }
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 8,
+          "action": "inspectRange",
+          "order": "PFD005",
+          "from": 2,
+          "to": 5,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED",
+            "inspectionsAdded": 4
+          }
+        },
+        {
+          "n": 9,
+          "action": "listLots",
+          "expect": {
+            "http": 200,
+            "lots": [
+              {
+                "order": "PF026",
+                "counts": {
+                  "awaitingInspection": 20,
+                  "accepted": 0,
+                  "rejected": 0,
+                  "awaitingReinspection": 0
+                }
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 10,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "quantity": 5,
+            "firstPieceId": "PF-DEMO-005-P001",
+            "lastPieceId": "PF-DEMO-005-P005",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 4,
+              "rejected": 1,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 5
+          }
+        },
+        {
+          "n": 11,
+          "action": "reworkCompleted",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1
+        },
+        {
+          "n": 12,
+          "action": "listLots",
+          "expect": {
+            "http": 200,
+            "lots": [
+              {
+                "order": "PFD005",
+                "counts": {
+                  "awaitingInspection": 0,
+                  "accepted": 4,
+                  "rejected": 0,
+                  "awaitingReinspection": 1
+                }
+              },
+              {
+                "order": "PF026",
+                "counts": {
+                  "awaitingInspection": 20,
+                  "accepted": 0,
+                  "rejected": 0,
+                  "awaitingReinspection": 0
+                }
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 13,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 2,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED"
+          }
+        },
+        {
+          "n": 14,
+          "action": "listLots",
+          "expect": {
+            "http": 200,
+            "lots": [
+              {
+                "order": "PF026",
+                "counts": {
+                  "awaitingInspection": 20,
+                  "accepted": 0,
+                  "rejected": 0,
+                  "awaitingReinspection": 0
+                }
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 15,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "quantity": 5,
+            "firstPieceId": "PF-DEMO-005-P001",
+            "lastPieceId": "PF-DEMO-005-P005",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 5,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 5
+          }
+        }
+      ]
+    },
     {
       "id": "inspection-before-lot",
       "criteria": [
@@ -938,11 +1540,39 @@
         },
         {
           "n": 5,
+          "action": "listLots",
+          "expect": {
+            "http": 200,
+            "lots": [],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 6,
           "action": "openLot",
           "order": "PFD005"
         },
         {
-          "n": 6,
+          "n": 7,
+          "action": "listLots",
+          "expect": {
+            "http": 200,
+            "lots": [
+              {
+                "order": "PFD005",
+                "counts": {
+                  "awaitingInspection": 5,
+                  "accepted": 0,
+                  "rejected": 0,
+                  "awaitingReinspection": 0
+                }
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 8,
           "action": "getLot",
           "order": "PFD005",
           "expect": {
@@ -960,7 +1590,7 @@
           }
         },
         {
-          "n": 7,
+          "n": 9,
           "action": "inspect",
           "order": "PFD005",
           "pieceId": "PF-DEMO-005-P001",
