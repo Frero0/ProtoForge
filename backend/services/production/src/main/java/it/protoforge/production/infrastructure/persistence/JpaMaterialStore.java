@@ -53,6 +53,9 @@ public class JpaMaterialStore implements MaterialStore {
         limits();order(orderId);var e=entity(orderId,id);var a=state(e);
         if(a.status().equals("RELEASED") || a.status().equals("RELEASE_PENDING"))return new Start(a,false);
         if(!a.status().equals("RESERVED"))throw new MaterialFailure(409,"RESERVATION_NOT_ACTIVE",orderId,id,null);
+        // ADR-0007: under the same order lock as assignments, before saving the RELEASE intent and without network.
+        if(((Number)em.createNativeQuery("SELECT count(*) FROM work_plan_operations WHERE work_order_id=:o AND status IN ('ASSIGNED','COMPLETED')")
+            .setParameter("o",orderId).getSingleResult()).longValue()>0)throw new MaterialFailure(409,"RESERVATION_IN_USE",orderId,id,null);
         var next=new Attempt(id,orderId,"RELEASE","RELEASE_PENDING",a.localVersion()+1,a.demand(),a.lastObserved(),null,a.createdAt(),now());save(e,next);return new Start(next,true);
     }
     @Override @Transactional(timeoutString="${materials.db.transaction-seconds:2}")

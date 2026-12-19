@@ -55,6 +55,11 @@
                 <targetPath>demo</targetPath>
                 <includes><include>work-orders-demo-data.json</include></includes>
             </resource>
+            <resource>
+                <directory>${project.basedir}/../../../contracts/work-planning</directory>
+                <targetPath>demo</targetPath>
+                <includes><include>work-planning-demo-data.json</include></includes>
+            </resource>
 </resources>
         <plugins>
             <plugin>

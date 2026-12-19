@@ -112,3 +112,27 @@ Eseguire separatamente la cartella **Guasto controllato**, una richiesta alla vo
 ### Cosa non dimostra la GUI
 
 Concorrenza, risposta persa dopo commit remoto, crash nelle finestre di guasto, rifiuti `MATERIAL_NOT_USABLE` e fabbisogno non definito richiedono dati o guasti controllati: li verificano i test Maven e il runner distribuito descritti nella guida, non una collection sequenziale. Prima di esportare di nuovo svuotare token, chiavi, ID, snapshot e `existing*`, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.
+
+## Pianificazione delle lavorazioni — TSK-09
+
+Due export nuovi, da importare con **Import → Files**; quelli di TSK-03 e TSK-04 restano invariati:
+
+| File | Contenuto |
+| --- | --- |
+| `work-planning.postman_collection.json` | **ProtoForge - Pianificazione lavorazioni**: anagrafica, piano, rifiuti di sequenza, compatibilità, qualifica e macchina ferma, assegnazione e riassegnazione, completamento, rilascio bloccato, conflitti fra due commesse, errori e permessi, rilettura dopo il riavvio |
+| `work-planning-local.postman_environment.json` | Ambiente **ProtoForge locale TSK-09 (demo)**: URL di Produzione (8080) e issuer; token, ID e snapshot vuoti |
+
+Prerequisiti: stack, provisioning e due JAR avviati come nella [guida di sviluppo](../../docs/development.md#pianificazione-delle-lavorazioni--tsk-09). Servono solo `productionToken` (`production-demo`) e `viewerToken` (`viewer-demo`), ottenuti come per TSK-04 con password `demo-local-only` e copiati solo nel valore locale/sensibile.
+
+**Giacenze.** La collection riserva 20 AL e 2.5 AUX per la prima commessa, 5 ST e 1.25 AUX per la seconda. Una riserva usata dal piano non si può rilasciare (`RESERVATION_IN_USE`) e il consumo non è ancora previsto: un giro completo lascia quelle quantità impegnate. Con le giacenze demo (30 AL) il percorso si esegue **una volta per volume**; per questo la guida usa un progetto Compose dedicato. Se 05 o 31 falliscono con «Giacenza insufficiente», il volume non ha più disponibilità: non cancellare volumi, creare un nuovo progetto come da guida.
+
+### Ordine dei passi
+
+1. Cartella **Pianificazione - percorso principale** (anche con il Runner grafico): 01 anagrafica iniziale con MC-CNC-02 ferma; 02 crea una commessa nuova da 20 con codice generato; 03–04 piano senza riserva e rifiuto `MATERIALS_NOT_RESERVED`; 05 riserva (chiave generata); 06–13 rifiuti di sequenza, completamento non assegnato, macchina incompatibile, operatore non qualificato, risorse e lavorazione inesistenti; 14 piano invariato; 15–17 assegnazione, ripetizione identica e riassegnazione (versione 2, due voci di storico); 18 anagrafica con la macchina liberata; 19 rilascio bloccato; 20–22 completamento, ripetizione identica e rifiuto di riassegnazione; 23–26 seconda lavorazione, rilascio ancora bloccato, tentativo ancora RESERVED e commessa invariata in stato CREATED.
+2. Cartella **Pianificazione - conflitti e macchina ferma**: seconda commessa da 5 con riserva; 32 macchina ferma; 33 alternativa compatibile; 34 `MACHINE_BUSY`; 35 riassegnazione; 36 `OPERATOR_BUSY`; 37–38 completamenti; 39 piano finale, salvato per il confronto dopo il riavvio.
+3. Cartella **Pianificazione - errori e permessi**: 401 senza token e con token malformato, 403 con `viewer-demo` sulle quattro rotte (anche su commessa inesistente), 404, 400 e 415.
+4. Arrestare il JAR di Produzione (Ctrl+C), fermare e riavviare PostgreSQL come indicato nella guida, riavviare il JAR e ottenere un nuovo token; eseguire la cartella **Persistenza - eseguire dopo il riavvio**: piano identico a quello salvato in 39 e stesso completamento della 20.
+
+### Cosa non dimostra la GUI
+
+Gare fra richieste simultanee, sostituzione della disponibilità simulata, tentativi PENDING/UNKNOWN/RELEASE_PENDING e guasti del database richiedono condizioni controllate: li verificano `WorkPlanningTests` e `work-planning-distributed.py`. Prima di esportare di nuovo svuotare token, ID e snapshot, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.

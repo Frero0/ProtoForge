@@ -90,15 +90,33 @@ Sono criteri della futura esecuzione, non prove già svolte. Gli scenari e i pas
 
 ## Piano dell'incaricato
 
-Federico svilupperà il piano esecutivo alla presa in carico, annotandolo qui con la revisione di partenza. Sequenza suggerita, da precisare allora:
+**Presa in carico del 16 dicembre 2026.** Branch `feat/work-planning` da origin/main `e0e10e6ea598a7b9949fb287d93a5523de72eb28`, verificato con fetch: è il merge della preparazione (PR #32), quindi contiene questa scheda, l'ADR-0007 Accettata e i contratti concordati. Worktree dedicato, separato dal clone principale.
 
-1. Verificare base main, versioni gestite dal BOM e accordo registrato nell'ADR.
-2. Migrazione, entità e vincoli del piano; prove su PostgreSQL reale prima delle API, comprese le gare.
-3. Adattatore dell'anagrafica, porta della disponibilità e regole in ordine di precedenza.
-4. Rotte, autorizzazioni, errori; controllo nel rilascio della riserva e regressione TSK-04.
-5. Confezionamento del dataset nel JAR, guida di sviluppo, collection Postman e prove sui due sistemi.
+Versioni effettive gestite dal BOM di Spring Boot 4.2.0, lette con `dependency:list`: Spring Framework 7.1.0, Spring Security 7.2.0, Hibernate ORM 7.4.15.Final, Flyway 12.11.0, driver PostgreSQL 42.7.14, Jackson 3.1.8, Testcontainers 2.0.5, JUnit 6.1.3. Nessuna versione viene cambiata.
 
-Nessuna nuova dipendenza di runtime è prevista; un'eventuale necessità va motivata qui.
+Piano esecutivo, nell'ordine:
+
+1. **Schema.** Migrazione Flyway `V3` di Produzione con tre tabelle: righe del piano (chiave commessa/sequence, collegata alla lavorazione dello snapshot), storico delle assegnazioni e completamenti (uno per lavorazione). Indici univoci parziali per macchina e per operatore sulle righe ASSIGNED, più uno per commessa che rende esplicito «una sola lavorazione assegnata per commessa». Controlli di coerenza fra stato, versione e risorse. Entità JPA con `ddl-auto=validate`. Prove su PostgreSQL reale prima delle API: vincoli, gare con due connessioni JDBC e barriera, migrazione su database vuoto e su un database portato prima a V2 e popolato come da TSK-03/04.
+2. **Anagrafica e disponibilità.** Il POM copia `contracts/work-planning/work-planning-demo-data.json` nel JAR sotto `demo/`, come il dataset della commessa; un adattatore locale legge macchine e operatori. La disponibilità passa da una porta applicativa, implementata dalla disponibilità simulata del dataset.
+3. **Regole.** Un oggetto di dominio applica i controlli nell'ordine del contratto (completata, stessa coppia, riserva, sequenza, riferimenti sconosciuti, compatibilità, macchina ferma, risorse impegnate), senza Spring, con test isolati. Il servizio applicativo blocca la riga della commessa (`SELECT … FOR UPDATE`, lo stesso lock già usato dal rilascio della riserva), crea le righe del piano alla prima assegnazione riuscita e traduce la violazione degli indici parziali in MACHINE_BUSY/OPERATOR_BUSY. GET in transazioni di sola lettura.
+4. **API e rilascio.** Quattro rotte con ruolo `production` nella catena di sicurezza e `@PreAuthorize` sul controller e sul servizio; Problem chiuso con i codici e i titoli del contratto. Nel rilascio della riserva, dopo l'associazione commessa/tentativo e prima di salvare l'intenzione RELEASE, il 409 RESERVATION_IN_USE quando il piano ha righe ASSIGNED o COMPLETED.
+5. **Test automatici (Maven, eseguiti anche in CI).** Test HTTP con decoder JWT reale; le risposte sono validate contro gli schemi dell'OpenAPI della pianificazione con un validatore minimo di JSON Schema scritto nei test, per evitare una nuova dipendenza. Gli scenari del dataset sono interpretati automaticamente; Magazzino è sostituito da un gateway di prova con giacenze simulate, che permette anche i guasti controllati (PENDING, UNKNOWN, RELEASE_PENDING) e conta le chiamate. Le gare del dataset usano una barriera: per commesse diverse dentro la transazione, prima delle scritture; per la stessa commessa prima dell'invio, perché il lock le serializza.
+6. **Prove distribuite (runner Python, non in CI).** Un nuovo runner riusa l'impianto di TSK-04 (due JVM reali, PostgreSQL usa e getta, emittente JWT isolato): ripete gli scenari con Magazzino reale validando ogni risposta contro l'OpenAPI, legge le giacenze, prova la gara assegnazione/rilascio, il riavvio di JVM e container e l'identità del dataset nel JAR con la fonte. Si rieseguono anche il runner di TSK-04 e le build di Produzione e Magazzino.
+7. **Consegna.** Collection ed environment Postman della pianificazione, guida di sviluppo con i soli comandi provati, rapporto nella PR.
+
+Nessuna nuova dipendenza, né di runtime né di test.
+
+**Avanzamento** (aggiornato a ogni blocco concluso):
+
+| Passo | Stato | Dove |
+| --- | --- | --- |
+| 1. Schema `V3__work_plans.sql` ed entità | Fatto; `WorkPlanDatabaseTests` verde (upgrade da V2 popolata, vincoli, gare JDBC) e `PlanningRulesTest` verde | `db/migration/V3__work_plans.sql`, `persistence/PlanEntities.java` |
+| 2. Dataset nel JAR, anagrafica e porta | Fatto; JAR verificato con `unzip -l` | `pom.xml`, `demo/LocalResourceCatalog.java`, `demo/SimulatedMachineAvailability.java` |
+| 3. Regole e servizio | Fatto; dopo la revisione le GET del piano e delle risorse leggono da un'unica istantanea (REPEATABLE READ in sola lettura) | `domain/Planning.java`, `application/WorkPlanning.java`, `persistence/JpaPlanStore.java` (traduce gli indici in MACHINE_BUSY/OPERATOR_BUSY) |
+| 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto; dopo la revisione gli URL rifiutati dal firewall seguono la precedenza 401, 403, 415, 400 | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `RejectedRequests.java`, `JpaMaterialStore.release` |
+| 5. Test Maven | Fatto: dopo la ri-revisione `./mvnw -B verify` di Produzione 70 test, 0 saltati (`WorkPlanningTests` 21, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `RejectedRequestsTest` 16, `ProductionApplicationTests` 26) | `src/test/.../WorkPlanningTests.java`, `RejectedRequestsTest.java`, `StatementPause.java`, `ContractSchema.java`, `FakeInventory.java`, `PlanningDatabase.java` |
+| 6. Runner distribuito Python | Fatto: `work-planning-distributed.py` tutti PASS (5 scenari con Magazzino reale, gara assegnazione/rilascio, riavvio JVM e PostgreSQL, SHA-256 del dataset nel JAR); regressione `material-reservations-distributed.py` tutti PASS; Magazzino `verify` 4 test | `tools/testing/work-planning-distributed.py` |
+| 7. Postman, guida, verifiche complete, PR | Fatto: collection eseguita da terminale su stack usa e getta (51 richieste, 112 asserzioni, 0 errori); frontend e `git diff --check` verdi; `ci` verde; percorso grafico Linux il 18 dicembre; prove Windows di Davide nella revisione del 19 dicembre | `tools/postman/work-planning*.json`, `tools/postman/README.md`, `docs/development.md` |
 
 ## Piano delle verifiche e operazioni manuali
 
@@ -152,3 +170,96 @@ Limiti dichiarati da Davide: nessuna build o test applicativo locale, Postman, a
 I commit successivi a `336fc7b` sono soltanto registrazioni documentali: i due recepimenti, l'accordo nell'ADR e l'aggiornamento degli stati in contratti, registro, stato e indice. JSON e OpenAPI restano validi e i controlli della preparazione sono stati ripetuti; SHA e CI del nuovo head sono riportati nella PR.
 
 Prossimo punto: verifica di Davide del nuovo head e integrazione della preparazione, da cui TSK-09 è Pronta; poi presa in carico applicativa da main aggiornato.
+
+### Implementazione — 16 dicembre 2026
+
+Branch `feat/work-planning` da e0e10e6; rapporto completo, con l'esito di ogni criterio, nella PR. Verifiche eseguite su Linux (Java 25, Docker attivo, nessun test saltato):
+
+| Verifica | Esito |
+| --- | --- |
+| `./mvnw -B verify` Produzione | 51 test verdi: `WorkPlanningTests` 18, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `ProductionApplicationTests` 26 (regressione TSK-03/04) |
+| `./mvnw -B verify` Magazzino | 4 test verdi |
+| `work-planning-distributed.py` | Tutti PASS: cinque scenari con Magazzino reale, gara assegnazione/rilascio, riavvio di JVM e PostgreSQL, SHA-256 del dataset nel JAR uguale alla fonte |
+| `material-reservations-distributed.py` | Tutti PASS (regressione TSK-04) |
+| Collection da terminale (Newman 6.2.3 fuori dal repository) su stack Compose usa e getta con Keycloak reale | 51 richieste, 112 asserzioni, 0 errori, compresa la cartella dopo il riavvio; stack rimosso a fine prova, volumi demo intatti |
+| Frontend `npm ci`, test, typecheck, lint | 360 test verdi, typecheck pulito, lint senza errori (un avviso preesistente in `RequireSession.tsx`; frontend non modificato) |
+
+Scelte d'autore da valutare in revisione: test HTTP su porta reale anziché MockMvc, per includere filtri e firewall; Problem 400 `VALIDATION_ERROR` anche per gli URL rifiutati dal firewall di Spring Security (per esempio `%0A` in un UUID) tramite `RequestRejectedHandler`; `sequence` con zeri iniziali, segno o esponente rifiutata con 400; progetto Compose dedicato per la prova grafica, perché una riserva usata dal piano resta impegnata e il percorso consuma 20 AL su 30.
+
+Restano: `ci` sull'head della PR, percorso grafico Linux di Federico, prove Windows di Davide in revisione.
+
+### Prova grafica Linux — 18 dicembre 2026
+
+Eseguita da Federico in Postman sul proprio PC Linux, con i JAR costruiti dall'head `4675762` (Produzione 51 test e Magazzino 4 test verdi prima dell'avvio). Lo stack è il progetto Compose dedicato `protoforge-tsk09`, su volume nuovo, con provisioning e caricamento delle giacenze su database vuoto; i volumi esistenti non sono stati toccati. Token PKCE di `production-demo` e `viewer-demo` copiati solo nei valori locali dell'ambiente importato. Dopo ogni cartella che modifica dati, database di Produzione e giacenze di Magazzino sono stati confrontati con l'atteso.
+
+| Cartella | Esito |
+| --- | --- |
+| Percorso principale (01–26) | Tutti i test verdi. Piano: CUT COMPLETED versione 3 su MC-SAW-02 / OP-02 con storico SAW-01 → SAW-02, DRILL ASSIGNED versione 1; un solo completamento; riserva ancora RESERVED dopo i due 409 `RESERVATION_IN_USE`; commessa CREATED; riservati AL 20 e AUX 2.5 |
+| Conflitti e macchina ferma (30–39) | Tutti i test verdi. MILL della seconda commessa COMPLETED versione 2 su MC-CNC-01 / OP-04; DRILL COMPLETED versione 3 su MC-DRL-01 / OP-03 con storico OP-01 → OP-03; tre completamenti, nessuna lavorazione ASSIGNED; riservati AL 20, ST 5, AUX 3.75 |
+| Errori e permessi (40–52) | Tutti i test verdi: 401, 401, quattro 403, 404, quattro 400, 415; nessun dato cambiato |
+| Persistenza (60–61), dopo arresto di Produzione, `stop`/`up` di PostgreSQL sullo stesso volume e nuovo avvio | Tutti i test verdi: piano identico a quello salvato in 39, stesso completamento della 20; database invariato dopo il replay |
+
+Anomalie, nessuna attribuibile al servizio:
+
+- Primo tentativo del percorso principale con richieste inviate una alla volta: il token di `production-demo` (300 s) è scaduto dopo la richiesta 10 e dalla 11 in poi tutte le risposte sono state 401; le richieste 01–10 avevano dato gli esiti attesi. La riserva rimasta, senza lavorazioni, è stata rilasciata da terminale tramite Produzione con un token PKCE solo in memoria (200 RELEASED, giacenze tornate a quelle iniziali); poi la cartella è stata rieseguita per intero con token nuovi. Quella commessa e il suo tentativo RELEASED restano nel volume.
+- Nella ripetizione la richiesta 22 è stata inviata due volte, entrambe 409 senza scritture.
+- Per la cartella Persistenza PostgreSQL è stato prima riavviato con Produzione ancora attiva, per un arresto non riuscito; la sequenza è stata poi ripetuta nell'ordine della guida prima di eseguire 60–61.
+- Due riavvii del PC durante la sessione: lo stack è ripartito sullo stesso volume e il provisioning, ripetuto, non ha cambiato nulla.
+
+Pulizia: ambiente TSK-09 eliminato e reimportato dall'export pulito, token OAuth e cookie rimossi in Postman; servizi arrestati e stack fermato con `stop`, conservando container e volume.
+
+### Revisione di Davide e correzioni — 19 dicembre 2026
+
+Davide ha revisionato l'head `3b05e6b` nella [review 6418372383](https://github.com/Frero0/ProtoForge/pull/33#pullrequestreview-6418372383), con esito *changes requested*: le verifiche previste e le prove Windows, compreso il percorso grafico Postman, erano verdi, ma due prove aggiuntive violavano il contratto. Le correzioni, sullo stesso branch, sono state sottoposte alla sua nuova revisione nella PR #33.
+
+| Rilievo | Causa | Correzione |
+| --- | --- | --- |
+| P1, GET del piano incoerente durante una riassegnazione | Righe, storico e completamenti erano letti con query separate in READ COMMITTED: un comando poteva fare commit fra l'una e l'altra, per esempio ASSIGNED versione 7 con ultima assegnazione `operationVersion` 8 | `959d499`: le GET del piano e delle risorse usano una transazione di sola lettura REPEATABLE READ. PostgreSQL fissa l'istantanea alla prima query, senza lock e senza scritture, e una transazione di sola lettura non ha fallimenti di serializzazione da ripetere. La lista delle risorse aveva lo stesso difetto, macchine e operatori letti con due query, ed è stata corretta insieme |
+| P2, il rifiuto del firewall anticipava autenticazione, ruolo e Content-Type | Il gestore degli URL rifiutati (per esempio un UUID seguito da `%0A`) rispondeva sempre 400 prima della catena di sicurezza | `a37d385`: il firewall rigoroso resta invariato e la richiesta rifiutata non raggiunge i controller. `RejectedRequests` applica l'ordine del contratto: 401 senza token o con token non valido, 403 senza ruolo `production`, 415 per PUT e POST con Content-Type diverso da JSON, poi 400 `VALIDATION_ERROR`. Usa lo stesso decoder JWT, la stessa mappatura dei ruoli e le stesse risposte 401/403 della catena, con la stessa intestazione `WWW-Authenticate` dell'URL valido corrispondente |
+
+Regressioni aggiunte in `WorkPlanningTests`, su PostgreSQL reale. Ciascuna è stata eseguita prima della correzione, sul codice di `3b05e6b`, poi dopo:
+
+| Test | Prima della correzione | Dopo |
+| --- | --- | --- |
+| `planAndResourcesAreReadFromOneSnapshot`: un hook di test (`StatementPause`) fa fare commit a una riassegnazione o a un completamento fra le query di una lettura | Fallito: ASSIGNED versione 1 con ultima assegnazione `operationVersion` 2. Con la sola lettura del piano corretta, le risorse mostravano una macchina impegnata senza l'operatore corrispondente | Verde |
+| `concurrentReadsDuringReassignmentsAndCompletionsAreCoherent`: quattro lettori di piano e risorse in parallelo a 200 assegnazioni e 2 completamenti, con l'invariante del contratto verificato su ogni risposta | Fallito: 25 risposte incoerenti su 1520 letture | Verde |
+| `rejectedUrlsKeepTheContractPrecedence`: UUID seguito da `%0A` su GET del piano, PUT di assegnazione e POST di completamento | Fallito: 400 dove era atteso 401 | Verde: 401 senza token e con token non validi, 403 con viewer, 415 con `text/plain` e corpo `{` o con `application/xml`, 400 con JWT production e Content-Type JSON; nessuna scrittura |
+
+Verifiche sul nuovo head, su Linux con Java 25 e Docker attivo:
+
+| Verifica | Esito |
+| --- | --- |
+| `./mvnw -B verify` Produzione | 54 test verdi, 0 saltati |
+| `work-planning-distributed.py` | Tutti PASS, Magazzino reale, riavvio di JVM e PostgreSQL compresi |
+| `material-reservations-distributed.py` | Tutti PASS |
+| Casi del rilievo 2 con Keycloak reale, sullo stack `protoforge-tsk09` e token PKCE solo in memoria | GET del piano con `%0A`: 401 senza token o con token non valido, 403 con `viewer-demo`, 400 con `production-demo`. PUT di assegnazione con `%0A`: 401 e 403 con `text/plain`; con `production-demo` 415 per `text/plain` e corpo `{`, 400 per `application/json` e corpo `{`. Servizio arrestato e stack fermato con `stop`, volumi conservati |
+| `git diff --check` | Pulito |
+
+Collection e guida Postman non sono cambiate e nessuna loro richiesta usa un URL rifiutato dal firewall, quindi la collection non è stata rieseguita: il comportamento delle letture è coperto dai test Maven e dal runner. Magazzino e frontend non sono stati modificati né riverificati.
+
+Limiti: la gara concorrente dipende dai tempi di esecuzione. Il fallimento prima della correzione è garantito solo dal test con l'hook. Per un utente production un URL rifiutato riceve 415 o 400 anche se non corrisponde ad alcuna rotta, dove un URL valido sconosciuto riceverebbe 403. `/health` con un URL rifiutato risponde 401 senza token.
+
+### Ri-revisione di Davide e correzione del residuo — 19 dicembre 2026
+
+Nella [review 6422651141](https://github.com/Frero0/ProtoForge/pull/33#pullrequestreview-6422651141), sull'head `f9964c2`, Davide ha accettato la correzione del P1, dopo aver ripetuto 160 riassegnazioni in parallelo a 240 GET senza risposte incoerenti. Ha accettato anche la precedenza del P2 e i due limiti sugli URL rifiutati: 400 o 415 per production su un URL senza rotta, 401 senza token su `/health`. L'esito è rimasto *changes requested* per un residuo del P2.
+
+**Residuo.** Nel ramo 401 `RejectedRequests` delegava a `BearerTokenAuthenticationEntryPoint`. Per calcolare `resource_metadata`, il componente costruisce prima l'URL completo: leggeva quindi URI e query della richiesta rifiutata, contro quanto dichiarato dal gestore. Non sono stati osservati letture del corpo o aggiramenti dei permessi.
+
+**Correzione, `22e20ba`.** L'entry point resta quello della catena, ma `resource_metadata` è calcolato solo da schema, host, porta e context path. È stata preferita a un wrapper della richiesta perché usa un punto di configurazione previsto dalla libreria e interviene sull'unica delega che leggeva l'URL. Il commento della classe elenca ora esattamente ciò che viene letto: metodo, `Authorization`, `Content-Type` e, per il challenge 401, la base del server. Firewall e precedenza non cambiano.
+
+La guardia `RejectedRequestsTest` registra ogni accesso alla richiesta, anche da parte delle deleghe, e ammette solo quelle letture:
+
+| Verifica | Sul codice di `f9964c2` | Dopo la correzione |
+| --- | --- | --- |
+| Accessi nei rami 401, 403, 415 e 400 (11 casi) | Falliti i 4 casi 401, per `getRequestURI` e `getQueryString`; verdi gli altri 7 | Verdi |
+| Challenge 401 uguale a quello predefinito della catena (5 basi del server, con porte predefinite, context path e IPv6) | Verdi | Verdi |
+
+Verifiche dopo la correzione, su Linux con Java 25 e Docker attivo:
+
+| Verifica | Esito |
+| --- | --- |
+| `./mvnw -B verify` Produzione | 70 test verdi, 0 saltati, compreso `rejectedUrlsKeepTheContractPrecedence` con il confronto del challenge |
+| Keycloak reale, UUID seguito da `%0A`, token PKCE solo in memoria | GET senza token o con token non valido 401 e con `viewer-demo` 403, con challenge uguale a quello dell'URL valido; GET con `production-demo` 400; PUT di assegnazione con `production-demo` 415 per `text/plain` e 400 per JSON malformato. Servizio e stack arrestati, volumi conservati |
+| `git diff --check` | Pulito |
+
+Runner distribuiti, Postman, Magazzino e frontend non sono stati rieseguiti per questa correzione, che riguarda solo la risposta agli URL rifiutati dal firewall.
