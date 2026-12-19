@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -25,7 +26,10 @@ public class WorkPlanning {
         this.store = store; this.catalog = catalog; this.availability = availability;
     }
 
-    @Transactional(readOnly = true)
+    // Reads use several queries: REPEATABLE READ gives them one PostgreSQL snapshot, taken at the first query,
+    // so a command committed in between is either entirely visible or not at all. No lock is taken and,
+    // the transaction being read-only, there is no serialization failure to retry.
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Resources resources() {
         var machines = store.machineHolders();
         var operators = store.operatorHolders();
@@ -34,7 +38,7 @@ public class WorkPlanning {
                 catalog.operators().stream().map(o -> new OperatorView(o, operators.get(o.id()))).toList());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Plan plan(UUID orderId) {
         return plan(store.find(orderId).orElseThrow(() -> new Rejected(Reason.ORDER_NOT_FOUND)));
     }

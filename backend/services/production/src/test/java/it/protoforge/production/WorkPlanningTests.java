@@ -75,6 +75,7 @@ class WorkPlanningTests {
         registry.add("spring.datasource.password", () -> "production-test-only");
         registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> ISSUER);
         registry.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri", () -> "http://127.0.0.1:" + JWKS.getAddress().getPort() + "/jwks");
+        registry.add("spring.jpa.properties.hibernate.session_factory.statement_inspector", StatementPause.class::getName);
     }
 
     @AfterAll static void stop() { JWKS.stop(0); }
@@ -94,6 +95,7 @@ class WorkPlanningTests {
         contract = ContractSchema.load(mapper, "contracts/work-planning/work-planning-v1.openapi.json");
         data = mapper.readTree(ContractSchema.ROOT.resolve("contracts/work-planning/work-planning-demo-data.json").toFile());
         // Each scenario starts from an isolated environment: no plan rows and the initial stock.
+        StatementPause.disarm();
         jdbc.execute("DELETE FROM work_plan_completions; DELETE FROM work_plan_assignments; DELETE FROM work_plan_operations");
         inventory.reset();
     }
@@ -146,6 +148,7 @@ class WorkPlanningTests {
             if (history.get(i).get("operationVersion").asLong() <= history.get(i - 1).get("operationVersion").asLong()) errors.add("history");
         }
         String status = op.get("status").asString();
+        if (!status.equals("COMPLETED") && op.has("completion")) errors.add("completion before completed");
         if (status.equals("ASSIGNED") && op.get("version").asLong() != history.get(history.size() - 1).get("operationVersion").asLong()) errors.add("assigned version");
         if (status.equals("COMPLETED")) {
             var last = history.get(history.size() - 1);
@@ -543,6 +546,106 @@ class WorkPlanningTests {
         var resources = send("GET", "/api/production/resources", null).body();
         assertThat(resources.at("/machines/0/currentAssignment").isNull()).isTrue();
         assertThat(resources.at("/operators/1/currentAssignment").isNull()).isTrue();
+    }
+
+    // ---------------------------------------------------------------- consistent reads
+
+    /** GET without the contract checks of send(): the caller inspects the body. */
+    private Response read(String path) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).timeout(Duration.ofSeconds(15))
+                .header("Authorization", "Bearer " + production()).GET().build();
+        var r = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        return new Response(200, mapper.readTree(r.body()), r.headers().firstValue("Content-Type").orElse(""));
+    }
+
+    /** Machines and operators must name the same assigned operations: each one holds exactly one of each. */
+    private static List<String> resourceErrors(JsonNode resources) {
+        var machines = new ArrayList<String>(); var operators = new ArrayList<String>();
+        for (var m : resources.get("machines")) if (!m.get("currentAssignment").isNull()) machines.add(m.get("currentAssignment").toString());
+        for (var o : resources.get("operators")) if (!o.get("currentAssignment").isNull()) operators.add(o.get("currentAssignment").toString());
+        Collections.sort(machines); Collections.sort(operators);
+        return machines.equals(operators) ? List.of() : List.of("machines " + machines + " operators " + operators);
+    }
+
+    /** A GET during which a write commits right before the selected statement of the read. */
+    private JsonNode readAcrossCommit(String path, String fragment, int skip, Callable<Response> write) throws Exception {
+        var written = new CompletableFuture<Response>();
+        StatementPause.arm(fragment, skip, () -> {
+            try { written.complete(write.call()); } catch (Exception e) { written.completeExceptionally(e); }
+        });
+        try {
+            var body = read(path).body();
+            assertThat(StatementPause.armed()).as("the read reached the paused statement").isFalse();
+            assertThat(written.get(15, TimeUnit.SECONDS).status()).isEqualTo(200);
+            return body;
+        } finally {
+            StatementPause.disarm();
+        }
+    }
+
+    @Test
+    void planAndResourcesAreReadFromOneSnapshot() throws Exception {
+        var order = pf026();
+        reserved(order.get("id").asString());
+        String plan = ORDERS + "/" + order.get("id").asString() + "/work-plan";
+        assertThat(assign(order, 1, "MC-SAW-01", "OP-02").status()).isEqualTo(200);
+
+        // A reassignment commits after the plan rows and before the history.
+        var body = readAcrossCommit(plan, "work_plan_assignments", 0, () -> assign(order, 1, "MC-SAW-02", "OP-02"));
+        assertThat(semanticPlanErrors(body)).as(body.toString()).isEmpty();
+        assertThat(body.at("/operations/0/version").asLong()).isEqualTo(1);
+        // A completion commits after the history and before the completions.
+        body = readAcrossCommit(plan, "work_plan_completions", 0, () -> complete(order, 1));
+        assertThat(semanticPlanErrors(body)).as(body.toString()).isEmpty();
+        assertThat(body.at("/operations/0/status").asString()).isEqualTo("ASSIGNED");
+        assertThat(plan(order).body().at("/operations/0/status").asString()).isEqualTo("COMPLETED");
+
+        // The resource list reads machine holders, then operator holders: a completion commits in between.
+        assertThat(assign(order, 2, "MC-DRL-01", "OP-01").status()).isEqualTo(200);
+        body = readAcrossCommit("/api/production/resources", "FROM work_plan_operations p JOIN work_orders w", 1, () -> complete(order, 2));
+        assertThat(resourceErrors(body)).isEmpty();
+        assertThat(body.toString()).contains("\"sequence\":2");
+    }
+
+    @Test
+    void concurrentReadsDuringReassignmentsAndCompletionsAreCoherent() throws Exception {
+        var order = pf026();
+        reserved(order.get("id").asString());
+        String plan = ORDERS + "/" + order.get("id").asString() + "/work-plan";
+        assertThat(assign(order, 1, "MC-SAW-01", "OP-02").status()).isEqualTo(200);
+        var done = new java.util.concurrent.atomic.AtomicBoolean();
+        var reads = new java.util.concurrent.atomic.AtomicInteger();
+        var incoherent = new ConcurrentLinkedQueue<String>();
+        try (var pool = Executors.newFixedThreadPool(4)) {
+            var readers = new ArrayList<Future<?>>();
+            for (int i = 0; i < 4; i++) {
+                boolean resources = i == 3;
+                readers.add(pool.submit(() -> {
+                    while (!done.get()) {
+                        var body = read(resources ? "/api/production/resources" : plan).body();
+                        var errors = resources ? resourceErrors(body) : semanticPlanErrors(body);
+                        if (!errors.isEmpty()) incoherent.add(errors + " " + body);
+                        reads.incrementAndGet();
+                    }
+                    return null;
+                }));
+            }
+            try {
+                for (int i = 0; i < 150; i++) assertThat(assign(order, 1, i % 2 == 0 ? "MC-SAW-02" : "MC-SAW-01", "OP-02").status()).isEqualTo(200);
+                assertThat(complete(order, 1).status()).isEqualTo(200);
+                for (int i = 0; i < 50; i++) assertThat(assign(order, 2, "MC-DRL-01", i % 2 == 0 ? "OP-01" : "OP-03").status()).isEqualTo(200);
+                assertThat(complete(order, 2).status()).isEqualTo(200);
+            } finally {
+                done.set(true);
+            }
+            for (var reader : readers) reader.get(30, TimeUnit.SECONDS);
+        }
+        assertThat(reads.get()).isPositive();
+        assertThat(incoherent).as(incoherent.size() + " incoherent responses out of " + reads.get()).isEmpty();
+        var last = plan(order).body();
+        assertThat(last.at("/operations/0/version").asLong()).isEqualTo(152);
+        assertThat(last.at("/operations/1/version").asLong()).isEqualTo(51);
     }
 
     // ---------------------------------------------------------------- AC09-12 permissions
