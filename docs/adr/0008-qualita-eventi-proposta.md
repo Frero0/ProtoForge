@@ -32,7 +32,7 @@ Quando arriva l'evento con `lastOperation` vero, Qualità apre il **lotto** dell
 
 I pezzi non vengono creati in blocco. Ogni pezzo `{codice}-P{n}` nasce in Qualità alla prima verifica, con inserimento idempotente e ID controllato rispetto all'intervallo della commessa. La regola di ADR-0007 §8 è parte del contratto: Produzione e Qualità la applicano ciascuna nel proprio codice, senza librerie condivise, e i test la verificano sugli esempi del dataset. Una verifica che arriva prima dell'apertura del lotto riceve 409 LOT_NOT_OPEN.
 
-ADR-0007 §8 dice che Qualità registra i pezzi «al primo evento che li riguarda». L'evento di completamento riguarda la lavorazione sull'intera quantità e non nomina alcun pezzo; il primo fatto che riguarda un pezzo è la sua verifica. Questa decisione precisa quella frase e non cambia formato, identità o idempotenza degli ID; la precisazione è sottoposta alla review.
+ADR-0007 §8 dice che Qualità registra i pezzi «al primo evento che li riguarda». L'evento di completamento riguarda la lavorazione sull'intera quantità e non nomina alcun pezzo; il primo fatto che riguarda un pezzo è la sua verifica. Questa decisione precisa quella frase e non cambia formato, identità o idempotenza degli ID. **Davide deve confermarla esplicitamente nella review:** ADR-0007 è già accettata e vi è stata aggiunta soltanto una riga di rinvio a questo punto.
 
 ### 2. Topologia di RabbitMQ
 
@@ -134,7 +134,9 @@ Sono **candidate**: la compatibilità effettiva si prova in esecuzione. Se Pact 
 
 **Note escluse dall'evento.** `quality.inspection-recorded` porta esito e codice difetto, sufficienti per decidere; il testo libero resta in Qualità.
 
-**Percorsi.** Qualità: `/api/quality/work-orders/{orderId}/lot` e `.../pieces/{pieceId}` in lettura, `.../pieces/{pieceId}/inspections/{inspectionNumber}` per la verifica. Produzione: `/api/production/work-orders/{orderId}/quality` per la proiezione, `.../pieces/{pieceId}/reworks/{inspectionNumber}` per la decisione (PUT) e `.../completion` per il completamento (POST con `{}`). La rilavorazione è identificata dal numero della verifica respinta: c'è al massimo una decisione per ogni esito negativo e ripeterla non crea nulla.
+**Percorsi.** Qualità: `/api/quality/lots` per i lotti aperti, `/api/quality/work-orders/{orderId}/lot` e `.../pieces/{pieceId}` in lettura, `.../pieces/{pieceId}/inspections/{inspectionNumber}` per la verifica. Produzione: `/api/production/work-orders/{orderId}/quality` per la proiezione, `.../pieces/{pieceId}/reworks/{inspectionNumber}` per la decisione (PUT) e `.../completion` per il completamento (POST con `{}`). La rilavorazione è identificata dal numero della verifica respinta: c'è al massimo una decisione per ogni esito negativo e ripeterla non crea nulla.
+
+**Elenco dei lotti aperti.** Chi ha il ruolo `quality` non può leggere le commesse da Produzione: senza un elenco dovrebbe ricevere l'ID per altra via. La rotta è compresa da subito, per decisione di Federico del 19 dicembre 2026, così TSK-11 realizza solo schermate e non modifica contratti. Mostra i lotti con pezzi da verificare o da riverificare, dal più vecchio. Un lotto con soli pezzi accettati o respinti non compare, perché Qualità non ha nulla da fare; rientra quando una rilavorazione è completata. Filtri e paginazione sono esclusi: i lotti sono al massimo quanti le commesse e ogni voce contiene conteggi, non pezzi.
 
 **Pezzi non ancora verificati.** Il lotto elenca i pezzi registrati e conta gli altri, con primo e ultimo ID; leggere un pezzo valido mai verificato restituisce AWAITING_INSPECTION senza scrivere. Con una quantità massima di 2147483647 elencarli tutti non è possibile.
 
@@ -168,6 +170,7 @@ Limiti accettati:
 - Outbox e inbox crescono senza pulizia; le righe non pubblicate si vedono nel database e nei log, senza allarmi.
 - I completamenti registrati prima di TSK-10 non hanno riga outbox e non aprono un lotto. La dimostrazione usa commesse nuove.
 - Il file di definizioni aggiunge ciò che manca ma non sovrascrive ciò che il broker ha già: cambiare gli argomenti di una coda su un volume esistente richiede di ricrearla.
+- L'elenco dei lotti aperti non è paginato: la risposta cresce con le commesse in attesa di verifica. Va bene per i volumi del prototipo; con molte commesse servirà una paginazione concordata.
 - Le code non hanno una lunghezza massima: in DLQ i messaggi restano finché una persona non li tratta.
 - La rilavorazione non impegna macchine, operatori o materiali e non registra chi l'ha decisa; una commessa può ricevere rilavorazioni ripetute senza un massimo.
 
