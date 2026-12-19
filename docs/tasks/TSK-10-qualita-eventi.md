@@ -115,7 +115,7 @@ Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di 
 
 | Tappa | Contenuto | Stato |
 | --- | --- | --- |
-| 1. Prove iniziali | Immagine RabbitMQ con definizioni ricavate da `x-topology` e controllate con l'API di gestione; Pact a messaggi minimo, consumatore e produttore, con Java 25, Boot 4.2.0 e JUnit 6 | Da fare |
+| 1. Prove iniziali | Immagine RabbitMQ con definizioni ricavate da `x-topology` e controllate con l'API di gestione; Pact a messaggi minimo, consumatore e produttore, con Java 25, Boot 4.2.0 e JUnit 6 | Fatto, entrambe riuscite: [esiti](#prove-iniziali--19-dicembre-2026). Aperto: nome dello starter RabbitMQ |
 | 2. Infrastruttura e accesso | RabbitMQ in Compose, database e utente di Qualità anche su volume popolato, provisioning di ruolo, utente e audience | Da fare |
 | 3. Outbox di Produzione | Migrazione, evento nella transazione del completamento, relay con SKIP LOCKED, conferme e ritorni, finestra di guasto | Da fare |
 | 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Da fare |
@@ -204,3 +204,22 @@ Limiti dichiarati da Davide: nessuna build locale, RabbitMQ, outbox, concorrenza
 **Controlli dell'autore dopo la registrazione.** OpenAPI, AsyncAPI e dataset identici a `0ab39e6`. Ripetuti con gli stessi esiti esempi, controesempi e scenari. Sulla riga corretta sono stati provati tre casi: versione 2 con campi non conformi, UNSUPPORTED_VERSION; versione 1 con campi non conformi e versione non intera, MALFORMED. Collegamenti e ancore risolti, `git diff --check` pulito. Head finale e relativa CI sono riportati nella PR.
 
 I commit successivi a `0ab39e6` sono registrazioni documentali e la correzione di testo: l'approvazione finale richiede la verifica di Davide del nuovo head. Dall'integrazione della preparazione TSK-10 è Pronta e la presa in carico applicativa parte da main aggiornato.
+
+### Prove iniziali — 19 dicembre 2026
+
+Svolte su Linux, con Temurin 25.0.4.1 e Docker attivo, prima di scrivere codice applicativo. I progetti di prova sono rimasti fuori dalla repository.
+
+| Prova | Esito |
+| --- | --- |
+| Immagine | `rabbitmq:4.4.2-management` scaricata e avviata; digest `sha256:55a4d0c7057da93a9888eaba861745a673c863b6fd161e2bb01f0de4802c1df5` |
+| Definizioni | `infra/rabbitmq/definitions.json` generato da `x-topology` con `tools/development/rabbitmq-definitions.py` e importato all'avvio; `--live` lo confronta con il broker attraverso l'API di gestione: uguali vhost, 3 utenti con permessi, 2 exchange, 4 code e 5 binding. Con una coda in più il confronto fallisce |
+| Permessi | Con `production-service` il broker rifiuta la creazione di una coda, la pubblicazione di `quality.inspection-recorded`, la lettura della coda di Qualità e della DLQ; gli utenti dei servizi non entrano nell'API di gestione |
+| Conferme e ritorni | Chiave senza coda: il messaggio torna indietro **e** arriva una conferma positiva, come previsto dall'ADR-0008 |
+| Pact a messaggi | `consumer:junit5` e `provider:junit5` 4.7.7 funzionano con Java 25, Boot 4.2.0 e Jupiter 6.1.3: il consumatore genera il file V4, il produttore lo verifica; togliendo `quantity` dal messaggio la verifica fallisce. Il modulo `spring7` non serve |
+
+Due accorgimenti emersi dalle prove:
+
+- un comando `rabbitmq-diagnostics` eseguito come root mentre il broker parte crea il cookie Erlang con il proprietario sbagliato e il broker non si avvia: l'healthcheck di Compose non deve usarlo come root;
+- Pact JVM invia statistiche anonime d'uso se non si imposta `pact_do_not_track`: nei test va impostato.
+
+**Punto aperto: nome dello starter.** L'ADR-0008 §8 indica Spring AMQP 4.2.0 «gestito da Boot con `spring-boot-starter-amqp`». In Boot 4.2.0 quell'artefatto è lo starter generico per AMQP 1.0 (client Qpid ProtonJ2) e non contiene `spring-rabbit`. Conferme, flag *mandatory* e `basic.reject`, decisi nell'ADR, appartengono al protocollo AMQP 0-9-1, che Boot fornisce con `spring-boot-starter-rabbitmq`: Spring AMQP 4.2.0 e client `com.rabbitmq:amqp-client` 5.37.1, entrambi gestiti dal BOM. Le prove sopra su conferme e permessi usano quest'ultimo. Libreria, versione e decisioni non cambiano; cambia il nome dell'artefatto scritto nell'ADR, quindi la scelta va confermata prima di aggiungere la dipendenza.

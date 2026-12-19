@@ -1,0 +1,181 @@
+{
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "users": [
+    {
+      "name": "production-service",
+      "password_hash": "4fnbFxC+wvZ11ftCjOEon25QULm2suWRcUuUY3dDTrjbbqlL",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [],
+      "limits": {}
+    },
+    {
+      "name": "quality-service",
+      "password_hash": "pnTindKmjLKkDc+jJKTz4WSoedvOGDQ4aeo/VTKPy+oyQyHQ",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [],
+      "limits": {}
+    },
+    {
+      "name": "broker-admin-local",
+      "password_hash": "8IgKeYWyONKAlLxcO4WC6Mo8O25PYfr6dYYOSTk4X4WHnMGS",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [
+        "administrator"
+      ],
+      "limits": {}
+    }
+  ],
+  "permissions": [
+    {
+      "user": "production-service",
+      "vhost": "/",
+      "configure": "^$",
+      "write": "^protoforge\\.events$",
+      "read": "^production\\.quality-events$"
+    },
+    {
+      "user": "quality-service",
+      "vhost": "/",
+      "configure": "^$",
+      "write": "^protoforge\\.events$",
+      "read": "^quality\\.production-events$"
+    },
+    {
+      "user": "broker-admin-local",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "topic_permissions": [
+    {
+      "user": "production-service",
+      "vhost": "/",
+      "exchange": "protoforge.events",
+      "write": "^production\\.(operation-completed|rework-completed)$",
+      "read": "^$"
+    },
+    {
+      "user": "quality-service",
+      "vhost": "/",
+      "exchange": "protoforge.events",
+      "write": "^quality\\.inspection-recorded$",
+      "read": "^$"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "protoforge.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "protoforge.dlx",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "quality.production-events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-delivery-limit": 5,
+        "x-overflow": "reject-publish",
+        "x-dead-letter-exchange": "protoforge.dlx",
+        "x-dead-letter-routing-key": "quality.production-events",
+        "x-dead-letter-strategy": "at-least-once"
+      }
+    },
+    {
+      "name": "production.quality-events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-delivery-limit": 5,
+        "x-overflow": "reject-publish",
+        "x-dead-letter-exchange": "protoforge.dlx",
+        "x-dead-letter-routing-key": "production.quality-events",
+        "x-dead-letter-strategy": "at-least-once"
+      }
+    },
+    {
+      "name": "quality.production-events.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      }
+    },
+    {
+      "name": "production.quality-events.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "source": "protoforge.events",
+      "vhost": "/",
+      "destination": "quality.production-events",
+      "destination_type": "queue",
+      "routing_key": "production.operation-completed",
+      "arguments": {}
+    },
+    {
+      "source": "protoforge.events",
+      "vhost": "/",
+      "destination": "quality.production-events",
+      "destination_type": "queue",
+      "routing_key": "production.rework-completed",
+      "arguments": {}
+    },
+    {
+      "source": "protoforge.events",
+      "vhost": "/",
+      "destination": "production.quality-events",
+      "destination_type": "queue",
+      "routing_key": "quality.inspection-recorded",
+      "arguments": {}
+    },
+    {
+      "source": "protoforge.dlx",
+      "vhost": "/",
+      "destination": "quality.production-events.dlq",
+      "destination_type": "queue",
+      "routing_key": "quality.production-events",
+      "arguments": {}
+    },
+    {
+      "source": "protoforge.dlx",
+      "vhost": "/",
+      "destination": "production.quality-events.dlq",
+      "destination_type": "queue",
+      "routing_key": "production.quality-events",
+      "arguments": {}
+    }
+  ]
+}
