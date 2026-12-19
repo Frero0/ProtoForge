@@ -114,7 +114,7 @@ Nessuna nuova dipendenza, né di runtime né di test.
 | 2. Dataset nel JAR, anagrafica e porta | Fatto; JAR verificato con `unzip -l` | `pom.xml`, `demo/LocalResourceCatalog.java`, `demo/SimulatedMachineAvailability.java` |
 | 3. Regole e servizio | Fatto; dopo la revisione le GET del piano e delle risorse leggono da un'unica istantanea (REPEATABLE READ in sola lettura) | `domain/Planning.java`, `application/WorkPlanning.java`, `persistence/JpaPlanStore.java` (traduce gli indici in MACHINE_BUSY/OPERATOR_BUSY) |
 | 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto; dopo la revisione gli URL rifiutati dal firewall seguono la precedenza 401, 403, 415, 400 | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `RejectedRequests.java`, `JpaMaterialStore.release` |
-| 5. Test Maven | Fatto: dopo la revisione `./mvnw -B verify` di Produzione 54 test, 0 saltati (`WorkPlanningTests` 21, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `ProductionApplicationTests` 26) | `src/test/.../WorkPlanningTests.java`, `StatementPause.java`, `ContractSchema.java`, `FakeInventory.java`, `PlanningDatabase.java` |
+| 5. Test Maven | Fatto: dopo la ri-revisione `./mvnw -B verify` di Produzione 70 test, 0 saltati (`WorkPlanningTests` 21, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `RejectedRequestsTest` 16, `ProductionApplicationTests` 26) | `src/test/.../WorkPlanningTests.java`, `RejectedRequestsTest.java`, `StatementPause.java`, `ContractSchema.java`, `FakeInventory.java`, `PlanningDatabase.java` |
 | 6. Runner distribuito Python | Fatto: `work-planning-distributed.py` tutti PASS (5 scenari con Magazzino reale, gara assegnazione/rilascio, riavvio JVM e PostgreSQL, SHA-256 del dataset nel JAR); regressione `material-reservations-distributed.py` tutti PASS; Magazzino `verify` 4 test | `tools/testing/work-planning-distributed.py` |
 | 7. Postman, guida, verifiche complete, PR | Fatto: collection eseguita da terminale su stack usa e getta (51 richieste, 112 asserzioni, 0 errori); frontend e `git diff --check` verdi; `ci` verde; percorso grafico Linux il 18 dicembre; prove Windows di Davide nella revisione del 19 dicembre | `tools/postman/work-planning*.json`, `tools/postman/README.md`, `docs/development.md` |
 
@@ -238,3 +238,28 @@ Verifiche sul nuovo head, su Linux con Java 25 e Docker attivo:
 Collection e guida Postman non sono cambiate e nessuna loro richiesta usa un URL rifiutato dal firewall, quindi la collection non è stata rieseguita: il comportamento delle letture è coperto dai test Maven e dal runner. Magazzino e frontend non sono stati modificati né riverificati.
 
 Limiti: la gara concorrente dipende dai tempi di esecuzione. Il fallimento prima della correzione è garantito solo dal test con l'hook. Per un utente production un URL rifiutato riceve 415 o 400 anche se non corrisponde ad alcuna rotta, dove un URL valido sconosciuto riceverebbe 403. `/health` con un URL rifiutato risponde 401 senza token.
+
+### Ri-revisione di Davide e correzione del residuo — 19 dicembre 2026
+
+Nella [review 6422651141](https://github.com/Frero0/ProtoForge/pull/33#pullrequestreview-6422651141), sull'head `f9964c2`, Davide ha accettato la correzione del P1, dopo aver ripetuto 160 riassegnazioni in parallelo a 240 GET senza risposte incoerenti. Ha accettato anche la precedenza del P2 e i due limiti sugli URL rifiutati: 400 o 415 per production su un URL senza rotta, 401 senza token su `/health`. L'esito è rimasto *changes requested* per un residuo del P2.
+
+**Residuo.** Nel ramo 401 `RejectedRequests` delegava a `BearerTokenAuthenticationEntryPoint`. Per calcolare `resource_metadata`, il componente costruisce prima l'URL completo: leggeva quindi URI e query della richiesta rifiutata, contro quanto dichiarato dal gestore. Non sono stati osservati letture del corpo o aggiramenti dei permessi.
+
+**Correzione, `22e20ba`.** L'entry point resta quello della catena, ma `resource_metadata` è calcolato solo da schema, host, porta e context path. È stata preferita a un wrapper della richiesta perché usa un punto di configurazione previsto dalla libreria e interviene sull'unica delega che leggeva l'URL. Il commento della classe elenca ora esattamente ciò che viene letto: metodo, `Authorization`, `Content-Type` e, per il challenge 401, la base del server. Firewall e precedenza non cambiano.
+
+La guardia `RejectedRequestsTest` registra ogni accesso alla richiesta, anche da parte delle deleghe, e ammette solo quelle letture:
+
+| Verifica | Sul codice di `f9964c2` | Dopo la correzione |
+| --- | --- | --- |
+| Accessi nei rami 401, 403, 415 e 400 (11 casi) | Falliti i 4 casi 401, per `getRequestURI` e `getQueryString`; verdi gli altri 7 | Verdi |
+| Challenge 401 uguale a quello predefinito della catena (5 basi del server, con porte predefinite, context path e IPv6) | Verdi | Verdi |
+
+Verifiche dopo la correzione, su Linux con Java 25 e Docker attivo:
+
+| Verifica | Esito |
+| --- | --- |
+| `./mvnw -B verify` Produzione | 70 test verdi, 0 saltati, compreso `rejectedUrlsKeepTheContractPrecedence` con il confronto del challenge |
+| Keycloak reale, UUID seguito da `%0A`, token PKCE solo in memoria | GET senza token o con token non valido 401 e con `viewer-demo` 403, con challenge uguale a quello dell'URL valido; GET con `production-demo` 400; PUT di assegnazione con `production-demo` 415 per `text/plain` e 400 per JSON malformato. Servizio e stack arrestati, volumi conservati |
+| `git diff --check` | Pulito |
+
+Runner distribuiti, Postman, Magazzino e frontend non sono stati rieseguiti per questa correzione, che riguarda solo la risposta agli URL rifiutati dal firewall.
