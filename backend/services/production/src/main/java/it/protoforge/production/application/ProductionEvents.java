@@ -3,6 +3,8 @@ package it.protoforge.production.application;
 import it.protoforge.production.domain.Planning.Operation;
 import it.protoforge.production.domain.Planning.Plan;
 import it.protoforge.production.domain.Planning.Status;
+import it.protoforge.production.domain.Outcomes.Rework;
+import it.protoforge.production.domain.WorkOrder;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -17,6 +19,9 @@ public final class ProductionEvents {
                                      UUID completionId, long operationVersion, Instant completedAt, String machineId,
                                      String operatorId, boolean lastOperation) {}
 
+    public record ReworkCompleted(UUID workOrderId, String workOrderCode, String pieceId, UUID reworkId,
+                                  int inspectionNumber, Instant completedAt) {}
+
     /** The plan is the one read before the completion: the operation is the last if every other one is completed. */
     public static Event operationCompleted(UUID eventId, Plan plan, Operation completed) {
         var c = completed.completion();
@@ -27,6 +32,12 @@ public final class ProductionEvents {
                 plan.workOrderId() + ":" + completed.sequence(), c.operationVersion(), plan.workOrderId(),
                 new OperationCompleted(plan.workOrderId(), plan.workOrderCode(), plan.quantity(), completed.sequence(), completed.code(),
                         c.completionId(), c.operationVersion(), c.completedAt(), c.machineId(), c.operatorId(), last));
+    }
+
+    /** The aggregate is the rework of the piece: its version is the number of the rejected inspection. */
+    public static Event reworkCompleted(UUID eventId, WorkOrder order, String pieceId, Rework r) {
+        return event(eventId, "production.rework-completed", r.completedAt(), "piece-rework", pieceId, r.inspectionNumber(), order.id(),
+                new ReworkCompleted(order.id(), order.code(), pieceId, r.id(), r.inspectionNumber(), r.completedAt()));
     }
 
     private static Event event(UUID eventId, String type, Instant occurredAt, String aggregateType, String aggregateId,
