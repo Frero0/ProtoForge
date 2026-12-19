@@ -681,6 +681,51 @@ class WorkPlanningTests {
                 .isInstanceOf(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class);
     }
 
+    private String challenge(String method, String path, String token, String media, String body) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).timeout(Duration.ofSeconds(15));
+        if (token != null) request.header("Authorization", "Bearer " + token);
+        if (body != null) request.header("Content-Type", media);
+        request.method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
+        var r = CLIENT.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        return r.statusCode() + " " + r.headers().firstValue("WWW-Authenticate").orElse("");
+    }
+
+    /** The strict firewall rejects an encoded line feed, but JWT, role and Content-Type keep their precedence over the 400. */
+    @Test
+    void rejectedUrlsKeepTheContractPrecedence() throws Exception {
+        var order = pf026();
+        String id = order.get("id").asString();
+        String viewer = token(claims().claim("realm_access", Map.of("roles", List.of("viewer"))), KEY);
+        String expired = token(claims().expirationTime(Date.from(Instant.now().minusSeconds(120))), KEY);
+        String body = "{\"machineId\":\"MC-SAW-01\",\"operatorId\":\"OP-02\"}";
+        var before = dump();
+        for (String[] route : List.of(new String[] {"GET", ORDERS + "/" + id + "%0A/work-plan", null},
+                new String[] {"PUT", ORDERS + "/" + id + "%0A/work-plan/operations/1/assignment", body},
+                new String[] {"POST", ORDERS + "/" + id + "%0A/work-plan/operations/1/completion", "{}"})) {
+            String valid = route[1].replace("%0A", "");
+            for (String jwt : Arrays.asList(null, "not-a-jwt", expired, token(claims(), key()))) {
+                assertThat(send(route[0], route[1], route[2], jwt, "application/json").status()).as(route[1]).isEqualTo(401);
+                // Same challenge as the corresponding valid URL.
+                assertThat(challenge(route[0], route[1], jwt, "application/json", route[2]))
+                        .isEqualTo(challenge(route[0], valid, jwt, "application/json", route[2]));
+            }
+            assertThat(send(route[0], route[1], route[2], viewer, "application/json").status()).as(route[1]).isEqualTo(403);
+            assertThat(challenge(route[0], route[1], viewer, "application/json", route[2]))
+                    .isEqualTo(challenge(route[0], valid, viewer, "application/json", route[2]));
+            problem(send(route[0], route[1], route[2], production(), "application/json"), 400, "VALIDATION_ERROR");
+            if (route[2] != null) {
+                assertThat(send(route[0], route[1], "{", null, "text/plain").status()).isEqualTo(401);
+                assertThat(send(route[0], route[1], "{", viewer, "text/plain").status()).isEqualTo(403);
+                problem(send(route[0], route[1], "{", production(), "text/plain"), 415, "UNSUPPORTED_MEDIA_TYPE");
+                problem(send(route[0], route[1], "{", production(), "application/xml"), 415, "UNSUPPORTED_MEDIA_TYPE");
+                problem(send(route[0], route[1], "{", production(), "application/json"), 400, "VALIDATION_ERROR");
+                problem(send(route[0], route[1], route[2], production(), "application/json;charset=UTF-8"), 400, "VALIDATION_ERROR");
+            }
+        }
+        assertThat(dump()).isEqualTo(before);
+        assertThat(rows(order)).isZero();
+    }
+
     @Test
     @WithMockUser(roles = "viewer")
     void methodAuthorizationDeniesViewerBeforeLookup() {

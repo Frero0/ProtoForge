@@ -11,6 +11,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -19,8 +20,6 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfiguration {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        var converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(SecurityConfiguration::realmRoles);
         return http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -37,21 +36,23 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PUT, "/api/production/work-orders/*/work-plan/operations/*/assignment").hasRole("production")
                         .requestMatchers(HttpMethod.POST, "/api/production/work-orders/*/work-plan/operations/*/completion").hasRole("production")
                         .anyRequest().denyAll())
-                .oauth2ResourceServer(resource -> resource.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
+                .oauth2ResourceServer(resource -> resource.jwt(jwt -> jwt.jwtAuthenticationConverter(roles())))
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())
                 .build();
     }
 
-    // The strict firewall stays: a rejected URL (e.g. encoded line feed in an ID) becomes the contract's 400 Problem.
+    // The strict firewall stays: a rejected URL (e.g. encoded line feed in an ID) is answered with the contract's
+    // precedence, 401 and 403 before 415 and the 400 Problem.
     @Bean
-    org.springframework.security.web.firewall.RequestRejectedHandler requestRejectedHandler() {
-        return (request, response, rejected) -> {
-            response.setStatus(400);
-            response.setContentType("application/problem+json");
-            response.getOutputStream().write("{\"type\":\"about:blank\",\"title\":\"Richiesta non valida\",\"status\":400,\"code\":\"VALIDATION_ERROR\"}"
-                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        };
+    org.springframework.security.web.firewall.RequestRejectedHandler requestRejectedHandler(JwtDecoder decoder) {
+        return new RejectedRequests(decoder, roles());
+    }
+
+    private static JwtAuthenticationConverter roles() {
+        var converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(SecurityConfiguration::realmRoles);
+        return converter;
     }
 
     private static Collection<GrantedAuthority> realmRoles(Jwt jwt) {
