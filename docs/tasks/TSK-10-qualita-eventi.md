@@ -6,21 +6,160 @@ aggiornato: 2026-12-19
 
 ## Risultato e riferimenti
 
-Nella fase 6 «Lavorazioni e Qualità» della [sequenza](../project-sequence.md#6--lavorazioni-e-qualità), TSK-10 segue il piano delle lavorazioni di TSK-09 e precede le schermate di TSK-11. Introduce il servizio Qualità e gli eventi con cui Produzione e Qualità si informano a vicenda. Ambito, decisioni e criteri si completano durante la preparazione, secondo il piano sotto.
+Nella fase 6 «Lavorazioni e Qualità» della [sequenza](../project-sequence.md#6--lavorazioni-e-qualità), TSK-10 segue il piano delle lavorazioni di TSK-09 e precede le schermate di TSK-11. Introduce il servizio Qualità e gli eventi con cui Produzione e Qualità si informano a vicenda.
 
-Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md).
+Al termine si potrà seguire una commessa fino in fondo tramite API. Quando l'ultima lavorazione è completata, Qualità apre il lotto; il personale verifica i pezzi; Produzione vede gli esiti, decide la rilavorazione di un pezzo respinto e mostra la commessa come chiudibile quando tutti i pezzi sono accettati. Un messaggio ripetuto non cambia nulla e un broker fermo non fa perdere informazioni.
+
+Termini usati qui:
+
+- **Evento:** messaggio che racconta un fatto già salvato. **Broker:** RabbitMQ, che lo conserva in una coda finché il destinatario non lo elabora.
+- **Outbox:** tabella in cui il servizio scrive l'evento insieme al fatto, per pubblicarlo dopo. **Inbox:** tabella degli eventi già elaborati, che riconosce i duplicati.
+- **DLQ:** coda dei messaggi che non è stato possibile elaborare.
+- **Proiezione:** copia locale di dati altrui, aggiornata dagli eventi.
+
+Riferimenti: [US02, AC02-05…09](../requirements/US02.md), [architettura](../architecture.md); ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [0007](../adr/0007-pianificazione-lavorazioni-proposta.md); [ADR-0008 Proposta](../adr/0008-qualita-eventi-proposta.md) per le decisioni di questo task. Contratti: [eventi](../../contracts/events/README.md), [Qualità](../../contracts/quality/README.md), [esiti e rilavorazione](../../contracts/rework/README.md).
+
+Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è proposta fino alla propria integrazione su main; da quell'integrazione TSK-10 è Pronta, senza PR di stato successive.
+
+## Ambito
+
+L'esecuzione applicativa, dopo l'integrazione della preparazione, comprende:
+
+- **Servizio Qualità** in `backend/services/quality/`, con la struttura degli altri servizi: lotto, pezzi, verifiche, inbox e outbox, tre rotte, job di CI.
+- **Produzione:** evento a ogni completamento, outbox e relay, inbox, proiezione degli esiti, decisione e completamento della rilavorazione, tre rotte, nuova migrazione.
+- **Infrastruttura locale:** RabbitMQ con interfaccia di gestione in Compose, file di definizioni ricavato da `x-topology`, database e utente PostgreSQL di Qualità anche su un volume già popolato.
+- **Accesso:** script di provisioning per ruolo `quality`, utente `quality-demo` e audience `protoforge-quality` sui client Postman e frontend.
+- **Verifiche:** test automatici, file pact, test rapido su H2, collection Postman e [guida di sviluppo](../development.md) con i comandi provati.
+
+## Esclusioni
+
+La preparazione modifica soltanto documenti e contratti: nessun codice applicativo, migrazione, modifica a infrastruttura, realm o frontend.
+
+L'esecuzione esclude:
+
+- schermate e 409 RESERVATION_IN_USE nel browser (TSK-11);
+- comando di chiusura della commessa, consumo dei materiali e chiusura della riserva;
+- Manutenzione e i suoi eventi (TSK-12);
+- tecnologie pianificate in altre fasi: resilienza (TSK-21), Kafka e Redis (TSK-22), saga e 2PC (TSK-23).
+
+I contratti della commessa, della riserva e della pianificazione restano invariati; WorkOrder resta CREATED. Magazzino non cambia.
+
+## Dipendenze e decisioni
+
+TSK-03, TSK-04 e TSK-09 sono Concluse: commessa, riserva e completamento con identificativo, versione e istante sono disponibili.
+
+Le decisioni, confermate da Federico il 19 dicembre 2026, sono nell'[ADR-0008](../adr/0008-qualita-eventi-proposta.md) con motivazioni e alternative. L'accordo di Davide si registra lì dopo la sua review; fino ad allora restano proposte.
+
+| Tema | Decisione |
+| --- | --- |
+| Completamento | Evento a ogni completamento; con `lastOperation` Qualità apre il lotto; replay senza evento |
+| Pezzi | Creati in Qualità alla prima verifica, ID di ADR-0007 §8 applicati da ciascun servizio |
+| Topologia | Exchange topic, una coda per consumatore, DLQ, permessi minimi; file di definizioni importato all'avvio |
+| Pubblicazione | Outbox in entrambi i servizi, relay con SKIP LOCKED, conferme e *mandatory*; consegna almeno una volta |
+| Ricezione | Inbox nella transazione degli effetti, vincoli univoci, ACK dopo il commit, 3 tentativi, poi DLQ |
+| Verifica | PUT con numero atteso; identica 200, diversa 409 |
+| Rilavorazione | Decisione e completamento in Produzione; stesso ID e nuovo numero di verifica; commessa chiudibile, non chiusa |
+| Accesso | Ruolo `quality`, utente `quality-demo`, audience `protoforge-quality` |
+| Test | Pact a messaggi; H2 solo in Qualità; PostgreSQL autorevole |
+
+**Punti su cui serve il parere di Davide:**
+
+1. La precisazione di ADR-0007 §8: il pezzo nasce alla prima verifica, che è il primo fatto che lo riguarda.
+2. Le [scelte d'autore](../adr/0008-qualita-eventi-proposta.md#scelte-dautore), in particolare code quorum, errori definitivi in DLQ senza ritentativi e percorsi delle API.
+3. Nessun elenco dei lotti: chi lavora in Qualità deve conoscere l'ID della commessa e non può leggerlo da Produzione. Va bene per API e Postman; TSK-11 deve decidere come arrivarci. Aggiungere una lettura dei lotti aperti qui sarebbe un ampliamento da concordare.
+4. Le commesse completate prima di TSK-10 non hanno eventi e non aprono un lotto.
 
 ## Branch
 
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
-| Preparazione documentale | `docs/tsk-10-preparazione`, da origin/main `3bf738ccb76f6f9feae441549417daa491c46162`, verificato con fetch il 19 dicembre 2026 | PR verso main, review di Davide |
+| Preparazione documentale | `docs/tsk-10-preparazione`, da origin/main `3bf738ccb76f6f9feae441549417daa491c46162`, verificato con fetch il 19 dicembre 2026 | PR verso main, review di Davide; Pronta decorre dall'integrazione |
+| Esecuzione applicativa | Da main aggiornato dopo l'integrazione della preparazione; nome e revisione da annotare alla presa in carico | PR verso main con `ci` verde e branch aggiornato |
+| Chiusura documentale | Da main aggiornato dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
 
-## Piano della preparazione
+Worktree separato dal clone principale. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e non modifica il branch dell'autore.
 
-- [x] Scheda dal modello, revisione di partenza e piano.
+## Criteri di accettazione
+
+Sono criteri della futura esecuzione, non prove già svolte. Gli scenari sono nei dataset degli [eventi](../../contracts/events/events-demo-data.json) (E), di [Qualità](../../contracts/quality/quality-inspections-demo-data.json) (Q) e della [rilavorazione](../../contracts/rework/rework-demo-data.json) (R). «PostgreSQL reale» e «RabbitMQ reale» indicano Testcontainers con migrazioni e definizioni effettive.
+
+| ID | Risultato osservabile | Verifica prevista |
+| --- | --- | --- |
+| AC10-01 | AC02-05: completamento e verifica aggiornano entrambi i servizi tramite eventi conformi agli schemi, senza accessi ai database altrui | E pf026-rejection-rework-closable con i due servizi e RabbitMQ reale; Postman |
+| AC10-02 | Fatto ed evento insieme o nessuno dei due; il replay del completamento non aggiunge eventi | E duplicate-without-effects, gara completion-rollback; righe outbox contate nel database |
+| AC10-03 | Il lotto si apre solo con `lastOperation` vero, con codice e quantità; gli altri completamenti sono registrati | E pf026-rejection-rework-closable, passi 1–8 |
+| AC10-04 | Finestra dell'outbox: con broker fermo il completamento riesce e l'evento parte alla ripresa; un arresto fra commit e pubblicazione non perde l'evento; un messaggio restituito non risulta pubblicato | E broker-down-at-completion; arresto del servizio dopo il commit; chiave senza coda |
+| AC10-05 | Verifica prima dell'apertura: 409 LOT_NOT_OPEN; pezzi solo nell'intervallo della commessa, secondo gli esempi condivisi, in entrambi i servizi | Q inspection-before-lot e piece-identity; `pieceIdentityExamples` e `pieceIdentityCounterexamples` |
+| AC10-06 | AC02-06: pezzo respinto con codice difetto e commessa non chiudibile; verifica ripetuta 200 senza effetto, diversa 409, numero inatteso 409 | Q inspection-idempotency-and-conflicts; E pf026-rejection-rework-closable |
+| AC10-07 | AC02-07: PF-026-P020 rilavorato conserva l'ID e riceve la verifica 2; i pezzi restano 20 | E pf026-rejection-rework-closable; Q reinspection; R rework-decision-and-completion |
+| AC10-08 | AC02-08: chiudibile solo con tutti i pezzi distinti accettati; WorkOrder resta CREATED | R closable-counts-pieces; E pf026-rejection-rework-closable |
+| AC10-09 | AC02-09: lo stesso evento ripetuto non cambia dati, conteggi o outbox | E duplicate-without-effects, con arresto del relay dopo la conferma |
+| AC10-10 | Un evento con versione superata è registrato e ignorato | E superseded-version |
+| AC10-11 | Versione sconosciuta, corpo malformato e fatto incoerente vanno in DLQ senza fermare i messaggi successivi | E unprocessable-to-dlq con RabbitMQ reale |
+| AC10-12 | ACK dopo il commit; 3 tentativi con attesa crescente, poi DLQ; un messaggio che fa cadere il processo non gira all'infinito; recupero a mano senza doppi effetti | E consumer-database-down; arresto fra commit e ACK; limite di riconsegne |
+| AC10-13 | Concorrenza: ogni riga outbox presa da un solo relay; un solo effetto con due consumatori; una sola verifica, decisione o completamento per numero; nessun 500 | Tutti i `concurrencyScenarios` su PostgreSQL reale, con transazioni sovrapposte e senza vincitore prefissato |
+| AC10-14 | Permessi ed errori: 401/403 secondo le matrici, anche su risorse inesistenti; Problem chiuso; precedenza dei contratti | Decoder JWT reale; `permissions`, controesempi e R unknown-order-and-piece; Postman con i tre utenti |
+| AC10-15 | Topologia importata dal file versionato e uguale a `x-topology`; ogni utente del broker può fare solo ciò che gli serve | Confronto con l'API di gestione; tentativi negati: creare una coda, pubblicare un evento altrui, leggere la coda dell'altro |
+| AC10-16 | Pact: i consumatori generano i file per i tre eventi, i produttori li verificano; una modifica incompatibile fa fallire il test | File in `contracts/events/pacts/` uguali a quelli rigenerati in CI; prova con un campo rimosso |
+| AC10-17 | H2 in Qualità: test rapido di persistenza e deduplicazione, senza Docker | Stesso caso ripetuto su PostgreSQL; differenze fra i due annotate qui |
+| AC10-18 | Nulla di ciò che esiste si rompe: contratti e test di TSK-03, TSK-04 e TSK-09 verdi; migrazioni e provisioning ripetibili su dati esistenti | Regressioni; migrazione di Produzione popolata; provisioning eseguito due volte |
+| AC10-19 | Consegna riproducibile: build, test e JAR su Linux e Windows, `ci` verde, collection ed environment Postman puliti, prove grafiche registrate | Prova grafica Linux di Federico e prova Windows di Davide, descritte sotto |
+
+## Piano dell'incaricato
+
+Federico precisa il piano alla presa in carico, annotando qui la revisione di partenza. Ordine suggerito:
+
+1. **Provare subito ciò che è incerto:** pull e avvio dell'immagine RabbitMQ con le definizioni; Pact JVM con Java 25, Boot 4.2.0 e JUnit 6. Se una prova fallisce, riportarla al team prima di proseguire.
+2. Infrastruttura locale e provisioning, senza cancellare volumi.
+3. Outbox e relay in Produzione, con le prove sulla finestra di guasto.
+4. Servizio Qualità: consumatore, lotto, verifiche, outbox.
+5. Proiezione e rilavorazione in Produzione.
+6. Pact, H2, gare, CI, Postman, guida e prove sui due sistemi.
+
+Nuove dipendenze previste e motivate nell'[ADR-0008](../adr/0008-qualita-eventi-proposta.md#8-test): starter AMQP, Pact JVM, H2 e Testcontainers RabbitMQ; le ultime tre solo nei test.
+
+## Operazioni manuali previste
+
+**Linux, Federico.** Con lo stack avviato e una commessa nuova:
+
+1. In Postman: lavorazioni completate, lotto, verifiche, pezzo respinto, rilavorazione, nuova verifica, commessa chiudibile; poi errori e permessi con `quality-demo`, `production-demo` e `viewer-demo`.
+2. Nell'interfaccia di gestione di RabbitMQ: exchange, code, binding e DLQ corrispondono al contratto.
+3. Pubblicare a mano un **duplicato** di un evento già elaborato: nessun effetto su lotto, pezzi e conteggi.
+4. Pubblicare a mano un **messaggio malformato**: compare nella DLQ e la coda principale continua a lavorare.
+5. Fermare RabbitMQ, completare una lavorazione, riavviarlo: l'evento arriva.
+
+**Windows, Davide in revisione.** Build, test e JAR, avvio dello stack, collection importata dagli export e controllo della topologia; esiti nella PR, registrati qui dall'autore.
+
+Una collection eseguita in sequenza non dimostra la concorrenza né la finestra dell'outbox: servono i test automatici. Un test saltato perché manca Docker non soddisfa un criterio.
+
+## Evidenze e passaggio di consegne
+
+### Preparazione documentale — 19 dicembre 2026
+
+Base verificata con fetch: origin/main `3bf738ccb76f6f9feae441549417daa491c46162`; nessuna PR aperta. Clone principale e suoi file non tracciati non toccati.
+
+- [x] Scheda, revisione di partenza e piano.
 - [x] ADR-0008 Proposta e indice degli ADR.
-- [x] Contratto degli eventi in `contracts/events/`.
-- [x] Contratti REST in `contracts/quality/` e `contracts/rework/`.
+- [x] Contratto degli eventi: README e AsyncAPI.
+- [x] Contratti REST di Qualità e della rilavorazione: README e OpenAPI.
 - [x] Dataset, scenari e verifiche di coerenza.
-- [ ] Scheda completa, registro, stato, indice, sequenza e residui di TSK-09.
+- [x] Registro, stato, indice, sequenza, roadmap, riga dell'evento di rilavorazione nell'architettura e dicitura superata nel contratto di work-planning.
+
+Verifiche eseguite, con validatori installati fuori dal progetto:
+
+| Controllo | Esito |
+| --- | --- |
+| AsyncAPI 3.0.0 con `@asyncapi/parser` 3.6.6 | Valida. Un solo avviso: esiste la 3.1.0; la 3.0 è la versione scelta |
+| Due OpenAPI 3.1 con openapi-spec-validator 0.9.0 | Valide |
+| Esempi contro gli schemi | Validi: 6 nell'AsyncAPI, 57 nelle OpenAPI, 42 nei dataset |
+| Controesempi | 51 rifiutati dagli schemi; 21 incoerenze semantiche valide di schema e rilevate dai controlli fra campi |
+| Topologia | `x-topology` conforme al proprio schema; ogni chiave raggiunge una sola coda, ogni coda la propria DLQ; permessi sufficienti alle operazioni di ciascun servizio e non oltre |
+| Scenari | 13 scenari, 163 passi, rieseguiti da un simulatore delle regole dei README; 352 valori attesi alterati uno alla volta, tutti rilevati |
+| Gare REST | 4, provate nei due ordini di serializzazione |
+| Pattern | 7, stesso risultato in Python ed ECMAScript su 103 stringhe, con fine riga e maiuscole |
+| Coerenza con TSK-03 e TSK-04 | Codici, quantità 20 e 5, ID d'esempio della commessa |
+| Coerenza con TSK-09 | Campi del completamento, `sequence`, codici e versioni finali di CUT e DRILL, macchine e operatori compatibili; tutti i `pieceIdentityExamples`, più 5 ID fuori regola |
+
+**Che cosa non dimostra.** Il simulatore applica le regole scritte, non il codice dei servizi. Non sono stati provati RabbitMQ, immagine, importazione delle definizioni, permessi effettivi, outbox, concorrenza su PostgreSQL, migrazioni, provisioning e Postman. Le versioni sono lette dalle fonti ufficiali: la compatibilità di Pact JVM con Java 25, Boot 4.2 e JUnit 6 **non è dichiarata dalle fonti consultate** e resta da provare. Build e test non eseguiti in locale, perché nessun codice cambia; la CI li esegue sulla PR.
+
+Prossimo punto: review di Davide sulla PR e registrazione del suo accordo nell'ADR-0008; dopo l'integrazione, presa in carico applicativa da main aggiornato.

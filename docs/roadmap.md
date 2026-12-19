@@ -1,5 +1,5 @@
 ---
-stato: fase-5-avviata
+stato: fase-6-avviata
 aggiornato: 2026-12-19
 ---
 # Piano degli incrementi
@@ -25,7 +25,7 @@ TSK-01–TSK-09 sono concluse nella registrazione corrente secondo il [registro]
 
 Storico: prima della presa in carico di TSK-04 servivano incaricato e revisore concordati, scheda, contratto REST fra Produzione e Magazzino, persistenza e dati simulati del Magazzino, criteri per conflitti, fallimenti e permessi. Queste condizioni sono state soddisfatte con la preparazione integrata tramite le PR #14 e #15.
 
-La [sequenza](project-sequence.md) orienta i risultati successivi, ma il prossimo task, TSK-10, non è ancora preparato. Occorrono scheda, ambito, dipendenze, incaricato, revisore e criteri concordati prima di dichiararlo Pronta. Questa chiusura non assegna né avvia nuove attività. Restano i seguiti non bloccanti documentati nelle schede TSK-08 e TSK-09 e nella chiusura TSK-07; ogni nuovo incremento richiede una preparazione separata nel registro.
+La [sequenza](project-sequence.md) orienta i risultati successivi. Il prossimo task è [TSK-10](tasks/TSK-10-qualita-eventi.md), con scheda, decisioni e criteri nella propria preparazione: Pronta decorre dalla sua integrazione. Restano i seguiti non bloccanti documentati nelle schede TSK-08 e TSK-09 e nella chiusura TSK-07; ogni nuovo incremento richiede una preparazione separata nel registro.
 
 ## Verifica progressiva
 Per ogni incremento: criterio osservabile nella scheda, verifiche appropriate, istruzioni riproducibili e revisione dell'altro membro.

@@ -1,12 +1,12 @@
 ---
 stato: concordato
-aggiornato: 2026-12-16
+aggiornato: 2026-12-19
 ---
 # Pianificazione delle lavorazioni: contratto concordato per TSK-09
 
 Questo contratto descrive come il responsabile della produzione organizza le lavorazioni di una commessa. Per ogni lavorazione sceglie una macchina e un operatore compatibili e disponibili; quando il lavoro è finito ne registra il completamento. Produzione governa il piano; Magazzino resta proprietario delle riserve, Qualità e Manutenzione entreranno con TSK-10 e TSK-12.
 
-È concordato nell'[accordo del team del 15 dicembre 2026](../../docs/adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026) registrato nell'ADR-0007 Accettata; non è un'API già disponibile. L'ADR conserva motivazioni e alternative; questo README e l'OpenAPI sono l'autorità di campi, esiti e regole. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-09](../../docs/tasks/TSK-09-pianificazione-lavorazioni.md).
+È concordato nell'[accordo del team del 15 dicembre 2026](../../docs/adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026) registrato nell'ADR-0007 Accettata. L'API è disponibile in Produzione da TSK-09, integrata con la [PR #33](https://github.com/Frero0/ProtoForge/pull/33). L'ADR conserva motivazioni e alternative; questo README e l'OpenAPI sono l'autorità di campi, esiti e regole. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-09](../../docs/tasks/TSK-09-pianificazione-lavorazioni.md).
 
 - [OpenAPI 3.1](work-planning-v1.openapi.json): rotte, schemi, codici HTTP ed esempi.
 - [Dataset](work-planning-demo-data.json): anagrafica simulata di macchine e operatori, esempi, scenari di accettazione e controesempi.
