@@ -19,7 +19,7 @@ Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato au
 ## Piano della preparazione
 
 - [x] Scheda dal modello, revisione di partenza e piano.
-- [ ] ADR-0008 Proposta e indice degli ADR.
+- [x] ADR-0008 Proposta e indice degli ADR.
 - [ ] Contratto degli eventi in `contracts/events/`.
 - [ ] Contratti REST in `contracts/quality/` e `contracts/rework/`.
 - [ ] Dataset, scenari e verifiche di coerenza.
