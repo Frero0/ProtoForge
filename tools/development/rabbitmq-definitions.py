@@ -62,13 +62,14 @@ def live(base, user, password):
         with urllib.request.urlopen(request, timeout=10) as response:
             return json.load(response)
 
-    # /definitions is the only endpoint that also returns the password hashes. The built-in
-    # exchanges (default and amq.*) are not part of the export.
+    # /definitions is the only endpoint that also returns the password hashes. Names starting with
+    # amq. are created by RabbitMQ itself: amq.rabbitmq.log appears after a restart.
     found = get('definitions')
     queues = [{k: v for k, v in q.items() if k != 'type'} for q in found['queues']]
     return {**{k: found[k] for k in ('users', 'permissions', 'topic_permissions', 'bindings')}, 'queues': queues,
             'vhosts': [{'name': v['name']} for v in found['vhosts']],
-            'exchanges': [dict(e, internal=e.get('internal', False)) for e in found['exchanges']]}
+            'exchanges': [dict(e, internal=e.get('internal', False)) for e in found['exchanges']
+                          if not e['name'].startswith('amq.')]}
 
 
 def canonical(value):

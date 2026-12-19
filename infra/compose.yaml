@@ -30,16 +30,40 @@ services:
       PRODUCTION_DB_NAME: ${PRODUCTION_DB_NAME:-production}
       PRODUCTION_DB_USER: ${PRODUCTION_DB_USER:-production_app}
       PRODUCTION_DB_PASSWORD: ${PRODUCTION_DB_PASSWORD:-production-local-only}
+      QUALITY_DB_NAME: ${QUALITY_DB_NAME:-quality}
+      QUALITY_DB_USER: ${QUALITY_DB_USER:-quality_app}
+      QUALITY_DB_PASSWORD: ${QUALITY_DB_PASSWORD:-quality-local-only}
     ports:
       - "127.0.0.1:${PRODUCTION_DB_PORT:-5433}:5432"
     volumes:
       - production-data:/var/lib/postgresql
       - ./postgres/10-production.sh:/docker-entrypoint-initdb.d/10-production.sh:ro
       - ./postgres/20-inventory.sh:/docker-entrypoint-initdb.d/20-inventory.sh:ro
+      - ./postgres/30-quality.sh:/docker-entrypoint-initdb.d/30-quality.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d postgres"]
       interval: 3s
       timeout: 2s
       retries: 30
+  rabbitmq:
+    image: rabbitmq:4.4.2-management
+    # Il nome del nodo, e quindi la cartella dei dati nel volume, deriva da questo hostname.
+    hostname: rabbitmq
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - broker-data:/var/lib/rabbitmq
+      - ./rabbitmq/protoforge.conf:/etc/rabbitmq/conf.d/20-protoforge.conf:ro
+      - ./rabbitmq/definitions.json:/etc/rabbitmq/protoforge-definitions.json:ro
+    healthcheck:
+      # Solo porte: rabbitmq-diagnostics eseguito come root durante l'avvio creerebbe il cookie
+      # Erlang con il proprietario sbagliato e il broker non partirebbe. La porta AMQP si apre
+      # dopo l'importazione delle definizioni.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5672 4<>/dev/tcp/127.0.0.1/15672"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
 volumes:
   production-data:
+  broker-data:

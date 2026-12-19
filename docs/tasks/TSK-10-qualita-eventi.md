@@ -115,8 +115,8 @@ Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di 
 
 | Tappa | Contenuto | Stato |
 | --- | --- | --- |
-| 1. Prove iniziali | Immagine RabbitMQ con definizioni ricavate da `x-topology` e controllate con l'API di gestione; Pact a messaggi minimo, consumatore e produttore, con Java 25, Boot 4.2.0 e JUnit 6 | Fatto, entrambe riuscite: [esiti](#prove-iniziali--19-dicembre-2026). Aperto: nome dello starter RabbitMQ |
-| 2. Infrastruttura e accesso | RabbitMQ in Compose, database e utente di Qualità anche su volume popolato, provisioning di ruolo, utente e audience | Da fare |
+| 1. Prove iniziali | Immagine RabbitMQ con definizioni ricavate da `x-topology` e controllate con l'API di gestione; Pact a messaggi minimo, consumatore e produttore, con Java 25, Boot 4.2.0 e JUnit 6 | Fatto, entrambe riuscite: [esiti](#prove-iniziali--19-dicembre-2026) |
+| 2. Infrastruttura e accesso | RabbitMQ in Compose, database e utente di Qualità anche su volume popolato, provisioning di ruolo, utente e audience | Fatto: [esiti](#infrastruttura-e-accesso--19-dicembre-2026) |
 | 3. Outbox di Produzione | Migrazione, evento nella transazione del completamento, relay con SKIP LOCKED, conferme e ritorni, finestra di guasto | Da fare |
 | 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Da fare |
 | 5. Esiti e rilavorazione in Produzione | Consumatore con inbox, proiezione, decisione, completamento con evento, tre rotte | Da fare |
@@ -222,4 +222,16 @@ Due accorgimenti emersi dalle prove:
 - un comando `rabbitmq-diagnostics` eseguito come root mentre il broker parte crea il cookie Erlang con il proprietario sbagliato e il broker non si avvia: l'healthcheck di Compose non deve usarlo come root;
 - Pact JVM invia statistiche anonime d'uso se non si imposta `pact_do_not_track`: nei test va impostato.
 
-**Punto aperto: nome dello starter.** L'ADR-0008 §8 indica Spring AMQP 4.2.0 «gestito da Boot con `spring-boot-starter-amqp`». In Boot 4.2.0 quell'artefatto è lo starter generico per AMQP 1.0 (client Qpid ProtonJ2) e non contiene `spring-rabbit`. Conferme, flag *mandatory* e `basic.reject`, decisi nell'ADR, appartengono al protocollo AMQP 0-9-1, che Boot fornisce con `spring-boot-starter-rabbitmq`: Spring AMQP 4.2.0 e client `com.rabbitmq:amqp-client` 5.37.1, entrambi gestiti dal BOM. Le prove sopra su conferme e permessi usano quest'ultimo. Libreria, versione e decisioni non cambiano; cambia il nome dell'artefatto scritto nell'ADR, quindi la scelta va confermata prima di aggiungere la dipendenza.
+**Nome dello starter.** L'ADR-0008 §8 indica Spring AMQP 4.2.0 «gestito da Boot con `spring-boot-starter-amqp`». In Boot 4.2.0 quell'artefatto è lo starter generico per AMQP 1.0 (client Qpid ProtonJ2) e non contiene `spring-rabbit`. Conferme, flag *mandatory* e `basic.reject`, decisi nell'ADR, appartengono al protocollo AMQP 0-9-1, che Boot fornisce con `spring-boot-starter-rabbitmq`: Spring AMQP 4.2.0 e client `com.rabbitmq:amqp-client` 5.37.1, entrambi gestiti dal BOM. Le prove sopra su conferme e permessi usano quest'ultimo. Libreria, versione e decisioni non cambiano; cambia il nome dell'artefatto scritto nell'ADR. Federico ha confermato il 19 dicembre l'uso di `spring-boot-starter-rabbitmq`; il testo dell'ADR non è stato modificato e il punto è sottoposto a Davide nella review.
+
+### Infrastruttura e accesso — 19 dicembre 2026
+
+Provati su Linux con un progetto Compose usa e getta, su porte diverse da quelle abituali; nessun volume esistente toccato. Lo stack `protoforge-tsk09` era già fermo.
+
+| Prova | Esito |
+| --- | --- |
+| Volume già popolato | Stack avviato con il Compose di main e popolato con Magazzino e una riga di controllo; poi Compose di questo branch e provisioning. Database `quality` di `quality_app` creato, riga di controllo e altri database intatti |
+| Provisioning ripetuto | Prima esecuzione: ruolo `quality`, utente `quality-demo` e audience sui client `protoforge-postman` e `protoforge-frontend-local` creati. Seconda: tutto già presente, nessuna modifica |
+| Separazione dei database | `quality_app` non si connette a `production` e `production_app` non si connette a `quality`; nessun privilegio amministrativo |
+| Volume nuovo | `30-quality.sh` eseguito da initdb e poi ripetuto a mano |
+| Broker ricreato | Container RabbitMQ ricreato sullo stesso volume: topologia ancora uguale al contratto, messaggio in coda conservato |
