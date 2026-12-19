@@ -22,5 +22,5 @@ Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato au
 - [x] ADR-0008 Proposta e indice degli ADR.
 - [x] Contratto degli eventi in `contracts/events/`.
 - [x] Contratti REST in `contracts/quality/` e `contracts/rework/`.
-- [ ] Dataset, scenari e verifiche di coerenza.
+- [x] Dataset, scenari e verifiche di coerenza.
 - [ ] Scheda completa, registro, stato, indice, sequenza e residui di TSK-09.

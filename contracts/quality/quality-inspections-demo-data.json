@@ -1,0 +1,1507 @@
+{
+  "purpose": "Dataset di accettazione TSK-10 per lotti e verifiche, proposto con ADR-0008. Dati inventati, non seed operativo.",
+  "status": "proposed",
+  "sources": {
+    "workOrders": "contracts/production/work-orders-demo-data.json",
+    "workPlanning": "contracts/work-planning/work-planning-demo-data.json",
+    "events": "contracts/events/events-demo-data.json"
+  },
+  "examples": {
+    "inspectionAccepted": {
+      "outcome": "ACCEPTED"
+    },
+    "inspectionRejected": {
+      "outcome": "REJECTED",
+      "defectCode": "DRILLING_MISALIGNED",
+      "notes": "Foro fuori asse"
+    },
+    "pieceAwaitingInspection": {
+      "pieceId": "PF-026-P020",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "status": "AWAITING_INSPECTION",
+      "nextInspectionNumber": 1,
+      "inspections": []
+    },
+    "pieceRejected": {
+      "pieceId": "PF-026-P020",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "status": "REJECTED",
+      "nextInspectionNumber": null,
+      "inspections": [
+        {
+          "inspectionNumber": 1,
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+          "outcome": "REJECTED",
+          "defectCode": "DRILLING_MISALIGNED",
+          "notes": "Foro fuori asse",
+          "inspectedAt": "2026-12-17T09:30:00Z"
+        }
+      ]
+    },
+    "pieceAwaitingReinspection": {
+      "pieceId": "PF-026-P020",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "status": "AWAITING_REINSPECTION",
+      "nextInspectionNumber": 2,
+      "inspections": [
+        {
+          "inspectionNumber": 1,
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+          "outcome": "REJECTED",
+          "defectCode": "DRILLING_MISALIGNED",
+          "notes": "Foro fuori asse",
+          "inspectedAt": "2026-12-17T09:30:00Z"
+        }
+      ]
+    },
+    "pieceAccepted": {
+      "pieceId": "PF-026-P020",
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "status": "ACCEPTED",
+      "nextInspectionNumber": null,
+      "inspections": [
+        {
+          "inspectionNumber": 1,
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+          "outcome": "REJECTED",
+          "defectCode": "DRILLING_MISALIGNED",
+          "notes": "Foro fuori asse",
+          "inspectedAt": "2026-12-17T09:30:00Z"
+        },
+        {
+          "inspectionNumber": 2,
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+          "outcome": "ACCEPTED",
+          "inspectedAt": "2026-12-17T15:00:00Z"
+        }
+      ]
+    },
+    "lotOpened": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "openedAt": "2026-12-16T14:30:02Z",
+      "firstPieceId": "PF-026-P001",
+      "lastPieceId": "PF-026-P020",
+      "counts": {
+        "awaitingInspection": 20,
+        "accepted": 0,
+        "rejected": 0,
+        "awaitingReinspection": 0
+      },
+      "pieces": []
+    },
+    "lotWithRejection": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "openedAt": "2026-12-16T14:30:02Z",
+      "firstPieceId": "PF-026-P001",
+      "lastPieceId": "PF-026-P020",
+      "counts": {
+        "awaitingInspection": 0,
+        "accepted": 19,
+        "rejected": 1,
+        "awaitingReinspection": 0
+      },
+      "pieces": [
+        {
+          "pieceId": "PF-026-P001",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P002",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P003",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P004",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P005",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P006",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P007",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P008",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P009",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P010",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P011",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P012",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P013",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P014",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P015",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P016",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P017",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P018",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P019",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P020",
+          "status": "REJECTED",
+          "inspectionCount": 1
+        }
+      ]
+    },
+    "lotAllAccepted": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "openedAt": "2026-12-16T14:30:02Z",
+      "firstPieceId": "PF-026-P001",
+      "lastPieceId": "PF-026-P020",
+      "counts": {
+        "awaitingInspection": 0,
+        "accepted": 20,
+        "rejected": 0,
+        "awaitingReinspection": 0
+      },
+      "pieces": [
+        {
+          "pieceId": "PF-026-P001",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P002",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P003",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P004",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P005",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P006",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P007",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P008",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P009",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P010",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P011",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P012",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P013",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P014",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P015",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P016",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P017",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P018",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P019",
+          "status": "ACCEPTED",
+          "inspectionCount": 1
+        },
+        {
+          "pieceId": "PF-026-P020",
+          "status": "ACCEPTED",
+          "inspectionCount": 2
+        }
+      ]
+    },
+    "problems": {
+      "VALIDATION_ERROR": {
+        "type": "about:blank",
+        "title": "Richiesta non valida",
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "errors": [
+          {
+            "field": "outcome",
+            "message": "Valore non ammesso"
+          }
+        ]
+      },
+      "LOT_NOT_FOUND": {
+        "type": "about:blank",
+        "title": "Lotto non aperto per la commessa",
+        "status": 404,
+        "code": "LOT_NOT_FOUND"
+      },
+      "PIECE_NOT_FOUND": {
+        "type": "about:blank",
+        "title": "Pezzo non appartenente alla commessa",
+        "status": 404,
+        "code": "PIECE_NOT_FOUND"
+      },
+      "LOT_NOT_OPEN": {
+        "type": "about:blank",
+        "title": "Lavorazioni non ancora completate: verifica non registrabile",
+        "status": 409,
+        "code": "LOT_NOT_OPEN"
+      },
+      "INSPECTION_CONFLICT": {
+        "type": "about:blank",
+        "title": "Verifica già registrata con contenuto diverso",
+        "status": 409,
+        "code": "INSPECTION_CONFLICT"
+      },
+      "PIECE_ALREADY_ACCEPTED": {
+        "type": "about:blank",
+        "title": "Pezzo già accettato",
+        "status": 409,
+        "code": "PIECE_ALREADY_ACCEPTED"
+      },
+      "REWORK_NOT_COMPLETED": {
+        "type": "about:blank",
+        "title": "Pezzo respinto: rilavorazione non ancora completata",
+        "status": 409,
+        "code": "REWORK_NOT_COMPLETED"
+      },
+      "INSPECTION_NUMBER_UNEXPECTED": {
+        "type": "about:blank",
+        "title": "Numero di verifica diverso da quello atteso",
+        "status": 409,
+        "code": "INSPECTION_NUMBER_UNEXPECTED",
+        "expectedInspectionNumber": 1
+      },
+      "UNSUPPORTED_MEDIA_TYPE": {
+        "type": "about:blank",
+        "title": "Tipo di contenuto non supportato",
+        "status": 415,
+        "code": "UNSUPPORTED_MEDIA_TYPE"
+      },
+      "DATABASE_UNAVAILABLE": {
+        "type": "about:blank",
+        "title": "Database temporaneamente non disponibile",
+        "status": 503,
+        "code": "DATABASE_UNAVAILABLE"
+      }
+    }
+  },
+  "permissions": {
+    "criteria": [
+      "AC10-14"
+    ],
+    "routes": [
+      "GET /api/quality/work-orders/{orderId}/lot",
+      "GET /api/quality/work-orders/{orderId}/pieces/{pieceId}",
+      "PUT /api/quality/work-orders/{orderId}/pieces/{pieceId}/inspections/{inspectionNumber}"
+    ],
+    "matrix": [
+      {
+        "caller": "nessun token",
+        "http": 401
+      },
+      {
+        "caller": "token malformato, scaduto o con audience errata",
+        "http": 401
+      },
+      {
+        "caller": "production-demo",
+        "http": 403
+      },
+      {
+        "caller": "viewer-demo",
+        "http": 403
+      },
+      {
+        "caller": "quality-demo",
+        "http": "esito di dominio della rotta"
+      }
+    ],
+    "precedence": "401/403 precedono 415, 400, 404 e 409: chi non ha il ruolo non sa se la risorsa esiste."
+  },
+  "validationCounterexamples": [
+    {
+      "id": "outcome-missing",
+      "schema": "InspectionCommand",
+      "reason": "Esito obbligatorio",
+      "value": {},
+      "expectedValid": false
+    },
+    {
+      "id": "outcome-unknown",
+      "schema": "InspectionCommand",
+      "reason": "Esiti ammessi ACCEPTED e REJECTED",
+      "value": {
+        "outcome": "OK"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "outcome-lowercase",
+      "schema": "InspectionCommand",
+      "reason": "Nessuna conversione",
+      "value": {
+        "outcome": "accepted"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "rejected-without-defect",
+      "schema": "InspectionCommand",
+      "reason": "REJECTED richiede il codice difetto",
+      "value": {
+        "outcome": "REJECTED",
+        "notes": "Foro fuori asse"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "accepted-with-defect",
+      "schema": "InspectionCommand",
+      "reason": "ACCEPTED non lo ammette",
+      "value": {
+        "outcome": "ACCEPTED",
+        "defectCode": "OTHER"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "defect-unknown",
+      "schema": "InspectionCommand",
+      "reason": "Codice fuori elenco",
+      "value": {
+        "outcome": "REJECTED",
+        "defectCode": "SCRATCH",
+        "notes": "Foro fuori asse"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "defect-null",
+      "schema": "InspectionCommand",
+      "reason": "Campo assente, non null",
+      "value": {
+        "outcome": "REJECTED",
+        "defectCode": null,
+        "notes": "Foro fuori asse"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "notes-empty",
+      "schema": "InspectionCommand",
+      "reason": "Note assenti oppure non vuote",
+      "value": {
+        "outcome": "REJECTED",
+        "defectCode": "DRILLING_MISALIGNED",
+        "notes": ""
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "notes-too-long",
+      "schema": "InspectionCommand",
+      "reason": "Massimo 500 caratteri",
+      "value": {
+        "outcome": "REJECTED",
+        "defectCode": "DRILLING_MISALIGNED",
+        "notes": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "unknown-field",
+      "schema": "InspectionCommand",
+      "reason": "Campo sconosciuto",
+      "value": {
+        "outcome": "ACCEPTED",
+        "inspector": "QA"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "awaiting-with-history",
+      "schema": "Piece",
+      "reason": "Un pezzo mai verificato non ha storico",
+      "value": {
+        "pieceId": "PF-026-P020",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "status": "AWAITING_INSPECTION",
+        "nextInspectionNumber": 1,
+        "inspections": [
+          {
+            "inspectionNumber": 1,
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+            "outcome": "REJECTED",
+            "defectCode": "DRILLING_MISALIGNED",
+            "notes": "Foro fuori asse",
+            "inspectedAt": "2026-12-17T09:30:00Z"
+          }
+        ]
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "accepted-with-next",
+      "schema": "Piece",
+      "reason": "ACCEPTED è finale",
+      "value": {
+        "pieceId": "PF-026-P020",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "status": "ACCEPTED",
+        "nextInspectionNumber": 3,
+        "inspections": [
+          {
+            "inspectionNumber": 1,
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+            "outcome": "REJECTED",
+            "defectCode": "DRILLING_MISALIGNED",
+            "notes": "Foro fuori asse",
+            "inspectedAt": "2026-12-17T09:30:00Z"
+          },
+          {
+            "inspectionNumber": 2,
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+            "outcome": "ACCEPTED",
+            "inspectedAt": "2026-12-17T15:00:00Z"
+          }
+        ]
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "reinspection-without-next",
+      "schema": "Piece",
+      "reason": "La nuova verifica deve avere un numero",
+      "value": {
+        "pieceId": "PF-026-P020",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "status": "AWAITING_REINSPECTION",
+        "nextInspectionNumber": null,
+        "inspections": [
+          {
+            "inspectionNumber": 1,
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+            "outcome": "REJECTED",
+            "defectCode": "DRILLING_MISALIGNED",
+            "notes": "Foro fuori asse",
+            "inspectedAt": "2026-12-17T09:30:00Z"
+          }
+        ]
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "summary-never-inspected",
+      "schema": "PieceSummary",
+      "reason": "Il lotto elenca solo i pezzi verificati",
+      "value": {
+        "pieceId": "PF-026-P020",
+        "status": "AWAITING_INSPECTION",
+        "inspectionCount": 1
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "count-negative",
+      "schema": "Lot",
+      "reason": "Conteggi non negativi",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "openedAt": "2026-12-16T14:30:02Z",
+        "firstPieceId": "PF-026-P001",
+        "lastPieceId": "PF-026-P020",
+        "counts": {
+          "awaitingInspection": 20,
+          "accepted": 0,
+          "rejected": -1,
+          "awaitingReinspection": 0
+        },
+        "pieces": []
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "number-problem-without-expected",
+      "schema": "Problem",
+      "reason": "Il numero atteso va comunicato",
+      "value": {
+        "type": "about:blank",
+        "title": "Numero di verifica diverso da quello atteso",
+        "status": 409,
+        "code": "INSPECTION_NUMBER_UNEXPECTED"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "problem-extra-field",
+      "schema": "Problem",
+      "reason": "Problem è chiuso",
+      "value": {
+        "type": "about:blank",
+        "title": "Lavorazioni non ancora completate: verifica non registrabile",
+        "status": 409,
+        "code": "LOT_NOT_OPEN",
+        "sql": "select"
+      },
+      "expectedValid": false
+    }
+  ],
+  "semanticCounterexamples": [
+    {
+      "id": "status-differs-from-last",
+      "schema": "Piece",
+      "rule": "status-last-inspection",
+      "reason": "Lo stato coincide con l'ultimo esito",
+      "value": {
+        "pieceId": "PF-026-P020",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "status": "ACCEPTED",
+        "nextInspectionNumber": null,
+        "inspections": [
+          {
+            "inspectionNumber": 1,
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+            "outcome": "REJECTED",
+            "defectCode": "DRILLING_MISALIGNED",
+            "notes": "Foro fuori asse",
+            "inspectedAt": "2026-12-17T09:30:00Z"
+          },
+          {
+            "inspectionNumber": 2,
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+            "outcome": "REJECTED",
+            "inspectedAt": "2026-12-17T15:00:00Z",
+            "defectCode": "OTHER"
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-out-of-order",
+      "schema": "Piece",
+      "rule": "history-order",
+      "reason": "Numeri consecutivi da 1",
+      "value": {
+        "pieceId": "PF-026-P020",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "status": "ACCEPTED",
+        "nextInspectionNumber": null,
+        "inspections": [
+          {
+            "inspectionNumber": 2,
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+            "outcome": "ACCEPTED",
+            "inspectedAt": "2026-12-17T15:00:00Z"
+          },
+          {
+            "inspectionNumber": 1,
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+            "outcome": "REJECTED",
+            "defectCode": "DRILLING_MISALIGNED",
+            "notes": "Foro fuori asse",
+            "inspectedAt": "2026-12-17T09:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "next-number-gap",
+      "schema": "Piece",
+      "rule": "next-number",
+      "reason": "Ultimo numero più uno",
+      "value": {
+        "pieceId": "PF-026-P020",
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "status": "AWAITING_REINSPECTION",
+        "nextInspectionNumber": 3,
+        "inspections": [
+          {
+            "inspectionNumber": 1,
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+            "outcome": "REJECTED",
+            "defectCode": "DRILLING_MISALIGNED",
+            "notes": "Foro fuori asse",
+            "inspectedAt": "2026-12-17T09:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "counts-sum",
+      "schema": "Lot",
+      "rule": "counts",
+      "reason": "La somma dei conteggi è la quantità",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "openedAt": "2026-12-16T14:30:02Z",
+        "firstPieceId": "PF-026-P001",
+        "lastPieceId": "PF-026-P020",
+        "counts": {
+          "awaitingInspection": 0,
+          "accepted": 20,
+          "rejected": 1,
+          "awaitingReinspection": 0
+        },
+        "pieces": [
+          {
+            "pieceId": "PF-026-P001",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P002",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P003",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P004",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P005",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P006",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P007",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P008",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P009",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P010",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P011",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P012",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P013",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P014",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P015",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P016",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P017",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P018",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P019",
+            "status": "ACCEPTED",
+            "inspectionCount": 1
+          },
+          {
+            "pieceId": "PF-026-P020",
+            "status": "REJECTED",
+            "inspectionCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "last-piece-wrong",
+      "schema": "Lot",
+      "rule": "piece-range",
+      "reason": "Primo e ultimo ID derivano dalla quantità",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "openedAt": "2026-12-16T14:30:02Z",
+        "firstPieceId": "PF-026-P001",
+        "lastPieceId": "PF-026-P021",
+        "counts": {
+          "awaitingInspection": 20,
+          "accepted": 0,
+          "rejected": 0,
+          "awaitingReinspection": 0
+        },
+        "pieces": []
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "inspection-before-lot",
+      "criteria": [
+        "AC10-05"
+      ],
+      "shows": "Verifica e letture prima dell'apertura del lotto, poi lotto aperto",
+      "setup": "PFD005 con MILL assegnata e non completata",
+      "steps": [
+        {
+          "n": 1,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 409,
+            "code": "LOT_NOT_OPEN"
+          }
+        },
+        {
+          "n": 2,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 404,
+            "code": "LOT_NOT_FOUND"
+          }
+        },
+        {
+          "n": 3,
+          "action": "getPiece",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "expect": {
+            "http": 404,
+            "code": "LOT_NOT_FOUND"
+          }
+        },
+        {
+          "n": 4,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P009",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 409,
+            "code": "LOT_NOT_OPEN"
+          }
+        },
+        {
+          "n": 5,
+          "action": "openLot",
+          "order": "PFD005"
+        },
+        {
+          "n": 6,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "quantity": 5,
+            "firstPieceId": "PF-DEMO-005-P001",
+            "lastPieceId": "PF-DEMO-005-P005",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 0
+          }
+        },
+        {
+          "n": 7,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inspection-idempotency-and-conflicts",
+      "criteria": [
+        "AC10-06"
+      ],
+      "shows": "Ripetizione senza effetto, contenuto diverso, numero inatteso, pezzo accettato e pezzo in attesa di rilavorazione",
+      "setup": "Ultima lavorazione di PFD005 completata ed evento consegnato: lotto aperto, nessun pezzo verificato",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getPiece",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "expect": {
+            "http": 200,
+            "status": "AWAITING_INSPECTION",
+            "nextInspectionNumber": 1,
+            "inspections": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "quantity": 5,
+            "firstPieceId": "PF-DEMO-005-P001",
+            "lastPieceId": "PF-DEMO-005-P005",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 0
+          }
+        },
+        {
+          "n": 3,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 2,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 409,
+            "code": "INSPECTION_NUMBER_UNEXPECTED",
+            "expectedInspectionNumber": 1
+          }
+        },
+        {
+          "n": 4,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED",
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 5,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ACCEPTED",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 6,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED",
+            "notes": "Ricontrollato"
+          },
+          "expect": {
+            "http": 409,
+            "code": "INSPECTION_CONFLICT"
+          }
+        },
+        {
+          "n": 7,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "SURFACE_DEFECT"
+          },
+          "expect": {
+            "http": 409,
+            "code": "INSPECTION_CONFLICT"
+          }
+        },
+        {
+          "n": 8,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 2,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "SURFACE_DEFECT"
+          },
+          "expect": {
+            "http": 409,
+            "code": "PIECE_ALREADY_ACCEPTED"
+          }
+        },
+        {
+          "n": 9,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "SURFACE_DEFECT"
+          },
+          "expect": {
+            "http": 201,
+            "status": "REJECTED",
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 10,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 2,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 409,
+            "code": "REWORK_NOT_COMPLETED"
+          }
+        },
+        {
+          "n": 11,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "quantity": 5,
+            "firstPieceId": "PF-DEMO-005-P001",
+            "lastPieceId": "PF-DEMO-005-P005",
+            "counts": {
+              "awaitingInspection": 3,
+              "accepted": 1,
+              "rejected": 1,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "reinspection",
+      "criteria": [
+        "AC10-07"
+      ],
+      "shows": "Dopo la rilavorazione lo stesso pezzo riceve la verifica 2, anche respinta di nuovo; la ripetizione della verifica 1 resta senza effetto",
+      "setup": "Ultima lavorazione di PFD005 completata ed evento consegnato: lotto aperto, nessun pezzo verificato",
+      "steps": [
+        {
+          "n": 1,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "SURFACE_DEFECT"
+          },
+          "expect": {
+            "http": 201,
+            "status": "REJECTED"
+          }
+        },
+        {
+          "n": 2,
+          "action": "reworkCompleted",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 1
+        },
+        {
+          "n": 3,
+          "action": "getPiece",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "expect": {
+            "http": 200,
+            "status": "AWAITING_REINSPECTION",
+            "nextInspectionNumber": 2,
+            "inspections": 1
+          }
+        },
+        {
+          "n": 4,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "SURFACE_DEFECT"
+          },
+          "expect": {
+            "http": 200,
+            "status": "AWAITING_REINSPECTION",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 5,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 3,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 409,
+            "code": "INSPECTION_NUMBER_UNEXPECTED",
+            "expectedInspectionNumber": 2
+          }
+        },
+        {
+          "n": 6,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 2,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "SURFACE_DEFECT"
+          },
+          "expect": {
+            "http": 201,
+            "status": "REJECTED"
+          }
+        },
+        {
+          "n": 7,
+          "action": "reworkCompleted",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 2
+        },
+        {
+          "n": 8,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 3,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED"
+          }
+        },
+        {
+          "n": 9,
+          "action": "getPiece",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "expect": {
+            "http": 200,
+            "status": "ACCEPTED",
+            "nextInspectionNumber": null,
+            "inspections": 3
+          }
+        },
+        {
+          "n": 10,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "quantity": 5,
+            "firstPieceId": "PF-DEMO-005-P001",
+            "lastPieceId": "PF-DEMO-005-P005",
+            "counts": {
+              "awaitingInspection": 4,
+              "accepted": 1,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "piece-identity",
+      "criteria": [
+        "AC10-05"
+      ],
+      "shows": "ID fuori intervallo, con cifre in più o di un'altra commessa; i rifiuti non creano pezzi",
+      "setup": "Ultima lavorazione di PFD005 completata ed evento consegnato: lotto aperto, nessun pezzo verificato",
+      "steps": [
+        {
+          "n": 1,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P000",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 404,
+            "code": "PIECE_NOT_FOUND"
+          }
+        },
+        {
+          "n": 2,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P006",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 404,
+            "code": "PIECE_NOT_FOUND"
+          }
+        },
+        {
+          "n": 3,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P0005",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 404,
+            "code": "PIECE_NOT_FOUND"
+          }
+        },
+        {
+          "n": 4,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-026-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 404,
+            "code": "PIECE_NOT_FOUND"
+          }
+        },
+        {
+          "n": 5,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P05",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR"
+          }
+        },
+        {
+          "n": 6,
+          "action": "getPiece",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P006",
+          "expect": {
+            "http": 404,
+            "code": "PIECE_NOT_FOUND"
+          }
+        },
+        {
+          "n": 7,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "quantity": 5,
+            "firstPieceId": "PF-DEMO-005-P001",
+            "lastPieceId": "PF-DEMO-005-P005",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 0
+          }
+        }
+      ]
+    }
+  ],
+  "concurrencyScenarios": [
+    {
+      "id": "first-inspection-same-content",
+      "criteria": [
+        "AC10-13"
+      ],
+      "setup": "Ultima lavorazione di PFD005 completata ed evento consegnato: lotto aperto, nessun pezzo verificato",
+      "parallel": [
+        {
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 201
+            },
+            {
+              "http": 200
+            }
+          ],
+          [
+            {
+              "http": 200
+            },
+            {
+              "http": 201
+            }
+          ]
+        ],
+        "invariant": "Un pezzo, una verifica, una riga outbox; nessun 500"
+      }
+    },
+    {
+      "id": "first-inspection-different-content",
+      "criteria": [
+        "AC10-13"
+      ],
+      "setup": "Ultima lavorazione di PFD005 completata ed evento consegnato: lotto aperto, nessun pezzo verificato",
+      "parallel": [
+        {
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "SURFACE_DEFECT"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 201
+            },
+            {
+              "http": 409,
+              "code": "INSPECTION_CONFLICT"
+            }
+          ],
+          [
+            {
+              "http": 409,
+              "code": "INSPECTION_CONFLICT"
+            },
+            {
+              "http": 201
+            }
+          ]
+        ],
+        "invariant": "Resta la verifica del vincitore; una riga outbox"
+      }
+    }
+  ]
+}
