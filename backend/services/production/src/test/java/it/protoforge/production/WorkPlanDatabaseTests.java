@@ -63,10 +63,10 @@ class WorkPlanDatabaseTests {
     @Test
     void emptyDatabaseMigratesWithIndexesAndNoData() throws Exception {
         String db = database("plan_empty");
-        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(3);
+        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(4);
         try (var c = PlanningDatabase.app(db)) {
             assertThat(rows(c, "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank"))
-                    .containsExactly(List.of("1"), List.of("2"), List.of("3"));
+                    .containsExactly(List.of("1"), List.of("2"), List.of("3"), List.of("4"));
             assertThat(rows(c, "SELECT indexname, indexdef FROM pg_indexes WHERE tablename='work_plan_operations' AND indexname LIKE 'uq_%' ORDER BY 1"))
                     .extracting(r -> r.get(0) + " " + ((String) r.get(1)).replaceAll(".* USING btree ", ""))
                     .containsExactly("uq_work_plan_machine_assigned (machine_id) WHERE ((status)::text = 'ASSIGNED'::text)",
@@ -91,7 +91,7 @@ class WorkPlanDatabaseTests {
         String dump = "SELECT * FROM work_orders ORDER BY id; SELECT * FROM work_order_operations ORDER BY 1,2; SELECT * FROM material_demands; SELECT * FROM material_attempts";
         List<List<List<Object>>> before = new ArrayList<>();
         try (var c = PlanningDatabase.app(db)) { for (var q : dump.split("; ")) before.add(rows(c, q)); }
-        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(1);
+        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(2);
         try (var c = PlanningDatabase.app(db)) {
             for (int i = 0; i < before.size(); i++) assertThat(rows(c, dump.split("; ")[i])).isEqualTo(before.get(i));
             assertThat(rows(c, "SELECT count(*) FROM work_plan_operations")).containsExactly(List.of(0L));
