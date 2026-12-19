@@ -109,7 +109,20 @@ Sono criteri della futura esecuzione, non prove già svolte. Gli scenari sono ne
 
 ## Piano dell'incaricato
 
-Federico precisa il piano alla presa in carico, annotando qui la revisione di partenza. Ordine suggerito:
+**Presa in carico del 19 dicembre 2026.** Branch `feat/tsk-10-qualita-eventi` da origin/main `9dfc0cf9237641fc93c6f6f945f1410262b5352a`, verificato con fetch: è il merge della preparazione (PR #35), quindi contiene questa scheda, l'ADR-0008 Accettata e i contratti concordati. Worktree dedicato, separato dal clone principale.
+
+Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
+
+| Tappa | Contenuto | Stato |
+| --- | --- | --- |
+| 1. Prove iniziali | Immagine RabbitMQ con definizioni ricavate da `x-topology` e controllate con l'API di gestione; Pact a messaggi minimo, consumatore e produttore, con Java 25, Boot 4.2.0 e JUnit 6 | Da fare |
+| 2. Infrastruttura e accesso | RabbitMQ in Compose, database e utente di Qualità anche su volume popolato, provisioning di ruolo, utente e audience | Da fare |
+| 3. Outbox di Produzione | Migrazione, evento nella transazione del completamento, relay con SKIP LOCKED, conferme e ritorni, finestra di guasto | Da fare |
+| 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Da fare |
+| 5. Esiti e rilavorazione in Produzione | Consumatore con inbox, proiezione, decisione, completamento con evento, tre rotte | Da fare |
+| 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Da fare |
+
+Ordine suggerito dalla preparazione:
 
 1. **Provare subito ciò che è incerto:** pull e avvio dell'immagine RabbitMQ con le definizioni; Pact JVM con Java 25, Boot 4.2.0 e JUnit 6. Se una prova fallisce, riportarla al team prima di proseguire.
 2. Infrastruttura locale e provisioning, senza cancellare volumi.
