@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-16
+aggiornato: 2026-12-19
 ---
 # Indice operativo
 
@@ -20,7 +20,7 @@ Leggere questo indice e [STATE](STATE.md) all'inizio di una sessione. Aprire poi
 | Integrazione continua, fase 5 | [TSK-07](../docs/tasks/TSK-07-ci-pipeline.md), [ADR-0003](../docs/adr/0003-versioni-bootstrap-proposta.md), [ADR-0004](../docs/adr/0004-persistenza-prima-commessa-proposta.md), [Sviluppo](../docs/development.md) | TSK-07 Conclusa nella registrazione di [chiusura](../docs/tasks/TSK-07-ci-pipeline.md#chiusura-documentale--14-dicembre-2026), conseguente alla PR #26 integrata in 49d1e41; run su main, ruleset di main ed evidenze CI/Linux/Windows nella scheda |
 | Build, avvio e uso degli strumenti | [Sviluppo](../docs/development.md), [Collaborazione](../CONTRIBUTING.md) | Comandi riproducibili e convenzioni |
 | Riserva materiali nel browser, fase 5 | [TSK-08](../docs/tasks/TSK-08-material-reservation-ui.md), [contratto e dataset TSK-04](../contracts/material-reservations/README.md), [ADR-0005](../docs/adr/0005-riserva-materiali-proposta.md), [ADR-0006](../docs/adr/0006-base-frontend-proposta.md) | TSK-08 Conclusa nella [registrazione di chiusura](../docs/tasks/TSK-08-material-reservation-ui.md#chiusura-documentale--15-dicembre-2026), corrente dall’integrazione della PR documentale e proposta prima; applicativo PR #28 integrato in 8c43688, evidenze Windows/Linux e limiti nella scheda. Segue TSK-09 |
-| Pianificazione delle lavorazioni, fase 6 | [TSK-09](../docs/tasks/TSK-09-pianificazione-lavorazioni.md), [ADR-0007 Accettata](../docs/adr/0007-pianificazione-lavorazioni-proposta.md), [contratto e dataset](../contracts/work-planning/README.md), [contratto delle riserve](../contracts/material-reservations/README.md), [US02](../docs/requirements/US02.md) | TSK-09: preparazione con criteri AC09-01–16; Pronta dall’integrazione della preparazione, prima Proposta. Accordo del team del 15 dicembre nell’ADR |
+| Pianificazione delle lavorazioni, fase 6 | [TSK-09](../docs/tasks/TSK-09-pianificazione-lavorazioni.md), [ADR-0007 Accettata](../docs/adr/0007-pianificazione-lavorazioni-proposta.md), [contratto e dataset](../contracts/work-planning/README.md), [contratto delle riserve](../contracts/material-reservations/README.md), [US02](../docs/requirements/US02.md) | TSK-09 Conclusa nella [registrazione di chiusura](../docs/tasks/TSK-09-pianificazione-lavorazioni.md#chiusura-documentale--19-dicembre-2026), corrente dall’integrazione della PR documentale e proposta prima; applicativo PR #33 integrato in 2004646, evidenze Linux/Windows e limiti nella scheda. Segue TSK-10, da preparare separatamente |
 | Comprendere l'ordine del progetto | [Sequenza operativa](../docs/project-sequence.md), [Roadmap](../docs/roadmap.md) | Dipendenze e prossimo risultato |
 | Pianificare un incremento | [Roadmap](../docs/roadmap.md), [Registro attività](../docs/tasks/BOARD.md), [Procedura](../docs/tasks/README.md) | Registro e scheda dell'attività |
 | Svolgere un'attività assegnata | [Procedura](../docs/tasks/README.md), scheda dal [registro](../docs/tasks/BOARD.md), requisito e ADR collegati | Piano, evidenze e stato |
