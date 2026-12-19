@@ -1,6 +1,6 @@
 ---
-stato_documento: preparazione-concordata
-aggiornato: 2026-12-16
+stato_documento: conclusa
+aggiornato: 2026-12-19
 ---
 # TSK-09 — Pianificazione e completamento delle lavorazioni
 
@@ -12,7 +12,7 @@ Il risultato è un'API di Produzione verificata, non ancora un'interfaccia né u
 
 Riferimenti: [US02 AC02-04](../requirements/US02.md), [US03](../requirements/US03.md) per la futura fermata reale, [architettura](../architecture.md); ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [0005](../adr/0005-riserva-materiali-proposta.md); [ADR-0007 Accettata](../adr/0007-pianificazione-lavorazioni-proposta.md) per le decisioni di questo task. Il [contratto della pianificazione](../../contracts/work-planning/README.md), con [OpenAPI](../../contracts/work-planning/work-planning-v1.openapi.json) e [dataset](../../contracts/work-planning/work-planning-demo-data.json), definisce gli scambi; i contratti della [commessa](../../contracts/production/README.md) e della [riserva](../../contracts/material-reservations/README.md) restano validi, il secondo con la modifica additiva al rilascio concordata con l'ADR.
 
-Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è proposta fino alla propria integrazione su main; da quell'integrazione TSK-09 è Pronta, senza PR di stato successive.
+Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). Applicativo approvato e integrato con PR #33 in 2004646. TSK-09 è **Conclusa nella presente registrazione**, con evidenze Linux e Windows attribuite nella [chiusura documentale](#chiusura-documentale--19-dicembre-2026). Prima dell'integrazione di questa PR documentale la registrazione è proposta; con l'integrazione diventa corrente, senza PR di stato successive.
 
 ## Ambito
 
@@ -51,7 +51,7 @@ Le decisioni, confermate da Federico e accettate dal team il 15 dicembre 2026, s
 
 Scelte d'autore motivate nell'ADR e accettate nella review: percorsi e metodi, codici d'errore e loro precedenza, creazione delle righe del piano alla prima assegnazione riuscita, formato degli ID pezzo.
 
-**Accordo del team.** Registrato nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026) sulla review di Davide del 15 dicembre 2026, con i dettagli nelle [evidenze](#revisione-di-davide-e-accordo--15-dicembre-2026). La futura PR applicativa parte da main contenente questa preparazione integrata.
+**Accordo del team.** Registrato nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026) sulla review di Davide del 15 dicembre 2026, con i dettagli nelle [evidenze](#revisione-di-davide-e-accordo--15-dicembre-2026). La PR applicativa #33 è partita da main contenente questa preparazione integrata.
 
 **Seguito per TSK-11.** Nel frontend di TSK-08 il rilascio con un 409 dal codice non riconosciuto, come RESERVATION_IN_USE, viene trattato come risposta non valida: la funzione dei comandi della riserva lo converte in un errore «risposta inattesa» con esito incerto. La persona vede «Esito incerto», il messaggio generico di risposta inattesa e HTTP 409; il rilascio non viene confermato né ripetuto automaticamente e la chiave resta conservata. Il comportamento è prudente ma impreciso, perché il rifiuto è certo e senza effetti: TSK-11 dovrà riconoscere il nuovo codice e spiegarlo. TSK-09 non modifica il frontend.
 
@@ -60,14 +60,14 @@ Scelte d'autore motivate nell'ADR e accettate nella review: percorsi e metodi, c
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
 | Preparazione documentale | `docs/tsk-09-preparazione`, da origin/main `68230b52884fc6cb49b1e21f716205b35167db69`, verificato con fetch il 15 dicembre 2026 | PR verso main, review di Davide; Pronta decorre dall'integrazione |
-| Esecuzione applicativa | `feat/work-planning`, da main aggiornato dopo l'integrazione della preparazione; annotare la revisione alla presa in carico | PR verso main con `ci` verde e branch aggiornato |
-| Chiusura documentale | `docs/tsk-09-chiusura`, da main aggiornato dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
+| Esecuzione applicativa | `feat/work-planning`, da origin/main `e0e10e6ea598a7b9949fb287d93a5523de72eb28`, dopo l'integrazione della preparazione | PR verso main con `ci` verde e branch aggiornato |
+| Chiusura documentale | `docs/tsk-09-chiusura`, da origin/main `2004646ab69a379ec1377780c13bcc417b471077`, dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
 
 Worktree separato dal clone principale; modifiche locali e checkout preesistenti conservati. Il branch documentale non è la base dello sviluppo. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e pubblica gli esiti nella PR senza modificare il branch dell'autore.
 
 ## Criteri di accettazione
 
-Sono criteri della futura esecuzione, non prove già svolte. Gli scenari e i passi citati sono nel [dataset](../../contracts/work-planning/work-planning-demo-data.json); «PostgreSQL reale» indica Testcontainers con le migrazioni effettive, come in ADR-0004.
+Esiti e prove di ogni criterio, distinti fra Linux e Windows, sono nella [chiusura documentale](#chiusura-documentale--19-dicembre-2026). Gli scenari e i passi citati sono nel [dataset](../../contracts/work-planning/work-planning-demo-data.json); «PostgreSQL reale» indica Testcontainers con le migrazioni effettive, come in ADR-0004.
 
 | ID | Scenario e risultato osservabile | Verifica prevista |
 | --- | --- | --- |
@@ -263,3 +263,75 @@ Verifiche dopo la correzione, su Linux con Java 25 e Docker attivo:
 | `git diff --check` | Pulito |
 
 Runner distribuiti, Postman, Magazzino e frontend non sono stati rieseguiti per questa correzione, che riguarda solo la risposta agli URL rifiutati dal firewall.
+
+### Chiusura documentale — 19 dicembre 2026
+
+Responsabile e autore **Federico**, revisore **Davide**. Il branch `docs/tsk-09-chiusura` parte da origin/main `2004646ab69a379ec1377780c13bcc417b471077`, verificato con fetch, in un worktree separato dal clone principale. La chiusura modifica soltanto documenti e non ripete prove applicative: gli esiti sotto provengono dalle sezioni precedenti e dalle review indicate.
+
+La [PR #33](https://github.com/Frero0/ProtoForge/pull/33) è approvata da Davide sull'head `0d58d26bfc11ce968f4975d75bce614840518012` nella [review 6422930295](https://github.com/Frero0/ProtoForge/pull/33#pullrequestreview-6422930295), senza rilievi e con il residuo del P2 risolto. Il [run ci 50471515115](https://github.com/Frero0/ProtoForge/actions/runs/50471515115) su quell'head è verde.
+
+| Integrazione verificata | Valore |
+| --- | --- |
+| Merge (squash) su main | `2004646ab69a379ec1377780c13bcc417b471077` |
+| Genitore unico | `e0e10e6ea598a7b9949fb287d93a5523de72eb28` |
+| Albero | `51dbd5eff140dbfdd123033a33db61408568e56c`, identico a quello dell'head approvato |
+| CI su main | [run 50476158377](https://github.com/Frero0/ProtoForge/actions/runs/50476158377) da push, verde: frontend, inventory, production e ci |
+
+Il contenuto integrato coincide con quello revisionato. TSK-09 è **Conclusa nella presente registrazione**; prima dell'integrazione di questa PR documentale la registrazione è proposta e soggetta alla review di Davide. Con l'integrazione diventa corrente, senza PR di stato successive.
+
+#### Prove e loro attribuzione
+
+| Prova | Linux — Federico | Windows — Davide |
+| --- | --- | --- |
+| Maven Produzione (`verify`, PostgreSQL reale, Magazzino simulato) | 70 test, 0 saltati, sul codice di `22e20ba`, identico nell'head approvato | 70 test, 0 saltati, su `0d58d26` (review 6422930295) |
+| Maven Magazzino (`verify`) | 4 test, implementazione del 16 dicembre; servizio non modificato | 4 test su `3b05e6b` (review 6418372383) |
+| Runner `work-planning-distributed.py` e regressione `material-reservations-distributed.py`, con due JVM e Magazzino reale | Tutti PASS sul codice di `a37d385` | Tutti PASS su `3b05e6b` e su `f9964c2` (review 6418372383 e 6422651141) |
+| Collection da terminale (Newman 6.2.3) | 51 richieste, 112 asserzioni, 0 errori, il 16 dicembre | 49 richieste, 108 asserzioni, 0 errori su `3b05e6b`; cartella Persistenza non eseguita da terminale |
+| Prova grafica Postman | Quattro cartelle verdi sui JAR di `4675762` | Quattro cartelle verdi, 51 richieste e 112 asserzioni, su `3b05e6b` |
+| URL rifiutati dal firewall con Keycloak reale | Verificati sul codice di `22e20ba` | Verificati su `0d58d26` |
+| Letture concorrenti con due JVM, 160 riassegnazioni e 240 GET | Non eseguita in questa forma; gara equivalente nei test Maven | Nessuna risposta incoerente su `f9964c2` |
+
+La CI esegue su Ubuntu i test Maven e i controlli del frontend, non i runner, Postman o Keycloak.
+
+#### Esito dei criteri
+
+Tutti i criteri sono verificati. «Maven» e «runner» indicano le prove della tabella precedente, eseguite da entrambi sul rispettivo sistema; i numeri sono le richieste della prova grafica Postman, superate da Federico su Linux e da Davide su Windows. La colonna finale riporta solo le differenze fra i due.
+
+| ID | Esito | Prove che lo coprono | Postman | Differenze fra Linux e Windows |
+| --- | --- | --- | --- | --- |
+| AC09-01 | Verificato | Maven: `readsAreSideEffectFreeAndResourcesMatchTheDataset`, `initialPlanFollowsTheSnapshot`, `planAndResourcesAreReadFromOneSnapshot`, `concurrentReadsDuringReassignmentsAndCompletionsAreCoherent`; runner: scenario `pf026-sequence-reassignment-completion` | 01, 03, 14, 46 | Windows: anche 160 riassegnazioni e 240 GET con due JVM |
+| AC09-02 | Verificato | Maven e runner: scenario `incompatible-and-stopped-resources`; Maven: `precedenceOfAssignmentChecks` | 09–12 | Nessuna |
+| AC09-03 | Verificato | Maven e runner: scenario `incompatible-and-stopped-resources`; Maven: `availabilityComesFromThePort` | 32–33 | Nessuna |
+| AC09-04 | Verificato | Maven e runner: scenario `pf026-sequence-reassignment-completion` | 07, 23 | Nessuna |
+| AC09-05 | Verificato | Maven e runner: scenario `materials-not-reserved`; Maven: `uncertainOrClosedReservationsBlockAssignmentWithoutCallingInventory` per PENDING, UNKNOWN e RELEASE_PENDING | 04 | Nessuna |
+| AC09-06 | Verificato | Maven e runner: scenario `machine-and-operator-conflicts`; Maven: gare `machineAndOperatorRaces` e `concurrentTransactionsCannotHoldTheSameResource` | 34 | Nessuna |
+| AC09-07 | Verificato | Come AC09-06, per l'operatore | 36 | Nessuna |
+| AC09-08 | Verificato | Maven e runner: scenari `pf026-sequence-reassignment-completion` e `machine-and-operator-conflicts`; Maven: `firstAssignmentRaceCreatesRowsOnce`, `assignmentReassignmentAndCompletionVersions` | 15–18, 35 | Nessuna |
+| AC09-09 | Verificato | Maven e runner: scenario `pf026-sequence-reassignment-completion`; Maven: `completionRaceSavesOneCompletion`; runner: replay dopo il riavvio di JVM e PostgreSQL | 20–22, 60–61 | Nessuna |
+| AC09-10 | Verificato | Maven e runner: scenario `pf026-sequence-reassignment-completion` | 08 | Nessuna |
+| AC09-11 | Verificato | Maven e runner: scenario `release-blocked-by-plan` e gara fra assegnazione e rilascio (`assignReleaseRaceHasOneWinner` in Maven); runner di TSK-04 per il rilascio senza lavorazioni | 19, 24, 25 | Runner: su Linux osservato solo l'esito 200/409, su Windows entrambi gli esiti ammessi |
+| AC09-12 | Verificato | Maven: `permissionsOnTheFourRoutesPrecedeValidationAndExistence`, `methodAuthorizationDeniesViewerBeforeLookup`, `rejectedUrlsKeepTheContractPrecedence`, `RejectedRequestsTest` | 40–45 | Nessuna |
+| AC09-13 | Verificato | Maven e runner: scenario `pf026-sequence-reassignment-completion`; Maven: regressione `ProductionApplicationTests` | 26 | Nessuna |
+| AC09-14 | Verificato | Maven: `validationErrorsAndPrecedence`, `validatorAndSemanticChecksRejectTheDatasetCounterexamples`, `rejectedUrlsKeepTheContractPrecedence`; runner: risposte conformi all'OpenAPI | 13, 46–52 | Nessuna |
+| AC09-15 | Verificato | Maven: `emptyDatabaseMigratesWithIndexesAndNoData`, `upgradeFromPopulatedTsk03And04KeepsEveryRow`, `constraintsRejectInconsistentPlans`, `heldOrderLockIsATechnicalErrorWithRollback`, `databaseOutageIsBoundedAndRecovers`; runner: SHA-256 del dataset nel JAR e riavvio | 60–61 | Nessuna |
+| AC09-16 | Verificato | Build, test e JAR sui due sistemi, `ci` verde sull'head e su main, collection ed environment puliti | Tutte le cartelle | Newman: su Windows senza la cartella Persistenza, superata nella prova grafica |
+
+#### Seguiti e limiti
+
+Seguiti assegnati ad altri task dalla [sequenza](../project-sequence.md#6--lavorazioni-e-qualità) e dall'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md):
+
+- **TSK-11:** il frontend non riconosce ancora il 409 RESERVATION_IN_USE del rilascio e lo mostra come risposta inattesa con esito incerto, come descritto nelle [dipendenze](#dipendenze-e-decisioni).
+- **TSK-10:** gli ID pezzo sono decisi nell'ADR-0007 ma non implementati; TSK-09 non espone pezzi e non pubblica eventi.
+- **TSK-12:** la fermata delle macchine è simulata dal dataset. La fermata reale e il suo effetto sulle lavorazioni già assegnate spettano a quel task.
+
+Limiti residui:
+
+- Le prove grafiche, Newman e i runner non sono stati ripetuti sull'head approvato. Le modifiche successive riguardano le letture coerenti e gli URL rifiutati dal firewall, coperte dalle prove ripetute indicate sopra.
+- Nei test Maven Magazzino è simulato; il servizio reale è coperto dai runner e da Postman.
+- JWT scaduti o con audience errata sono provati con token firmati nei test, non con Keycloak reale.
+- La migrazione V3 non è stata applicata ai volumi demo di TSK-03, TSK-04 e TSK-05, lasciati intatti; l'aggiornamento da V2 popolata è provato su un database temporaneo.
+- Una riserva usata dal piano resta impegnata e il consumo dei materiali non è nel perimetro: il percorso Postman si esegue una volta per volume.
+- Un URL rifiutato dal firewall e senza rotta dà a production 400 o 415 anziché 403, e su `/health` dà 401 senza token. Davide ha accettato entrambi i comportamenti.
+- Il [README del contratto](../../contracts/work-planning/README.md) conserva la dicitura della preparazione «non è un'API già disponibile». Con l'integrazione della PR #33 l'API è disponibile; la dicitura resta da aggiornare, perché questa chiusura non modifica i contratti.
+
+Questa chiusura non assegna né avvia il task successivo.
