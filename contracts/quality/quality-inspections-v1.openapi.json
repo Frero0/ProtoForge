@@ -1,0 +1,1849 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProtoForge — lotti e verifiche di Qualità (proposto)",
+    "version": "0.1.0",
+    "description": "Contratto TSK-10 proposto con ADR-0008. Lotto della commessa, pezzi e verifiche governati da Qualità. Precedenze e vincoli fra campi nel README adiacente; eventi in contracts/events/."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Percorsi relativi al servizio Qualità; URL runtime fissati durante l'esecuzione."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Qualità",
+      "description": "Verifiche dei pezzi (US02)."
+    }
+  ],
+  "paths": {
+    "/api/quality/lots": {
+      "get": {
+        "tags": [
+          "Qualità"
+        ],
+        "operationId": "listOpenLots",
+        "x-service": "quality",
+        "summary": "Elenca i lotti con pezzi da verificare o da riverificare",
+        "description": "Solo lotti con almeno un pezzo AWAITING_INSPECTION, compresi i mai verificati, oppure AWAITING_REINSPECTION. Un lotto con soli pezzi ACCEPTED o REJECTED non compare. Nessun filtro né paginazione; nessuna scrittura.",
+        "security": [
+          {
+            "qualityBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "quality"
+        ],
+        "responses": {
+          "200": {
+            "description": "Lotti da lavorare, anche nessuno.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenLots"
+                },
+                "examples": {
+                  "openLots": {
+                    "value": {
+                      "lots": [
+                        {
+                          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                          "workOrderCode": "PF-026",
+                          "quantity": 20,
+                          "openedAt": "2026-12-16T14:30:02Z",
+                          "counts": {
+                            "awaitingInspection": 0,
+                            "accepted": 19,
+                            "rejected": 0,
+                            "awaitingReinspection": 1
+                          },
+                          "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+                        },
+                        {
+                          "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+                          "workOrderCode": "PF-DEMO-005",
+                          "quantity": 5,
+                          "openedAt": "2026-12-16T15:00:02Z",
+                          "counts": {
+                            "awaitingInspection": 5,
+                            "accepted": 0,
+                            "rejected": 0,
+                            "awaitingReinspection": 0
+                          },
+                          "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+                        }
+                      ]
+                    }
+                  },
+                  "openLotsEmpty": {
+                    "value": {
+                      "lots": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm quality. Corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Database di Qualità non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quality/work-orders/{orderId}/lot": {
+      "parameters": [
+        {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "description": "UUID della commessa (TSK-03)."
+        }
+      ],
+      "get": {
+        "tags": [
+          "Qualità"
+        ],
+        "operationId": "getLot",
+        "x-service": "quality",
+        "summary": "Legge il lotto della commessa",
+        "description": "Conteggi e pezzi già verificati. Il lotto esiste da quando arriva il completamento dell'ultima lavorazione.",
+        "security": [
+          {
+            "qualityBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "quality"
+        ],
+        "responses": {
+          "200": {
+            "description": "Lotto aperto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lot"
+                },
+                "examples": {
+                  "lotOpened": {
+                    "value": {
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "workOrderCode": "PF-026",
+                      "quantity": 20,
+                      "openedAt": "2026-12-16T14:30:02Z",
+                      "firstPieceId": "PF-026-P001",
+                      "lastPieceId": "PF-026-P020",
+                      "counts": {
+                        "awaitingInspection": 20,
+                        "accepted": 0,
+                        "rejected": 0,
+                        "awaitingReinspection": 0
+                      },
+                      "pieces": []
+                    }
+                  },
+                  "lotWithRejection": {
+                    "value": {
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "workOrderCode": "PF-026",
+                      "quantity": 20,
+                      "openedAt": "2026-12-16T14:30:02Z",
+                      "firstPieceId": "PF-026-P001",
+                      "lastPieceId": "PF-026-P020",
+                      "counts": {
+                        "awaitingInspection": 0,
+                        "accepted": 19,
+                        "rejected": 1,
+                        "awaitingReinspection": 0
+                      },
+                      "pieces": [
+                        {
+                          "pieceId": "PF-026-P001",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P002",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P003",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P004",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P005",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P006",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P007",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P008",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P009",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P010",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P011",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P012",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P013",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P014",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P015",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P016",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P017",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P018",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P019",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P020",
+                          "status": "REJECTED",
+                          "inspectionCount": 1
+                        }
+                      ]
+                    }
+                  },
+                  "lotAllAccepted": {
+                    "value": {
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "workOrderCode": "PF-026",
+                      "quantity": 20,
+                      "openedAt": "2026-12-16T14:30:02Z",
+                      "firstPieceId": "PF-026-P001",
+                      "lastPieceId": "PF-026-P020",
+                      "counts": {
+                        "awaitingInspection": 0,
+                        "accepted": 20,
+                        "rejected": 0,
+                        "awaitingReinspection": 0
+                      },
+                      "pieces": [
+                        {
+                          "pieceId": "PF-026-P001",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P002",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P003",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P004",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P005",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P006",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P007",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P008",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P009",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P010",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P011",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P012",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P013",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P014",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P015",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P016",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P017",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P018",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P019",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 1
+                        },
+                        {
+                          "pieceId": "PF-026-P020",
+                          "status": "ACCEPTED",
+                          "inspectionCount": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "UUID non valido.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Richiesta non valida",
+                      "status": 400,
+                      "code": "VALIDATION_ERROR",
+                      "errors": [
+                        {
+                          "field": "outcome",
+                          "message": "Valore non ammesso"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm quality. Corpo non contrattualizzato."
+          },
+          "404": {
+            "description": "Nessun lotto per la commessa: lavorazioni non completate, evento non ancora arrivato o commessa inesistente. Qualità non può distinguere i tre casi.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "LOT_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "LOT_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lotto non aperto per la commessa",
+                      "status": 404,
+                      "code": "LOT_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database di Qualità non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quality/work-orders/{orderId}/pieces/{pieceId}": {
+      "parameters": [
+        {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "description": "UUID della commessa (TSK-03)."
+        },
+        {
+          "name": "pieceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "description": "ID del pezzo. Forma errata: 400. Forma corretta ma fuori dall'intervallo della commessa: 404 PIECE_NOT_FOUND."
+        }
+      ],
+      "get": {
+        "tags": [
+          "Qualità"
+        ],
+        "operationId": "getPiece",
+        "x-service": "quality",
+        "summary": "Legge un pezzo con lo storico delle verifiche",
+        "description": "Un pezzo valido mai verificato risulta AWAITING_INSPECTION, senza scrivere nulla.",
+        "security": [
+          {
+            "qualityBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "quality"
+        ],
+        "responses": {
+          "200": {
+            "description": "Pezzo della commessa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Piece"
+                },
+                "examples": {
+                  "pieceAwaitingInspection": {
+                    "value": {
+                      "pieceId": "PF-026-P020",
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "status": "AWAITING_INSPECTION",
+                      "nextInspectionNumber": 1,
+                      "inspections": []
+                    }
+                  },
+                  "pieceRejected": {
+                    "value": {
+                      "pieceId": "PF-026-P020",
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "status": "REJECTED",
+                      "nextInspectionNumber": null,
+                      "inspections": [
+                        {
+                          "inspectionNumber": 1,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                          "outcome": "REJECTED",
+                          "defectCode": "DRILLING_MISALIGNED",
+                          "notes": "Foro fuori asse",
+                          "inspectedAt": "2026-12-17T09:30:00Z"
+                        }
+                      ]
+                    }
+                  },
+                  "pieceAwaitingReinspection": {
+                    "value": {
+                      "pieceId": "PF-026-P020",
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "status": "AWAITING_REINSPECTION",
+                      "nextInspectionNumber": 2,
+                      "inspections": [
+                        {
+                          "inspectionNumber": 1,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                          "outcome": "REJECTED",
+                          "defectCode": "DRILLING_MISALIGNED",
+                          "notes": "Foro fuori asse",
+                          "inspectedAt": "2026-12-17T09:30:00Z"
+                        }
+                      ]
+                    }
+                  },
+                  "pieceAccepted": {
+                    "value": {
+                      "pieceId": "PF-026-P020",
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "status": "ACCEPTED",
+                      "nextInspectionNumber": null,
+                      "inspections": [
+                        {
+                          "inspectionNumber": 1,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                          "outcome": "REJECTED",
+                          "defectCode": "DRILLING_MISALIGNED",
+                          "notes": "Foro fuori asse",
+                          "inspectedAt": "2026-12-17T09:30:00Z"
+                        },
+                        {
+                          "inspectionNumber": 2,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+                          "outcome": "ACCEPTED",
+                          "inspectedAt": "2026-12-17T15:00:00Z"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "UUID o ID pezzo non validi.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Richiesta non valida",
+                      "status": 400,
+                      "code": "VALIDATION_ERROR",
+                      "errors": [
+                        {
+                          "field": "outcome",
+                          "message": "Valore non ammesso"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm quality. Corpo non contrattualizzato."
+          },
+          "404": {
+            "description": "Lotto assente o pezzo fuori dall'intervallo.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "LOT_NOT_FOUND",
+                            "PIECE_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "LOT_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lotto non aperto per la commessa",
+                      "status": 404,
+                      "code": "LOT_NOT_FOUND"
+                    }
+                  },
+                  "PIECE_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Pezzo non appartenente alla commessa",
+                      "status": 404,
+                      "code": "PIECE_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database di Qualità non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quality/work-orders/{orderId}/pieces/{pieceId}/inspections/{inspectionNumber}": {
+      "parameters": [
+        {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "description": "UUID della commessa (TSK-03)."
+        },
+        {
+          "name": "pieceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "description": "ID del pezzo. Forma errata: 400. Forma corretta ma fuori dall'intervallo della commessa: 404 PIECE_NOT_FOUND."
+        },
+        {
+          "name": "inspectionNumber",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/InspectionNumber"
+          },
+          "description": "Numero della verifica, assegnato da chi la registra e uguale a quello atteso."
+        }
+      ],
+      "put": {
+        "tags": [
+          "Qualità"
+        ],
+        "operationId": "recordInspection",
+        "x-service": "quality",
+        "summary": "Registra una verifica del pezzo",
+        "description": "Idempotente per contenuto: la stessa verifica ripetuta dà 200 senza effetto e restituisce lo stato corrente del pezzo. Ogni nuova verifica pubblica quality.inspection-recorded tramite outbox.",
+        "security": [
+          {
+            "qualityBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "quality"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectionCommand"
+              },
+              "examples": {
+                "accepted": {
+                  "value": {
+                    "outcome": "ACCEPTED"
+                  }
+                },
+                "rejected": {
+                  "value": {
+                    "outcome": "REJECTED",
+                    "defectCode": "DRILLING_MISALIGNED",
+                    "notes": "Foro fuori asse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verifica identica già registrata: nessun effetto, nessun nuovo evento. Il pezzo è nello stato corrente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Piece"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "ACCEPTED",
+                            "REJECTED",
+                            "AWAITING_REINSPECTION"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "pieceRejected": {
+                    "value": {
+                      "pieceId": "PF-026-P020",
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "status": "REJECTED",
+                      "nextInspectionNumber": null,
+                      "inspections": [
+                        {
+                          "inspectionNumber": 1,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                          "outcome": "REJECTED",
+                          "defectCode": "DRILLING_MISALIGNED",
+                          "notes": "Foro fuori asse",
+                          "inspectedAt": "2026-12-17T09:30:00Z"
+                        }
+                      ]
+                    }
+                  },
+                  "pieceAwaitingReinspection": {
+                    "value": {
+                      "pieceId": "PF-026-P020",
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "status": "AWAITING_REINSPECTION",
+                      "nextInspectionNumber": 2,
+                      "inspections": [
+                        {
+                          "inspectionNumber": 1,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                          "outcome": "REJECTED",
+                          "defectCode": "DRILLING_MISALIGNED",
+                          "notes": "Foro fuori asse",
+                          "inspectedAt": "2026-12-17T09:30:00Z"
+                        }
+                      ]
+                    }
+                  },
+                  "pieceAccepted": {
+                    "value": {
+                      "pieceId": "PF-026-P020",
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "status": "ACCEPTED",
+                      "nextInspectionNumber": null,
+                      "inspections": [
+                        {
+                          "inspectionNumber": 1,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                          "outcome": "REJECTED",
+                          "defectCode": "DRILLING_MISALIGNED",
+                          "notes": "Foro fuori asse",
+                          "inspectedAt": "2026-12-17T09:30:00Z"
+                        },
+                        {
+                          "inspectionNumber": 2,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+                          "outcome": "ACCEPTED",
+                          "inspectedAt": "2026-12-17T15:00:00Z"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Verifica registrata dopo il commit locale.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Piece"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "ACCEPTED",
+                            "REJECTED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "pieceRejected": {
+                    "value": {
+                      "pieceId": "PF-026-P020",
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "status": "REJECTED",
+                      "nextInspectionNumber": null,
+                      "inspections": [
+                        {
+                          "inspectionNumber": 1,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                          "outcome": "REJECTED",
+                          "defectCode": "DRILLING_MISALIGNED",
+                          "notes": "Foro fuori asse",
+                          "inspectedAt": "2026-12-17T09:30:00Z"
+                        }
+                      ]
+                    }
+                  },
+                  "pieceAccepted": {
+                    "value": {
+                      "pieceId": "PF-026-P020",
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "status": "ACCEPTED",
+                      "nextInspectionNumber": null,
+                      "inspections": [
+                        {
+                          "inspectionNumber": 1,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                          "outcome": "REJECTED",
+                          "defectCode": "DRILLING_MISALIGNED",
+                          "notes": "Foro fuori asse",
+                          "inspectedAt": "2026-12-17T09:30:00Z"
+                        },
+                        {
+                          "inspectionNumber": 2,
+                          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+                          "outcome": "ACCEPTED",
+                          "inspectedAt": "2026-12-17T15:00:00Z"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo o parametri non validi.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Richiesta non valida",
+                      "status": 400,
+                      "code": "VALIDATION_ERROR",
+                      "errors": [
+                        {
+                          "field": "outcome",
+                          "message": "Valore non ammesso"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm quality. Corpo non contrattualizzato."
+          },
+          "404": {
+            "description": "Pezzo fuori dall'intervallo della commessa.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "PIECE_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "PIECE_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Pezzo non appartenente alla commessa",
+                      "status": 404,
+                      "code": "PIECE_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lo stato corrente non ammette la verifica.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "LOT_NOT_OPEN",
+                            "INSPECTION_CONFLICT",
+                            "PIECE_ALREADY_ACCEPTED",
+                            "REWORK_NOT_COMPLETED",
+                            "INSPECTION_NUMBER_UNEXPECTED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "LOT_NOT_OPEN": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lavorazioni non ancora completate: verifica non registrabile",
+                      "status": 409,
+                      "code": "LOT_NOT_OPEN"
+                    }
+                  },
+                  "INSPECTION_CONFLICT": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Verifica già registrata con contenuto diverso",
+                      "status": 409,
+                      "code": "INSPECTION_CONFLICT"
+                    }
+                  },
+                  "PIECE_ALREADY_ACCEPTED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Pezzo già accettato",
+                      "status": 409,
+                      "code": "PIECE_ALREADY_ACCEPTED"
+                    }
+                  },
+                  "REWORK_NOT_COMPLETED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Pezzo respinto: rilavorazione non ancora completata",
+                      "status": 409,
+                      "code": "REWORK_NOT_COMPLETED"
+                    }
+                  },
+                  "INSPECTION_NUMBER_UNEXPECTED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Numero di verifica diverso da quello atteso",
+                      "status": 409,
+                      "code": "INSPECTION_NUMBER_UNEXPECTED",
+                      "expectedInspectionNumber": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "UNSUPPORTED_MEDIA_TYPE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Tipo di contenuto non supportato",
+                      "status": 415,
+                      "code": "UNSUPPORTED_MEDIA_TYPE"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database di Qualità non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "qualityBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience protoforge-quality; ruolo realm quality, verificato alle rotte e ai metodi applicativi."
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?![\\s\\S])",
+        "minLength": 36,
+        "maxLength": 36
+      },
+      "UtcInstant": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z(?![\\s\\S])",
+        "description": "Istante UTC con suffisso Z, assegnato dal servizio."
+      },
+      "WorkOrderCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])",
+        "description": "Codice della commessa (TSK-03), univoco e immutabile."
+      },
+      "PieceId": {
+        "type": "string",
+        "minLength": 6,
+        "maxLength": 44,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}-P[0-9]{3,10}(?![\\s\\S])",
+        "description": "ID del pezzo secondo ADR-0007 §8: {codice}-P{n}. Il pattern controlla la forma; intervallo e numero di cifre dipendono dalla quantità della commessa e si verificano a parte."
+      },
+      "InspectionNumber": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Numero della verifica del pezzo: 1 la prima, poi +1 dopo ogni rilavorazione completata."
+      },
+      "DefectCode": {
+        "type": "string",
+        "enum": [
+          "DIMENSION_OUT_OF_TOLERANCE",
+          "SURFACE_DEFECT",
+          "DRILLING_MISALIGNED",
+          "MATERIAL_DEFECT",
+          "OTHER"
+        ],
+        "description": "Codice difetto simulato, obbligatorio solo con esito REJECTED."
+      },
+      "PieceStatus": {
+        "type": "string",
+        "enum": [
+          "AWAITING_INSPECTION",
+          "ACCEPTED",
+          "REJECTED",
+          "AWAITING_REINSPECTION"
+        ]
+      },
+      "InspectionCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED",
+              "REJECTED"
+            ]
+          },
+          "defectCode": {
+            "$ref": "#/components/schemas/DefectCode"
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Testo libero facoltativo; non inserire dati personali. Non viene pubblicato negli eventi."
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "if": {
+          "properties": {
+            "outcome": {
+              "const": "REJECTED"
+            }
+          },
+          "required": [
+            "outcome"
+          ]
+        },
+        "then": {
+          "required": [
+            "defectCode"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "defectCode"
+            ]
+          }
+        }
+      },
+      "Inspection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inspectionNumber": {
+            "$ref": "#/components/schemas/InspectionNumber"
+          },
+          "inspectionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED",
+              "REJECTED"
+            ]
+          },
+          "defectCode": {
+            "$ref": "#/components/schemas/DefectCode"
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Testo libero facoltativo; non inserire dati personali. Non viene pubblicato negli eventi."
+          },
+          "inspectedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          }
+        },
+        "required": [
+          "inspectionNumber",
+          "inspectionId",
+          "outcome",
+          "inspectedAt"
+        ],
+        "if": {
+          "properties": {
+            "outcome": {
+              "const": "REJECTED"
+            }
+          },
+          "required": [
+            "outcome"
+          ]
+        },
+        "then": {
+          "required": [
+            "defectCode"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "defectCode"
+            ]
+          }
+        }
+      },
+      "Piece": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pieceId": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PieceStatus"
+          },
+          "nextInspectionNumber": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Numero della verifica registrabile ora; null se il pezzo è accettato o attende una rilavorazione."
+          },
+          "inspections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inspection"
+            },
+            "description": "Storico in ordine di numero."
+          }
+        },
+        "required": [
+          "pieceId",
+          "workOrderId",
+          "status",
+          "nextInspectionNumber",
+          "inspections"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "AWAITING_INSPECTION"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "nextInspectionNumber": {
+                  "const": 1
+                },
+                "inspections": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "AWAITING_REINSPECTION"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "nextInspectionNumber": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "inspections": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "ACCEPTED",
+                    "REJECTED"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "nextInspectionNumber": {
+                  "type": "null"
+                },
+                "inspections": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PieceSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pieceId": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED",
+              "REJECTED",
+              "AWAITING_REINSPECTION"
+            ]
+          },
+          "inspectionCount": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "pieceId",
+          "status",
+          "inspectionCount"
+        ]
+      },
+      "Lot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "$ref": "#/components/schemas/WorkOrderCode"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "openedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "firstPieceId": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "lastPieceId": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "awaitingInspection": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "accepted": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "rejected": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "awaitingReinspection": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              }
+            },
+            "required": [
+              "awaitingInspection",
+              "accepted",
+              "rejected",
+              "awaitingReinspection"
+            ]
+          },
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PieceSummary"
+            },
+            "description": "Solo i pezzi con almeno una verifica, in ordine di numero. Gli altri sono contati in awaitingInspection."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "quantity",
+          "openedAt",
+          "firstPieceId",
+          "lastPieceId",
+          "counts",
+          "pieces"
+        ]
+      },
+      "OpenLot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "$ref": "#/components/schemas/WorkOrderCode"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "openedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "awaitingInspection": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "accepted": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "rejected": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "awaitingReinspection": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              }
+            },
+            "required": [
+              "awaitingInspection",
+              "accepted",
+              "rejected",
+              "awaitingReinspection"
+            ],
+            "anyOf": [
+              {
+                "properties": {
+                  "awaitingInspection": {
+                    "minimum": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "awaitingReinspection": {
+                    "minimum": 1
+                  }
+                }
+              }
+            ],
+            "description": "Pezzi per stato. I pezzi mai verificati contano in awaitingInspection. Almeno un pezzo è da verificare o da riverificare."
+          },
+          "lotUrl": {
+            "type": "string",
+            "format": "uri-reference",
+            "description": "Percorso della lettura del lotto, relativo al servizio Qualità."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "quantity",
+          "openedAt",
+          "counts",
+          "lotUrl"
+        ]
+      },
+      "OpenLots": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenLot"
+            },
+            "description": "Per openedAt crescente; a parità di istante, per workOrderCode."
+          }
+        },
+        "required": [
+          "lots"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "LOT_NOT_FOUND",
+              "PIECE_NOT_FOUND",
+              "LOT_NOT_OPEN",
+              "INSPECTION_CONFLICT",
+              "PIECE_ALREADY_ACCEPTED",
+              "REWORK_NOT_COMPLETED",
+              "INSPECTION_NUMBER_UNEXPECTED",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "DATABASE_UNAVAILABLE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          },
+          "expectedInspectionNumber": {
+            "$ref": "#/components/schemas/InspectionNumber",
+            "description": "Numero che la prossima verifica del pezzo deve avere."
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "if": {
+          "properties": {
+            "code": {
+              "const": "INSPECTION_NUMBER_UNEXPECTED"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        "then": {
+          "required": [
+            "expectedInspectionNumber"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "expectedInspectionNumber"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

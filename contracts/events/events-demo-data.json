@@ -1,0 +1,2397 @@
+{
+  "purpose": "Dataset di accettazione TSK-10 per gli eventi, proposto con ADR-0008: esempi, controesempi e scenari. Dati inventati, non seed operativo.",
+  "status": "proposed",
+  "sources": {
+    "workOrders": "contracts/production/work-orders-demo-data.json",
+    "materialReservations": "contracts/material-reservations/material-reservations-demo-data.json",
+    "workPlanning": "contracts/work-planning/work-planning-demo-data.json",
+    "pieceIdentityExamples": "contracts/work-planning/work-planning-demo-data.json#/pieceIdentityExamples"
+  },
+  "aliases": {
+    "PF026": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20
+    },
+    "PFD005": {
+      "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+      "workOrderCode": "PF-DEMO-005",
+      "quantity": 5
+    }
+  },
+  "examples": {
+    "cutCompleted": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+      "eventType": "production.operation-completed",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-16T11:30:00Z",
+      "producer": "production",
+      "aggregateType": "work-operation",
+      "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+      "aggregateVersion": 3,
+      "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "payload": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "sequence": 1,
+        "operationCode": "CUT",
+        "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+        "operationVersion": 3,
+        "completedAt": "2026-12-16T11:30:00Z",
+        "machineId": "MC-SAW-02",
+        "operatorId": "OP-02",
+        "lastOperation": false
+      }
+    },
+    "drillCompleted": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5060002",
+      "eventType": "production.operation-completed",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-16T14:30:00Z",
+      "producer": "production",
+      "aggregateType": "work-operation",
+      "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:2",
+      "aggregateVersion": 2,
+      "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "payload": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "sequence": 2,
+        "operationCode": "DRILL",
+        "completionId": "c0a10650-4da9-4c06-9647-f41fd5062002",
+        "operationVersion": 2,
+        "completedAt": "2026-12-16T14:30:00Z",
+        "machineId": "MC-DRL-01",
+        "operatorId": "OP-01",
+        "lastOperation": true
+      }
+    },
+    "millCompleted": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5060003",
+      "eventType": "production.operation-completed",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-16T15:00:00Z",
+      "producer": "production",
+      "aggregateType": "work-operation",
+      "aggregateId": "5e230650-4da9-4c06-9647-f41fd5062005:1",
+      "aggregateVersion": 2,
+      "correlationId": "5e230650-4da9-4c06-9647-f41fd5062005",
+      "payload": {
+        "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+        "workOrderCode": "PF-DEMO-005",
+        "quantity": 5,
+        "sequence": 1,
+        "operationCode": "MILL",
+        "completionId": "c0a10650-4da9-4c06-9647-f41fd5062005",
+        "operationVersion": 2,
+        "completedAt": "2026-12-16T15:00:00Z",
+        "machineId": "MC-CNC-01",
+        "operatorId": "OP-04",
+        "lastOperation": true
+      }
+    },
+    "p001Accepted": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5060101",
+      "eventType": "quality.inspection-recorded",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-17T08:00:00Z",
+      "producer": "quality",
+      "aggregateType": "piece",
+      "aggregateId": "PF-026-P001",
+      "aggregateVersion": 1,
+      "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "payload": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "pieceId": "PF-026-P001",
+        "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+        "inspectionNumber": 1,
+        "outcome": "ACCEPTED",
+        "inspectedAt": "2026-12-17T08:00:00Z"
+      }
+    },
+    "p020Rejected": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5060120",
+      "eventType": "quality.inspection-recorded",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-17T09:30:00Z",
+      "producer": "quality",
+      "aggregateType": "piece",
+      "aggregateId": "PF-026-P020",
+      "aggregateVersion": 1,
+      "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "payload": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "pieceId": "PF-026-P020",
+        "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+        "inspectionNumber": 1,
+        "outcome": "REJECTED",
+        "defectCode": "DRILLING_MISALIGNED",
+        "inspectedAt": "2026-12-17T09:30:00Z"
+      }
+    },
+    "p020ReworkCompleted": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5060201",
+      "eventType": "production.rework-completed",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-17T14:00:00Z",
+      "producer": "production",
+      "aggregateType": "piece-rework",
+      "aggregateId": "PF-026-P020",
+      "aggregateVersion": 1,
+      "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "payload": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "pieceId": "PF-026-P020",
+        "reworkId": "b0c10650-4da9-4c06-9647-f41fd5060201",
+        "inspectionNumber": 1,
+        "completedAt": "2026-12-17T14:00:00Z"
+      }
+    },
+    "p020Accepted": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5060121",
+      "eventType": "quality.inspection-recorded",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-17T15:00:00Z",
+      "producer": "quality",
+      "aggregateType": "piece",
+      "aggregateId": "PF-026-P020",
+      "aggregateVersion": 2,
+      "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "payload": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "pieceId": "PF-026-P020",
+        "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+        "inspectionNumber": 2,
+        "outcome": "ACCEPTED",
+        "inspectedAt": "2026-12-17T15:00:00Z"
+      }
+    }
+  },
+  "pieceIdentityCounterexamples": [
+    {
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "pieceId": "PF-026-P000",
+      "reason": "Numero 0"
+    },
+    {
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "pieceId": "PF-026-P021",
+      "reason": "Oltre la quantità"
+    },
+    {
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "pieceId": "PF-026-P0020",
+      "reason": "Cifre in più"
+    },
+    {
+      "workOrderCode": "PF-026",
+      "quantity": 20,
+      "pieceId": "PF-DEMO-005-P001",
+      "reason": "Pezzo di un'altra commessa"
+    },
+    {
+      "workOrderCode": "PF-1000",
+      "quantity": 1000,
+      "pieceId": "PF-1000-P001",
+      "reason": "Con quantità 1000 le cifre sono quattro"
+    }
+  ],
+  "validationCounterexamples": [
+    {
+      "id": "missing-event-id",
+      "schema": "OperationCompletedEvent",
+      "reason": "Senza eventId non si riconoscono i duplicati",
+      "value": {
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "event-id-uppercase",
+      "schema": "OperationCompletedEvent",
+      "reason": "UUID in forma canonica minuscola",
+      "value": {
+        "eventId": "E0E10650-4DA9-4C06-9647-F41FD5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "event-id-trailing-newline",
+      "schema": "OperationCompletedEvent",
+      "reason": "Nessun carattere dopo l'UUID",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001\n",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "event-version-unknown",
+      "schema": "OperationCompletedEvent",
+      "reason": "La versione 2 non esiste: in esecuzione va in DLQ",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 2,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "event-version-string",
+      "schema": "OperationCompletedEvent",
+      "reason": "eventVersion è un intero",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": "1",
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "event-type-mismatch",
+      "schema": "OperationCompletedEvent",
+      "reason": "Tipo e schema devono corrispondere",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.rework-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "producer-mismatch",
+      "schema": "InspectionRecordedEvent",
+      "reason": "Le verifiche sono pubblicate da Qualità",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060101",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T08:00:00Z",
+        "producer": "production",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P001",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P001",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+          "inspectionNumber": 1,
+          "outcome": "ACCEPTED",
+          "inspectedAt": "2026-12-17T08:00:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "occurred-at-offset",
+      "schema": "OperationCompletedEvent",
+      "reason": "Istante UTC con suffisso Z",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T12:30:00+01:00",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "aggregate-is-work-order",
+      "schema": "OperationCompletedEvent",
+      "reason": "L'aggregato è la lavorazione, non la commessa",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "aggregate-version-zero",
+      "schema": "InspectionRecordedEvent",
+      "reason": "La versione parte da 1",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060101",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T08:00:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P001",
+        "aggregateVersion": 0,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P001",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+          "inspectionNumber": 1,
+          "outcome": "ACCEPTED",
+          "inspectedAt": "2026-12-17T08:00:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "unknown-envelope-field",
+      "schema": "OperationCompletedEvent",
+      "reason": "Chi pubblica non aggiunge campi fuori contratto",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        },
+        "retry": 1
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "unknown-payload-field",
+      "schema": "InspectionRecordedEvent",
+      "reason": "Le note restano in Qualità",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060120",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T09:30:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P020",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P020",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+          "inspectionNumber": 1,
+          "outcome": "REJECTED",
+          "defectCode": "DRILLING_MISALIGNED",
+          "inspectedAt": "2026-12-17T09:30:00Z",
+          "notes": "Foro fuori asse"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "missing-payload",
+      "schema": "OperationCompletedEvent",
+      "reason": "Il contenuto è obbligatorio",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "quantity-zero",
+      "schema": "OperationCompletedEvent",
+      "reason": "Quantità minima 1",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 0,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "last-operation-missing",
+      "schema": "OperationCompletedEvent",
+      "reason": "Il consumatore non deve dedurre l'ultima lavorazione",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060002",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T14:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:2",
+        "aggregateVersion": 2,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 2,
+          "operationCode": "DRILL",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062002",
+          "operationVersion": 2,
+          "completedAt": "2026-12-16T14:30:00Z",
+          "machineId": "MC-DRL-01",
+          "operatorId": "OP-01"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "last-operation-null",
+      "schema": "OperationCompletedEvent",
+      "reason": "Booleano obbligatorio",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060002",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T14:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:2",
+        "aggregateVersion": 2,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 2,
+          "operationCode": "DRILL",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062002",
+          "operationVersion": 2,
+          "completedAt": "2026-12-16T14:30:00Z",
+          "machineId": "MC-DRL-01",
+          "operatorId": "OP-01",
+          "lastOperation": null
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "operation-version-one",
+      "schema": "OperationCompletedEvent",
+      "reason": "Un completamento segue almeno un'assegnazione: versione minima 2",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 1,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "piece-two-digits",
+      "schema": "InspectionRecordedEvent",
+      "reason": "Almeno tre cifre",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060101",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T08:00:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P001",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P01",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+          "inspectionNumber": 1,
+          "outcome": "ACCEPTED",
+          "inspectedAt": "2026-12-17T08:00:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "piece-lowercase",
+      "schema": "InspectionRecordedEvent",
+      "reason": "Confronto esatto, senza conversioni",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060101",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T08:00:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P001",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "pf-026-P001",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+          "inspectionNumber": 1,
+          "outcome": "ACCEPTED",
+          "inspectedAt": "2026-12-17T08:00:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "rejected-without-defect",
+      "schema": "InspectionRecordedEvent",
+      "reason": "REJECTED richiede il codice difetto",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060120",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T09:30:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P020",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P020",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+          "inspectionNumber": 1,
+          "outcome": "REJECTED",
+          "inspectedAt": "2026-12-17T09:30:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "accepted-with-defect",
+      "schema": "InspectionRecordedEvent",
+      "reason": "ACCEPTED non ammette un codice difetto",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060101",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T08:00:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P001",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P001",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+          "inspectionNumber": 1,
+          "outcome": "ACCEPTED",
+          "inspectedAt": "2026-12-17T08:00:00Z",
+          "defectCode": "OTHER"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "outcome-unknown",
+      "schema": "InspectionRecordedEvent",
+      "reason": "Esiti ammessi ACCEPTED e REJECTED",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060101",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T08:00:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P001",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P001",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+          "inspectionNumber": 1,
+          "outcome": "PENDING",
+          "inspectedAt": "2026-12-17T08:00:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "rework-inspection-zero",
+      "schema": "ReworkCompletedEvent",
+      "reason": "Il numero di verifica parte da 1",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060201",
+        "eventType": "production.rework-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T14:00:00Z",
+        "producer": "production",
+        "aggregateType": "piece-rework",
+        "aggregateId": "PF-026-P020",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P020",
+          "reworkId": "b0c10650-4da9-4c06-9647-f41fd5060201",
+          "inspectionNumber": 0,
+          "completedAt": "2026-12-17T14:00:00Z"
+        }
+      },
+      "expectedValid": false
+    }
+  ],
+  "semanticCounterexamples": [
+    {
+      "id": "aggregate-id-other-sequence",
+      "schema": "OperationCompletedEvent",
+      "rule": "aggregate-id",
+      "reason": "aggregateId riporta la stessa commessa e sequence del payload",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:2",
+        "aggregateVersion": 3,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      }
+    },
+    {
+      "id": "aggregate-version-differs",
+      "schema": "OperationCompletedEvent",
+      "rule": "aggregate-version",
+      "reason": "aggregateVersion coincide con operationVersion",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 2,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      }
+    },
+    {
+      "id": "occurred-at-differs",
+      "schema": "OperationCompletedEvent",
+      "rule": "occurred-at",
+      "reason": "occurredAt coincide con completedAt",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060002",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T14:31:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:2",
+        "aggregateVersion": 2,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 2,
+          "operationCode": "DRILL",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062002",
+          "operationVersion": 2,
+          "completedAt": "2026-12-16T14:30:00Z",
+          "machineId": "MC-DRL-01",
+          "operatorId": "OP-01",
+          "lastOperation": true
+        }
+      }
+    },
+    {
+      "id": "correlation-differs",
+      "schema": "OperationCompletedEvent",
+      "rule": "correlation",
+      "reason": "correlationId coincide con workOrderId",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+        "eventType": "production.operation-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-16T11:30:00Z",
+        "producer": "production",
+        "aggregateType": "work-operation",
+        "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+        "aggregateVersion": 3,
+        "correlationId": "5e230650-4da9-4c06-9647-f41fd5062005",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "sequence": 1,
+          "operationCode": "CUT",
+          "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+          "operationVersion": 3,
+          "completedAt": "2026-12-16T11:30:00Z",
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "lastOperation": false
+        }
+      }
+    },
+    {
+      "id": "piece-out-of-range",
+      "schema": "InspectionRecordedEvent",
+      "rule": "piece-range",
+      "reason": "PF-026 ha 20 pezzi",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060120",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T09:30:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P021",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P021",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+          "inspectionNumber": 1,
+          "outcome": "REJECTED",
+          "defectCode": "DRILLING_MISALIGNED",
+          "inspectedAt": "2026-12-17T09:30:00Z"
+        }
+      }
+    },
+    {
+      "id": "piece-zero",
+      "schema": "InspectionRecordedEvent",
+      "rule": "piece-range",
+      "reason": "I pezzi partono da 1",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060120",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T09:30:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P000",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P000",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+          "inspectionNumber": 1,
+          "outcome": "REJECTED",
+          "defectCode": "DRILLING_MISALIGNED",
+          "inspectedAt": "2026-12-17T09:30:00Z"
+        }
+      }
+    },
+    {
+      "id": "piece-extra-digit",
+      "schema": "InspectionRecordedEvent",
+      "rule": "piece-range",
+      "reason": "Con quantità 20 le cifre sono esattamente tre: P0020 non è P020",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060120",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T09:30:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-026-P0020",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P0020",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+          "inspectionNumber": 1,
+          "outcome": "REJECTED",
+          "defectCode": "DRILLING_MISALIGNED",
+          "inspectedAt": "2026-12-17T09:30:00Z"
+        }
+      }
+    },
+    {
+      "id": "piece-other-order",
+      "schema": "InspectionRecordedEvent",
+      "rule": "piece-range",
+      "reason": "Il pezzo appartiene alla commessa del payload",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060101",
+        "eventType": "quality.inspection-recorded",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T08:00:00Z",
+        "producer": "quality",
+        "aggregateType": "piece",
+        "aggregateId": "PF-DEMO-005-P001",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+          "inspectionNumber": 1,
+          "outcome": "ACCEPTED",
+          "inspectedAt": "2026-12-17T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "piece-aggregate-differs",
+      "schema": "ReworkCompletedEvent",
+      "rule": "aggregate-id",
+      "reason": "aggregateId coincide con pieceId",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060201",
+        "eventType": "production.rework-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T14:00:00Z",
+        "producer": "production",
+        "aggregateType": "piece-rework",
+        "aggregateId": "PF-026-P001",
+        "aggregateVersion": 1,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P020",
+          "reworkId": "b0c10650-4da9-4c06-9647-f41fd5060201",
+          "inspectionNumber": 1,
+          "completedAt": "2026-12-17T14:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "rework-version-differs",
+      "schema": "ReworkCompletedEvent",
+      "rule": "aggregate-version",
+      "reason": "aggregateVersion coincide con il numero della verifica respinta",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5060201",
+        "eventType": "production.rework-completed",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-17T14:00:00Z",
+        "producer": "production",
+        "aggregateType": "piece-rework",
+        "aggregateId": "PF-026-P020",
+        "aggregateVersion": 2,
+        "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "payload": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "pieceId": "PF-026-P020",
+          "reworkId": "b0c10650-4da9-4c06-9647-f41fd5060201",
+          "inspectionNumber": 1,
+          "completedAt": "2026-12-17T14:00:00Z"
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "pf026-rejection-rework-closable",
+      "criteria": [
+        "AC10-01",
+        "AC10-03",
+        "AC10-05",
+        "AC10-06",
+        "AC10-07",
+        "AC10-08"
+      ],
+      "shows": "Il percorso completo di US02: completamenti, lotto, 19 pezzi accettati e PF-026-P020 respinto, rilavorazione, nuova verifica e commessa chiudibile",
+      "setup": "PF026 creata (20 pezzi) con riserva RESERVED e lavorazioni assegnate come in TSK-09; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "outboxRowsAdded": 1,
+            "lastOperation": false
+          }
+        },
+        {
+          "n": 2,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.operation-completed"
+            ]
+          }
+        },
+        {
+          "n": 3,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "RECORDED"
+            ]
+          }
+        },
+        {
+          "n": 4,
+          "action": "getLot",
+          "order": "PF026",
+          "expect": {
+            "http": 404,
+            "code": "LOT_NOT_FOUND"
+          }
+        },
+        {
+          "n": 5,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 2,
+          "machineId": "MC-DRL-01",
+          "operatorId": "OP-01",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "outboxRowsAdded": 1,
+            "lastOperation": true
+          }
+        },
+        {
+          "n": 6,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.operation-completed"
+            ]
+          }
+        },
+        {
+          "n": 7,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 8,
+          "action": "getLot",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "quantity": 20,
+            "firstPieceId": "PF-026-P001",
+            "lastPieceId": "PF-026-P020",
+            "counts": {
+              "awaitingInspection": 20,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 0
+          }
+        },
+        {
+          "n": 9,
+          "action": "inspectRange",
+          "order": "PF026",
+          "from": 1,
+          "to": 19,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED",
+            "inspectionsAdded": 19
+          }
+        },
+        {
+          "n": 10,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "DRILLING_MISALIGNED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "REJECTED"
+          }
+        },
+        {
+          "n": 11,
+          "action": "relay",
+          "service": "quality",
+          "expect": {
+            "publishedCount": {
+              "quality.inspection-recorded": 20
+            }
+          }
+        },
+        {
+          "n": 12,
+          "action": "consume",
+          "queue": "production.quality-events",
+          "expect": {
+            "resultCounts": {
+              "APPLIED": 20
+            }
+          }
+        },
+        {
+          "n": 13,
+          "action": "getQuality",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "closable": false,
+            "counts": {
+              "awaitingOutcome": 0,
+              "accepted": 19,
+              "rejected": 1,
+              "inRework": 0,
+              "awaitingReinspection": 0
+            }
+          }
+        },
+        {
+          "n": 14,
+          "action": "requestRework",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 1,
+          "expect": {
+            "http": 201,
+            "status": "IN_REWORK",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 15,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 2,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 409,
+            "code": "REWORK_NOT_COMPLETED"
+          }
+        },
+        {
+          "n": 16,
+          "action": "completeRework",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 1,
+          "expect": {
+            "http": 200,
+            "status": "AWAITING_REINSPECTION",
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 17,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.rework-completed"
+            ]
+          }
+        },
+        {
+          "n": 18,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 19,
+          "action": "getPiece",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "expect": {
+            "http": 200,
+            "status": "AWAITING_REINSPECTION",
+            "nextInspectionNumber": 2,
+            "inspections": 1
+          }
+        },
+        {
+          "n": 20,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 2,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED"
+          }
+        },
+        {
+          "n": 21,
+          "action": "relay",
+          "service": "quality",
+          "expect": {
+            "published": [
+              "quality.inspection-recorded"
+            ]
+          }
+        },
+        {
+          "n": 22,
+          "action": "consume",
+          "queue": "production.quality-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 23,
+          "action": "getQuality",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "closable": true,
+            "counts": {
+              "awaitingOutcome": 0,
+              "accepted": 20,
+              "rejected": 0,
+              "inRework": 0,
+              "awaitingReinspection": 0
+            }
+          }
+        },
+        {
+          "n": 24,
+          "action": "getLot",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "quantity": 20,
+            "firstPieceId": "PF-026-P001",
+            "lastPieceId": "PF-026-P020",
+            "counts": {
+              "awaitingInspection": 0,
+              "accepted": 20,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 20
+          }
+        },
+        {
+          "n": 25,
+          "action": "getPiece",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "expect": {
+            "http": 200,
+            "status": "ACCEPTED",
+            "nextInspectionNumber": null,
+            "inspections": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "duplicate-without-effects",
+      "criteria": [
+        "AC10-02",
+        "AC10-09"
+      ],
+      "shows": "Replay del completamento senza nuovo evento; arresto del relay dopo la conferma, con lo stesso evento pubblicato due volte; duplicato pubblicato a mano; stesso fatto con un altro eventId",
+      "setup": "PFD005 creata (PF-DEMO-005, 5 pezzi) con riserva RESERVED e MILL assegnata come in TSK-09; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "completeOperation",
+          "order": "PFD005",
+          "sequence": 1,
+          "machineId": "MC-CNC-01",
+          "operatorId": "OP-04",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "outboxRowsAdded": 1,
+            "lastOperation": true
+          }
+        },
+        {
+          "n": 2,
+          "action": "replayCompletion",
+          "order": "PFD005",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "sameCompletion": true,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 3,
+          "action": "relay",
+          "service": "production",
+          "fault": "stop-after-confirm",
+          "expect": {
+            "published": [
+              "production.operation-completed"
+            ],
+            "unpublishedRows": 1
+          }
+        },
+        {
+          "n": 4,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.operation-completed"
+            ]
+          }
+        },
+        {
+          "n": 5,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "APPLIED",
+              "DUPLICATE"
+            ]
+          }
+        },
+        {
+          "n": 6,
+          "action": "publishCopy",
+          "eventType": "production.operation-completed",
+          "order": "PFD005",
+          "sequence": 1,
+          "expect": {
+            "routedTo": [
+              "quality.production-events"
+            ]
+          }
+        },
+        {
+          "n": 7,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "DUPLICATE"
+            ]
+          }
+        },
+        {
+          "n": 8,
+          "action": "publishCopy",
+          "eventType": "production.operation-completed",
+          "order": "PFD005",
+          "sequence": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5060901"
+          },
+          "expect": {
+            "routedTo": [
+              "quality.production-events"
+            ]
+          }
+        },
+        {
+          "n": 9,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "ALREADY_APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 10,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED"
+          }
+        },
+        {
+          "n": 11,
+          "action": "relay",
+          "service": "quality",
+          "expect": {
+            "published": [
+              "quality.inspection-recorded"
+            ]
+          }
+        },
+        {
+          "n": 12,
+          "action": "consume",
+          "queue": "production.quality-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 13,
+          "action": "publishCopy",
+          "eventType": "quality.inspection-recorded",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "expect": {
+            "routedTo": [
+              "production.quality-events"
+            ]
+          }
+        },
+        {
+          "n": 14,
+          "action": "consume",
+          "queue": "production.quality-events",
+          "expect": {
+            "results": [
+              "DUPLICATE"
+            ]
+          }
+        },
+        {
+          "n": 15,
+          "action": "getQuality",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "closable": false,
+            "counts": {
+              "awaitingOutcome": 4,
+              "accepted": 1,
+              "rejected": 0,
+              "inRework": 0,
+              "awaitingReinspection": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "superseded-version",
+      "criteria": [
+        "AC10-10"
+      ],
+      "shows": "Un evento vecchio con un eventId mai visto non riporta indietro il pezzo",
+      "setup": "PF026 creata (20 pezzi) con riserva RESERVED e lavorazioni assegnate come in TSK-09; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "outboxRowsAdded": 1,
+            "lastOperation": false
+          }
+        },
+        {
+          "n": 2,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 2,
+          "machineId": "MC-DRL-01",
+          "operatorId": "OP-01",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "outboxRowsAdded": 1,
+            "lastOperation": true
+          }
+        },
+        {
+          "n": 3,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.operation-completed",
+              "production.operation-completed"
+            ]
+          }
+        },
+        {
+          "n": 4,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "RECORDED",
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 5,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "DRILLING_MISALIGNED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "REJECTED"
+          }
+        },
+        {
+          "n": 6,
+          "action": "relay",
+          "service": "quality",
+          "expect": {
+            "published": [
+              "quality.inspection-recorded"
+            ]
+          }
+        },
+        {
+          "n": 7,
+          "action": "consume",
+          "queue": "production.quality-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 8,
+          "action": "requestRework",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 1,
+          "expect": {
+            "http": 201,
+            "status": "IN_REWORK",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 9,
+          "action": "completeRework",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 1,
+          "expect": {
+            "http": 200,
+            "status": "AWAITING_REINSPECTION",
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 10,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.rework-completed"
+            ]
+          }
+        },
+        {
+          "n": 11,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 12,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 2,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED"
+          }
+        },
+        {
+          "n": 13,
+          "action": "relay",
+          "service": "quality",
+          "expect": {
+            "published": [
+              "quality.inspection-recorded"
+            ]
+          }
+        },
+        {
+          "n": 14,
+          "action": "consume",
+          "queue": "production.quality-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 15,
+          "action": "publishCopy",
+          "eventType": "quality.inspection-recorded",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5060902"
+          },
+          "expect": {
+            "routedTo": [
+              "production.quality-events"
+            ]
+          }
+        },
+        {
+          "n": 16,
+          "action": "consume",
+          "queue": "production.quality-events",
+          "expect": {
+            "results": [
+              "SUPERSEDED"
+            ]
+          }
+        },
+        {
+          "n": 17,
+          "action": "publishCopy",
+          "eventType": "production.rework-completed",
+          "pieceId": "PF-026-P020",
+          "inspectionNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5060903"
+          },
+          "expect": {
+            "routedTo": [
+              "quality.production-events"
+            ]
+          }
+        },
+        {
+          "n": 18,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "ALREADY_APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 19,
+          "action": "getPiece",
+          "order": "PF026",
+          "pieceId": "PF-026-P020",
+          "expect": {
+            "http": 200,
+            "status": "ACCEPTED",
+            "nextInspectionNumber": null,
+            "inspections": 2
+          }
+        },
+        {
+          "n": 20,
+          "action": "getQuality",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "closable": false,
+            "counts": {
+              "awaitingOutcome": 19,
+              "accepted": 1,
+              "rejected": 0,
+              "inRework": 0,
+              "awaitingReinspection": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unprocessable-to-dlq",
+      "criteria": [
+        "AC10-11"
+      ],
+      "shows": "Versione sconosciuta, corpo malformato, fatto incoerente e chiave senza coda; un campo facoltativo in più è invece tollerato",
+      "setup": "PFD005 creata (PF-DEMO-005, 5 pezzi) con riserva RESERVED e MILL assegnata come in TSK-09; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "completeOperation",
+          "order": "PFD005",
+          "sequence": 1,
+          "machineId": "MC-CNC-01",
+          "operatorId": "OP-04",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "outboxRowsAdded": 1,
+            "lastOperation": true
+          }
+        },
+        {
+          "n": 2,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.operation-completed"
+            ]
+          }
+        },
+        {
+          "n": 3,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 4,
+          "action": "publishCopy",
+          "eventType": "production.operation-completed",
+          "order": "PFD005",
+          "sequence": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5060904",
+            "eventVersion": 2
+          },
+          "expect": {
+            "routedTo": [
+              "quality.production-events"
+            ]
+          }
+        },
+        {
+          "n": 5,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "UNSUPPORTED_VERSION",
+            "attempts": 1
+          }
+        },
+        {
+          "n": 6,
+          "action": "publishRaw",
+          "routingKey": "production.operation-completed",
+          "body": "{\"eventId\":",
+          "expect": {
+            "routedTo": [
+              "quality.production-events"
+            ]
+          }
+        },
+        {
+          "n": 7,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "MALFORMED",
+            "attempts": 1
+          }
+        },
+        {
+          "n": 8,
+          "action": "publishCopy",
+          "eventType": "production.operation-completed",
+          "order": "PFD005",
+          "sequence": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5060905",
+            "payload.quantity": 6
+          },
+          "expect": {
+            "routedTo": [
+              "quality.production-events"
+            ]
+          }
+        },
+        {
+          "n": 9,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "INCONSISTENT_FACT",
+            "attempts": 1
+          }
+        },
+        {
+          "n": 10,
+          "action": "publishCopy",
+          "eventType": "production.operation-completed",
+          "order": "PFD005",
+          "sequence": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5060906",
+            "payload.shift": "A"
+          },
+          "expect": {
+            "routedTo": [
+              "quality.production-events"
+            ]
+          }
+        },
+        {
+          "n": 11,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "ALREADY_APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 12,
+          "action": "publishRaw",
+          "routingKey": "production.unknown",
+          "body": "{}",
+          "expect": {
+            "routedTo": [],
+            "returned": true
+          }
+        },
+        {
+          "n": 13,
+          "action": "getDlq",
+          "queue": "quality.production-events.dlq",
+          "expect": {
+            "messages": 3
+          }
+        },
+        {
+          "n": 14,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "quantity": 5,
+            "firstPieceId": "PF-DEMO-005-P001",
+            "lastPieceId": "PF-DEMO-005-P005",
+            "counts": {
+              "awaitingInspection": 5,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "broker-down-at-completion",
+      "criteria": [
+        "AC10-04"
+      ],
+      "shows": "Il completamento riesce con il broker fermo; l'evento parte alla ripresa, dalla riga outbox",
+      "setup": "PFD005 creata (PF-DEMO-005, 5 pezzi) con riserva RESERVED e MILL assegnata come in TSK-09; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "stopBroker"
+        },
+        {
+          "n": 2,
+          "action": "completeOperation",
+          "order": "PFD005",
+          "sequence": 1,
+          "machineId": "MC-CNC-01",
+          "operatorId": "OP-04",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "outboxRowsAdded": 1,
+            "lastOperation": true
+          }
+        },
+        {
+          "n": 3,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [],
+            "unpublishedRows": 1
+          }
+        },
+        {
+          "n": 4,
+          "action": "getLot",
+          "order": "PFD005",
+          "expect": {
+            "http": 404,
+            "code": "LOT_NOT_FOUND"
+          }
+        },
+        {
+          "n": 5,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 409,
+            "code": "LOT_NOT_OPEN"
+          }
+        },
+        {
+          "n": 6,
+          "action": "startBroker"
+        },
+        {
+          "n": 7,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.operation-completed"
+            ],
+            "unpublishedRows": 0
+          }
+        },
+        {
+          "n": 8,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 9,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201,
+            "status": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "consumer-database-down",
+      "criteria": [
+        "AC10-12"
+      ],
+      "shows": "Errore temporaneo entro i 3 tentativi; guasto più lungo, DLQ e ripubblicazione a mano senza doppi effetti",
+      "setup": "PF026 creata (20 pezzi) con riserva RESERVED e lavorazioni assegnate come in TSK-09; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "machineId": "MC-SAW-02",
+          "operatorId": "OP-02",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "outboxRowsAdded": 1,
+            "lastOperation": false
+          }
+        },
+        {
+          "n": 2,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.operation-completed"
+            ]
+          }
+        },
+        {
+          "n": 3,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "failedAttempts": 2,
+          "expect": {
+            "results": [
+              "RECORDED"
+            ],
+            "attempts": 3
+          }
+        },
+        {
+          "n": 4,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 2,
+          "machineId": "MC-DRL-01",
+          "operatorId": "OP-01",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "outboxRowsAdded": 1,
+            "lastOperation": true
+          }
+        },
+        {
+          "n": 5,
+          "action": "relay",
+          "service": "production",
+          "expect": {
+            "published": [
+              "production.operation-completed"
+            ]
+          }
+        },
+        {
+          "n": 6,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "failedAttempts": 3,
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "RETRIES_EXHAUSTED",
+            "attempts": 3
+          }
+        },
+        {
+          "n": 7,
+          "action": "getLot",
+          "order": "PF026",
+          "expect": {
+            "http": 404,
+            "code": "LOT_NOT_FOUND"
+          }
+        },
+        {
+          "n": 8,
+          "action": "getDlq",
+          "queue": "quality.production-events.dlq",
+          "expect": {
+            "messages": 1
+          }
+        },
+        {
+          "n": 9,
+          "action": "republishFromDlq",
+          "queue": "quality.production-events.dlq",
+          "expect": {
+            "routedTo": [
+              "quality.production-events"
+            ]
+          }
+        },
+        {
+          "n": 10,
+          "action": "consume",
+          "queue": "quality.production-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 11,
+          "action": "getDlq",
+          "queue": "quality.production-events.dlq",
+          "expect": {
+            "messages": 0
+          }
+        },
+        {
+          "n": 12,
+          "action": "getLot",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "quantity": 20,
+            "firstPieceId": "PF-026-P001",
+            "lastPieceId": "PF-026-P020",
+            "counts": {
+              "awaitingInspection": 20,
+              "accepted": 0,
+              "rejected": 0,
+              "awaitingReinspection": 0
+            },
+            "registeredPieces": 0
+          }
+        }
+      ]
+    }
+  ],
+  "concurrencyScenarios": [
+    {
+      "id": "relay-race",
+      "criteria": [
+        "AC10-13"
+      ],
+      "setup": "Due righe outbox non pubblicate in Produzione; due relay con transazioni aperte insieme",
+      "parallel": [
+        {
+          "action": "relay",
+          "service": "production"
+        },
+        {
+          "action": "relay",
+          "service": "production"
+        }
+      ],
+      "expect": {
+        "invariant": "FOR UPDATE SKIP LOCKED: ogni riga è presa da un solo relay e pubblicata una volta; nessun relay attende l'altro; nessun ordine garantito fra i due"
+      }
+    },
+    {
+      "id": "same-event-two-consumers",
+      "criteria": [
+        "AC10-13"
+      ],
+      "setup": "Lo stesso evento DRILL consegnato insieme a due consumatori di Qualità",
+      "parallel": [
+        {
+          "action": "consume",
+          "queue": "quality.production-events"
+        },
+        {
+          "action": "consume",
+          "queue": "quality.production-events"
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            "APPLIED",
+            "DUPLICATE"
+          ],
+          [
+            "DUPLICATE",
+            "APPLIED"
+          ]
+        ],
+        "invariant": "Un lotto, una riga inbox, due ACK, nessun messaggio in DLQ"
+      }
+    },
+    {
+      "id": "completion-rollback",
+      "criteria": [
+        "AC10-02"
+      ],
+      "setup": "Scrittura dell'outbox fatta fallire nella transazione di completamento",
+      "parallel": [
+        {
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1
+        }
+      ],
+      "expect": {
+        "invariant": "503, nessun completamento e nessuna riga outbox: lavorazione ancora ASSIGNED e risorse ancora impegnate"
+      }
+    }
+  ]
+}

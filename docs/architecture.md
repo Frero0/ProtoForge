@@ -29,10 +29,11 @@ RabbitMQ distribuisce fatti di dominio attraverso l'exchange topic previsto `pro
 | --- | --- | --- |
 | `production.operation-completed` | Produzione | Qualità |
 | `quality.inspection-recorded` | Qualità | Produzione |
+| `production.rework-completed` (introdotto con [ADR-0008](adr/0008-qualita-eventi-proposta.md)) | Produzione | Qualità |
 | `maintenance.machine-stopped` | Manutenzione | Produzione |
 | `maintenance.machine-restored` | Manutenzione | Produzione |
 
-I contratti degli eventi devono esplicitare identificativo evento, identificativo e versione dell'aggregato, istante, correlazione e dati necessari al consumatore. Il design prevede deduplicazione mediante `eventId`, gestione delle versioni, ACK dopo il commit locale, retry limitati e gestione dei messaggi non elaborabili mediante DLQ e `protoforge.dlx`. La coerenza fra commit locale e pubblicazione degli eventi deve essere definita prima dell'implementazione.
+I contratti degli eventi devono esplicitare identificativo evento, identificativo e versione dell'aggregato, istante, correlazione e dati necessari al consumatore. Il design prevede deduplicazione mediante `eventId`, gestione delle versioni, ACK dopo il commit locale, retry limitati e gestione dei messaggi non elaborabili mediante DLQ e `protoforge.dlx`. La coerenza fra commit locale e pubblicazione è affidata all'outbox descritta nell'[ADR-0008](adr/0008-qualita-eventi-proposta.md); gli scambi fra Produzione e Qualità sono nel [contratto degli eventi](../contracts/events/README.md).
 
 ## Regole da preservare
 

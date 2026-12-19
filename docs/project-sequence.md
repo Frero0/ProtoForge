@@ -1,6 +1,6 @@
 ---
 stato: piano-operativo
-aggiornato: 2026-12-15
+aggiornato: 2026-12-19
 ---
 # Come costruiremo ProtoForge
 
@@ -50,7 +50,7 @@ Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attivi
 | TSK-07 | Build e test automatici su pull request e main | Piattaforma | GitHub Actions, Testcontainers | Comandi reali di build; Docker nella pipeline |
 | TSK-08 | Richiesta ed esito della riserva nel browser | Frontend | React | TSK-05/06; contratto e API di TSK-04 |
 | TSK-09 | Pianificazione e completamento delle lavorazioni | Backend | JPA | Commessa TSK-03 e riserva TSK-04; anagrafica, regole e contratto in [ADR-0007](adr/0007-pianificazione-lavorazioni-proposta.md) e [contratto](../contracts/work-planning/README.md) |
-| TSK-10 | Servizio Qualità ed eventi di completamento ed esito | Backend | RabbitMQ e interfaccia di gestione, DLQ, idempotenza, test di contratto degli eventi, H2 | TSK-09; contratti degli eventi; regola degli ID pezzo di ADR-0007; decisione sull'outbox |
+| TSK-10 | Servizio Qualità ed eventi di completamento ed esito | Backend | RabbitMQ e interfaccia di gestione, DLQ, idempotenza, test di contratto degli eventi, H2 | TSK-09; decisioni in [ADR-0008](adr/0008-qualita-eventi-proposta.md); contratti di [eventi](../contracts/events/README.md), [Qualità](../contracts/quality/README.md) e [rilavorazione](../contracts/rework/README.md) |
 | TSK-11 | Schermate di lavorazioni, verifiche e rilavorazione | Frontend | React | Base React; contratti di TSK-09/10 |
 | TSK-12 | Servizio Manutenzione, fermi e ripristini | Backend | RabbitMQ | Contratti US03; anagrafica delle macchine di Produzione, riferita per ID (ADR-0007) |
 | TSK-13 | Schermate di stato macchine e ripianificazione | Frontend | React | TSK-05; contratti di TSK-12 |
@@ -161,15 +161,15 @@ Con due API di dominio disponibili portiamo il primo percorso nel browser e rend
 
 **Obiettivo:** completare US02 con lavorazioni, controllo qualità ed eventuale rilavorazione tramite eventi. **Esito:** lo stesso pezzo controllato più volte; eventi duplicati senza effetti.
 
-**TSK-09** prepara pianificazione, assegnazione e completamento delle lavorazioni in Produzione, con decisioni esplicite su operatori, macchine e relativi dati: sono nell'[ADR-0007](adr/0007-pianificazione-lavorazioni-proposta.md) e nella [scheda](tasks/TSK-09-pianificazione-lavorazioni.md). **TSK-10** introduce il servizio Qualità e gli scambi concordati: il completamento di una lavorazione produce un evento che Qualità riceve tramite RabbitMQ. Definiamo messaggi, stati e transizioni prima di collegare i servizi. Ogni servizio conserva i propri dati e deve gestire messaggi ripetuti e fallimenti.
+**TSK-09** prepara pianificazione, assegnazione e completamento delle lavorazioni in Produzione, con decisioni esplicite su operatori, macchine e relativi dati: sono nell'[ADR-0007](adr/0007-pianificazione-lavorazioni-proposta.md) e nella [scheda](tasks/TSK-09-pianificazione-lavorazioni.md). **TSK-10** introduce il servizio Qualità e gli scambi concordati: il completamento di una lavorazione produce un evento che Qualità riceve tramite RabbitMQ. Messaggi, stati e transizioni sono definiti prima di collegare i servizi, nell'[ADR-0008](adr/0008-qualita-eventi-proposta.md) e nella [scheda](tasks/TSK-10-qualita-eventi.md). Ogni servizio conserva i propri dati e deve gestire messaggi ripetuti e fallimenti.
 
 **TSK-11** realizza le viste delle lavorazioni da controllare e degli esiti e permette le azioni previste per il ruolo pertinente. Il responsabile della produzione mantiene la decisione sulla rilavorazione. Più controlli sullo stesso pezzo non creano nuovi manufatti: l'identità va conservata anche nelle schermate. Mostra anche il nuovo rifiuto del rilascio della riserva introdotto da TSK-09.
 
-**Responsabilità previste.** Federico è autore e Davide revisore di TSK-09 e TSK-10; per TSK-11 Davide è autore e Federico revisore. Il contratto degli eventi non viene scritto in parallelo da entrambi. Il [registro](tasks/BOARD.md) resta autorevole: TSK-10 e TSK-11 diventano attività quando vi compare la loro riga.
+**Responsabilità previste.** Federico è autore e Davide revisore di TSK-09 e TSK-10; per TSK-11 Davide è autore e Federico revisore. Il contratto degli eventi non viene scritto in parallelo da entrambi. Il [registro](tasks/BOARD.md) resta autorevole: TSK-11 diventa attività quando vi compare la sua riga.
 
 Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; una notifica push o WebSocket sarebbe una scelta ulteriore da valutare. Stabiliamo quindi come aggiornare la vista senza rappresentare come immediatamente conclusa un'operazione asincrona.
 
-**Risultato:** US02 completa: completamento, controllo ed eventuale rilavorazione sono dimostrabili. Proviamo duplicati, conferme di elaborazione e casi di errore. Un'eventuale outbox richiede una decisione motivata sulla finestra di guasto fra salvataggio e pubblicazione: TSK-10 la prende. TSK-10 introduce anche i test di contratto degli eventi, con Pact o Spring Cloud Contract scelto nella scheda, e un test rapido su H2 affiancato alla prova su PostgreSQL, che resta autorevole secondo ADR-0004. L'interfaccia di gestione di RabbitMQ serve a mostrare exchange, code e messaggi.
+**Risultato:** US02 completa: completamento, controllo ed eventuale rilavorazione sono dimostrabili. Proviamo duplicati, conferme di elaborazione e casi di errore. L'outbox chiude la finestra di guasto fra salvataggio e pubblicazione, con le motivazioni dell'ADR-0008. TSK-10 introduce anche i test di contratto degli eventi con Pact e un test rapido su H2 affiancato alla prova su PostgreSQL, che resta autorevole secondo ADR-0004. L'interfaccia di gestione di RabbitMQ serve a mostrare exchange, code e messaggi.
 
 ## 7 · Fermi e ripristini
 
@@ -255,13 +255,13 @@ Secondo la [regola del 15 dicembre](#prima-di-ogni-attività-capire-che-cosa-sti
 | Java, Maven, Wrapper e Spring Boot | Fasi 1–3 (TSK-01–TSK-03) | Versioni accettate negli ADR e build sui due PC |
 | PostgreSQL, JPA e migrazioni | Fase 3 (TSK-03), poi ogni servizio | Dati privati di ogni servizio, provati su PostgreSQL reale |
 | RabbitMQ e interfaccia di gestione, eventi, idempotenza e fallimenti | Fasi 6–7 (TSK-10, TSK-12) e verifica finale | Duplicati senza effetti, DLQ e topologia osservate nell'interfaccia |
-| Outbox | Fase 6 (TSK-10) | Decisione motivata sulla finestra di guasto fra salvataggio e pubblicazione |
+| Outbox | Fase 6 (TSK-10) | Finestra di guasto fra salvataggio e pubblicazione chiusa e dimostrata, con i limiti dell'ADR-0008 |
 | React, componenti, props, hook, routing, client API e accessibilità | Fasi 5–8 (TSK-05/06/08/11/13/14); verifica finale alla 10 | Percorsi delle due storie dal browser |
 | Sicurezza, JWT, OAuth2/OIDC e provider esterni | Fasi 2–8 (TSK-02, TSK-03, TSK-05, TSK-14) | Permessi verificati a ogni nuova API; login esterni |
 | Docker CLI e Desktop, reti, volumi, Compose e Nginx | Introduzione progressiva, chiusura in fase 8 (TSK-15) | Stack completo in Compose production che sopravvive ai riavvii |
 | CI, JUnit, Mockito, Spring Boot Test/MockMvc e Testcontainers | Fase 5 (TSK-07), poi ogni task | `ci` verde su ogni pull request |
 | H2 | Fase 6 (TSK-10) | Test rapido affiancato, non sostitutivo, alla prova su PostgreSQL |
-| Pact e Spring Cloud Contract | Fasi 6 e 9 (TSK-10 per gli eventi, TSK-16 per il canale ulteriore) | Test di contratto fra produttore e consumatore; libreria scelta nella scheda |
+| Pact e Spring Cloud Contract | Fasi 6 e 9 (TSK-10 per gli eventi, TSK-16 per il canale ulteriore) | Test di contratto fra produttore e consumatore; Pact per gli eventi di TSK-10, libreria di TSK-16 scelta nella sua scheda |
 | WireMock | Fase 9 (TSK-21) | Magazzino simulato lento o in errore nelle prove di resilienza |
 | Immagini versionate e consegna continua | Fase 8 (TSK-15) | Immagini costruite dalla pipeline e riconducibili al commit; deploy production automatico non deliberato |
 | gRPC e Protocol Buffers | Fase 9 (TSK-16) | Scambio motivato con contratto .proto |
