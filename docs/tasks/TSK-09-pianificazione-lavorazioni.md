@@ -112,11 +112,11 @@ Nessuna nuova dipendenza, né di runtime né di test.
 | --- | --- | --- |
 | 1. Schema `V3__work_plans.sql` ed entità | Fatto; `WorkPlanDatabaseTests` verde (upgrade da V2 popolata, vincoli, gare JDBC) e `PlanningRulesTest` verde | `db/migration/V3__work_plans.sql`, `persistence/PlanEntities.java` |
 | 2. Dataset nel JAR, anagrafica e porta | Fatto; JAR verificato con `unzip -l` | `pom.xml`, `demo/LocalResourceCatalog.java`, `demo/SimulatedMachineAvailability.java` |
-| 3. Regole e servizio | Fatto, compila | `domain/Planning.java`, `application/WorkPlanning.java`, `persistence/JpaPlanStore.java` (traduce gli indici in MACHINE_BUSY/OPERATOR_BUSY) |
-| 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto, compila | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `JpaMaterialStore.release` |
-| 5. Test Maven | Fatto: `./mvnw -B verify` di Produzione 51 test, 0 saltati (`WorkPlanningTests` 18, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `ProductionApplicationTests` 26) | `src/test/.../WorkPlanningTests.java`, `ContractSchema.java`, `FakeInventory.java`, `PlanningDatabase.java`. Scelta d'autore: `RequestRejectedHandler` in `SecurityConfiguration` restituisce il Problem 400 per URL rifiutati dal firewall (es. `%0A` nell'UUID), prima dell'autenticazione |
+| 3. Regole e servizio | Fatto; dopo la revisione le GET del piano e delle risorse leggono da un'unica istantanea (REPEATABLE READ in sola lettura) | `domain/Planning.java`, `application/WorkPlanning.java`, `persistence/JpaPlanStore.java` (traduce gli indici in MACHINE_BUSY/OPERATOR_BUSY) |
+| 4. Rotte, sicurezza, Problem, RESERVATION_IN_USE | Fatto; dopo la revisione gli URL rifiutati dal firewall seguono la precedenza 401, 403, 415, 400 | `api/WorkPlanController.java`, `WorkPlanErrors.java`, `WorkPlanResponses.java`, `SecurityConfiguration.java`, `RejectedRequests.java`, `JpaMaterialStore.release` |
+| 5. Test Maven | Fatto: dopo la revisione `./mvnw -B verify` di Produzione 54 test, 0 saltati (`WorkPlanningTests` 21, `WorkPlanDatabaseTests` 4, `PlanningRulesTest` 3, `ProductionApplicationTests` 26) | `src/test/.../WorkPlanningTests.java`, `StatementPause.java`, `ContractSchema.java`, `FakeInventory.java`, `PlanningDatabase.java` |
 | 6. Runner distribuito Python | Fatto: `work-planning-distributed.py` tutti PASS (5 scenari con Magazzino reale, gara assegnazione/rilascio, riavvio JVM e PostgreSQL, SHA-256 del dataset nel JAR); regressione `material-reservations-distributed.py` tutti PASS; Magazzino `verify` 4 test | `tools/testing/work-planning-distributed.py` |
-| 7. Postman, guida, verifiche complete, PR | Fatto: collection eseguita da terminale su stack usa e getta (51 richieste, 112 asserzioni, 0 errori); frontend e `git diff --check` verdi; `ci` verde; percorso grafico Linux il 18 dicembre. Restano le prove Windows di Davide in revisione | `tools/postman/work-planning*.json`, `tools/postman/README.md`, `docs/development.md` |
+| 7. Postman, guida, verifiche complete, PR | Fatto: collection eseguita da terminale su stack usa e getta (51 richieste, 112 asserzioni, 0 errori); frontend e `git diff --check` verdi; `ci` verde; percorso grafico Linux il 18 dicembre; prove Windows di Davide nella revisione del 19 dicembre | `tools/postman/work-planning*.json`, `tools/postman/README.md`, `docs/development.md` |
 
 ## Piano delle verifiche e operazioni manuali
 
@@ -207,3 +207,34 @@ Anomalie, nessuna attribuibile al servizio:
 - Due riavvii del PC durante la sessione: lo stack è ripartito sullo stesso volume e il provisioning, ripetuto, non ha cambiato nulla.
 
 Pulizia: ambiente TSK-09 eliminato e reimportato dall'export pulito, token OAuth e cookie rimossi in Postman; servizi arrestati e stack fermato con `stop`, conservando container e volume.
+
+### Revisione di Davide e correzioni — 19 dicembre 2026
+
+Davide ha revisionato l'head `3b05e6b` nella [review 6418372383](https://github.com/Frero0/ProtoForge/pull/33#pullrequestreview-6418372383), con esito *changes requested*: le verifiche previste e le prove Windows, compreso il percorso grafico Postman, erano verdi, ma due prove aggiuntive violavano il contratto. Le correzioni, sullo stesso branch, sono state sottoposte alla sua nuova revisione nella PR #33.
+
+| Rilievo | Causa | Correzione |
+| --- | --- | --- |
+| P1, GET del piano incoerente durante una riassegnazione | Righe, storico e completamenti erano letti con query separate in READ COMMITTED: un comando poteva fare commit fra l'una e l'altra, per esempio ASSIGNED versione 7 con ultima assegnazione `operationVersion` 8 | `959d499`: le GET del piano e delle risorse usano una transazione di sola lettura REPEATABLE READ. PostgreSQL fissa l'istantanea alla prima query, senza lock e senza scritture, e una transazione di sola lettura non ha fallimenti di serializzazione da ripetere. La lista delle risorse aveva lo stesso difetto, macchine e operatori letti con due query, ed è stata corretta insieme |
+| P2, il rifiuto del firewall anticipava autenticazione, ruolo e Content-Type | Il gestore degli URL rifiutati (per esempio un UUID seguito da `%0A`) rispondeva sempre 400 prima della catena di sicurezza | `a37d385`: il firewall rigoroso resta invariato e la richiesta rifiutata non raggiunge i controller. `RejectedRequests` applica l'ordine del contratto: 401 senza token o con token non valido, 403 senza ruolo `production`, 415 per PUT e POST con Content-Type diverso da JSON, poi 400 `VALIDATION_ERROR`. Usa lo stesso decoder JWT, la stessa mappatura dei ruoli e le stesse risposte 401/403 della catena, con la stessa intestazione `WWW-Authenticate` dell'URL valido corrispondente |
+
+Regressioni aggiunte in `WorkPlanningTests`, su PostgreSQL reale. Ciascuna è stata eseguita prima della correzione, sul codice di `3b05e6b`, poi dopo:
+
+| Test | Prima della correzione | Dopo |
+| --- | --- | --- |
+| `planAndResourcesAreReadFromOneSnapshot`: un hook di test (`StatementPause`) fa fare commit a una riassegnazione o a un completamento fra le query di una lettura | Fallito: ASSIGNED versione 1 con ultima assegnazione `operationVersion` 2. Con la sola lettura del piano corretta, le risorse mostravano una macchina impegnata senza l'operatore corrispondente | Verde |
+| `concurrentReadsDuringReassignmentsAndCompletionsAreCoherent`: quattro lettori di piano e risorse in parallelo a 200 assegnazioni e 2 completamenti, con l'invariante del contratto verificato su ogni risposta | Fallito: 25 risposte incoerenti su 1520 letture | Verde |
+| `rejectedUrlsKeepTheContractPrecedence`: UUID seguito da `%0A` su GET del piano, PUT di assegnazione e POST di completamento | Fallito: 400 dove era atteso 401 | Verde: 401 senza token e con token non validi, 403 con viewer, 415 con `text/plain` e corpo `{` o con `application/xml`, 400 con JWT production e Content-Type JSON; nessuna scrittura |
+
+Verifiche sul nuovo head, su Linux con Java 25 e Docker attivo:
+
+| Verifica | Esito |
+| --- | --- |
+| `./mvnw -B verify` Produzione | 54 test verdi, 0 saltati |
+| `work-planning-distributed.py` | Tutti PASS, Magazzino reale, riavvio di JVM e PostgreSQL compresi |
+| `material-reservations-distributed.py` | Tutti PASS |
+| Casi del rilievo 2 con Keycloak reale, sullo stack `protoforge-tsk09` e token PKCE solo in memoria | GET del piano con `%0A`: 401 senza token o con token non valido, 403 con `viewer-demo`, 400 con `production-demo`. PUT di assegnazione con `%0A`: 401 e 403 con `text/plain`; con `production-demo` 415 per `text/plain` e corpo `{`, 400 per `application/json` e corpo `{`. Servizio arrestato e stack fermato con `stop`, volumi conservati |
+| `git diff --check` | Pulito |
+
+Collection e guida Postman non sono cambiate e nessuna loro richiesta usa un URL rifiutato dal firewall, quindi la collection non è stata rieseguita: il comportamento delle letture è coperto dai test Maven e dal runner. Magazzino e frontend non sono stati modificati né riverificati.
+
+Limiti: la gara concorrente dipende dai tempi di esecuzione. Il fallimento prima della correzione è garantito solo dal test con l'hook. Per un utente production un URL rifiutato riceve 415 o 400 anche se non corrisponde ad alcuna rotta, dove un URL valido sconosciuto riceverebbe 403. `/health` con un URL rifiutato risponde 401 senza token.
