@@ -1,0 +1,1273 @@
+{
+  "asyncapi": "3.0.0",
+  "id": "urn:protoforge:events:v1",
+  "info": {
+    "title": "ProtoForge — eventi di completamento, esito e rilavorazione (proposto)",
+    "version": "0.1.0",
+    "description": "Contratto TSK-10 proposto con ADR-0008. Vista complessiva di Produzione e Qualità: x-service indica chi svolge ogni operazione. Regole di elaborazione, vincoli fra campi ed evoluzione nel README adiacente."
+  },
+  "defaultContentType": "application/json",
+  "servers": {
+    "local": {
+      "host": "localhost:5672",
+      "protocol": "amqp",
+      "protocolVersion": "0.9.1",
+      "description": "RabbitMQ locale; porta definitiva fissata in esecuzione. Credenziali dimostrative distinte per servizio.",
+      "security": [
+        {
+          "$ref": "#/components/securitySchemes/serviceCredentials"
+        }
+      ]
+    }
+  },
+  "channels": {
+    "operationCompleted": {
+      "address": "production.operation-completed",
+      "title": "production.operation-completed",
+      "description": "Chiave di instradamento del completamento di una lavorazione.",
+      "messages": {
+        "operationCompleted": {
+          "$ref": "#/components/messages/operationCompleted"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "routingKey",
+          "exchange": {
+            "name": "protoforge.events",
+            "type": "topic",
+            "durable": true,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "reworkCompleted": {
+      "address": "production.rework-completed",
+      "title": "production.rework-completed",
+      "description": "Chiave di instradamento del completamento di una rilavorazione.",
+      "messages": {
+        "reworkCompleted": {
+          "$ref": "#/components/messages/reworkCompleted"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "routingKey",
+          "exchange": {
+            "name": "protoforge.events",
+            "type": "topic",
+            "durable": true,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "inspectionRecorded": {
+      "address": "quality.inspection-recorded",
+      "title": "quality.inspection-recorded",
+      "description": "Chiave di instradamento dell'esito di una verifica.",
+      "messages": {
+        "inspectionRecorded": {
+          "$ref": "#/components/messages/inspectionRecorded"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "routingKey",
+          "exchange": {
+            "name": "protoforge.events",
+            "type": "topic",
+            "durable": true,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "qualityProductionEvents": {
+      "address": "quality.production-events",
+      "title": "quality.production-events",
+      "description": "Coda di Qualità.",
+      "messages": {
+        "operationCompleted": {
+          "$ref": "#/components/messages/operationCompleted"
+        },
+        "reworkCompleted": {
+          "$ref": "#/components/messages/reworkCompleted"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "queue",
+          "queue": {
+            "name": "quality.production-events",
+            "durable": true,
+            "exclusive": false,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "productionQualityEvents": {
+      "address": "production.quality-events",
+      "title": "production.quality-events",
+      "description": "Coda di Produzione.",
+      "messages": {
+        "inspectionRecorded": {
+          "$ref": "#/components/messages/inspectionRecorded"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "queue",
+          "queue": {
+            "name": "production.quality-events",
+            "durable": true,
+            "exclusive": false,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "qualityProductionEventsDlq": {
+      "address": "quality.production-events.dlq",
+      "title": "quality.production-events.dlq",
+      "description": "Messaggi che Qualità non ha potuto elaborare. Può contenere anche corpi non conformi; nessun consumatore.",
+      "messages": {
+        "operationCompleted": {
+          "$ref": "#/components/messages/operationCompleted"
+        },
+        "reworkCompleted": {
+          "$ref": "#/components/messages/reworkCompleted"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "queue",
+          "queue": {
+            "name": "quality.production-events.dlq",
+            "durable": true,
+            "exclusive": false,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "productionQualityEventsDlq": {
+      "address": "production.quality-events.dlq",
+      "title": "production.quality-events.dlq",
+      "description": "Messaggi che Produzione non ha potuto elaborare. Può contenere anche corpi non conformi; nessun consumatore.",
+      "messages": {
+        "inspectionRecorded": {
+          "$ref": "#/components/messages/inspectionRecorded"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "queue",
+          "queue": {
+            "name": "production.quality-events.dlq",
+            "durable": true,
+            "exclusive": false,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
+    }
+  },
+  "operations": {
+    "publishOperationCompleted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/operationCompleted"
+      },
+      "summary": "Pubblicato dal relay dell'outbox dopo ogni completamento registrato.",
+      "x-service": "production",
+      "messages": [
+        {
+          "$ref": "#/channels/operationCompleted/messages/operationCompleted"
+        }
+      ],
+      "bindings": {
+        "amqp": {
+          "deliveryMode": 2,
+          "mandatory": true,
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "publishReworkCompleted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/reworkCompleted"
+      },
+      "summary": "Pubblicato dal relay dell'outbox dopo il completamento di una rilavorazione.",
+      "x-service": "production",
+      "messages": [
+        {
+          "$ref": "#/channels/reworkCompleted/messages/reworkCompleted"
+        }
+      ],
+      "bindings": {
+        "amqp": {
+          "deliveryMode": 2,
+          "mandatory": true,
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "publishInspectionRecorded": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/inspectionRecorded"
+      },
+      "summary": "Pubblicato dal relay dell'outbox dopo ogni verifica registrata.",
+      "x-service": "quality",
+      "messages": [
+        {
+          "$ref": "#/channels/inspectionRecorded/messages/inspectionRecorded"
+        }
+      ],
+      "bindings": {
+        "amqp": {
+          "deliveryMode": 2,
+          "mandatory": true,
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "consumeProductionEvents": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/qualityProductionEvents"
+      },
+      "summary": "Apre il lotto o riporta il pezzo in attesa di nuova verifica. ACK dopo il commit locale.",
+      "x-service": "quality",
+      "messages": [
+        {
+          "$ref": "#/channels/qualityProductionEvents/messages/operationCompleted"
+        },
+        {
+          "$ref": "#/channels/qualityProductionEvents/messages/reworkCompleted"
+        }
+      ],
+      "bindings": {
+        "amqp": {
+          "ack": true,
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "consumeQualityEvents": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/productionQualityEvents"
+      },
+      "summary": "Aggiorna la proiezione degli esiti. ACK dopo il commit locale.",
+      "x-service": "production",
+      "messages": [
+        {
+          "$ref": "#/channels/productionQualityEvents/messages/inspectionRecorded"
+        }
+      ],
+      "bindings": {
+        "amqp": {
+          "ack": true,
+          "bindingVersion": "0.3.0"
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "serviceCredentials": {
+        "type": "userPassword",
+        "description": "Un utente del broker per servizio, con i permessi di x-topology."
+      }
+    },
+    "messages": {
+      "operationCompleted": {
+        "name": "production.operation-completed",
+        "title": "Lavorazione completata",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlationId"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/OperationCompletedEvent"
+        },
+        "bindings": {
+          "amqp": {
+            "contentEncoding": "UTF-8",
+            "messageType": "production.operation-completed",
+            "bindingVersion": "0.3.0"
+          }
+        },
+        "examples": [
+          {
+            "name": "cutCompleted",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5060001",
+              "eventType": "production.operation-completed",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-16T11:30:00Z",
+              "producer": "production",
+              "aggregateType": "work-operation",
+              "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:1",
+              "aggregateVersion": 3,
+              "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+              "payload": {
+                "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                "workOrderCode": "PF-026",
+                "quantity": 20,
+                "sequence": 1,
+                "operationCode": "CUT",
+                "completionId": "c0a10650-4da9-4c06-9647-f41fd5062001",
+                "operationVersion": 3,
+                "completedAt": "2026-12-16T11:30:00Z",
+                "machineId": "MC-SAW-02",
+                "operatorId": "OP-02",
+                "lastOperation": false
+              }
+            }
+          },
+          {
+            "name": "drillCompleted",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5060002",
+              "eventType": "production.operation-completed",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-16T14:30:00Z",
+              "producer": "production",
+              "aggregateType": "work-operation",
+              "aggregateId": "1e230650-4da9-4c06-9647-f41fd5062001:2",
+              "aggregateVersion": 2,
+              "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+              "payload": {
+                "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                "workOrderCode": "PF-026",
+                "quantity": 20,
+                "sequence": 2,
+                "operationCode": "DRILL",
+                "completionId": "c0a10650-4da9-4c06-9647-f41fd5062002",
+                "operationVersion": 2,
+                "completedAt": "2026-12-16T14:30:00Z",
+                "machineId": "MC-DRL-01",
+                "operatorId": "OP-01",
+                "lastOperation": true
+              }
+            }
+          }
+        ]
+      },
+      "reworkCompleted": {
+        "name": "production.rework-completed",
+        "title": "Rilavorazione completata",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlationId"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/ReworkCompletedEvent"
+        },
+        "bindings": {
+          "amqp": {
+            "contentEncoding": "UTF-8",
+            "messageType": "production.rework-completed",
+            "bindingVersion": "0.3.0"
+          }
+        },
+        "examples": [
+          {
+            "name": "p020ReworkCompleted",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5060201",
+              "eventType": "production.rework-completed",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-17T14:00:00Z",
+              "producer": "production",
+              "aggregateType": "piece-rework",
+              "aggregateId": "PF-026-P020",
+              "aggregateVersion": 1,
+              "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+              "payload": {
+                "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                "workOrderCode": "PF-026",
+                "pieceId": "PF-026-P020",
+                "reworkId": "b0c10650-4da9-4c06-9647-f41fd5060201",
+                "inspectionNumber": 1,
+                "completedAt": "2026-12-17T14:00:00Z"
+              }
+            }
+          }
+        ]
+      },
+      "inspectionRecorded": {
+        "name": "quality.inspection-recorded",
+        "title": "Verifica registrata",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlationId"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/InspectionRecordedEvent"
+        },
+        "bindings": {
+          "amqp": {
+            "contentEncoding": "UTF-8",
+            "messageType": "quality.inspection-recorded",
+            "bindingVersion": "0.3.0"
+          }
+        },
+        "examples": [
+          {
+            "name": "p001Accepted",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5060101",
+              "eventType": "quality.inspection-recorded",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-17T08:00:00Z",
+              "producer": "quality",
+              "aggregateType": "piece",
+              "aggregateId": "PF-026-P001",
+              "aggregateVersion": 1,
+              "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+              "payload": {
+                "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                "workOrderCode": "PF-026",
+                "pieceId": "PF-026-P001",
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+                "inspectionNumber": 1,
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:00:00Z"
+              }
+            }
+          },
+          {
+            "name": "p020Rejected",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5060120",
+              "eventType": "quality.inspection-recorded",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-17T09:30:00Z",
+              "producer": "quality",
+              "aggregateType": "piece",
+              "aggregateId": "PF-026-P020",
+              "aggregateVersion": 1,
+              "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+              "payload": {
+                "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                "workOrderCode": "PF-026",
+                "pieceId": "PF-026-P020",
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                "inspectionNumber": 1,
+                "outcome": "REJECTED",
+                "defectCode": "DRILLING_MISALIGNED",
+                "inspectedAt": "2026-12-17T09:30:00Z"
+              }
+            }
+          },
+          {
+            "name": "p020Accepted",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5060121",
+              "eventType": "quality.inspection-recorded",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-17T15:00:00Z",
+              "producer": "quality",
+              "aggregateType": "piece",
+              "aggregateId": "PF-026-P020",
+              "aggregateVersion": 2,
+              "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+              "payload": {
+                "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                "workOrderCode": "PF-026",
+                "pieceId": "PF-026-P020",
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+                "inspectionNumber": 2,
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T15:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+        "minLength": 36,
+        "maxLength": 36,
+        "description": "UUID in forma canonica minuscola."
+      },
+      "UtcInstant": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z(?![\\s\\S])",
+        "description": "Istante UTC con suffisso Z, assegnato dal servizio."
+      },
+      "WorkOrderCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])",
+        "description": "Codice della commessa (TSK-03), univoco e immutabile."
+      },
+      "PieceId": {
+        "type": "string",
+        "minLength": 6,
+        "maxLength": 44,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}-P[0-9]{3,10}(?![\\s\\S])",
+        "description": "ID del pezzo secondo ADR-0007 §8: {codice}-P{n}. Il pattern controlla la forma; intervallo e numero di cifre dipendono dalla quantità della commessa e si verificano a parte."
+      },
+      "InspectionNumber": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Numero della verifica del pezzo: 1 la prima, poi +1 dopo ogni rilavorazione completata."
+      },
+      "DefectCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z][A-Z0-9_]{0,31}(?![\\s\\S])",
+        "description": "Codice difetto. Nell'evento è una stringa con forma fissa, non un elenco: un codice nuovo non richiede una nuova eventVersion."
+      },
+      "ResourceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])",
+        "description": "Macchina o operatore dell'anagrafica di Produzione (TSK-09)."
+      },
+      "OperationAggregateId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,9}(?![\\s\\S])",
+        "maxLength": 47,
+        "description": "{workOrderId}:{sequence}. L'aggregato è la lavorazione: la sua versione è indipendente da quella delle altre lavorazioni della commessa."
+      },
+      "OperationCompletedPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "$ref": "#/components/schemas/WorkOrderCode"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "operationCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "completionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "operationVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 2,
+            "maximum": 9223372036854775807
+          },
+          "completedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "machineId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "operatorId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "lastOperation": {
+            "type": "boolean",
+            "description": "Vero se, dopo questo completamento, tutte le lavorazioni della commessa sono completate. Apre il lotto in Qualità."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "quantity",
+          "sequence",
+          "operationCode",
+          "completionId",
+          "operationVersion",
+          "completedAt",
+          "machineId",
+          "operatorId",
+          "lastOperation"
+        ],
+        "description": "Stessi valori del completamento restituito dall'API di work-planning, più i dati della commessa necessari al lotto."
+      },
+      "InspectionRecordedPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "$ref": "#/components/schemas/WorkOrderCode"
+          },
+          "pieceId": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "inspectionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "inspectionNumber": {
+            "$ref": "#/components/schemas/InspectionNumber"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED",
+              "REJECTED"
+            ]
+          },
+          "defectCode": {
+            "$ref": "#/components/schemas/DefectCode"
+          },
+          "inspectedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "pieceId",
+          "inspectionId",
+          "inspectionNumber",
+          "outcome",
+          "inspectedAt"
+        ],
+        "if": {
+          "properties": {
+            "outcome": {
+              "const": "REJECTED"
+            }
+          },
+          "required": [
+            "outcome"
+          ]
+        },
+        "then": {
+          "required": [
+            "defectCode"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "defectCode"
+            ]
+          }
+        },
+        "description": "Esito di una verifica. Le note restano in Qualità."
+      },
+      "ReworkCompletedPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "$ref": "#/components/schemas/WorkOrderCode"
+          },
+          "pieceId": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "reworkId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "inspectionNumber": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Numero della verifica respinta a cui la rilavorazione rimedia. La verifica successiva avrà questo numero più uno."
+          },
+          "completedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "pieceId",
+          "reworkId",
+          "inspectionNumber",
+          "completedAt"
+        ]
+      },
+      "OperationCompletedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "eventType": {
+            "type": "string",
+            "const": "production.operation-completed"
+          },
+          "eventVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "producer": {
+            "type": "string",
+            "const": "production"
+          },
+          "aggregateType": {
+            "type": "string",
+            "const": "work-operation"
+          },
+          "aggregateId": {
+            "$ref": "#/components/schemas/OperationAggregateId"
+          },
+          "aggregateVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          },
+          "correlationId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/OperationCompletedPayload"
+          }
+        },
+        "required": [
+          "eventId",
+          "eventType",
+          "eventVersion",
+          "occurredAt",
+          "producer",
+          "aggregateType",
+          "aggregateId",
+          "aggregateVersion",
+          "correlationId",
+          "payload"
+        ],
+        "description": "Una lavorazione è stata completata sull'intera quantità."
+      },
+      "InspectionRecordedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "eventType": {
+            "type": "string",
+            "const": "quality.inspection-recorded"
+          },
+          "eventVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "producer": {
+            "type": "string",
+            "const": "quality"
+          },
+          "aggregateType": {
+            "type": "string",
+            "const": "piece"
+          },
+          "aggregateId": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "aggregateVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          },
+          "correlationId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/InspectionRecordedPayload"
+          }
+        },
+        "required": [
+          "eventId",
+          "eventType",
+          "eventVersion",
+          "occurredAt",
+          "producer",
+          "aggregateType",
+          "aggregateId",
+          "aggregateVersion",
+          "correlationId",
+          "payload"
+        ],
+        "description": "Qualità ha registrato una verifica di un pezzo."
+      },
+      "ReworkCompletedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "eventType": {
+            "type": "string",
+            "const": "production.rework-completed"
+          },
+          "eventVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "producer": {
+            "type": "string",
+            "const": "production"
+          },
+          "aggregateType": {
+            "type": "string",
+            "const": "piece-rework"
+          },
+          "aggregateId": {
+            "$ref": "#/components/schemas/PieceId"
+          },
+          "aggregateVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          },
+          "correlationId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ReworkCompletedPayload"
+          }
+        },
+        "required": [
+          "eventId",
+          "eventType",
+          "eventVersion",
+          "occurredAt",
+          "producer",
+          "aggregateType",
+          "aggregateId",
+          "aggregateVersion",
+          "correlationId",
+          "payload"
+        ],
+        "description": "La rilavorazione di un pezzo respinto è stata completata."
+      },
+      "BrokerTopology": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "image": {
+            "type": "string",
+            "minLength": 1
+          },
+          "virtualHost": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exchanges": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "enum": [
+                    "topic",
+                    "direct"
+                  ]
+                },
+                "durable": {
+                  "const": true
+                },
+                "autoDelete": {
+                  "const": false
+                }
+              },
+              "required": [
+                "name",
+                "type",
+                "durable",
+                "autoDelete"
+              ]
+            }
+          },
+          "queues": {
+            "type": "array",
+            "minItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "durable": {
+                  "const": true
+                },
+                "autoDelete": {
+                  "const": false
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "x-queue-type": {
+                      "const": "quorum"
+                    }
+                  },
+                  "required": [
+                    "x-queue-type"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "durable",
+                "autoDelete",
+                "arguments"
+              ]
+            }
+          },
+          "bindings": {
+            "type": "array",
+            "minItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "destination": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "routingKey": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "source",
+                "destination",
+                "routingKey"
+              ]
+            }
+          },
+          "users": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "permissions": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "configure": {
+                      "type": "string"
+                    },
+                    "write": {
+                      "type": "string"
+                    },
+                    "read": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "configure",
+                    "write",
+                    "read"
+                  ]
+                },
+                "topicPermissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "exchange": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "write": {
+                        "type": "string"
+                      },
+                      "read": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "exchange",
+                      "write",
+                      "read"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "tags",
+                "permissions",
+                "topicPermissions"
+              ]
+            }
+          },
+          "consumer": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "consumersPerQueue": {
+                "const": 1
+              },
+              "prefetch": {
+                "const": 1
+              },
+              "attempts": {
+                "const": 3
+              },
+              "retryDelaysSeconds": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "requeueRejected": {
+                "const": false
+              }
+            },
+            "required": [
+              "consumersPerQueue",
+              "prefetch",
+              "attempts",
+              "retryDelaysSeconds",
+              "requeueRejected"
+            ]
+          }
+        },
+        "required": [
+          "image",
+          "virtualHost",
+          "exchanges",
+          "queues",
+          "bindings",
+          "users",
+          "consumer"
+        ],
+        "description": "Forma di x-topology, da cui l'esecuzione ricava il file di definizioni importato da RabbitMQ."
+      }
+    }
+  },
+  "x-topology": {
+    "image": "rabbitmq:4.4.2-management",
+    "virtualHost": "/",
+    "exchanges": [
+      {
+        "name": "protoforge.events",
+        "type": "topic",
+        "durable": true,
+        "autoDelete": false
+      },
+      {
+        "name": "protoforge.dlx",
+        "type": "direct",
+        "durable": true,
+        "autoDelete": false
+      }
+    ],
+    "queues": [
+      {
+        "name": "quality.production-events",
+        "durable": true,
+        "autoDelete": false,
+        "arguments": {
+          "x-queue-type": "quorum",
+          "x-delivery-limit": 5,
+          "x-overflow": "reject-publish",
+          "x-dead-letter-exchange": "protoforge.dlx",
+          "x-dead-letter-routing-key": "quality.production-events",
+          "x-dead-letter-strategy": "at-least-once"
+        }
+      },
+      {
+        "name": "production.quality-events",
+        "durable": true,
+        "autoDelete": false,
+        "arguments": {
+          "x-queue-type": "quorum",
+          "x-delivery-limit": 5,
+          "x-overflow": "reject-publish",
+          "x-dead-letter-exchange": "protoforge.dlx",
+          "x-dead-letter-routing-key": "production.quality-events",
+          "x-dead-letter-strategy": "at-least-once"
+        }
+      },
+      {
+        "name": "quality.production-events.dlq",
+        "durable": true,
+        "autoDelete": false,
+        "arguments": {
+          "x-queue-type": "quorum"
+        }
+      },
+      {
+        "name": "production.quality-events.dlq",
+        "durable": true,
+        "autoDelete": false,
+        "arguments": {
+          "x-queue-type": "quorum"
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "source": "protoforge.events",
+        "destination": "quality.production-events",
+        "routingKey": "production.operation-completed"
+      },
+      {
+        "source": "protoforge.events",
+        "destination": "quality.production-events",
+        "routingKey": "production.rework-completed"
+      },
+      {
+        "source": "protoforge.events",
+        "destination": "production.quality-events",
+        "routingKey": "quality.inspection-recorded"
+      },
+      {
+        "source": "protoforge.dlx",
+        "destination": "quality.production-events.dlq",
+        "routingKey": "quality.production-events"
+      },
+      {
+        "source": "protoforge.dlx",
+        "destination": "production.quality-events.dlq",
+        "routingKey": "production.quality-events"
+      }
+    ],
+    "users": [
+      {
+        "name": "production-service",
+        "tags": [],
+        "permissions": {
+          "configure": "^$",
+          "write": "^protoforge\\.events$",
+          "read": "^production\\.quality-events$"
+        },
+        "topicPermissions": [
+          {
+            "exchange": "protoforge.events",
+            "write": "^production\\.(operation-completed|rework-completed)$",
+            "read": "^$"
+          }
+        ]
+      },
+      {
+        "name": "quality-service",
+        "tags": [],
+        "permissions": {
+          "configure": "^$",
+          "write": "^protoforge\\.events$",
+          "read": "^quality\\.production-events$"
+        },
+        "topicPermissions": [
+          {
+            "exchange": "protoforge.events",
+            "write": "^quality\\.inspection-recorded$",
+            "read": "^$"
+          }
+        ]
+      },
+      {
+        "name": "broker-admin-local",
+        "tags": [
+          "administrator"
+        ],
+        "permissions": {
+          "configure": ".*",
+          "write": ".*",
+          "read": ".*"
+        },
+        "topicPermissions": []
+      }
+    ],
+    "consumer": {
+      "consumersPerQueue": 1,
+      "prefetch": 1,
+      "attempts": 3,
+      "retryDelaysSeconds": [
+        1,
+        3
+      ],
+      "requeueRejected": false
+    }
+  }
+}
