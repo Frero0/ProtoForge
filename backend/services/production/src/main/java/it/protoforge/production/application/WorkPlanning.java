@@ -22,8 +22,9 @@ public class WorkPlanning {
     private final PlanStore store;
     private final ResourceCatalog catalog;
     private final MachineAvailability availability;
-    public WorkPlanning(PlanStore store, ResourceCatalog catalog, MachineAvailability availability) {
-        this.store = store; this.catalog = catalog; this.availability = availability;
+    private final EventOutbox outbox;
+    public WorkPlanning(PlanStore store, ResourceCatalog catalog, MachineAvailability availability, EventOutbox outbox) {
+        this.store = store; this.catalog = catalog; this.availability = availability; this.outbox = outbox;
     }
 
     // Reads use several queries: REPEATABLE READ gives them one PostgreSQL snapshot, taken at the first query,
@@ -55,7 +56,11 @@ public class WorkPlanning {
     public Operation complete(UUID orderId, int sequence) {
         var plan = locked(orderId);
         var outcome = plan.complete(sequence, UUID.randomUUID(), now());
-        if (outcome.changed()) store.save(orderId, outcome.operation());
+        // ADR-0008: the fact and its event are saved together; a repetition without effect has no event.
+        if (outcome.changed()) {
+            store.save(orderId, outcome.operation());
+            outbox.append(ProductionEvents.operationCompleted(UUID.randomUUID(), plan, outcome.operation()));
+        }
         return outcome.operation();
     }
 

@@ -109,7 +109,20 @@ Sono criteri della futura esecuzione, non prove già svolte. Gli scenari sono ne
 
 ## Piano dell'incaricato
 
-Federico precisa il piano alla presa in carico, annotando qui la revisione di partenza. Ordine suggerito:
+**Presa in carico del 19 dicembre 2026.** Branch `feat/tsk-10-qualita-eventi` da origin/main `9dfc0cf9237641fc93c6f6f945f1410262b5352a`, verificato con fetch: è il merge della preparazione (PR #35), quindi contiene questa scheda, l'ADR-0008 Accettata e i contratti concordati. Worktree dedicato, separato dal clone principale.
+
+Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
+
+| Tappa | Contenuto | Stato |
+| --- | --- | --- |
+| 1. Prove iniziali | Immagine RabbitMQ con definizioni ricavate da `x-topology` e controllate con l'API di gestione; Pact a messaggi minimo, consumatore e produttore, con Java 25, Boot 4.2.0 e JUnit 6 | Fatto, entrambe riuscite: [esiti](#prove-iniziali--19-dicembre-2026) |
+| 2. Infrastruttura e accesso | RabbitMQ in Compose, database e utente di Qualità anche su volume popolato, provisioning di ruolo, utente e audience | Fatto: [esiti](#infrastruttura-e-accesso--19-dicembre-2026) |
+| 3. Outbox di Produzione | Migrazione, evento nella transazione del completamento, relay con SKIP LOCKED, conferme e ritorni, finestra di guasto | Fatto: `EventPublicationTests`, 9 prove su PostgreSQL e RabbitMQ reali. L'arresto del processo si prova con il runner distribuito, tappa 6 |
+| 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Fatto: `backend/services/quality`, 35 prove su PostgreSQL, RabbitMQ e H2; [scelte](#servizio-qualità--19-dicembre-2026) |
+| 5. Esiti e rilavorazione in Produzione | Consumatore con inbox, proiezione, decisione, completamento con evento, tre rotte | Fatto: `ReworkTests`, `OutcomeConsumptionTests` e migrazione V4 su dati popolati; [scelte](#esiti-e-rilavorazione-in-produzione--19-dicembre-2026) |
+| 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Fatto per la parte automatica: [criteri ed esiti](#criteri-ed-esiti-automatici--19-dicembre-2026). Restano le [prove a mano](#prove-ancora-da-fare) |
+
+Ordine suggerito dalla preparazione:
 
 1. **Provare subito ciò che è incerto:** pull e avvio dell'immagine RabbitMQ con le definizioni; Pact JVM con Java 25, Boot 4.2.0 e JUnit 6. Se una prova fallisce, riportarla al team prima di proseguire.
 2. Infrastruttura locale e provisioning, senza cancellare volumi.
@@ -191,3 +204,118 @@ Limiti dichiarati da Davide: nessuna build locale, RabbitMQ, outbox, concorrenza
 **Controlli dell'autore dopo la registrazione.** OpenAPI, AsyncAPI e dataset identici a `0ab39e6`. Ripetuti con gli stessi esiti esempi, controesempi e scenari. Sulla riga corretta sono stati provati tre casi: versione 2 con campi non conformi, UNSUPPORTED_VERSION; versione 1 con campi non conformi e versione non intera, MALFORMED. Collegamenti e ancore risolti, `git diff --check` pulito. Head finale e relativa CI sono riportati nella PR.
 
 I commit successivi a `0ab39e6` sono registrazioni documentali e la correzione di testo: l'approvazione finale richiede la verifica di Davide del nuovo head. Dall'integrazione della preparazione TSK-10 è Pronta e la presa in carico applicativa parte da main aggiornato.
+
+### Prove iniziali — 19 dicembre 2026
+
+Svolte su Linux, con Temurin 25.0.4.1 e Docker attivo, prima di scrivere codice applicativo. I progetti di prova sono rimasti fuori dalla repository.
+
+| Prova | Esito |
+| --- | --- |
+| Immagine | `rabbitmq:4.4.2-management` scaricata e avviata; digest `sha256:55a4d0c7057da93a9888eaba861745a673c863b6fd161e2bb01f0de4802c1df5` |
+| Definizioni | `infra/rabbitmq/definitions.json` generato da `x-topology` con `tools/development/rabbitmq-definitions.py` e importato all'avvio; `--live` lo confronta con il broker attraverso l'API di gestione: uguali vhost, 3 utenti con permessi, 2 exchange, 4 code e 5 binding. Con una coda in più il confronto fallisce |
+| Permessi | Con `production-service` il broker rifiuta la creazione di una coda, la pubblicazione di `quality.inspection-recorded`, la lettura della coda di Qualità e della DLQ; gli utenti dei servizi non entrano nell'API di gestione |
+| Conferme e ritorni | Chiave senza coda: il messaggio torna indietro **e** arriva una conferma positiva, come previsto dall'ADR-0008 |
+| Pact a messaggi | `consumer:junit5` e `provider:junit5` 4.7.7 funzionano con Java 25, Boot 4.2.0 e Jupiter 6.1.3: il consumatore genera il file V4, il produttore lo verifica; togliendo `quantity` dal messaggio la verifica fallisce. Il modulo `spring7` non serve |
+
+Due accorgimenti emersi dalle prove:
+
+- un comando `rabbitmq-diagnostics` eseguito come root mentre il broker parte crea il cookie Erlang con il proprietario sbagliato e il broker non si avvia: l'healthcheck di Compose non deve usarlo come root;
+- Pact JVM invia statistiche anonime d'uso se non si imposta `pact_do_not_track`: nei test va impostato.
+
+**Nome dello starter.** L'ADR-0008 §8 indica Spring AMQP 4.2.0 «gestito da Boot con `spring-boot-starter-amqp`». In Boot 4.2.0 quell'artefatto è lo starter generico per AMQP 1.0 (client Qpid ProtonJ2) e non contiene `spring-rabbit`. Conferme, flag *mandatory* e `basic.reject`, decisi nell'ADR, appartengono al protocollo AMQP 0-9-1, che Boot fornisce con `spring-boot-starter-rabbitmq`: Spring AMQP 4.2.0 e client `com.rabbitmq:amqp-client` 5.37.1, entrambi gestiti dal BOM. Le prove sopra su conferme e permessi usano quest'ultimo. Libreria, versione e decisioni non cambiano; cambia il nome dell'artefatto scritto nell'ADR. Federico ha confermato il 19 dicembre l'uso di `spring-boot-starter-rabbitmq`; il testo dell'ADR non è stato modificato e il punto è sottoposto a Davide nella review.
+
+### Infrastruttura e accesso — 19 dicembre 2026
+
+Provati su Linux con un progetto Compose usa e getta, su porte diverse da quelle abituali; nessun volume esistente toccato. Lo stack `protoforge-tsk09` era già fermo.
+
+| Prova | Esito |
+| --- | --- |
+| Volume già popolato | Stack avviato con il Compose di main e popolato con Magazzino e una riga di controllo; poi Compose di questo branch e provisioning. Database `quality` di `quality_app` creato, riga di controllo e altri database intatti |
+| Provisioning ripetuto | Prima esecuzione: ruolo `quality`, utente `quality-demo` e audience sui client `protoforge-postman` e `protoforge-frontend-local` creati. Seconda: tutto già presente, nessuna modifica |
+| Separazione dei database | `quality_app` non si connette a `production` e `production_app` non si connette a `quality`; nessun privilegio amministrativo |
+| Volume nuovo | `30-quality.sh` eseguito da initdb e poi ripetuto a mano |
+| Broker ricreato | Container RabbitMQ ricreato sullo stesso volume: topologia ancora uguale al contratto, messaggio in coda conservato |
+
+### Servizio Qualità — 19 dicembre 2026
+
+`./mvnw -B verify` in `backend/services/quality`: 35 prove riuscite, nessuna saltata. Le classi: `InspectionApiTests` (HTTP con decoder JWT reale e PostgreSQL), `EventConsumptionTests` (listener reale su RabbitMQ e PostgreSQL), `BrokerTopologyTest`, `EventReaderTest`, `PieceIdentityTest`, e lo stesso caso di deduplicazione su H2 e su PostgreSQL.
+
+Scelte dell'incaricato, dove il contratto non dice altro:
+
+- Una nota con il carattere NUL o con un surrogato isolato riceve 400 VALIDATION_ERROR: PostgreSQL non può salvarla.
+- Due consumatori con lo stesso fatto sotto `eventId` diversi: il secondo attende il primo, poi registra ALREADY_APPLIED oppure ripete il tentativo. Una prova ha mostrato che, leggendo prima la chiave naturale e poi gli altri dati, il secondo poteva finire in DLQ come INCONSISTENT_FACT. La chiave naturale ora si legge per ultima e si valuta per prima.
+- In caso di arresto del servizio il listener ha 25 secondi per finire il messaggio in corso, attese fra i tentativi comprese; oltre, RabbitMQ lo riconsegna.
+
+### Esiti e rilavorazione in Produzione — 19 dicembre 2026
+
+`./mvnw -B verify` in `backend/services/production`: 101 prove riuscite, nessuna saltata, comprese quelle di TSK-03, TSK-04 e TSK-09. La migrazione V4 aggiunge solo tabelle vuote: su un database con piano e completamenti di TSK-09 ogni riga resta uguale e i completamenti passati non hanno evento, quindi non aprono un lotto.
+
+Scelte dell'incaricato, dove il contratto non dice altro:
+
+- Lo stato del pezzo non è salvato: deriva dall'ultimo esito e dalla sua rilavorazione, così non può contraddirli.
+- La riga del pezzo è il lock comune a esiti, decisioni e completamenti. Esiste solo dal primo esito: una decisione contemporanea al suo arrivo riceve 201 oppure 409 OUTCOME_NOT_AVAILABLE, secondo chi finisce prima.
+- Una verifica è attesa se è la prima, oppure se segue l'ultima e la rilavorazione è completata in Produzione. Le altre vanno in DLQ come INCONSISTENT_FACT, come indica il contratto.
+
+### Contratti, gare e consegna — 19 dicembre 2026
+
+Svolte su Linux con Temurin 25.0.4.1, Maven 3.10.2 e Docker attivo. Nessuna prova è stata saltata.
+
+| Prova | Esito |
+| --- | --- |
+| `./mvnw -B clean verify` in Produzione | 106 prove riuscite |
+| `./mvnw -B clean verify` in Qualità | 40 prove riuscite |
+| `./mvnw -B clean verify` in Magazzino, non modificato | 4 prove riuscite |
+| `quality-events-distributed.py` | Tre JVM, PostgreSQL e RabbitMQ reali: i sei scenari E, SIGKILL fra commit e pubblicazione, riavvio di tutto con un messaggio in coda |
+| `material-reservations-distributed.py`, `work-planning-distributed.py`, `production-smoke.py` | Riusciti: regressioni di TSK-04, TSK-09 e TSK-03 con processi reali |
+| Collection Postman da terminale | Newman 6.2.3, installato temporaneamente fuori dalla repository, su uno stack nuovo avviato con i comandi della guida: 62 richieste e 109 asserzioni senza errori, poi 3 richieste e 6 asserzioni dopo il riavvio di Produzione, Qualità, PostgreSQL e RabbitMQ. Token presi con il login reale di Keycloak. Non sostituisce la prova grafica |
+| Passi della guida per l'interfaccia di gestione, ripetuti via API | Duplicato: `DUPLICATE` e lotto invariato; malformato: in DLQ e coda principale ancora al lavoro; broker fermo: completamento 200 e lotto aperto alla ripresa. Non sostituisce il controllo visivo |
+| `H2DeduplicationTest` con Docker irraggiungibile | Riuscito |
+
+**Pact.** I due file in `contracts/events/pacts/` coprono i tre eventi: `quality-production.json` per i due completamenti, `production-quality.json` per l'esito, accettato e respinto. Il consumatore legge il messaggio con il proprio lettore reale; il produttore fornisce il corpo salvato nella propria outbox. `PactSensitivityTest` toglie e rinomina, uno alla volta, ogni campo dichiarato, e cambia `eventVersion`: la verifica fallisce sempre; con un campo in più riesce.
+
+**H2 e PostgreSQL.** La migrazione di Qualità è la stessa e il caso di deduplicazione dà lo stesso risultato. Differenze:
+
+- H2 richiede opzioni apposite: modalità PostgreSQL, nomi in minuscolo, valori nulli ordinati per ultimi come in PostgreSQL;
+- le impostazioni di sessione sui tempi massimi (`lock_timeout`, `statement_timeout`) non esistono in H2 e nel test sono sostituite;
+- l'indice parziale sulle righe da pubblicare, usato in Produzione, non è supportato da H2: Qualità usa un indice intero;
+- gare, lock, relay concorrenti e guasti si provano soltanto su PostgreSQL: H2 non li dimostra.
+
+**Runner esistenti.** Quello di TSK-04, riusato da TSK-09, ora indica a Produzione una porta del broker irraggiungibile: così non legge le code di uno stack locale acceso. Quello di TSK-09 verificava che V3 fosse l'ultima migrazione; ora verifica che sia applicata, perché V4 la segue.
+
+### Criteri ed esiti automatici — 19 dicembre 2026
+
+«Distribuito» indica `quality-events-distributed.py`. Le classi sono nei test del servizio indicato: P per Produzione, Q per Qualità.
+
+| Criterio | Che cosa lo prova | Esito |
+| --- | --- | --- |
+| AC10-01 | Distribuito: scenario pf026-rejection-rework-closable, eventi validati sugli schemi, accessi ai database altrui rifiutati; collection | Riuscito |
+| AC10-02 | P `EventPublicationTests`: replay, completamenti concorrenti, rollback con outbox non scrivibile; Distribuito: duplicate-without-effects | Riuscito |
+| AC10-03 | Q `EventConsumptionTests`: lotto solo con l'ultima lavorazione, in qualsiasi ordine; Distribuito, passi 1–8 | Riuscito |
+| AC10-04 | P `EventPublicationTests`: broker fermo e messaggio restituito; Distribuito: broker-down-at-completion e SIGKILL fra commit e pubblicazione | Riuscito |
+| AC10-05 | Q `InspectionApiTests`: inspection-before-lot e piece-identity; `PieceIdentityTest` in P e Q | Riuscito |
+| AC10-06 | Q `InspectionApiTests`: inspection-idempotency-and-conflicts; Distribuito; collection 11–18 | Riuscito |
+| AC10-07 | Distribuito: PF-026-P020, 20 pezzi; Q `InspectionApiTests`: reinspection; P `ReworkTests`: rework-decision-and-completion | Riuscito |
+| AC10-08 | P `ReworkTests`: closable-counts-pieces; Distribuito; collection 31–34 | Riuscito |
+| AC10-09 | Distribuito: duplicate-without-effects, con SIGKILL di Produzione dopo la conferma del broker; Q `EventConsumptionTests` | Riuscito |
+| AC10-10 | Distribuito: superseded-version; Q `EventConsumptionTests`; P `OutcomeConsumptionTests` | Riuscito |
+| AC10-11 | Distribuito: unprocessable-to-dlq; Q `EventConsumptionTests`; P `OutcomeConsumptionTests` | Riuscito |
+| AC10-12 | Distribuito: consumer-database-down; Q `EventConsumptionTests`: ACK dopo il commit, riconsegna, limite di riconsegne, recupero a mano; P `OutcomeConsumptionTests` | Riuscito |
+| AC10-13 | I sette `concurrencyScenarios` su PostgreSQL reale. relay-race e completion-rollback: P `EventPublicationTests`; same-event-two-consumers: Q `EventConsumptionTests`, P `OutcomeConsumptionTests`; le due gare sulla prima verifica: Q `InspectionApiTests`; rework-decision-race e rework-completion-race: P `ReworkTests` | Riuscito |
+| AC10-14 | Q `InspectionApiTests` e P `ReworkTests`, con decoder JWT reale: matrici, validazione e precedenza; collection 40–60 con i tre utenti | Riuscito |
+| AC10-15 | Q `BrokerTopologyTest`: confronto con l'API di gestione e tentativi negati; `rabbitmq-definitions.py --live` sullo stack | Riuscito; resta il controllo visivo |
+| AC10-16 | `EventConsumerPactTest`, `EventProducerPactTest` e `PactSensitivityTest` in P e Q | Riuscito |
+| AC10-17 | Q `H2DeduplicationTest` e `PostgresDeduplicationTest`, stesso caso | Riuscito; differenze annotate sopra |
+| AC10-18 | Prove di TSK-03, TSK-04 e TSK-09 in P, runner esistenti, V4 su dati popolati in P `WorkPlanDatabaseTests`, provisioning ripetuto alla tappa 2 | Riuscito |
+| AC10-19 | Build, test, JAR e collection da terminale su Linux; job `quality` aggiunto al check `ci` | Parziale: mancano prova grafica Linux e prova Windows |
+| AC10-20 | Q `InspectionApiTests`: open-lots-list, ordinamento, lotto di dimensione massima, permessi; collection 09 e 36 | Riuscito |
+
+### Prove ancora da fare
+
+Comandi e passi sono nella [guida](../development.md#qualità-ed-eventi--tsk-10) e nel [README Postman](../../tools/postman/README.md#qualità-ed-eventi--tsk-10).
+
+- [ ] Linux, Federico: le tre cartelle della collection nell'interfaccia di Postman.
+- [ ] Linux, Federico: interfaccia di gestione di RabbitMQ, con topologia, duplicato, messaggio malformato e broker fermo.
+- [ ] Windows, Davide in revisione: build, test e JAR, stack, collection e topologia.
+- [ ] Davide: conferma di `spring-boot-starter-rabbitmq` al posto del nome scritto nell'ADR-0008, come da [prove iniziali](#prove-iniziali--19-dicembre-2026).
+
+**Segnalazione di GitGuardian.** Il check esterno segnala `broker-admin-local` / `admin-broker-local-only` nei test. È la credenziale dimostrativa pubblica del broker locale, già in `infra/.env.example`: non protegge nulla e non è un segreto. Il check non è fra quelli richiesti per integrare; la segnalazione va chiusa come falso positivo da chi amministra il collegamento.

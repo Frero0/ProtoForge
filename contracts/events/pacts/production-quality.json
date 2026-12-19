@@ -1,0 +1,302 @@
+{
+  "consumer": {
+    "name": "production"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "it.protoforge.production.EventConsumerPactTest.readsAnAcceptance(AsynchronousMessage)"
+      },
+      "contents": {
+        "content": {
+          "aggregateId": "PF-026-P020",
+          "aggregateType": "piece",
+          "aggregateVersion": 2,
+          "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "eventId": "e0e10650-4da9-4c06-9647-f41fd5060121",
+          "eventType": "quality.inspection-recorded",
+          "eventVersion": 1,
+          "occurredAt": "2026-12-17T15:00:00Z",
+          "payload": {
+            "inspectedAt": "2026-12-17T15:00:00Z",
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+            "inspectionNumber": 2,
+            "outcome": "ACCEPTED",
+            "pieceId": "PF-026-P020",
+            "workOrderCode": "PF-026",
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001"
+          },
+          "producer": "quality"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "una verifica con esito accettato",
+      "key": "58689396",
+      "matchingRules": {
+        "body": {
+          "$.aggregateId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}-P[0-9]{3,10}"
+              }
+            ]
+          },
+          "$.aggregateVersion": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.correlationId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.inspectedAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.inspectionId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.payload.inspectionNumber": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.payload.pieceId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}-P[0-9]{3,10}"
+              }
+            ]
+          },
+          "$.payload.workOrderCode": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.payload.workOrderId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "it.protoforge.production.EventConsumerPactTest.readsARejection(AsynchronousMessage)"
+      },
+      "contents": {
+        "content": {
+          "aggregateId": "PF-026-P020",
+          "aggregateType": "piece",
+          "aggregateVersion": 1,
+          "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "eventId": "e0e10650-4da9-4c06-9647-f41fd5060120",
+          "eventType": "quality.inspection-recorded",
+          "eventVersion": 1,
+          "occurredAt": "2026-12-17T09:30:00Z",
+          "payload": {
+            "defectCode": "DRILLING_MISALIGNED",
+            "inspectedAt": "2026-12-17T09:30:00Z",
+            "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+            "inspectionNumber": 1,
+            "outcome": "REJECTED",
+            "pieceId": "PF-026-P020",
+            "workOrderCode": "PF-026",
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001"
+          },
+          "producer": "quality"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "una verifica con esito respinto",
+      "key": "76c01020",
+      "matchingRules": {
+        "body": {
+          "$.aggregateId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}-P[0-9]{3,10}"
+              }
+            ]
+          },
+          "$.aggregateVersion": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.correlationId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.defectCode": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z][A-Z0-9_]{0,31}"
+              }
+            ]
+          },
+          "$.payload.inspectedAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.inspectionId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.payload.inspectionNumber": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.payload.pieceId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}-P[0-9]{3,10}"
+              }
+            ]
+          },
+          "$.payload.workOrderCode": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.payload.workOrderId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "quality"
+  }
+}

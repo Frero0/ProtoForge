@@ -9,7 +9,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Minimal JSON Schema 2020-12 validator for the keywords used by the planning OpenAPI, so responses are checked
+ * Minimal JSON Schema 2020-12 validator for the keywords used by the contracts of TSK-10, so responses are checked
  * against the contract without a new dependency. Its strictness is tested on the dataset counterexamples.
  */
 final class ContractSchema {
@@ -44,7 +44,11 @@ final class ContractSchema {
 
     private void check(JsonNode v, JsonNode s, String at, List<String> e) {
         if (s.has("$ref")) check(v, document.at(s.get("$ref").asString().substring(1)), at, e);
-        if (s.has("type") && !type(v, s.get("type").asString())) { e.add(at + " type " + s.get("type").asString()); return; }
+        if (s.has("type")) {
+            var types = s.get("type");
+            boolean matches = types.isArray() ? types.valueStream().anyMatch(t -> type(v, t.asString())) : type(v, types.asString());
+            if (!matches) { e.add(at + " type " + types); return; }
+        }
         if (s.has("const") && !equal(v, s.get("const"))) e.add(at + " const");
         if (s.has("enum")) {
             boolean found = false;
@@ -79,6 +83,7 @@ final class ContractSchema {
             if (s.has("items")) for (int i = 0; i < v.size(); i++) check(v.get(i), s.get("items"), at + "[" + i + "]", e);
         }
         if (s.has("allOf")) for (var x : s.get("allOf")) check(v, x, at, e);
+        if (s.has("anyOf") && s.get("anyOf").valueStream().noneMatch(x -> errors(v, x).isEmpty())) e.add(at + " anyOf");
         if (s.has("oneOf")) {
             int matches = 0;
             for (var x : s.get("oneOf")) if (errors(v, x).isEmpty()) matches++;
