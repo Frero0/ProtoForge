@@ -78,7 +78,7 @@ Un consumatore per coda elabora un messaggio alla volta. Vince il primo controll
 
 | # | Controllo | Risultato |
 | --- | --- | --- |
-| 1 | JSON non leggibile, tipo sconosciuto o campi non conformi | DEAD_LETTERED, MALFORMED |
+| 1 | JSON non leggibile, tipo sconosciuto, `eventVersion` assente o non intera. Solo se la versione è supportata, anche campi non conformi al suo formato | DEAD_LETTERED, MALFORMED |
 | 2 | `eventVersion` sconosciuta | DEAD_LETTERED, UNSUPPORTED_VERSION |
 | 3 | `eventId` già nell'inbox | DUPLICATE: solo ACK |
 | 4 | `aggregateVersion` minore dell'ultima elaborata per lo stesso aggregato | SUPERSEDED: registrato, nessun effetto |
@@ -86,7 +86,7 @@ Un consumatore per coda elabora un messaggio alla volta. Vince il primo controll
 | 6 | Fatto incoerente con i dati locali o con i [vincoli fra campi](#vincoli-che-gli-schemi-non-esprimono) | DEAD_LETTERED, INCONSISTENT_FACT |
 | 7 | Altrimenti | APPLIED, oppure RECORDED se l'evento va solo registrato |
 
-La versione si legge prima di validare gli altri campi: un evento di versione 2 ben formato è UNSUPPORTED_VERSION, non MALFORMED.
+La versione si legge prima di validare gli altri campi: un evento di versione 2 è UNSUPPORTED_VERSION, non MALFORMED, anche se i suoi campi non rispettano il formato della versione 1.
 
 Inbox ed effetti si salvano nella **stessa transazione**; l'ACK parte dopo il commit. Se il consumatore si ferma fra commit e ACK, il messaggio torna e risulta DUPLICATE. Vincoli univoci su `completionId`, ID del pezzo e numero di verifica proteggono anche da due consumatori concorrenti.
 
