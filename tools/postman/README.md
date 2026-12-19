@@ -136,3 +136,26 @@ Prerequisiti: stack, provisioning e due JAR avviati come nella [guida di svilupp
 ### Cosa non dimostra la GUI
 
 Gare fra richieste simultanee, sostituzione della disponibilità simulata, tentativi PENDING/UNKNOWN/RELEASE_PENDING e guasti del database richiedono condizioni controllate: li verificano `WorkPlanningTests` e `work-planning-distributed.py`. Prima di esportare di nuovo svuotare token, ID e snapshot, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.
+
+## Qualità ed eventi — TSK-10
+
+| File | Contenuto |
+| --- | --- |
+| `quality-events.postman_collection.json` | **ProtoForge - Qualità ed eventi**: lotto aperto dall'evento, elenco dei lotti, verifiche, pezzo respinto, rilavorazione, seconda verifica, commessa chiudibile, errori e permessi, rilettura dopo il riavvio |
+| `quality-events-local.postman_environment.json` | Ambiente **ProtoForge locale TSK-10 (demo)**: URL di Produzione (8080) e Qualità (8082), issuer; token, ID e snapshot vuoti |
+
+Prerequisiti: stack, i due provisioning e i tre JAR avviati come nella [guida di sviluppo](../../docs/development.md#qualità-ed-eventi--tsk-10). Servono `productionToken` (`production-demo`), `qualityToken` (`quality-demo`) e `viewerToken` (`viewer-demo`), ottenuti come per TSK-04 con password `demo-local-only` e copiati solo nel valore locale/sensibile. Un token ottenuto prima di `provision-quality.py` non contiene l'audience di Qualità: richiederne uno nuovo.
+
+**Giacenze.** Ogni giro riserva 5 ST e 1.25 AUX, che il piano lascia impegnati: con le giacenze demo (10 ST) sono possibili **due giri per volume**. Se la 02 fallisce con «Giacenza insufficiente», controllare il caricamento come da guida oppure creare un nuovo progetto Compose; non cancellare volumi esistenti.
+
+**Attesa degli eventi.** Un evento arriva in genere entro un secondo. Le richieste 08, 19, 27, 31 e 33 nel Runner si ripetono da sole ogni mezzo secondo, al massimo venti volte, poi falliscono. Inviandole a mano, se la scheda dei test è vuota il dato non è ancora arrivato: inviare di nuovo.
+
+### Ordine dei passi
+
+1. Cartella **Qualità - percorso principale** (anche con il Runner grafico), per intero e in ordine: 01–03 commessa nuova da 5, riserva e assegnazione; 04–05 lotto assente e verifica rifiutata con `LOT_NOT_OPEN`; 06–07 completamento dell'ultima lavorazione e ripetizione identica; 08–10 lotto aperto dall'evento, elenco dei lotti, nessun esito in Produzione; 11–16 prima verifica, ripetizione e rifiuti; 17–18 pezzo 2 respinto e riverifica troppo presto; 19–22 esiti in Produzione, senza le note interne, e rifiuti della rilavorazione; 23–26 decisione e completamento, entrambi ripetuti; 27–28 stesso pezzo con la verifica 2; 29–31 cinque verifiche ma quattro pezzi accettati, commessa non chiudibile; 32–33 ultimo pezzo e commessa chiudibile; 34–36 stato `CREATED`, lotto completo e fuori dall'elenco.
+2. Cartella **Qualità - errori e permessi**: 401 senza token e con token malformato, 403 con gli utenti sbagliati anche su commesse inesistenti, 404, 400 e 415. Usa la commessa creata al passo 01.
+3. Riavviare servizi, PostgreSQL e RabbitMQ come indicato nella guida, ottenere nuovi token ed eseguire **Persistenza - eseguire dopo il riavvio**: esiti, lotto e completamento uguali a quelli salvati in 33, 35 e 06.
+
+### Cosa non dimostra la GUI
+
+Gare fra richieste e fra consumatori, arresto fra commit e pubblicazione, tentativi ripetuti e riconsegne richiedono condizioni controllate: li verificano i test dei due servizi e `quality-events-distributed.py`. Duplicati, messaggi malformati e broker fermo si provano a mano con l'[interfaccia di gestione](../../docs/development.md#interfaccia-di-gestione-di-rabbitmq). Prima di esportare di nuovo svuotare token, ID e snapshot, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.

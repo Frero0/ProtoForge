@@ -120,7 +120,7 @@ Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di 
 | 3. Outbox di Produzione | Migrazione, evento nella transazione del completamento, relay con SKIP LOCKED, conferme e ritorni, finestra di guasto | Fatto: `EventPublicationTests`, 9 prove su PostgreSQL e RabbitMQ reali. L'arresto del processo si prova con il runner distribuito, tappa 6 |
 | 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Fatto: `backend/services/quality`, 35 prove su PostgreSQL, RabbitMQ e H2; [scelte](#servizio-qualità--19-dicembre-2026) |
 | 5. Esiti e rilavorazione in Produzione | Consumatore con inbox, proiezione, decisione, completamento con evento, tre rotte | Fatto: `ReworkTests`, `OutcomeConsumptionTests` e migrazione V4 su dati popolati; [scelte](#esiti-e-rilavorazione-in-produzione--19-dicembre-2026) |
-| 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Da fare |
+| 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Fatto per la parte automatica: [criteri ed esiti](#criteri-ed-esiti-automatici--19-dicembre-2026). Restano le [prove a mano](#prove-ancora-da-fare) |
 
 Ordine suggerito dalla preparazione:
 
@@ -255,3 +255,67 @@ Scelte dell'incaricato, dove il contratto non dice altro:
 - Lo stato del pezzo non è salvato: deriva dall'ultimo esito e dalla sua rilavorazione, così non può contraddirli.
 - La riga del pezzo è il lock comune a esiti, decisioni e completamenti. Esiste solo dal primo esito: una decisione contemporanea al suo arrivo riceve 201 oppure 409 OUTCOME_NOT_AVAILABLE, secondo chi finisce prima.
 - Una verifica è attesa se è la prima, oppure se segue l'ultima e la rilavorazione è completata in Produzione. Le altre vanno in DLQ come INCONSISTENT_FACT, come indica il contratto.
+
+### Contratti, gare e consegna — 19 dicembre 2026
+
+Svolte su Linux con Temurin 25.0.4.1, Maven 3.10.2 e Docker attivo. Nessuna prova è stata saltata.
+
+| Prova | Esito |
+| --- | --- |
+| `./mvnw -B clean verify` in Produzione | 106 prove riuscite |
+| `./mvnw -B clean verify` in Qualità | 40 prove riuscite |
+| `./mvnw -B clean verify` in Magazzino, non modificato | 4 prove riuscite |
+| `quality-events-distributed.py` | Tre JVM, PostgreSQL e RabbitMQ reali: i sei scenari E, SIGKILL fra commit e pubblicazione, riavvio di tutto con un messaggio in coda |
+| `material-reservations-distributed.py`, `work-planning-distributed.py`, `production-smoke.py` | Riusciti: regressioni di TSK-04, TSK-09 e TSK-03 con processi reali |
+| Collection Postman da terminale | Newman 6.2.3, installato temporaneamente fuori dalla repository, su uno stack nuovo avviato con i comandi della guida: 62 richieste e 109 asserzioni senza errori, poi 3 richieste e 6 asserzioni dopo il riavvio di Produzione, Qualità, PostgreSQL e RabbitMQ. Token presi con il login reale di Keycloak. Non sostituisce la prova grafica |
+| Passi della guida per l'interfaccia di gestione, ripetuti via API | Duplicato: `DUPLICATE` e lotto invariato; malformato: in DLQ e coda principale ancora al lavoro; broker fermo: completamento 200 e lotto aperto alla ripresa. Non sostituisce il controllo visivo |
+| `H2DeduplicationTest` con Docker irraggiungibile | Riuscito |
+
+**Pact.** I due file in `contracts/events/pacts/` coprono i tre eventi: `quality-production.json` per i due completamenti, `production-quality.json` per l'esito, accettato e respinto. Il consumatore legge il messaggio con il proprio lettore reale; il produttore fornisce il corpo salvato nella propria outbox. `PactSensitivityTest` toglie e rinomina, uno alla volta, ogni campo dichiarato, e cambia `eventVersion`: la verifica fallisce sempre; con un campo in più riesce.
+
+**H2 e PostgreSQL.** La migrazione di Qualità è la stessa e il caso di deduplicazione dà lo stesso risultato. Differenze:
+
+- H2 richiede opzioni apposite: modalità PostgreSQL, nomi in minuscolo, valori nulli ordinati per ultimi come in PostgreSQL;
+- le impostazioni di sessione sui tempi massimi (`lock_timeout`, `statement_timeout`) non esistono in H2 e nel test sono sostituite;
+- l'indice parziale sulle righe da pubblicare, usato in Produzione, non è supportato da H2: Qualità usa un indice intero;
+- gare, lock, relay concorrenti e guasti si provano soltanto su PostgreSQL: H2 non li dimostra.
+
+**Runner esistenti.** Quello di TSK-04, riusato da TSK-09, ora indica a Produzione una porta del broker irraggiungibile: così non legge le code di uno stack locale acceso. Quello di TSK-09 verificava che V3 fosse l'ultima migrazione; ora verifica che sia applicata, perché V4 la segue.
+
+### Criteri ed esiti automatici — 19 dicembre 2026
+
+«Distribuito» indica `quality-events-distributed.py`. Le classi sono nei test del servizio indicato: P per Produzione, Q per Qualità.
+
+| Criterio | Che cosa lo prova | Esito |
+| --- | --- | --- |
+| AC10-01 | Distribuito: scenario pf026-rejection-rework-closable, eventi validati sugli schemi, accessi ai database altrui rifiutati; collection | Riuscito |
+| AC10-02 | P `EventPublicationTests`: replay, completamenti concorrenti, rollback con outbox non scrivibile; Distribuito: duplicate-without-effects | Riuscito |
+| AC10-03 | Q `EventConsumptionTests`: lotto solo con l'ultima lavorazione, in qualsiasi ordine; Distribuito, passi 1–8 | Riuscito |
+| AC10-04 | P `EventPublicationTests`: broker fermo e messaggio restituito; Distribuito: broker-down-at-completion e SIGKILL fra commit e pubblicazione | Riuscito |
+| AC10-05 | Q `InspectionApiTests`: inspection-before-lot e piece-identity; `PieceIdentityTest` in P e Q | Riuscito |
+| AC10-06 | Q `InspectionApiTests`: inspection-idempotency-and-conflicts; Distribuito; collection 11–18 | Riuscito |
+| AC10-07 | Distribuito: PF-026-P020, 20 pezzi; Q `InspectionApiTests`: reinspection; P `ReworkTests`: rework-decision-and-completion | Riuscito |
+| AC10-08 | P `ReworkTests`: closable-counts-pieces; Distribuito; collection 31–34 | Riuscito |
+| AC10-09 | Distribuito: duplicate-without-effects, con SIGKILL di Produzione dopo la conferma del broker; Q `EventConsumptionTests` | Riuscito |
+| AC10-10 | Distribuito: superseded-version; Q `EventConsumptionTests`; P `OutcomeConsumptionTests` | Riuscito |
+| AC10-11 | Distribuito: unprocessable-to-dlq; Q `EventConsumptionTests`; P `OutcomeConsumptionTests` | Riuscito |
+| AC10-12 | Distribuito: consumer-database-down; Q `EventConsumptionTests`: ACK dopo il commit, riconsegna, limite di riconsegne, recupero a mano; P `OutcomeConsumptionTests` | Riuscito |
+| AC10-13 | I sette `concurrencyScenarios` su PostgreSQL reale. relay-race e completion-rollback: P `EventPublicationTests`; same-event-two-consumers: Q `EventConsumptionTests`, P `OutcomeConsumptionTests`; le due gare sulla prima verifica: Q `InspectionApiTests`; rework-decision-race e rework-completion-race: P `ReworkTests` | Riuscito |
+| AC10-14 | Q `InspectionApiTests` e P `ReworkTests`, con decoder JWT reale: matrici, validazione e precedenza; collection 40–60 con i tre utenti | Riuscito |
+| AC10-15 | Q `BrokerTopologyTest`: confronto con l'API di gestione e tentativi negati; `rabbitmq-definitions.py --live` sullo stack | Riuscito; resta il controllo visivo |
+| AC10-16 | `EventConsumerPactTest`, `EventProducerPactTest` e `PactSensitivityTest` in P e Q | Riuscito |
+| AC10-17 | Q `H2DeduplicationTest` e `PostgresDeduplicationTest`, stesso caso | Riuscito; differenze annotate sopra |
+| AC10-18 | Prove di TSK-03, TSK-04 e TSK-09 in P, runner esistenti, V4 su dati popolati in P `WorkPlanDatabaseTests`, provisioning ripetuto alla tappa 2 | Riuscito |
+| AC10-19 | Build, test, JAR e collection da terminale su Linux; job `quality` aggiunto al check `ci` | Parziale: mancano prova grafica Linux e prova Windows |
+| AC10-20 | Q `InspectionApiTests`: open-lots-list, ordinamento, lotto di dimensione massima, permessi; collection 09 e 36 | Riuscito |
+
+### Prove ancora da fare
+
+Comandi e passi sono nella [guida](../development.md#qualità-ed-eventi--tsk-10) e nel [README Postman](../../tools/postman/README.md#qualità-ed-eventi--tsk-10).
+
+- [ ] Linux, Federico: le tre cartelle della collection nell'interfaccia di Postman.
+- [ ] Linux, Federico: interfaccia di gestione di RabbitMQ, con topologia, duplicato, messaggio malformato e broker fermo.
+- [ ] Windows, Davide in revisione: build, test e JAR, stack, collection e topologia.
+- [ ] Davide: conferma di `spring-boot-starter-rabbitmq` al posto del nome scritto nell'ADR-0008, come da [prove iniziali](#prove-iniziali--19-dicembre-2026).
+
+**Segnalazione di GitGuardian.** Il check esterno segnala `broker-admin-local` / `admin-broker-local-only` nei test. È la credenziale dimostrativa pubblica del broker locale, già in `infra/.env.example`: non protegge nulla e non è un segreto. Il check non è fra quelli richiesti per integrare; la segnalazione va chiusa come falso positivo da chi amministra il collegamento.

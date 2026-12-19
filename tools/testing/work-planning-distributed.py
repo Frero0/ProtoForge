@@ -122,7 +122,7 @@ def main():
             packaged = jar.read('BOOT-INF/classes/demo/work-planning-demo-data.json')
         assert hashlib.sha256(packaged).hexdigest() == hashlib.sha256(SOURCE.read_bytes()).hexdigest()
         assert r.sql('production', 'SELECT count(*) FROM work_plan_operations;').stdout.strip() == '0'
-        assert r.sql('production', "SELECT max(version) FROM flyway_schema_history WHERE success;").stdout.strip() == '3'
+        assert r.sql('production', "SELECT count(*) FROM flyway_schema_history WHERE success AND version='3';").stdout.strip() == '1'
         base.check('AC09-15 JAR con il dataset identico alla fonte (SHA-256 %s); V3 applicata, nessuna anagrafica nel database' % hashlib.sha256(packaged).hexdigest()[:12])
         for scenario in DATA['scenarios']:
             isolate(r)

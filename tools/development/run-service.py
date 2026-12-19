@@ -7,12 +7,13 @@ from pathlib import Path
 import subprocess
 ROOT=Path(__file__).resolve().parents[2]
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('service',choices=['production','inventory'])
+p.add_argument('service',choices=['production','inventory','quality'])
 p.add_argument('--config',type=Path,default=ROOT/'infra/.env.inventory')
 p.add_argument('--seed',action='store_true',help='Explicit demo stock load; fails if inventory is populated')
 a=p.parse_args()
 env=os.environ.copy()
-for line in a.config.read_text().splitlines():
+# Quality calls no other service: it needs no application identity.
+for line in a.config.read_text().splitlines() if a.service!='quality' else []:
     if line and not line.startswith('#'):
         k,v=line.split('=',1)
         if k not in ('INVENTORY_SERVICE_SUBJECT','INVENTORY_CLIENT_SECRET'): raise ValueError('Configurazione inattesa')
