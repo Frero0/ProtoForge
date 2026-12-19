@@ -118,7 +118,7 @@ Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di 
 | 1. Prove iniziali | Immagine RabbitMQ con definizioni ricavate da `x-topology` e controllate con l'API di gestione; Pact a messaggi minimo, consumatore e produttore, con Java 25, Boot 4.2.0 e JUnit 6 | Fatto, entrambe riuscite: [esiti](#prove-iniziali--19-dicembre-2026) |
 | 2. Infrastruttura e accesso | RabbitMQ in Compose, database e utente di Qualità anche su volume popolato, provisioning di ruolo, utente e audience | Fatto: [esiti](#infrastruttura-e-accesso--19-dicembre-2026) |
 | 3. Outbox di Produzione | Migrazione, evento nella transazione del completamento, relay con SKIP LOCKED, conferme e ritorni, finestra di guasto | Fatto: `EventPublicationTests`, 9 prove su PostgreSQL e RabbitMQ reali. L'arresto del processo si prova con il runner distribuito, tappa 6 |
-| 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Da fare |
+| 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Fatto: `backend/services/quality`, 35 prove su PostgreSQL, RabbitMQ e H2; [scelte](#servizio-qualità--19-dicembre-2026) |
 | 5. Esiti e rilavorazione in Produzione | Consumatore con inbox, proiezione, decisione, completamento con evento, tre rotte | Da fare |
 | 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Da fare |
 
@@ -235,3 +235,13 @@ Provati su Linux con un progetto Compose usa e getta, su porte diverse da quelle
 | Separazione dei database | `quality_app` non si connette a `production` e `production_app` non si connette a `quality`; nessun privilegio amministrativo |
 | Volume nuovo | `30-quality.sh` eseguito da initdb e poi ripetuto a mano |
 | Broker ricreato | Container RabbitMQ ricreato sullo stesso volume: topologia ancora uguale al contratto, messaggio in coda conservato |
+
+### Servizio Qualità — 19 dicembre 2026
+
+`./mvnw -B verify` in `backend/services/quality`: 35 prove riuscite, nessuna saltata. Le classi: `InspectionApiTests` (HTTP con decoder JWT reale e PostgreSQL), `EventConsumptionTests` (listener reale su RabbitMQ e PostgreSQL), `BrokerTopologyTest`, `EventReaderTest`, `PieceIdentityTest`, e lo stesso caso di deduplicazione su H2 e su PostgreSQL.
+
+Scelte dell'incaricato, dove il contratto non dice altro:
+
+- Una nota con il carattere NUL o con un surrogato isolato riceve 400 VALIDATION_ERROR: PostgreSQL non può salvarla.
+- Due consumatori con lo stesso fatto sotto `eventId` diversi: il secondo attende il primo, poi registra ALREADY_APPLIED oppure ripete il tentativo. Una prova ha mostrato che, leggendo prima la chiave naturale e poi gli altri dati, il secondo poteva finire in DLQ come INCONSISTENT_FACT. La chiave naturale ora si legge per ultima e si valuta per prima.
+- In caso di arresto del servizio il listener ha 25 secondi per finire il messaggio in corso, attese fra i tentativi comprese; oltre, RabbitMQ lo riconsegna.

@@ -70,8 +70,11 @@ final class Broker {
     /** Stops and restarts the real broker inside its container: the mapped port does not change. */
     static void stop() throws Exception { control("stop_app"); }
     static void restart() throws Exception { control("start_app"); }
-    private static void control(String command) throws Exception {
-        var result = RABBIT.execInContainer("rabbitmqctl", command);
+    static void dropConnections() throws Exception { control("close_all_connections", "test"); }
+    private static void control(String... command) throws Exception {
+        var line = new ArrayList<>(List.of("rabbitmqctl"));
+        line.addAll(List.of(command));
+        var result = RABBIT.execInContainer(line.toArray(String[]::new));
         if (result.getExitCode() != 0) throw new IllegalStateException(result.getStderr());
     }
 }
