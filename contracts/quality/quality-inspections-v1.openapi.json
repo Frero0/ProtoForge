@@ -18,6 +18,118 @@
     }
   ],
   "paths": {
+    "/api/quality/lots": {
+      "get": {
+        "tags": [
+          "Qualità"
+        ],
+        "operationId": "listOpenLots",
+        "x-service": "quality",
+        "summary": "Elenca i lotti con pezzi da verificare o da riverificare",
+        "description": "Solo lotti con almeno un pezzo AWAITING_INSPECTION, compresi i mai verificati, oppure AWAITING_REINSPECTION. Un lotto con soli pezzi ACCEPTED o REJECTED non compare. Nessun filtro né paginazione; nessuna scrittura.",
+        "security": [
+          {
+            "qualityBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "quality"
+        ],
+        "responses": {
+          "200": {
+            "description": "Lotti da lavorare, anche nessuno.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenLots"
+                },
+                "examples": {
+                  "openLots": {
+                    "value": {
+                      "lots": [
+                        {
+                          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                          "workOrderCode": "PF-026",
+                          "quantity": 20,
+                          "openedAt": "2026-12-16T14:30:02Z",
+                          "counts": {
+                            "awaitingInspection": 0,
+                            "accepted": 19,
+                            "rejected": 0,
+                            "awaitingReinspection": 1
+                          },
+                          "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot"
+                        },
+                        {
+                          "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+                          "workOrderCode": "PF-DEMO-005",
+                          "quantity": 5,
+                          "openedAt": "2026-12-16T15:00:02Z",
+                          "counts": {
+                            "awaitingInspection": 5,
+                            "accepted": 0,
+                            "rejected": 0,
+                            "awaitingReinspection": 0
+                          },
+                          "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot"
+                        }
+                      ]
+                    }
+                  },
+                  "openLotsEmpty": {
+                    "value": {
+                      "lots": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm quality. Corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Database di Qualità non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/quality/work-orders/{orderId}/lot": {
       "parameters": [
         {
@@ -1535,6 +1647,109 @@
           "lastPieceId",
           "counts",
           "pieces"
+        ]
+      },
+      "OpenLot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "$ref": "#/components/schemas/WorkOrderCode"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "openedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "awaitingInspection": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "accepted": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "rejected": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "awaitingReinspection": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0,
+                "maximum": 2147483647
+              }
+            },
+            "required": [
+              "awaitingInspection",
+              "accepted",
+              "rejected",
+              "awaitingReinspection"
+            ],
+            "anyOf": [
+              {
+                "properties": {
+                  "awaitingInspection": {
+                    "minimum": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "awaitingReinspection": {
+                    "minimum": 1
+                  }
+                }
+              }
+            ],
+            "description": "Pezzi per stato. I pezzi mai verificati contano in awaitingInspection. Almeno un pezzo è da verificare o da riverificare."
+          },
+          "lotUrl": {
+            "type": "string",
+            "format": "uri-reference",
+            "description": "Percorso della lettura del lotto, relativo al servizio Qualità."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "quantity",
+          "openedAt",
+          "counts",
+          "lotUrl"
+        ]
+      },
+      "OpenLots": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenLot"
+            },
+            "description": "Per openedAt crescente; a parità di istante, per workOrderCode."
+          }
+        },
+        "required": [
+          "lots"
         ]
       },
       "Problem": {
