@@ -1,10 +1,10 @@
 ---
-stato: proposta
+stato: accettata
 aggiornato: 2026-12-19
 ---
 # ADR-0008 — Servizio Qualità ed eventi di completamento ed esito
 
-Stato: **Proposta** del 19 dicembre 2026, confermata da Federico. L'accordo del team si registra qui dopo la review di Davide.
+Stato: **Accettata** il 19 dicembre 2026 da Federico e Davide; proposta iniziale della stessa data.
 Attività: [TSK-10](../tasks/TSK-10-qualita-eventi.md), fase 6 «Lavorazioni e Qualità».
 Base documentale: main `3bf738ccb76f6f9feae441549417daa491c46162`.
 
@@ -18,11 +18,34 @@ Il problema centrale è la **finestra di guasto**. Il database e RabbitMQ non co
 
 Campi, esiti, topologia e precedenze sono nei contratti: [eventi](../../contracts/events/README.md), [Qualità](../../contracts/quality/README.md), [esiti e rilavorazione in Produzione](../../contracts/rework/README.md). Questo ADR conserva motivazioni, alternative e conseguenze.
 
-## Conferma di Federico
+## Accordo del team del 19 dicembre 2026
+
+**Accettata da Federico e Davide.** Fonte: la [review di Davide](https://github.com/Frero0/ProtoForge/pull/35#pullrequestreview-6423394727), APPROVED il 19 dicembre 2026 sull'head [`0ab39e6595b6ea94128d43bfa803a87453ac58f6`](https://github.com/Frero0/ProtoForge/commit/0ab39e6595b6ea94128d43bfa803a87453ac58f6) della [PR #35](https://github.com/Frero0/ProtoForge/pull/35), insieme alla conferma di Federico registrata sotto. Sullo stesso head la CI era verde ([run 50483710198](https://github.com/Frero0/ProtoForge/actions/runs/50483710198)). L'accordo di Davide è espresso nella sua review e non viene dedotto dal solo esito tecnico.
+
+Davide accetta le decisioni 1–8 come registrate in questo documento e i sei punti della descrizione della PR:
+
+1. **Il pezzo nasce in Qualità alla prima verifica.** È accettato esplicitamente come precisazione di [ADR-0007 §8](0007-pianificazione-lavorazioni-proposta.md#8-identità-dei-pezzi): il completamento riguarda l'intera lavorazione e non identifica singoli pezzi. Formato, intervallo, identità e inserimento idempotente restano quelli concordati.
+2. **Elenco dei lotti aperti**, GET `/api/quality/lots`: lotti con pezzi da verificare o da riverificare, ordine per `openedAt` e poi `workOrderCode`, conteggio dei pezzi mai verificati; assenza di filtri e paginazione come limite esplicito del prototipo.
+3. **DLQ al primo tentativo** per messaggi malformati, versioni sconosciute e fatti incoerenti; tre tentativi per gli errori temporanei.
+4. **Code quorum su un solo nodo**, per il conteggio dei fallimenti e il dead-lettering almeno una volta, senza attribuire loro alta disponibilità.
+5. **La lavorazione come aggregato del completamento**, con `aggregateId` `{workOrderId}:{sequence}`.
+6. **Percorsi, codici d'errore e precedenze** dei contratti di Qualità e della rilavorazione.
+
+L'accordo comprende i limiti dichiarati nelle [conseguenze](#conseguenze).
+
+La review contiene un rilievo non bloccante. Nel [contratto degli eventi](../../contracts/events/README.md#chi-riceve-ordine-dei-controlli) la prima riga della tabella dei controlli sembrava validare i campi prima della versione, mentre il testo sotto la tabella diceva il contrario. Ora la riga precisa che i campi si controllano solo dopo aver riconosciuto una `eventVersion` supportata. Gli esiti prescritti non cambiano.
+
+Le modifiche successive a `0ab39e6` sono soltanto registrazioni documentali e quella correzione di testo. Decisioni, regole, percorsi, codici d'errore, scenari e dati non cambiano. OpenAPI, AsyncAPI e dataset sono identici a quelli esaminati: la parola «proposto» nelle loro descrizioni si riferisce a quel momento, mentre lo stato corrente è in questo documento e nei README.
+
+L'accettazione riguarda decisioni e contratti; non certifica implementazione, integrazione o comportamento runtime, che appartengono all'esecuzione di TSK-10.
+
+### Conferma di Federico (storico)
 
 Federico ha confermato il 19 dicembre 2026 le decisioni 1–8 sotto. È la sua conferma, **non l'accordo del team**: l'accordo di Davide si registra in questo documento dopo la sua review, come per l'[ADR-0007](0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026). Fino ad allora decisione e contratti restano proposti. Le [scelte d'autore](#scelte-dautore) fanno parte di ciò che la review esamina.
 
-## Decisione proposta
+Questo paragrafo conserva lo stato della proposta iniziale; l'accordo registrato sopra aggiorna lo stato corrente.
+
+## Decisione accettata
 
 ### 1. Evento di completamento, lotto e pezzi
 
@@ -32,7 +55,7 @@ Quando arriva l'evento con `lastOperation` vero, Qualità apre il **lotto** dell
 
 I pezzi non vengono creati in blocco. Ogni pezzo `{codice}-P{n}` nasce in Qualità alla prima verifica, con inserimento idempotente e ID controllato rispetto all'intervallo della commessa. La regola di ADR-0007 §8 è parte del contratto: Produzione e Qualità la applicano ciascuna nel proprio codice, senza librerie condivise, e i test la verificano sugli esempi del dataset. Una verifica che arriva prima dell'apertura del lotto riceve 409 LOT_NOT_OPEN.
 
-ADR-0007 §8 dice che Qualità registra i pezzi «al primo evento che li riguarda». L'evento di completamento riguarda la lavorazione sull'intera quantità e non nomina alcun pezzo; il primo fatto che riguarda un pezzo è la sua verifica. Questa decisione precisa quella frase e non cambia formato, identità o idempotenza degli ID. **Davide deve confermarla esplicitamente nella review:** ADR-0007 è già accettata e vi è stata aggiunta soltanto una riga di rinvio a questo punto.
+ADR-0007 §8 dice che Qualità registra i pezzi «al primo evento che li riguarda». L'evento di completamento riguarda la lavorazione sull'intera quantità e non nomina alcun pezzo; il primo fatto che riguarda un pezzo è la sua verifica. Questa decisione precisa quella frase e non cambia formato, identità o idempotenza degli ID. Davide l'ha accettata esplicitamente nella [review](#accordo-del-team-del-19-dicembre-2026); in ADR-0007 è stata aggiunta soltanto una riga di rinvio a questo punto.
 
 ### 2. Topologia di RabbitMQ
 

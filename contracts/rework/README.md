@@ -1,14 +1,14 @@
 ---
-stato: proposto
+stato: concordato
 aggiornato: 2026-12-19
 ---
-# Esiti dei pezzi e rilavorazione in Produzione: contratto proposto per TSK-10
+# Esiti dei pezzi e rilavorazione in Produzione: contratto concordato per TSK-10
 
 Questo contratto permette al responsabile della produzione di vedere gli esiti delle verifiche, decidere la rilavorazione di un pezzo respinto, registrarne il completamento e sapere quando la commessa può essere chiusa.
 
 Produzione non interroga Qualità: tiene una **proiezione**, cioè una propria copia degli esiti aggiornata dagli [eventi](../events/README.md). Può quindi essere in ritardo di qualche istante. Le verifiche restano di [Qualità](../quality/README.md).
 
-È proposto con l'[ADR-0008](../../docs/adr/0008-qualita-eventi-proposta.md); criteri e verifiche sono nella [scheda TSK-10](../../docs/tasks/TSK-10-qualita-eventi.md), stato e assegnazione nel [registro](../../docs/tasks/BOARD.md).
+È concordato nell'[accordo del team del 19 dicembre 2026](../../docs/adr/0008-qualita-eventi-proposta.md#accordo-del-team-del-19-dicembre-2026) registrato nell'ADR-0008 Accettata; criteri e verifiche sono nella [scheda TSK-10](../../docs/tasks/TSK-10-qualita-eventi.md), stato e assegnazione nel [registro](../../docs/tasks/BOARD.md).
 
 - [OpenAPI 3.1](rework-v1.openapi.json): rotte, schemi, codici ed esempi.
 - [Dataset](rework-demo-data.json): esempi, controesempi, scenari, gare e permessi.

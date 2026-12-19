@@ -1,12 +1,12 @@
 ---
-stato: proposto
+stato: concordato
 aggiornato: 2026-12-19
 ---
-# Eventi fra Produzione e Qualità: contratto proposto per TSK-10
+# Eventi fra Produzione e Qualità: contratto concordato per TSK-10
 
 Un evento è un messaggio che racconta un fatto già avvenuto e salvato. Questo contratto descrive i tre eventi con cui Produzione e Qualità si informano a vicenda, la topologia di RabbitMQ che li trasporta e le regole di chi li riceve.
 
-È proposto con l'[ADR-0008](../../docs/adr/0008-qualita-eventi-proposta.md), che conserva motivazioni e alternative. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-10](../../docs/tasks/TSK-10-qualita-eventi.md).
+È concordato nell'[accordo del team del 19 dicembre 2026](../../docs/adr/0008-qualita-eventi-proposta.md#accordo-del-team-del-19-dicembre-2026) registrato nell'ADR-0008 Accettata, che conserva motivazioni e alternative. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-10](../../docs/tasks/TSK-10-qualita-eventi.md).
 
 - [AsyncAPI 3.0](events-v1.asyncapi.json): canali, operazioni, JSON Schema degli eventi e, in `x-topology`, la topologia.
 - [Dataset](events-demo-data.json): esempi, controesempi e scenari.

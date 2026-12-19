@@ -1,12 +1,12 @@
 ---
-stato: proposto
+stato: concordato
 aggiornato: 2026-12-19
 ---
-# Lotti e verifiche di Qualità: contratto proposto per TSK-10
+# Lotti e verifiche di Qualità: contratto concordato per TSK-10
 
 Questo contratto descrive come il personale di Qualità consulta i pezzi di una commessa e registra l'esito delle verifiche. Qualità possiede lotti, pezzi e verifiche; Produzione ne riceve gli esiti tramite [eventi](../events/README.md) e decide le [rilavorazioni](../rework/README.md).
 
-È proposto con l'[ADR-0008](../../docs/adr/0008-qualita-eventi-proposta.md); criteri e verifiche sono nella [scheda TSK-10](../../docs/tasks/TSK-10-qualita-eventi.md), stato e assegnazione nel [registro](../../docs/tasks/BOARD.md).
+È concordato nell'[accordo del team del 19 dicembre 2026](../../docs/adr/0008-qualita-eventi-proposta.md#accordo-del-team-del-19-dicembre-2026) registrato nell'ADR-0008 Accettata; criteri e verifiche sono nella [scheda TSK-10](../../docs/tasks/TSK-10-qualita-eventi.md), stato e assegnazione nel [registro](../../docs/tasks/BOARD.md).
 
 - [OpenAPI 3.1](quality-inspections-v1.openapi.json): rotte, schemi, codici ed esempi.
 - [Dataset](quality-inspections-demo-data.json): esempi, controesempi, scenari, gare e permessi.

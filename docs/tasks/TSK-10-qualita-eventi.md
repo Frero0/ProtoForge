@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione-proposta
+stato_documento: preparazione-concordata
 aggiornato: 2026-12-19
 ---
 # TSK-10 — Servizio Qualità ed eventi di completamento ed esito
@@ -17,7 +17,7 @@ Termini usati qui:
 - **DLQ:** coda dei messaggi che non è stato possibile elaborare.
 - **Proiezione:** copia locale di dati altrui, aggiornata dagli eventi.
 
-Riferimenti: [US02, AC02-05…09](../requirements/US02.md), [architettura](../architecture.md); ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [0007](../adr/0007-pianificazione-lavorazioni-proposta.md); [ADR-0008 Proposta](../adr/0008-qualita-eventi-proposta.md) per le decisioni di questo task. Contratti: [eventi](../../contracts/events/README.md), [Qualità](../../contracts/quality/README.md), [esiti e rilavorazione](../../contracts/rework/README.md).
+Riferimenti: [US02, AC02-05…09](../requirements/US02.md), [architettura](../architecture.md); ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [0007](../adr/0007-pianificazione-lavorazioni-proposta.md); [ADR-0008 Accettata](../adr/0008-qualita-eventi-proposta.md) per le decisioni di questo task. Contratti: [eventi](../../contracts/events/README.md), [Qualità](../../contracts/quality/README.md), [esiti e rilavorazione](../../contracts/rework/README.md).
 
 Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è proposta fino alla propria integrazione su main; da quell'integrazione TSK-10 è Pronta, senza PR di stato successive.
 
@@ -48,7 +48,7 @@ I contratti della commessa, della riserva e della pianificazione restano invaria
 
 TSK-03, TSK-04 e TSK-09 sono Concluse: commessa, riserva e completamento con identificativo, versione e istante sono disponibili.
 
-Le decisioni, confermate da Federico il 19 dicembre 2026, sono nell'[ADR-0008](../adr/0008-qualita-eventi-proposta.md) con motivazioni e alternative. L'accordo di Davide si registra lì dopo la sua review; fino ad allora restano proposte.
+Le decisioni, accettate da Federico e Davide il 19 dicembre 2026, sono nell'[ADR-0008](../adr/0008-qualita-eventi-proposta.md#accordo-del-team-del-19-dicembre-2026) con motivazioni e alternative.
 
 | Tema | Decisione |
 | --- | --- |
@@ -63,9 +63,9 @@ Le decisioni, confermate da Federico il 19 dicembre 2026, sono nell'[ADR-0008](.
 | Accesso | Ruolo `quality`, utente `quality-demo`, audience `protoforge-quality` |
 | Test | Pact a messaggi; H2 solo in Qualità; PostgreSQL autorevole |
 
-**Punti su cui serve il parere di Davide:**
+**Punti sottoposti alla review e accettati da Davide:**
 
-1. **Conferma esplicita** della precisazione di ADR-0007 §8: il pezzo nasce alla prima verifica, che è il primo fatto che lo riguarda. In ADR-0007 è stata aggiunta soltanto una riga di rinvio.
+1. La precisazione di ADR-0007 §8: il pezzo nasce alla prima verifica, che è il primo fatto che lo riguarda. In ADR-0007 è stata aggiunta soltanto una riga di rinvio.
 2. Le [scelte d'autore](../adr/0008-qualita-eventi-proposta.md#scelte-dautore), in particolare code quorum, errori definitivi in DLQ senza ritentativi e percorsi delle API.
 3. L'elenco dei lotti aperti, GET `/api/quality/lots`: quali lotti compaiono e l'assenza di paginazione. Con questa rotta TSK-11 non modifica contratti.
 4. Le commesse completate prima di TSK-10 non hanno eventi e non aprono un lotto.
@@ -166,4 +166,28 @@ Verifiche eseguite, con validatori installati fuori dal progetto:
 
 **Che cosa non dimostra.** Il simulatore applica le regole scritte, non il codice dei servizi. Non sono stati provati RabbitMQ, immagine, importazione delle definizioni, permessi effettivi, outbox, concorrenza su PostgreSQL, migrazioni, provisioning e Postman. Le versioni sono lette dalle fonti ufficiali: la compatibilità di Pact JVM con Java 25, Boot 4.2 e JUnit 6 **non è dichiarata dalle fonti consultate** e resta da provare. Build e test non eseguiti in locale, perché nessun codice cambia; la CI li esegue sulla PR.
 
-Prossimo punto: review di Davide sulla PR e registrazione del suo accordo nell'ADR-0008; dopo l'integrazione, presa in carico applicativa da main aggiornato.
+Prossimo punto alla consegna della preparazione: review di Davide sulla PR e registrazione del suo accordo nell'ADR-0008; dopo l'integrazione, presa in carico applicativa da main aggiornato.
+
+### Revisione di Davide e accordo — 19 dicembre 2026
+
+[Review di Davide](https://github.com/Frero0/ProtoForge/pull/35#pullrequestreview-6423394727) **APPROVED** il 19 dicembre 2026 sull'head `0ab39e6595b6ea94128d43bfa803a87453ac58f6` della [PR #35](https://github.com/Frero0/ProtoForge/pull/35), con base main `3bf738ccb76f6f9feae441549417daa491c46162`. Sullo stesso head il [run CI 50483710198](https://github.com/Frero0/ProtoForge/actions/runs/50483710198) era verde per `ci`, frontend, production e inventory. Nessun rilievo bloccante.
+
+Davide ha accettato le decisioni 1–8 e i sei punti della descrizione della PR, compresa in modo esplicito la precisazione di ADR-0007 §8 sul pezzo creato alla prima verifica. La registrazione è nell'[ADR-0008](../adr/0008-qualita-eventi-proposta.md#accordo-del-team-del-19-dicembre-2026).
+
+| Rilievo non bloccante | Recepimento |
+| --- | --- |
+| Nel README degli eventi, la riga 1 della tabella «Chi riceve: ordine dei controlli» metteva i campi non conformi prima del controllo di `eventVersion` | La riga precisa che i campi si controllano solo con una versione supportata; la frase sotto la tabella dice che un evento di versione 2 è UNSUPPORTED_VERSION anche se non rispetta il formato della versione 1. Esiti, scenari e dataset invariati |
+
+**Verifiche indipendenti dichiarate da Davide**, distinte da quelle dell'autore riportate sopra:
+
+- worktree separato, nessuna modifica al repository; diff di 20 file documentali e contrattuali; `git diff --check` pulito;
+- AsyncAPI valida con parser 3.6.6 e due OpenAPI valide con openapi-spec-validator 0.9.0; 41 schemi controllati e `x-topology` conforme;
+- 64 esempi dei documenti e 44 dei dataset validi; 56 controesempi rifiutati, più 6 casi negativi costruiti da lui;
+- 5 `pieceIdentityExamples` coincidenti con la regola e 5 ID fuori regola rifiutati; aggregato, versione, correlazione e istanti controllati sui 7 eventi d'esempio;
+- 51 passi ricontrollati con un modello proprio delle regole: percorso PF-026, lotti aperti e commessa chiudibile; controllati anche gli esiti descritti per duplicati, versione superata, DLQ e broker fermo.
+
+Limiti dichiarati da Davide: nessuna build locale, RabbitMQ, outbox, concorrenza su PostgreSQL, provisioning, Pact o Postman. L'approvazione non certifica il comportamento runtime.
+
+**Controlli dell'autore dopo la registrazione.** OpenAPI, AsyncAPI e dataset identici a `0ab39e6`. Ripetuti con gli stessi esiti esempi, controesempi e scenari. Sulla riga corretta sono stati provati tre casi: versione 2 con campi non conformi, UNSUPPORTED_VERSION; versione 1 con campi non conformi e versione non intera, MALFORMED. Collegamenti e ancore risolti, `git diff --check` pulito. Head finale e relativa CI sono riportati nella PR.
+
+I commit successivi a `0ab39e6` sono registrazioni documentali e la correzione di testo: l'approvazione finale richiede la verifica di Davide del nuovo head. Dall'integrazione della preparazione TSK-10 è Pronta e la presa in carico applicativa parte da main aggiornato.
