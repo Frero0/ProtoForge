@@ -25,7 +25,7 @@ Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato au
 
 L'esecuzione applicativa, dopo l'integrazione della preparazione, comprende:
 
-- **Servizio Qualità** in `backend/services/quality/`, con la struttura degli altri servizi: lotto, pezzi, verifiche, inbox e outbox, tre rotte, job di CI.
+- **Servizio Qualità** in `backend/services/quality/`, con la struttura degli altri servizi: lotto, pezzi, verifiche, inbox e outbox, quattro rotte compreso l'elenco dei lotti aperti, job di CI.
 - **Produzione:** evento a ogni completamento, outbox e relay, inbox, proiezione degli esiti, decisione e completamento della rilavorazione, tre rotte, nuova migrazione.
 - **Infrastruttura locale:** RabbitMQ con interfaccia di gestione in Compose, file di definizioni ricavato da `x-topology`, database e utente PostgreSQL di Qualità anche su un volume già popolato.
 - **Accesso:** script di provisioning per ruolo `quality`, utente `quality-demo` e audience `protoforge-quality` sui client Postman e frontend.
@@ -57,6 +57,7 @@ Le decisioni, confermate da Federico il 19 dicembre 2026, sono nell'[ADR-0008](.
 | Topologia | Exchange topic, una coda per consumatore, DLQ, permessi minimi; file di definizioni importato all'avvio |
 | Pubblicazione | Outbox in entrambi i servizi, relay con SKIP LOCKED, conferme e *mandatory*; consegna almeno una volta |
 | Ricezione | Inbox nella transazione degli effetti, vincoli univoci, ACK dopo il commit, 3 tentativi, poi DLQ |
+| Lotti aperti | Elenco dei lotti con pezzi da verificare o da riverificare, dal più vecchio, senza filtri né paginazione |
 | Verifica | PUT con numero atteso; identica 200, diversa 409 |
 | Rilavorazione | Decisione e completamento in Produzione; stesso ID e nuovo numero di verifica; commessa chiudibile, non chiusa |
 | Accesso | Ruolo `quality`, utente `quality-demo`, audience `protoforge-quality` |
@@ -64,9 +65,9 @@ Le decisioni, confermate da Federico il 19 dicembre 2026, sono nell'[ADR-0008](.
 
 **Punti su cui serve il parere di Davide:**
 
-1. La precisazione di ADR-0007 §8: il pezzo nasce alla prima verifica, che è il primo fatto che lo riguarda.
+1. **Conferma esplicita** della precisazione di ADR-0007 §8: il pezzo nasce alla prima verifica, che è il primo fatto che lo riguarda. In ADR-0007 è stata aggiunta soltanto una riga di rinvio.
 2. Le [scelte d'autore](../adr/0008-qualita-eventi-proposta.md#scelte-dautore), in particolare code quorum, errori definitivi in DLQ senza ritentativi e percorsi delle API.
-3. Nessun elenco dei lotti: chi lavora in Qualità deve conoscere l'ID della commessa e non può leggerlo da Produzione. Va bene per API e Postman; TSK-11 deve decidere come arrivarci. Aggiungere una lettura dei lotti aperti qui sarebbe un ampliamento da concordare.
+3. L'elenco dei lotti aperti, GET `/api/quality/lots`: quali lotti compaiono e l'assenza di paginazione. Con questa rotta TSK-11 non modifica contratti.
 4. Le commesse completate prima di TSK-10 non hanno eventi e non aprono un lotto.
 
 ## Branch
@@ -104,6 +105,7 @@ Sono criteri della futura esecuzione, non prove già svolte. Gli scenari sono ne
 | AC10-17 | H2 in Qualità: test rapido di persistenza e deduplicazione, senza Docker | Stesso caso ripetuto su PostgreSQL; differenze fra i due annotate qui |
 | AC10-18 | Nulla di ciò che esiste si rompe: contratti e test di TSK-03, TSK-04 e TSK-09 verdi; migrazioni e provisioning ripetibili su dati esistenti | Regressioni; migrazione di Produzione popolata; provisioning eseguito due volte |
 | AC10-19 | Consegna riproducibile: build, test e JAR su Linux e Windows, `ci` verde, collection ed environment Postman puliti, prove grafiche registrate | Prova grafica Linux di Federico e prova Windows di Davide, descritte sotto |
+| AC10-20 | Elenco dei lotti aperti: solo lotti con pezzi da verificare o da riverificare, dal più vecchio, con conteggi che comprendono i pezzi mai verificati; nessuna scrittura; 200 con elenco vuoto; 403 per `production-demo` e `viewer-demo` | Q open-lots-list e inspection-before-lot; `permissions`; database invariato dopo la lettura; Postman |
 
 ## Piano dell'incaricato
 
@@ -122,7 +124,7 @@ Nuove dipendenze previste e motivate nell'[ADR-0008](../adr/0008-qualita-eventi-
 
 **Linux, Federico.** Con lo stack avviato e una commessa nuova:
 
-1. In Postman: lavorazioni completate, lotto, verifiche, pezzo respinto, rilavorazione, nuova verifica, commessa chiudibile; poi errori e permessi con `quality-demo`, `production-demo` e `viewer-demo`.
+1. In Postman: lavorazioni completate, elenco dei lotti aperti, lotto, verifiche, pezzo respinto, rilavorazione, nuova verifica, commessa chiudibile; poi errori e permessi con `quality-demo`, `production-demo` e `viewer-demo`.
 2. Nell'interfaccia di gestione di RabbitMQ: exchange, code, binding e DLQ corrispondono al contratto.
 3. Pubblicare a mano un **duplicato** di un evento già elaborato: nessun effetto su lotto, pezzi e conteggi.
 4. Pubblicare a mano un **messaggio malformato**: compare nella DLQ e la coda principale continua a lavorare.
@@ -151,14 +153,16 @@ Verifiche eseguite, con validatori installati fuori dal progetto:
 | --- | --- |
 | AsyncAPI 3.0.0 con `@asyncapi/parser` 3.6.6 | Valida. Un solo avviso: esiste la 3.1.0; la 3.0 è la versione scelta |
 | Due OpenAPI 3.1 con openapi-spec-validator 0.9.0 | Valide |
-| Esempi contro gli schemi | Validi: 6 nell'AsyncAPI, 57 nelle OpenAPI, 42 nei dataset |
-| Controesempi | 51 rifiutati dagli schemi; 21 incoerenze semantiche valide di schema e rilevate dai controlli fra campi |
+| Esempi contro gli schemi | Validi: 6 nell'AsyncAPI, 60 nelle OpenAPI, 44 nei dataset |
+| Controesempi | 56 rifiutati dagli schemi; 25 incoerenze semantiche valide di schema e rilevate dai controlli fra campi |
 | Topologia | `x-topology` conforme al proprio schema; ogni chiave raggiunge una sola coda, ogni coda la propria DLQ; permessi sufficienti alle operazioni di ciascun servizio e non oltre |
-| Scenari | 13 scenari, 163 passi, rieseguiti da un simulatore delle regole dei README; 352 valori attesi alterati uno alla volta, tutti rilevati |
+| Scenari | 14 scenari, 180 passi, rieseguiti da un simulatore delle regole dei README; 398 valori attesi alterati uno alla volta, tutti rilevati |
 | Gare REST | 4, provate nei due ordini di serializzazione |
 | Pattern | 7, stesso risultato in Python ed ECMAScript su 103 stringhe, con fine riga e maiuscole |
 | Coerenza con TSK-03 e TSK-04 | Codici, quantità 20 e 5, ID d'esempio della commessa |
 | Coerenza con TSK-09 | Campi del completamento, `sequence`, codici e versioni finali di CUT e DRILL, macchine e operatori compatibili; tutti i `pieceIdentityExamples`, più 5 ID fuori regola |
+
+**Aggiunta dell'elenco dei lotti aperti.** Dopo la prima pubblicazione della PR, sull'head `d71908f`, Federico ha deciso di includere GET `/api/quality/lots` nel contratto. Nell'OpenAPI di Qualità si aggiungono la rotta e gli schemi OpenLots e OpenLot; un confronto strutturale conferma che rotte e schemi precedenti sono identici. Nel dataset entrano lo scenario open-lots-list, due letture in inspection-before-lot, gli esempi e 9 controesempi. I controlli sono stati tutti ripetuti: la tabella riporta gli esiti aggiornati.
 
 **Che cosa non dimostra.** Il simulatore applica le regole scritte, non il codice dei servizi. Non sono stati provati RabbitMQ, immagine, importazione delle definizioni, permessi effettivi, outbox, concorrenza su PostgreSQL, migrazioni, provisioning e Postman. Le versioni sono lette dalle fonti ufficiali: la compatibilità di Pact JVM con Java 25, Boot 4.2 e JUnit 6 **non è dichiarata dalle fonti consultate** e resta da provare. Build e test non eseguiti in locale, perché nessun codice cambia; la CI li esegue sulla PR.
 
