@@ -77,7 +77,7 @@ Il completamento è registrato dalla persona con ruolo `production`: nessun nuov
 
 Gli ID dei pezzi sono deterministici e derivano dalla commessa; Produzione li definisce e Qualità li registra al primo evento che li riguarda, con inserimento idempotente. La regola è decisa qui e implementata in TSK-10; TSK-09 non espone pezzi nelle API.
 
-Rinvio: il momento in cui Qualità registra il pezzo è precisato in [ADR-0008 §1](0008-qualita-eventi-proposta.md#1-evento-di-completamento-lotto-e-pezzi), proposta.
+Rinvio: il momento in cui Qualità registra il pezzo è precisato in [ADR-0008 §1](0008-qualita-eventi-proposta.md#1-evento-di-completamento-lotto-e-pezzi).
 
 Formato: `{codice commessa}-P{n}`, con `n` da 1 alla quantità della commessa, scritto in cifre decimali con zeri iniziali fino a una larghezza pari al **maggiore fra 3 e il numero di cifre della quantità**. La quantità massima accettata dal contratto della commessa è 2147483647, dieci cifre: la larghezza è quindi al massimo 10 e l'ID al massimo 44 caratteri (32 del codice, `-P`, 10 cifre). Esempi: PF-026 con 20 pezzi va da `PF-026-P001` a `PF-026-P020`; una commessa da 1000 pezzi usa `P0001`–`P1000`.
 
