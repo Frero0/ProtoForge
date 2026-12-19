@@ -27,18 +27,21 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.security.web.firewall.RequestRejectedHandler;
+import org.springframework.security.web.util.UrlUtils;
 
 /**
  * Answers a request rejected by the strict firewall (for example an encoded line feed in an ID) in the contract's
  * order: JWT (401), role production (403), Content-Type of commands (415), and only then the 400 Problem.
  * The request reaches neither the security chain nor the controllers: the checks use the same decoder, role
- * mapping, challenge and denial components as the chain, and read only the Authorization and Content-Type headers.
+ * mapping, challenge and denial components as the chain. Of the rejected request, the handler and its delegates read
+ * only the method, the Authorization and Content-Type headers and, for the 401 challenge, the server base (scheme,
+ * host, port and context path): never the URI, query, parameters, path info or body.
  */
 final class RejectedRequests implements RequestRejectedHandler {
     private static final String PROBLEM = "{\"type\":\"about:blank\",\"title\":\"%s\",\"status\":%d,\"code\":\"%s\"}";
 
     private final BearerTokenResolver tokens = new DefaultBearerTokenResolver();
-    private final AuthenticationEntryPoint unauthenticated = new BearerTokenAuthenticationEntryPoint();
+    private final AuthenticationEntryPoint unauthenticated = challenge();
     private final AccessDeniedHandler denied = new BearerTokenAccessDeniedHandler();
     private final JwtAuthenticationProvider jwt;
 
@@ -74,6 +77,18 @@ final class RejectedRequests implements RequestRejectedHandler {
             return;
         }
         problem(response, 400, "Richiesta non valida", "VALIDATION_ERROR");
+    }
+
+    /**
+     * The entry point of the chain, with the same resource_metadata value computed from the server base alone:
+     * the default resolver first builds the full request URL, reading the rejected URI and query, then drops them.
+     */
+    private static AuthenticationEntryPoint challenge() {
+        var entryPoint = new BearerTokenAuthenticationEntryPoint();
+        entryPoint.setResourceMetadataParameterResolver(request -> UrlUtils.buildFullRequestUrl(request.getScheme(),
+                request.getServerName(), request.getServerPort(),
+                request.getContextPath() + "/.well-known/oauth-protected-resource", null));
+        return entryPoint;
     }
 
     private static boolean json(String contentType) {
