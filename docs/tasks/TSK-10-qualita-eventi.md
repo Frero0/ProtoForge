@@ -1,6 +1,6 @@
 ---
 stato_documento: preparazione-concordata
-aggiornato: 2026-12-19
+aggiornato: 2026-12-20
 ---
 # TSK-10 — Servizio Qualità ed eventi di completamento ed esito
 
@@ -120,7 +120,7 @@ Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di 
 | 3. Outbox di Produzione | Migrazione, evento nella transazione del completamento, relay con SKIP LOCKED, conferme e ritorni, finestra di guasto | Fatto: `EventPublicationTests`, 9 prove su PostgreSQL e RabbitMQ reali. L'arresto del processo si prova con il runner distribuito, tappa 6 |
 | 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Fatto: `backend/services/quality`, 35 prove su PostgreSQL, RabbitMQ e H2; [scelte](#servizio-qualità--19-dicembre-2026) |
 | 5. Esiti e rilavorazione in Produzione | Consumatore con inbox, proiezione, decisione, completamento con evento, tre rotte | Fatto: `ReworkTests`, `OutcomeConsumptionTests` e migrazione V4 su dati popolati; [scelte](#esiti-e-rilavorazione-in-produzione--19-dicembre-2026) |
-| 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Fatto per la parte automatica: [criteri ed esiti](#criteri-ed-esiti-automatici--19-dicembre-2026). Restano le [prove a mano](#prove-ancora-da-fare) |
+| 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Fatto: [criteri ed esiti](#criteri-ed-esiti-automatici--19-dicembre-2026) e [prova grafica Linux](#prova-grafica-linux--20-dicembre-2026). Resta la [prova Windows](#prove-ancora-da-fare) |
 
 Ordine suggerito dalla preparazione:
 
@@ -302,19 +302,40 @@ Svolte su Linux con Temurin 25.0.4.1, Maven 3.10.2 e Docker attivo. Nessuna prov
 | AC10-12 | Distribuito: consumer-database-down; Q `EventConsumptionTests`: ACK dopo il commit, riconsegna, limite di riconsegne, recupero a mano; P `OutcomeConsumptionTests` | Riuscito |
 | AC10-13 | I sette `concurrencyScenarios` su PostgreSQL reale. relay-race e completion-rollback: P `EventPublicationTests`; same-event-two-consumers: Q `EventConsumptionTests`, P `OutcomeConsumptionTests`; le due gare sulla prima verifica: Q `InspectionApiTests`; rework-decision-race e rework-completion-race: P `ReworkTests` | Riuscito |
 | AC10-14 | Q `InspectionApiTests` e P `ReworkTests`, con decoder JWT reale: matrici, validazione e precedenza; collection 40–60 con i tre utenti | Riuscito |
-| AC10-15 | Q `BrokerTopologyTest`: confronto con l'API di gestione e tentativi negati; `rabbitmq-definitions.py --live` sullo stack | Riuscito; resta il controllo visivo |
+| AC10-15 | Q `BrokerTopologyTest`: confronto con l'API di gestione e tentativi negati; `rabbitmq-definitions.py --live` sullo stack; [controllo visivo](#prova-grafica-linux--20-dicembre-2026) del 20 dicembre | Riuscito |
 | AC10-16 | `EventConsumerPactTest`, `EventProducerPactTest` e `PactSensitivityTest` in P e Q | Riuscito |
 | AC10-17 | Q `H2DeduplicationTest` e `PostgresDeduplicationTest`, stesso caso | Riuscito; differenze annotate sopra |
 | AC10-18 | Prove di TSK-03, TSK-04 e TSK-09 in P, runner esistenti, V4 su dati popolati in P `WorkPlanDatabaseTests`, provisioning ripetuto alla tappa 2 | Riuscito |
-| AC10-19 | Build, test, JAR e collection da terminale su Linux; job `quality` aggiunto al check `ci` | Parziale: mancano prova grafica Linux e prova Windows |
+| AC10-19 | Build, test, JAR e collection da terminale su Linux; job `quality` aggiunto al check `ci`; [prova grafica Linux](#prova-grafica-linux--20-dicembre-2026) | Riuscito per Linux; manca la prova Windows di Davide |
 | AC10-20 | Q `InspectionApiTests`: open-lots-list, ordinamento, lotto di dimensione massima, permessi; collection 09 e 36 | Riuscito |
+
+### Prova grafica Linux — 20 dicembre 2026
+
+Svolta da Federico sull'applicativo di `2b2b507`, con lo stack Compose `protoforge-tsk10` avviato secondo la guida su volumi nuovi e i tre JAR già costruiti. Tutti i passi sono riusciti e non sono emersi difetti. Le richieste di Postman sono state inviate una per una. Le colonne distinguono ciò che è stato visto nelle interfacce dai controlli fatti da terminale su database, code e log.
+
+| Passo | Visto da Federico nelle interfacce | Controlli da terminale |
+| --- | --- | --- |
+| 1. Percorso completo in Postman | 79 test riusciti, 0 falliti: lotto aperto e in elenco, pezzo 2 respinto, in rilavorazione, da riverificare e accettato alla verifica 2, commessa prima non chiudibile e poi chiudibile | Commessa `PF-T10-935B7825`: un lotto da 5, 5 pezzi accettati, 6 verifiche e una rilavorazione in Qualità; gli stessi 6 esiti in Produzione, senza la nota interna; `WorkOrder` in stato CREATED. Outbox: 2 righe in Produzione e 6 in Qualità, pubblicate al primo tentativo. Inbox: 2 in Qualità e 6 in Produzione, tutte APPLIED. Code e DLQ vuote |
+| 2. Persistenza ed errori e permessi | Test verdi. Persistenza: tre 200. Errori e permessi, con i tre utenti: 401, 403, 404, 400 e 415 sulle 21 richieste previste | Prima della cartella di persistenza riavviati Produzione, Qualità, PostgreSQL e RabbitMQ: dati identici. Dopo le due cartelle database ancora identici, riga per riga |
+| 3. Topologia in RabbitMQ | I due exchange con i cinque binding, le quattro code quorum vuote, gli argomenti e il consumatore di `production.quality-events` | `rabbitmq-definitions.py --live`: tutto uguale a `x-topology`, compresi gli argomenti di `quality.production-events`, non aperti nell'interfaccia |
+| 4. Duplicato pubblicato a mano | «Message published.», quattro code a 0 | Qualità registra DUPLICATE, tentativo 1. Database identici: lotto, pezzi, conteggi e outbox invariati. L'inbox conserva la sola riga originale APPLIED |
+| 5. Messaggio malformato | «Message published.»; un messaggio in `quality.production-events.dlq` con corpo `{"eventType":`, motivo `rejected`, coda di origine `quality.production-events` | Qualità registra MALFORMED, tentativo 1. Un duplicato valido pubblicato subito dopo via API è elaborato: la coda principale continua a lavorare. Database identici |
+| 6. Completamento con RabbitMQ fermo | 01 e 02 con 201, 03 con 200, 06 con 200 COMPLETED | A broker fermo la riga outbox è salvata e non pubblicata, dopo 5 tentativi, e il lotto non esiste. RabbitMQ riavviato: evento pubblicato al sesto tentativo, pochi secondi dopo, APPLIED in Qualità e lotto di `PF-T10-B48511E4` aperto |
+
+Annotazioni e limiti:
+
+- **Duplicato e inbox.** Come prevede il [contratto](../../contracts/events/README.md), un duplicato riceve solo l'ACK e non aggiunge righe all'inbox: lo prova la riga DUPLICATE nel log.
+- **Primo tentativo del passo 4 non valido.** Nell'interfaccia le code erano a 0, ma né i contatori di RabbitMQ né il log di Qualità riportavano un messaggio. La causa non è stata accertata; è stato ripetuto compilando da capo il modulo *Publish message* e ha dato l'esito in tabella.
+- **Console di Postman.** Un solo errore, relativo al caricamento di un componente dell'interfaccia di Postman: non riguarda le API.
+- **DLQ.** Il messaggio malformato è rimasto nella DLQ dello stack locale, dove si è conservato anche al riavvio del broker.
+- La prova in sequenza non dimostra concorrenza e finestre di guasto, coperte dai test automatici. La prova Windows resta da fare.
 
 ### Prove ancora da fare
 
 Comandi e passi sono nella [guida](../development.md#qualità-ed-eventi--tsk-10) e nel [README Postman](../../tools/postman/README.md#qualità-ed-eventi--tsk-10).
 
-- [ ] Linux, Federico: le tre cartelle della collection nell'interfaccia di Postman.
-- [ ] Linux, Federico: interfaccia di gestione di RabbitMQ, con topologia, duplicato, messaggio malformato e broker fermo.
+- [x] Linux, Federico: le tre cartelle della collection nell'interfaccia di Postman, [20 dicembre](#prova-grafica-linux--20-dicembre-2026).
+- [x] Linux, Federico: interfaccia di gestione di RabbitMQ, con topologia, duplicato, messaggio malformato e broker fermo, [20 dicembre](#prova-grafica-linux--20-dicembre-2026).
 - [ ] Windows, Davide in revisione: build, test e JAR, stack, collection e topologia.
 - [ ] Davide: conferma di `spring-boot-starter-rabbitmq` al posto del nome scritto nell'ADR-0008, come da [prove iniziali](#prove-iniziali--19-dicembre-2026).
 
