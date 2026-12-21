@@ -10,6 +10,7 @@ import it.protoforge.production.application.WorkPlanning;
 import it.protoforge.production.domain.WorkOrder;
 import it.protoforge.production.infrastructure.messaging.EventPublisher;
 import it.protoforge.production.infrastructure.messaging.OutboxRelay;
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.AfterEach;
@@ -175,8 +176,15 @@ class EventPublicationTests {
         } finally {
             Broker.restart();
         }
+        // The client reconnects to the restarted broker in its own time: the relay retries with its own waits, within a limit.
         due();
+        long limit = System.nanoTime() + Duration.ofSeconds(60).toNanos();
         relay.relay(20);
+        while (unpublished() > 0) {
+            assertThat(System.nanoTime()).as("evento pubblicato entro 60 s dal riavvio del broker").isLessThan(limit);
+            Thread.sleep(200);
+            relay.relay(20);
+        }
         assertThat(unpublished()).isZero();
         assertThat(Broker.drain(QUEUE)).hasSize(1);
     }
