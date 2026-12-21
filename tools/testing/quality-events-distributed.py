@@ -267,6 +267,8 @@ def quality_database(r, available):
     """Only the database of Quality becomes unreachable: Production, on the same server, goes on working."""
     r.sql('postgres', f"ALTER DATABASE quality ALLOW_CONNECTIONS {str(available).lower()};")
     if not available: r.sql('postgres', "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='quality';")
+    # Quality's pool replaces its broken connections in its own time: the next steps start once reads answer again.
+    else: until('letture di Qualità di nuovo disponibili', lambda: r.call('GET', QUALITY + '/lots')[0] == 200, 30)
 
 
 def isolate(r):
