@@ -120,7 +120,8 @@ Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di 
 | 3. Outbox di Produzione | Migrazione, evento nella transazione del completamento, relay con SKIP LOCKED, conferme e ritorni, finestra di guasto | Fatto: `EventPublicationTests`, 9 prove su PostgreSQL e RabbitMQ reali. L'arresto del processo si prova con il runner distribuito, tappa 6 |
 | 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Fatto: `backend/services/quality`, 35 prove su PostgreSQL, RabbitMQ e H2; [scelte](#servizio-qualità--19-dicembre-2026) |
 | 5. Esiti e rilavorazione in Produzione | Consumatore con inbox, proiezione, decisione, completamento con evento, tre rotte | Fatto: `ReworkTests`, `OutcomeConsumptionTests` e migrazione V4 su dati popolati; [scelte](#esiti-e-rilavorazione-in-produzione--19-dicembre-2026) |
-| 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Fatto: [criteri ed esiti](#criteri-ed-esiti-automatici--19-dicembre-2026) e [prova grafica Linux](#prova-grafica-linux--20-dicembre-2026). Resta la [prova Windows](#prove-ancora-da-fare) |
+| 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Fatto: [criteri ed esiti](#criteri-ed-esiti-automatici--19-dicembre-2026), [prova grafica Linux](#prova-grafica-linux--20-dicembre-2026) e [prova Windows di Davide](#revisione-di-davide-e-prova-windows--20-dicembre-2026) |
+| 7. Correzioni della revisione | Test H2 senza Docker, attesa limitata dopo il riavvio del broker in `EventPublicationTests` e dopo il ripristino del database nel runner | Fatto: [correzioni](#correzioni-della-revisione--21-dicembre-2026); in attesa della nuova revisione di Davide |
 
 Ordine suggerito dalla preparazione:
 
@@ -269,7 +270,7 @@ Svolte su Linux con Temurin 25.0.4.1, Maven 3.10.2 e Docker attivo. Nessuna prov
 | `material-reservations-distributed.py`, `work-planning-distributed.py`, `production-smoke.py` | Riusciti: regressioni di TSK-04, TSK-09 e TSK-03 con processi reali |
 | Collection Postman da terminale | Newman 6.2.3, installato temporaneamente fuori dalla repository, su uno stack nuovo avviato con i comandi della guida: 62 richieste e 109 asserzioni senza errori, poi 3 richieste e 6 asserzioni dopo il riavvio di Produzione, Qualità, PostgreSQL e RabbitMQ. Token presi con il login reale di Keycloak. Non sostituisce la prova grafica |
 | Passi della guida per l'interfaccia di gestione, ripetuti via API | Duplicato: `DUPLICATE` e lotto invariato; malformato: in DLQ e coda principale ancora al lavoro; broker fermo: completamento 200 e lotto aperto alla ripresa. Non sostituisce il controllo visivo |
-| `H2DeduplicationTest` con Docker irraggiungibile | Riuscito |
+| `H2DeduplicationTest` con Docker irraggiungibile | Riuscito, ma la prova non era valida: Testcontainers aveva ripiegato sul socket locale di Docker. Vedi la [revisione](#revisione-di-davide-e-prova-windows--20-dicembre-2026) e la [nuova prova](#correzioni-della-revisione--21-dicembre-2026) |
 
 **Pact.** I due file in `contracts/events/pacts/` coprono i tre eventi: `quality-production.json` per i due completamenti, `production-quality.json` per l'esito, accettato e respinto. Il consumatore legge il messaggio con il proprio lettore reale; il produttore fornisce il corpo salvato nella propria outbox. `PactSensitivityTest` toglie e rinomina, uno alla volta, ogni campo dichiarato, e cambia `eventVersion`: la verifica fallisce sempre; con un campo in più riesce.
 
@@ -304,9 +305,9 @@ Svolte su Linux con Temurin 25.0.4.1, Maven 3.10.2 e Docker attivo. Nessuna prov
 | AC10-14 | Q `InspectionApiTests` e P `ReworkTests`, con decoder JWT reale: matrici, validazione e precedenza; collection 40–60 con i tre utenti | Riuscito |
 | AC10-15 | Q `BrokerTopologyTest`: confronto con l'API di gestione e tentativi negati; `rabbitmq-definitions.py --live` sullo stack; [controllo visivo](#prova-grafica-linux--20-dicembre-2026) del 20 dicembre | Riuscito |
 | AC10-16 | `EventConsumerPactTest`, `EventProducerPactTest` e `PactSensitivityTest` in P e Q | Riuscito |
-| AC10-17 | Q `H2DeduplicationTest` e `PostgresDeduplicationTest`, stesso caso | Riuscito; differenze annotate sopra |
+| AC10-17 | Q `H2DeduplicationTest` e `PostgresDeduplicationTest`, stesso caso; dal 21 dicembre il test H2 da solo in un container senza Docker, con il test PostgreSQL come controllo | Non soddisfatto su `c61aef1`: il test H2 avviava PostgreSQL ([revisione](#revisione-di-davide-e-prova-windows--20-dicembre-2026)). Riuscito dopo la [correzione](#correzioni-della-revisione--21-dicembre-2026); differenze annotate sopra |
 | AC10-18 | Prove di TSK-03, TSK-04 e TSK-09 in P, runner esistenti, V4 su dati popolati in P `WorkPlanDatabaseTests`, provisioning ripetuto alla tappa 2 | Riuscito |
-| AC10-19 | Build, test, JAR e collection da terminale su Linux; job `quality` aggiunto al check `ci`; [prova grafica Linux](#prova-grafica-linux--20-dicembre-2026) | Riuscito per Linux; manca la prova Windows di Davide |
+| AC10-19 | Build, test, JAR e collection da terminale su Linux; job `quality` aggiunto al check `ci`; [prova grafica Linux](#prova-grafica-linux--20-dicembre-2026) di Federico; [prova Windows](#revisione-di-davide-e-prova-windows--20-dicembre-2026) di Davide | Riuscito su Linux e su Windows; le due fragilità emerse su Windows sono [corrette](#correzioni-della-revisione--21-dicembre-2026) |
 | AC10-20 | Q `InspectionApiTests`: open-lots-list, ordinamento, lotto di dimensione massima, permessi; collection 09 e 36 | Riuscito |
 
 ### Prova grafica Linux — 20 dicembre 2026
@@ -330,13 +331,75 @@ Annotazioni e limiti:
 - **DLQ.** Il messaggio malformato è rimasto nella DLQ dello stack locale, dove si è conservato anche al riavvio del broker.
 - La prova in sequenza non dimostra concorrenza e finestre di guasto, coperte dai test automatici. La prova Windows resta da fare.
 
+### Revisione di Davide e prova Windows — 20 dicembre 2026
+
+[Review](https://github.com/Frero0/ProtoForge/pull/36#pullrequestreview-6432596350) di Davide con richiesta di modifiche su `c61aef19ef48c1692f389895097b428a4c4d6ac2`, base main `9dfc0cf`, svolta in un checkout separato senza scrivere sul branch. Le evidenze Linux restano quelle registrate da Federico e non sono attribuite alla prova Windows.
+
+**Rilievo bloccante, AC10-17.** `H2DeduplicationTest` richiedeva comunque Docker: la pulizia delle tabelle in `DeduplicationCase` passava da `QualityDatabase`, il cui campo statico avvia PostgreSQL in Testcontainers. Eseguito da solo, con il classpath della suite e Docker non accessibile, il test falliva in `DeduplicationCase.isolate` con `ExceptionInInitializerError` (`Could not find a valid Docker environment`): 1 avviato, 1 fallito. La suite completa verde con Docker nascondeva la dipendenza. La riga «`H2DeduplicationTest` con Docker irraggiungibile: riuscito» della [tappa 6](#contratti-gare-e-consegna--19-dicembre-2026) non era quindi valida: Testcontainers aveva ripiegato sul motore locale.
+
+**Osservazioni non bloccanti.**
+
+- `EventPublicationTests`: il primo `verify` di Produzione su Windows ha dato 106 prove con 1 fallimento, nell'asserzione subito dopo il riavvio del broker (attesa 0 righe da pubblicare, trovata 1). La ripetizione completa sullo stesso head è riuscita. Proposta: attendere il recupero con un limite, rispettando i tentativi del relay.
+- `quality-events-distributed.py`: il runner originale supera i primi cinque scenari e si ferma in consumer-database-down, passo 7, con 503 `DATABASE_UNAVAILABLE` al posto di 404, subito dopo la riapertura delle connessioni. In una diagnosi separata, con le stesse attese del dataset e solo un'attesa limitata della disponibilità HTTP, completa i 12 passi, la prova SIGKILL e il riavvio completo. Il runner originale non è registrato come interamente verde su Windows.
+- ADR-0008 §8: Davide conferma e accetta `spring-boot-starter-rabbitmq` come starter corretto per Boot 4.2.0, dopo aver controllato BOM, POM effettivo e dipendenze (starter, `spring-boot-rabbitmq`, `spring-rabbit` 4.2.0). Il nome nell'ADR si corregge nella chiusura documentale, come concordato; non blocca la PR.
+
+**Prova Windows.** Windows 11, Temurin 25.0.5.1, Maven Wrapper 3.10.2, Docker disponibile.
+
+| Prova | Visto da Davide | Verificato dall'agente di Davide |
+| --- | --- | --- |
+| Build, test e JAR | — | Ultimi `verify` completi: Produzione 106, Qualità 40, Magazzino 4 prove, nessun fallimento, errore o prova saltata; tre JAR prodotti. Il fallimento precedente di Produzione e il test H2 isolato sono riportati sopra |
+| Stack | — | Stack nuovo `protoforge-pr36-windows` avviato secondo la guida, provisioning ripetuto due volte, tre JAR avviati |
+| Topologia | Nella gestione di RabbitMQ: quattro code quorum vuote, comprese le due DLQ; `protoforge.events` topic con tre binding; `protoforge.dlx` direct con due binding verso le DLQ | Confronto via API: 1 vhost, 3 utenti, 3 permessi, 2 permessi topic, 2 exchange, 4 code e 5 binding uguali a `x-topology`; stessi elementi controllati anche nell'interfaccia |
+| Runner distribuito | — | Riusciti PF-026, duplicati, versione superata, messaggi non elaborabili in DLQ e completamento con broker fermo; consumer-database-down come descritto sopra |
+| Collection Postman | Run eseguiti e schermate confermate: percorso principale 79 riusciti, 0 falliti, 0 saltati; errori e permessi con i tre utenti 30, 0, 0; persistenza dopo il riavvio 6, 0, 0 | Import di collection ed environment, token dei tre utenti demo con il normale flusso locale, lettura dei riepiloghi. Il primo tentativo della cartella persistenza ha ricevuto tre 401 per token scaduti; ripetuto con token nuovi, dà il risultato in tabella |
+| Database e riavvio | — | Commessa `PF-T10-0EC14DF3`: cinque pezzi accettati, sei verifiche, una rilavorazione, `WorkOrder` ancora CREATED. Outbox 2/2 pubblicate in Produzione e 6/6 in Qualità; inbox 2 in Qualità e 6 in Produzione, tutte APPLIED. Dopo il riavvio dei tre servizi, di PostgreSQL e di RabbitMQ, con i volumi conservati, le righe dei tre database sono identiche, anche dopo il replay finale |
+| Revisione del codice | — | Outbox, inbox e confini transazionali, relay, conferme e ritorni, tentativi e ordine delle validazioni, identità del pezzo, rotte, errori e permessi, migrazioni e provisioning, Pact e controprova, export Postman, job CI. Nessun altro rilievo bloccante; export senza token né segreti |
+
+A fine prova servizi e stack fermati senza rimuovere volumi; token dell'environment svuotati. CI dell'head revisionato verde, compresi `quality` e `ci`.
+
+### Correzioni della revisione — 21 dicembre 2026
+
+Svolte da Federico sullo stesso branch, a partire da `c61aef1`, con main ancora a `9dfc0cf`. Criteri, contratti e decisioni non cambiano. Linux con Temurin 25.0.4.1 e Docker attivo, salvo dove indicato.
+
+| Rilievo | Commit | Correzione | Prova |
+| --- | --- | --- | --- |
+| Bloccante, AC10-17: il test H2 avviava PostgreSQL | `a536e8e` | La pulizia delle tabelle passa a `QualityTables`, che non dipende da Testcontainers. `QualityDatabase` resta solo ai test PostgreSQL. Caso e asserzioni uguali sui due database | Il test H2 da solo in un container senza Docker, con il test PostgreSQL come controllo: vedi sotto |
+| `EventPublicationTests`, verifica subito dopo il riavvio del broker | `5c44285` | Dopo il riavvio il test richiama il relay finché la riga è pubblicata, con un limite di 60 secondi. Il relay riprova solo le righe scadute, quindi l'attesa crescente resta quella del servizio. Asserzioni finali invariate | Il test da solo, ripetuto 10 volte con broker e PostgreSQL reali: 10 riuscite. Su Linux la pubblicazione è sempre riuscita al primo tentativo dopo il riavvio |
+| Runner, consumer-database-down: 503 subito dopo il ripristino del database | `ce829d5` | Riaperte le connessioni, il runner attende fino a 30 secondi che la lista dei lotti di Qualità risponda 200 prima dei passi successivi. Attese del dataset invariate | `quality-events-distributed.py` completo con processi reali: i sei scenari, SIGKILL fra commit e pubblicazione e riavvio di tutto, riusciti |
+
+**Prova che il test H2 non usa Docker.** La sola variabile `DOCKER_HOST` verso un socket inesistente, con la strategia del client forzata sulle variabili d'ambiente e senza file di configurazione dell'utente, non basta: in quella configurazione `PostgresDeduplicationTest` è riuscito, perché Testcontainers ha trovato comunque `/var/run/docker.sock`. Su questo PC non si può nascondere il socket a un processo senza privilegi; la prova usa quindi un container senza socket di Docker e senza rete, con lo stesso codice e le dipendenze già scaricate. È il comando riportato nella [guida](../development.md#qualità-ed-eventi--tsk-10):
+
+```bash
+for test in H2DeduplicationTest PostgresDeduplicationTest; do
+  docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp -e MAVEN_USER_HOME=/m2 \
+    -v "$HOME/.m2:/m2" -v "$PWD:/w" -w /w/backend/services/quality eclipse-temurin:25-jdk \
+    ./mvnw -B -o -Dmaven.repo.local=/m2/repository test -Dtest=$test
+done
+```
+
+| Codice | `H2DeduplicationTest` | `PostgresDeduplicationTest`, controllo |
+| --- | --- | --- |
+| `c61aef1` | 1 prova, 1 errore: `ExceptionInInitializerError` in `DeduplicationCase.isolate`, `Could not find a valid Docker environment`. È il difetto della revisione | 1 prova, 1 errore, stessa causa |
+| `a536e8e` | 1 prova riuscita; nessuna riga di Testcontainers nel log | 1 prova, 1 errore: `Could not find a valid Docker environment`, nessun socket trovato |
+
+Il container usa Temurin 25.0.5.1, la versione della CI.
+
+**Altre prove dopo le correzioni.**
+
+| Prova | Esito |
+| --- | --- |
+| `./mvnw -B clean verify` in Produzione, Qualità e Magazzino | 106, 40 e 4 prove riuscite, nessuna saltata; tre JAR prodotti |
+| `material-reservations-distributed.py`, `work-planning-distributed.py` | Riusciti: regressioni di TSK-04 e TSK-09 con processi reali |
+| `production-smoke.py` | Non rieseguito: richiede lo stack avviato e le correzioni non toccano codice applicativo |
+
 ### Prove ancora da fare
 
 Comandi e passi sono nella [guida](../development.md#qualità-ed-eventi--tsk-10) e nel [README Postman](../../tools/postman/README.md#qualità-ed-eventi--tsk-10).
 
 - [x] Linux, Federico: le tre cartelle della collection nell'interfaccia di Postman, [20 dicembre](#prova-grafica-linux--20-dicembre-2026).
 - [x] Linux, Federico: interfaccia di gestione di RabbitMQ, con topologia, duplicato, messaggio malformato e broker fermo, [20 dicembre](#prova-grafica-linux--20-dicembre-2026).
-- [ ] Windows, Davide in revisione: build, test e JAR, stack, collection e topologia.
-- [ ] Davide: conferma di `spring-boot-starter-rabbitmq` al posto del nome scritto nell'ADR-0008, come da [prove iniziali](#prove-iniziali--19-dicembre-2026).
+- [x] Windows, Davide in revisione: build, test e JAR, stack, collection e topologia, [20 dicembre](#revisione-di-davide-e-prova-windows--20-dicembre-2026).
+- [x] Davide: conferma di `spring-boot-starter-rabbitmq` al posto del nome scritto nell'ADR-0008. La correzione del testo dell'ADR spetta alla chiusura documentale.
+- [ ] Davide: nuova revisione mirata delle [correzioni](#correzioni-della-revisione--21-dicembre-2026).
 
 **Segnalazione di GitGuardian.** Il check esterno segnala `broker-admin-local` / `admin-broker-local-only` nei test. È la credenziale dimostrativa pubblica del broker locale, già in `infra/.env.example`: non protegge nulla e non è un segreto. Il check non è fra quelli richiesti per integrare; la segnalazione va chiusa come falso positivo da chi amministra il collegamento.

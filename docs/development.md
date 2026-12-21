@@ -591,6 +591,18 @@ cd backend/services/quality
 cd ../../..
 ```
 
+**Provare che il test H2 non usa Docker.** Impostare `DOCKER_HOST` su un indirizzo inesistente non basta: se trova `/var/run/docker.sock`, Testcontainers ripiega sul motore locale e un test PostgreSQL passerebbe ugualmente. La prova affidabile esegue Maven in un container senza socket di Docker e senza rete, con le dipendenze già scaricate da una build precedente in `~/.m2`:
+
+```bash
+for test in H2DeduplicationTest PostgresDeduplicationTest; do
+  docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp -e MAVEN_USER_HOME=/m2 \
+    -v "$HOME/.m2:/m2" -v "$PWD:/w" -w /w/backend/services/quality eclipse-temurin:25-jdk \
+    ./mvnw -B -o -Dmaven.repo.local=/m2/repository test -Dtest=$test
+done
+```
+
+Il comando parte dalla radice del repository. `H2DeduplicationTest` deve riuscire: 1 prova, nessun errore. `PostgresDeduplicationTest` deve fallire con `Could not find a valid Docker environment`: è il controllo che nel container Docker manca davvero.
+
 **Test di contratto (Pact).** Chi riceve un evento dichiara in un file i campi che gli servono; chi lo pubblica dimostra di produrli. `EventConsumerPactTest` genera il file in `target/pacts` e fallisce se è diverso da quello versionato in `contracts/events/pacts/`; `EventProducerPactTest` dell'altro servizio verifica il file versionato sui messaggi salvati nella propria outbox. Se un consumatore cambia davvero ciò di cui ha bisogno, il test indica quale file copiare, da rigenerare con `./mvnw clean test` per non conservare voci precedenti: la copia si concorda come ogni modifica a un contratto.
 
 ### Prova distribuita
