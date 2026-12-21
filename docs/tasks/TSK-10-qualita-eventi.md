@@ -345,7 +345,7 @@ Annotazioni e limiti:
 
 **Prova Windows.** Windows 11, Temurin 25.0.5.1, Maven Wrapper 3.10.2, Docker disponibile.
 
-| Prova | Visto da Davide | Verificato dall'agente di Davide |
+| Prova | Visto da Davide | Verificato da Davide con controlli da terminale |
 | --- | --- | --- |
 | Build, test e JAR | — | Ultimi `verify` completi: Produzione 106, Qualità 40, Magazzino 4 prove, nessun fallimento, errore o prova saltata; tre JAR prodotti. Il fallimento precedente di Produzione e il test H2 isolato sono riportati sopra |
 | Stack | — | Stack nuovo `protoforge-pr36-windows` avviato secondo la guida, provisioning ripetuto due volte, tre JAR avviati |
