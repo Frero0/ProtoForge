@@ -61,7 +61,7 @@ class EventConsumptionTests {
     @BeforeEach
     void isolate() throws Exception {
         for (String queue : List.of(QUEUE, DLQ, OUT)) Broker.drain(queue);
-        QualityDatabase.clear(jdbc);
+        QualityTables.clear(jdbc);
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("test", null, "ROLE_quality"));
     }
     @AfterEach
@@ -115,7 +115,7 @@ class EventConsumptionTests {
         assertThat(rows("pieces")).isZero();
         // The order between the two facts is not guaranteed: the opposite one gives the same lot.
         listen(false);
-        QualityDatabase.clear(jdbc);
+        QualityTables.clear(jdbc);
         publish(drill); publish(cut);
         listen(true);
         await("ordine inverso", () -> inbox().size() == 2);
@@ -311,7 +311,7 @@ class EventConsumptionTests {
     @Test
     void twoConsumersOfTheSameEventHaveOneEffect() throws Exception {
         for (int round = 0; round < 3; round++) {
-            QualityDatabase.clear(jdbc);
+            QualityTables.clear(jdbc);
             assertThat(together(Events.example("drillCompleted"), Events.example("drillCompleted"))).containsExactlyInAnyOrder("APPLIED", "DUPLICATE");
             assertThat(rows("lots")).isEqualTo(1);
             assertThat(rows("inbox_events")).isEqualTo(1);

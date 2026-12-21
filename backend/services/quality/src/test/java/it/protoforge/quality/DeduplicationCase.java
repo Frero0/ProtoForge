@@ -26,7 +26,7 @@ abstract class DeduplicationCase {
     @Autowired EventReader reader;
     @Autowired Inspections inspections;
 
-    @BeforeEach void isolate() { QualityDatabase.clear(jdbc); }
+    @BeforeEach void isolate() { QualityTables.clear(jdbc); }
 
     private Result apply(JsonNode event) { return facts.apply(reader.read(Events.bytes(event))); }
     private int rows(String table) { return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class); }

@@ -45,7 +45,7 @@ class InspectionApiTests {
     @Autowired ProductionFacts facts;
     @Autowired EventReader reader;
 
-    @BeforeEach void isolate() { QualityDatabase.clear(jdbc); }
+    @BeforeEach void isolate() { QualityTables.clear(jdbc); }
 
     // ---------------------------------------------------------------- HTTP
 

@@ -40,7 +40,7 @@ class EventProducerPactTest {
 
     @BeforeEach
     void isolate(PactVerificationContext context) {
-        QualityDatabase.clear(jdbc);
+        QualityTables.clear(jdbc);
         if (context != null) context.setTarget(new MessageTestTarget(List.of("it.protoforge.quality")));
     }
 
