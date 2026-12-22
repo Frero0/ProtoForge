@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ProtoForge — esiti dei pezzi e rilavorazione in Produzione (proposto)",
+    "title": "ProtoForge — esiti dei pezzi e rilavorazione in Produzione (concordato)",
     "version": "0.1.0",
-    "description": "Contratto TSK-10 proposto con ADR-0008. Proiezione degli esiti di Qualità, decisione e completamento della rilavorazione, commessa chiudibile. Preserva work-orders-v1 e work-planning-v1. Precedenze e vincoli fra campi nel README adiacente."
+    "description": "Contratto TSK-10 concordato il 19 dicembre 2026 con ADR-0008 Accettata. Proiezione degli esiti di Qualità, decisione e completamento della rilavorazione, commessa chiudibile. Preserva work-orders-v1 e work-planning-v1. Precedenze e vincoli fra campi nel README adiacente."
   },
   "servers": [
     {

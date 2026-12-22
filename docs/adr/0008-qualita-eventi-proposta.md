@@ -1,6 +1,6 @@
 ---
 stato: accettata
-aggiornato: 2026-12-19
+aggiornato: 2026-12-22
 ---
 # ADR-0008 — Servizio Qualità ed eventi di completamento ed esito
 
@@ -133,11 +133,13 @@ TSK-10 consegna API, eventi e Postman. TSK-11 (Davide) realizza solo le schermat
 | Pact JVM, consumatore | `au.com.dius.pact.consumer:junit5:4.7.7` | Ultima release (4 novembre 2026); richiede JDK 17+. Il README della linea 4.7 dichiara prove fino a JDK 23: **Java 25 non è dichiarato** |
 | Pact JVM, produttore | `au.com.dius.pact.provider:junit5:4.7.7`; `provider:spring7` se serve il contesto Spring | Il modulo `spring7` dichiara supporto a Spring 7 e Spring Boot 4, senza citare la 4.2 |
 | JUnit | Gestito da Boot 4.2.0: Jupiter 6.1.3 | I moduli Pact sono costruiti con l'API Jupiter 5.14.4: **divario di major da provare** |
-| Spring AMQP | 4.2.0, gestito da Boot con `spring-boot-starter-amqp` | Nessun pin proprio |
+| Spring AMQP | 4.2.0, gestito da Boot con `spring-boot-starter-rabbitmq` | Nessun pin proprio |
 | H2 | 2.5.252, gestito da Boot | Nessun pin proprio |
 | Testcontainers RabbitMQ | `testcontainers-rabbitmq` 2.0.5, dal BOM già in uso | Stessa immagine di Compose |
 
 Sono **candidate**: la compatibilità effettiva si prova in esecuzione. Se Pact non funziona con questa combinazione si riporta l'evidenza al team, senza sostituire in silenzio lo strumento.
+
+**Nota del 22 dicembre 2026, nome dello starter.** La tabella citava `spring-boot-starter-amqp`. In Boot 4.2.0 quell'artefatto riguarda AMQP 1.0 e non contiene `spring-rabbit`; conferme, *mandatory* e `basic.reject` appartengono ad AMQP 0-9-1, fornito da `spring-boot-starter-rabbitmq`. Davide ha confermato il nome corretto nella [review del 20 dicembre](https://github.com/Frero0/ProtoForge/pull/36#pullrequestreview-6432596350). Libreria, versione e decisioni non cambiano.
 
 ## Scelte d'autore
 

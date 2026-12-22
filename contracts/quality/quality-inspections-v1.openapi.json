@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ProtoForge — lotti e verifiche di Qualità (proposto)",
+    "title": "ProtoForge — lotti e verifiche di Qualità (concordato)",
     "version": "0.1.0",
-    "description": "Contratto TSK-10 proposto con ADR-0008. Lotto della commessa, pezzi e verifiche governati da Qualità. Precedenze e vincoli fra campi nel README adiacente; eventi in contracts/events/."
+    "description": "Contratto TSK-10 concordato il 19 dicembre 2026 con ADR-0008 Accettata. Lotto della commessa, pezzi e verifiche governati da Qualità. Precedenze e vincoli fra campi nel README adiacente; eventi in contracts/events/."
   },
   "servers": [
     {
