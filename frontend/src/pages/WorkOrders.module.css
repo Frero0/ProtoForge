@@ -40,3 +40,9 @@
 .choices h4 { margin: .9rem 0 .25rem; font-size: .9rem; color: #475b70; }
 .choice { display: flex; gap: .6rem; align-items: baseline; padding: .35rem 0; }
 .choice > span { min-width: 0; }
+.list { list-style: none; padding: 0; margin-block: 1rem; }
+.list > li { padding-block: .5rem; border-bottom: 1px solid #d5dfe8; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .75rem; margin-block: 1.5rem; }
+.counts div { border: 1px solid #d5dfe8; border-radius: .35rem; padding: .6rem .75rem; min-width: 0; }
+.counts dt { font-size: .85rem; color: #475b70; }
+.counts dd { margin: 0; font-size: 1.35rem; font-weight: 650; }

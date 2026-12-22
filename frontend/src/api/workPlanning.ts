@@ -1,27 +1,18 @@
 import type { ApiClient, ApiResponse } from './client';
-import { checkedError, commandOptions, invalidResponse } from './problems';
+import { commandOptions } from './problems';
+import { readValid, sendValid } from './reading';
 import { isOrderId } from '../routing';
 import { isWorkOperation, isWorkPlan, isWorkResources, lastAssignment, samePair, type Pair, type WorkOperation } from '../workPlanning/model';
-async function read<T>(call: Promise<ApiResponse>, valid: (data: unknown) => data is T): Promise<T> {
-  let response: ApiResponse;
-  try { response = await call; } catch (error) { throw checkedError(error, 'planning', false); }
-  if (response.status !== 200 || !valid(response.data)) throw invalidResponse(response.status, false);
-  return response.data;
-}
 function planUrl(orderId: string) {
   if (!isOrderId(orderId)) throw new Error('ID non valido');
   return `/api/production/work-orders/${orderId}/work-plan`;
 }
 export const readPlan = (api: ApiClient, orderId: string, signal?: AbortSignal) =>
-  read(api.get(planUrl(orderId), signal, { expectJson: true }), data => isWorkPlan(data, orderId));
+  readValid('planning', api.get(planUrl(orderId), signal, { expectJson: true }), data => isWorkPlan(data, orderId));
 export const readResources = (api: ApiClient, signal?: AbortSignal) =>
-  read(api.get('/api/production/resources', signal, { expectJson: true }), isWorkResources);
-async function command(call: Promise<ApiResponse>, valid: (operation: WorkOperation) => boolean): Promise<WorkOperation> {
-  let response: ApiResponse;
-  try { response = await call; } catch (error) { throw checkedError(error, 'planning', true); }
-  if (response.status !== 200 || !isWorkOperation(response.data) || !valid(response.data)) throw invalidResponse(response.status, true);
-  return response.data;
-}
+  readValid('planning', api.get('/api/production/resources', signal, { expectJson: true }), isWorkResources);
+const command = async (call: Promise<ApiResponse>, valid: (operation: WorkOperation) => boolean) =>
+  (await sendValid('planning', call, [200], (data): data is WorkOperation => isWorkOperation(data) && valid(data))).result;
 const operationUrl = (orderId: string, sequence: number) => `${planUrl(orderId)}/operations/${sequence}`;
 /** `before` è la lavorazione mostrata: le versioni crescono sempre, quindi una risposta più vecchia è incoerente. */
 const follows = (before: WorkOperation, after: WorkOperation, version: number) =>
