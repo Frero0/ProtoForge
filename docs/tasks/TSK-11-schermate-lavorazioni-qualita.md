@@ -1,5 +1,5 @@
 ---
-stato_documento: pronta-dopo-integrazione
+stato_documento: preparazione
 aggiornato: 2026-12-22
 ---
 # TSK-11 — Schermate di lavorazioni, verifiche e rilavorazione
@@ -345,6 +345,6 @@ Base verificata con fetch: origin/main `38dae1cb8508738663e6c369d09c81a441f83fdf
 
 - [x] Scheda, decisioni, messaggi, criteri e piano.
 - [x] Rinvio nell'ADR-0006.
-- [ ] Registro, stato, indice, sequenza e roadmap.
+- [x] Registro, stato, indice, sequenza e roadmap.
 - [ ] README, matrice dei requisiti e descrizione dei due OpenAPI.
 - [ ] Controlli finali.
