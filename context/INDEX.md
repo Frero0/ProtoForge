@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-19
+aggiornato: 2026-12-22
 ---
 # Indice operativo
 
@@ -21,7 +21,7 @@ Leggere questo indice e [STATE](STATE.md) all'inizio di una sessione. Aprire poi
 | Build, avvio e uso degli strumenti | [Sviluppo](../docs/development.md), [Collaborazione](../CONTRIBUTING.md) | Comandi riproducibili e convenzioni |
 | Riserva materiali nel browser, fase 5 | [TSK-08](../docs/tasks/TSK-08-material-reservation-ui.md), [contratto e dataset TSK-04](../contracts/material-reservations/README.md), [ADR-0005](../docs/adr/0005-riserva-materiali-proposta.md), [ADR-0006](../docs/adr/0006-base-frontend-proposta.md) | TSK-08 Conclusa nella [registrazione di chiusura](../docs/tasks/TSK-08-material-reservation-ui.md#chiusura-documentale--15-dicembre-2026), corrente dall’integrazione della PR documentale e proposta prima; applicativo PR #28 integrato in 8c43688, evidenze Windows/Linux e limiti nella scheda. Segue TSK-09 |
 | Pianificazione delle lavorazioni, fase 6 | [TSK-09](../docs/tasks/TSK-09-pianificazione-lavorazioni.md), [ADR-0007 Accettata](../docs/adr/0007-pianificazione-lavorazioni-proposta.md), [contratto e dataset](../contracts/work-planning/README.md), [contratto delle riserve](../contracts/material-reservations/README.md), [US02](../docs/requirements/US02.md) | TSK-09 Conclusa nella [registrazione di chiusura](../docs/tasks/TSK-09-pianificazione-lavorazioni.md#chiusura-documentale--19-dicembre-2026), corrente dall’integrazione della PR documentale e proposta prima; applicativo PR #33 integrato in 2004646, evidenze Linux/Windows e limiti nella scheda. Segue TSK-10 |
-| Qualità ed eventi, fase 6 | [TSK-10](../docs/tasks/TSK-10-qualita-eventi.md), [ADR-0008 Accettata](../docs/adr/0008-qualita-eventi-proposta.md), contratti di [eventi](../contracts/events/README.md), [Qualità](../contracts/quality/README.md) ed [esiti e rilavorazione](../contracts/rework/README.md), [US02](../docs/requirements/US02.md) | TSK-10: preparazione con criteri AC10-01–20; Pronta dall’integrazione della preparazione, prima proposta. Accordo del team del 19 dicembre nell’ADR |
+| Qualità ed eventi, fase 6 | [TSK-10](../docs/tasks/TSK-10-qualita-eventi.md), [ADR-0008 Accettata](../docs/adr/0008-qualita-eventi-proposta.md), contratti di [eventi](../contracts/events/README.md), [Qualità](../contracts/quality/README.md) ed [esiti e rilavorazione](../contracts/rework/README.md), [US02](../docs/requirements/US02.md) | TSK-10 Conclusa nella [registrazione di chiusura](../docs/tasks/TSK-10-qualita-eventi.md#chiusura-documentale--22-dicembre-2026), corrente dall’integrazione della PR documentale e proposta prima; applicativo PR #36 integrato in 6f96e8f, evidenze Linux/Windows e limiti nella scheda. Segue TSK-11, da preparare separatamente |
 | Comprendere l'ordine del progetto | [Sequenza operativa](../docs/project-sequence.md), [Roadmap](../docs/roadmap.md) | Dipendenze e prossimo risultato |
 | Pianificare un incremento | [Roadmap](../docs/roadmap.md), [Registro attività](../docs/tasks/BOARD.md), [Procedura](../docs/tasks/README.md) | Registro e scheda dell'attività |
 | Svolgere un'attività assegnata | [Procedura](../docs/tasks/README.md), scheda dal [registro](../docs/tasks/BOARD.md), requisito e ADR collegati | Piano, evidenze e stato |

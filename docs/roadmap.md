@@ -1,6 +1,6 @@
 ---
 stato: fase-6-avviata
-aggiornato: 2026-12-19
+aggiornato: 2026-12-22
 ---
 # Piano degli incrementi
 
@@ -13,7 +13,7 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 | T02 | Primo servizio costruibile | Produzione con build ripetibile, configurazione minima, sicurezza prevista e avvio verificato su entrambe le macchine | Completato tramite TSK-02; prove sui due PC, revisione e integrazione registrate nella scheda |
 | T03 | Primo caso d'uso locale | Creazione/lettura della commessa con persistenza, migrazioni e verifiche dei permessi concordati | Completato tramite TSK-03; PR #9 e #10 integrate, evidenze Linux/Windows nella scheda |
 | T04 | Riserva materiali REST | Produzione e Magazzino collaborano; conflitti e fallimenti trattati; contratto esplicito | Completato tramite TSK-04; PR #16 integrata in `ce75434`, chiusura documentale PR #17 integrata in `376ef70`; evidenze Linux/Windows nella scheda |
-| T05 | Completamento e qualità | Produzione e Qualità scambiano eventi; rilavorazione dello stesso pezzo e deduplicazione verificate | Pianificazione e completamento in Produzione integrati con TSK-09/PR #33 in 2004646; Qualità ed eventi in TSK-10, schermate in TSK-11 |
+| T05 | Completamento e qualità | Produzione e Qualità scambiano eventi; rilavorazione dello stesso pezzo e deduplicazione verificate | Pianificazione e completamento in Produzione integrati con TSK-09/PR #33 in 2004646; Qualità, eventi e rilavorazione integrati con TSK-10/PR #36 in 6f96e8f; schermate da preparare con TSK-11 |
 | T06 | Fermo e ripristino | Manutenzione e Produzione realizzano US03 con decisioni umane e gestione di eventi vecchi/duplicati | Proposto |
 | T07 | Verticale completo | Frontend, ingress, provider esterni, ruoli e quattro servizi in Compose production mode; demo dei percorsi e dei fallimenti | Base React e accesso locale integrati tramite TSK-05/PR #19; commessa nel browser integrata tramite TSK-06/PR #22 in c61cc9a; riserva nel browser integrata con TSK-08/PR #28 in 8c43688; resto del verticale da pianificare nel dettaglio |
 | T08 | Addizionali per obiettivo voto pieno e tecnologie del corso | Ulteriore comunicazione, Kubernetes e servizio terzo utile; osservabilità, resilienza, Kafka/Redis e transazioni distribuite (TSK-19, TSK-21–TSK-23); evidenze per ciascuno | Obiettivo confermato; gRPC/rabbit da precisare e A03 da scegliere; TSK-19 e TSK-21–TSK-23 pianificati dalla regola del 15 dicembre |
@@ -21,11 +21,11 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 La configurazione della sicurezza inizia con T02 e cresce nei task successivi; T07 chiude l'integrazione completa. Frontend e infrastruttura possono procedere in attività parallele con contratti stabili, ciascuna su un checkout separato.
 
 ## Condizioni per il prossimo incremento applicativo
-TSK-01–TSK-09 sono concluse nella registrazione corrente secondo il [registro](tasks/BOARD.md). TSK-05–TSK-08 completano i rispettivi risultati di base React/login, commessa nel browser, CI e riserva nel browser; non chiudono l’intero verticale T07. La [chiusura TSK-08](tasks/TSK-08-material-reservation-ui.md#chiusura-documentale--15-dicembre-2026) consegue alla PR #28 approvata e integrata in 8c43688: evidenze attribuite, parent e albero verificati nella scheda. La [chiusura TSK-09](tasks/TSK-09-pianificazione-lavorazioni.md#chiusura-documentale--19-dicembre-2026) consegue alla PR #33 approvata e integrata in 2004646: completa in Produzione la prima parte di T05, non l’intero incremento. Conclusa è proposta prima dell’integrazione della relativa PR documentale e corrente con essa, senza PR di stato successive. Le evidenze pregresse e le decisioni restano nelle rispettive schede e negli ADR.
+TSK-01–TSK-10 sono concluse nella registrazione corrente secondo il [registro](tasks/BOARD.md). TSK-05–TSK-08 completano i rispettivi risultati di base React/login, commessa nel browser, CI e riserva nel browser; non chiudono l’intero verticale T07. La [chiusura TSK-08](tasks/TSK-08-material-reservation-ui.md#chiusura-documentale--15-dicembre-2026) consegue alla PR #28 approvata e integrata in 8c43688: evidenze attribuite, parent e albero verificati nella scheda. La [chiusura TSK-09](tasks/TSK-09-pianificazione-lavorazioni.md#chiusura-documentale--19-dicembre-2026) consegue alla PR #33 approvata e integrata in 2004646: completa in Produzione la prima parte di T05. La [chiusura TSK-10](tasks/TSK-10-qualita-eventi.md#chiusura-documentale--22-dicembre-2026) consegue alla PR #36 approvata e integrata in 6f96e8f: aggiunge servizio Qualità, eventi e rilavorazione tramite API; le schermate restano a TSK-11. Conclusa è proposta prima dell’integrazione della relativa PR documentale e corrente con essa, senza PR di stato successive. Le evidenze pregresse e le decisioni restano nelle rispettive schede e negli ADR.
 
 Storico: prima della presa in carico di TSK-04 servivano incaricato e revisore concordati, scheda, contratto REST fra Produzione e Magazzino, persistenza e dati simulati del Magazzino, criteri per conflitti, fallimenti e permessi. Queste condizioni sono state soddisfatte con la preparazione integrata tramite le PR #14 e #15.
 
-La [sequenza](project-sequence.md) orienta i risultati successivi. Il prossimo task è [TSK-10](tasks/TSK-10-qualita-eventi.md), con scheda, decisioni e criteri nella propria preparazione: Pronta decorre dalla sua integrazione. Restano i seguiti non bloccanti documentati nelle schede TSK-08 e TSK-09 e nella chiusura TSK-07; ogni nuovo incremento richiede una preparazione separata nel registro.
+La [sequenza](project-sequence.md) orienta i risultati successivi. Il prossimo task, TSK-11, non è ancora preparato: occorrono scheda, ambito, dipendenze e criteri concordati prima di dichiararlo Pronta. Restano i seguiti non bloccanti documentati nelle schede TSK-08, TSK-09 e TSK-10 e nella chiusura TSK-07; ogni nuovo incremento richiede una preparazione separata nel registro.
 
 ## Verifica progressiva
 Per ogni incremento: criterio osservabile nella scheda, verifiche appropriate, istruzioni riproducibili e revisione dell'altro membro.

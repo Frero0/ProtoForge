@@ -1,6 +1,6 @@
 ---
-stato_documento: preparazione-concordata
-aggiornato: 2026-12-20
+stato_documento: conclusa
+aggiornato: 2026-12-22
 ---
 # TSK-10 — Servizio Qualità ed eventi di completamento ed esito
 
@@ -19,7 +19,7 @@ Termini usati qui:
 
 Riferimenti: [US02, AC02-05…09](../requirements/US02.md), [architettura](../architecture.md); ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0003](../adr/0003-versioni-bootstrap-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md) e [0007](../adr/0007-pianificazione-lavorazioni-proposta.md); [ADR-0008 Accettata](../adr/0008-qualita-eventi-proposta.md) per le decisioni di questo task. Contratti: [eventi](../../contracts/events/README.md), [Qualità](../../contracts/quality/README.md), [esiti e rilavorazione](../../contracts/rework/README.md).
 
-Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è proposta fino alla propria integrazione su main; da quell'integrazione TSK-10 è Pronta, senza PR di stato successive.
+Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). Applicativo approvato e integrato con PR #36 in 6f96e8f. TSK-10 è **Conclusa nella presente registrazione**, con evidenze Linux e Windows attribuite nella [chiusura documentale](#chiusura-documentale--22-dicembre-2026). Prima dell'integrazione di questa PR documentale la registrazione è proposta; con l'integrazione diventa corrente, senza PR di stato successive.
 
 ## Ambito
 
@@ -75,14 +75,14 @@ Le decisioni, accettate da Federico e Davide il 19 dicembre 2026, sono nell'[ADR
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
 | Preparazione documentale | `docs/tsk-10-preparazione`, da origin/main `3bf738ccb76f6f9feae441549417daa491c46162`, verificato con fetch il 19 dicembre 2026 | PR verso main, review di Davide; Pronta decorre dall'integrazione |
-| Esecuzione applicativa | Da main aggiornato dopo l'integrazione della preparazione; nome e revisione da annotare alla presa in carico | PR verso main con `ci` verde e branch aggiornato |
-| Chiusura documentale | Da main aggiornato dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
+| Esecuzione applicativa | `feat/tsk-10-qualita-eventi`, da origin/main `9dfc0cf9237641fc93c6f6f945f1410262b5352a`, dopo l'integrazione della preparazione; head approvato `9b068a2e9d131dac70ca4b6f47c44c3e8de53031` | PR verso main con `ci` verde e branch aggiornato |
+| Chiusura documentale | `docs/tsk-10-chiusura`, da origin/main `6f96e8f31153791b2c2880bed2c019a0af96cbbb`, dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
 
 Worktree separato dal clone principale. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e non modifica il branch dell'autore.
 
 ## Criteri di accettazione
 
-Sono criteri della futura esecuzione, non prove già svolte. Gli scenari sono nei dataset degli [eventi](../../contracts/events/events-demo-data.json) (E), di [Qualità](../../contracts/quality/quality-inspections-demo-data.json) (Q) e della [rilavorazione](../../contracts/rework/rework-demo-data.json) (R). «PostgreSQL reale» e «RabbitMQ reale» indicano Testcontainers con migrazioni e definizioni effettive.
+Esiti e prove di ogni criterio, distinti fra Linux e Windows, sono nella [chiusura documentale](#chiusura-documentale--22-dicembre-2026). Gli scenari sono nei dataset degli [eventi](../../contracts/events/events-demo-data.json) (E), di [Qualità](../../contracts/quality/quality-inspections-demo-data.json) (Q) e della [rilavorazione](../../contracts/rework/rework-demo-data.json) (R). «PostgreSQL reale» e «RabbitMQ reale» indicano Testcontainers con migrazioni e definizioni effettive.
 
 | ID | Risultato osservabile | Verifica prevista |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di 
 | 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Fatto: `backend/services/quality`, 35 prove su PostgreSQL, RabbitMQ e H2; [scelte](#servizio-qualità--19-dicembre-2026) |
 | 5. Esiti e rilavorazione in Produzione | Consumatore con inbox, proiezione, decisione, completamento con evento, tre rotte | Fatto: `ReworkTests`, `OutcomeConsumptionTests` e migrazione V4 su dati popolati; [scelte](#esiti-e-rilavorazione-in-produzione--19-dicembre-2026) |
 | 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Fatto: [criteri ed esiti](#criteri-ed-esiti-automatici--19-dicembre-2026), [prova grafica Linux](#prova-grafica-linux--20-dicembre-2026) e [prova Windows di Davide](#revisione-di-davide-e-prova-windows--20-dicembre-2026) |
-| 7. Correzioni della revisione | Test H2 senza Docker, attesa limitata dopo il riavvio del broker in `EventPublicationTests` e dopo il ripristino del database nel runner; scadenza forzata e misura dell'attesa crescente nei test con il solo orologio della JVM | Fatto: [correzioni](#correzioni-della-revisione--21-dicembre-2026); in attesa della nuova revisione di Davide |
+| 7. Correzioni della revisione | Test H2 senza Docker, attesa limitata dopo il riavvio del broker in `EventPublicationTests` e dopo il ripristino del database nel runner; scadenza forzata e misura dell'attesa crescente nei test con il solo orologio della JVM | Fatto: [correzioni](#correzioni-della-revisione--21-dicembre-2026), approvate da Davide il 22 dicembre su `9b068a2` |
 
 Ordine suggerito dalla preparazione:
 
@@ -427,14 +427,126 @@ Lo scarto è stato simulato in copie temporanee, non registrate, sostituendo `no
 
 ### Prove ancora da fare
 
-Comandi e passi sono nella [guida](../development.md#qualità-ed-eventi--tsk-10) e nel [README Postman](../../tools/postman/README.md#qualità-ed-eventi--tsk-10).
+Nessuna: l'elenco è completo e gli esiti sono nella [chiusura documentale](#chiusura-documentale--22-dicembre-2026). Comandi e passi sono nella [guida](../development.md#qualità-ed-eventi--tsk-10) e nel [README Postman](../../tools/postman/README.md#qualità-ed-eventi--tsk-10).
 
 - [x] Linux, Federico: le tre cartelle della collection nell'interfaccia di Postman, [20 dicembre](#prova-grafica-linux--20-dicembre-2026).
 - [x] Linux, Federico: interfaccia di gestione di RabbitMQ, con topologia, duplicato, messaggio malformato e broker fermo, [20 dicembre](#prova-grafica-linux--20-dicembre-2026).
 - [x] Windows, Davide in revisione: build, test e JAR, stack, collection e topologia, [20 dicembre](#revisione-di-davide-e-prova-windows--20-dicembre-2026).
-- [x] Davide: conferma di `spring-boot-starter-rabbitmq` al posto del nome scritto nell'ADR-0008. La correzione del testo dell'ADR spetta alla chiusura documentale.
+- [x] Davide: conferma di `spring-boot-starter-rabbitmq` al posto del nome scritto nell'ADR-0008. Testo dell'ADR corretto con la chiusura documentale.
 - [x] Davide: nuova revisione mirata delle [correzioni](#correzioni-della-revisione--21-dicembre-2026), approvata il 21 dicembre su `cfd5c1f`.
 - [x] Davide: revisione della correzione sulla scadenza forzata nei test, accettata il 22 dicembre su `7a7b3c2` con richiesta di modifiche sulla misura dell'attesa crescente.
-- [ ] Davide: revisione della correzione sulla misura dell'attesa crescente, con ripetizione su Windows.
+- [x] Davide: revisione della correzione sulla misura dell'attesa crescente, [approvata il 22 dicembre](https://github.com/Frero0/ProtoForge/pull/36#pullrequestreview-6458260633) su `9b068a2`, con 10 esecuzioni riuscite su 10 su Windows.
 
 **Segnalazione di GitGuardian.** Il check esterno segnala `broker-admin-local` / `admin-broker-local-only` nei test. È la credenziale dimostrativa pubblica del broker locale, già in `infra/.env.example`: non protegge nulla e non è un segreto. Il check non è fra quelli richiesti per integrare; la segnalazione va chiusa come falso positivo da chi amministra il collegamento.
+
+### Chiusura documentale — 22 dicembre 2026
+
+Responsabile e autore **Federico**, revisore **Davide**. Il branch `docs/tsk-10-chiusura` parte da origin/main `6f96e8f31153791b2c2880bed2c019a0af96cbbb`, verificato con fetch, in un worktree separato dal clone principale. La chiusura modifica documenti e testi descrittivi dei contratti, non codice. Gli esiti sotto provengono dalle sezioni precedenti e dalle review indicate; la sola prova nuova è il `verify` dei due servizi dopo le modifiche ai JSON.
+
+La [PR #36](https://github.com/Frero0/ProtoForge/pull/36) è approvata da Davide sull'head `9b068a2e9d131dac70ca4b6f47c44c3e8de53031` nella [review 6458260633](https://github.com/Frero0/ProtoForge/pull/36#pullrequestreview-6458260633), che dichiara risolto l'ultimo rilievo bloccante. Il [run ci 51020999209](https://github.com/Frero0/ProtoForge/actions/runs/51020999209) su quell'head è verde.
+
+| Integrazione verificata | Valore |
+| --- | --- |
+| Merge (squash) su main | `6f96e8f31153791b2c2880bed2c019a0af96cbbb` |
+| Genitore unico | `9dfc0cf9237641fc93c6f6f945f1410262b5352a` |
+| Albero | `8e2064c84c2431dc280d51a71b79832001c86185`, identico a quello dell'head approvato |
+| CI su main | [run 51040073974](https://github.com/Frero0/ProtoForge/actions/runs/51040073974) da push, verde: frontend, inventory, production, quality e ci |
+
+Il contenuto integrato coincide con quello revisionato. TSK-10 è **Conclusa nella presente registrazione**; prima dell'integrazione di questa PR documentale la registrazione è proposta e soggetta alla review di Davide. Con l'integrazione diventa corrente, senza PR di stato successive.
+
+#### Prove e loro attribuzione
+
+Codice applicativo, migrazioni, infrastruttura, contratti, collection e CI sono identici da `2b2b507` all'head approvato. Dopo quel commit cambiano solo test, runner degli eventi e documenti.
+
+| Prova | Linux — Federico | Windows — Davide |
+| --- | --- | --- |
+| Maven Produzione (`verify`, PostgreSQL e RabbitMQ reali) | 106 prove su `2b2b507`, `7445115`, `d082e4e`, `d12f99f` e `9b068a2` | 106 prove su `c61aef1`, `cfd5c1f` e `7a7b3c2`; nei primi due casi alla seconda esecuzione |
+| Maven Qualità (`verify`) | 40 prove sugli stessi head di Produzione | 40 prove su `c61aef1` e `7a7b3c2` |
+| Maven Magazzino (`verify`), servizio non modificato | 4 prove su `2b2b507` e `7445115` | 4 prove su `c61aef1` |
+| `H2DeduplicationTest` da solo, senza Docker | Riuscito sul codice di `a536e8e`, in un container senza socket e senza rete | Riuscito su `cfd5c1f`, con il motore Docker spento |
+| `EventPublicationTests` ripetuto da solo, 9 prove per esecuzione | Correzioni intermedie: 10 su 10 con `5c44285`, 12 su 12 con `d082e4e`, 12 su 12 con `d12f99f`. Head approvato: 10 su 10 | 3 su 5 su `7a7b3c2`. Head approvato: 10 su 10 |
+| Runner `quality-events-distributed.py`, con processi reali | Completo su `2b2b507` e `7445115` | Completo su `cfd5c1f`; cinque scenari su sei su `c61aef1` |
+| Regressioni `material-reservations-distributed.py` e `work-planning-distributed.py` | Riuscite su `2b2b507` e `7445115` | Non dichiarate |
+| Regressione `production-smoke.py` | Riuscita su `2b2b507` | Non dichiarata |
+| Collection da terminale (Newman 6.2.3) | 62 richieste e 109 asserzioni, più 3 e 6 dopo il riavvio, su `2b2b507` | Non dichiarata |
+| Prova grafica Postman | Tre cartelle verdi su `2b2b507`; percorso principale 79 test, 0 falliti | Tre cartelle verdi su `c61aef1`: 79, 30 e 6 test, 0 falliti |
+| Topologia di RabbitMQ | Interfaccia e confronto via API su `2b2b507` | Interfaccia e confronto via API su `c61aef1` |
+| Duplicato, messaggio malformato e broker fermo, a mano | Riusciti su `2b2b507` | Non previsti; stessi casi nel runner |
+
+L'ultima verifica su Linux è quella [indipendente dell'autore](https://github.com/Frero0/ProtoForge/pull/36#issuecomment-7947445370) del 22 dicembre su `9b068a2`: delta, confronti fra orologi, 10 esecuzioni riuscite su 10 di `EventPublicationTests` e i due `verify` completi. Non sostituisce la review di Davide, che sullo stesso head ha ottenuto 10 esecuzioni riuscite su 10 su Windows. La CI esegue su Ubuntu i test Maven, i controlli del frontend e il confronto fra definizioni di RabbitMQ e contratto; non i runner, Postman o Keycloak.
+
+**Esecuzioni fallite o non valide.** Nessuna è contata fra quelle riuscite.
+
+| Dove e su quale head | Che cosa è successo | Seguito |
+| --- | --- | --- |
+| Linux, `2b2b507` | La prova del test H2 «con Docker irraggiungibile» non era valida: Testcontainers aveva ripiegato sul socket locale | Ripetuta in un container senza Docker |
+| Linux, `2b2b507` | Duplicato pubblicato a mano: al primo tentativo nessun messaggio era arrivato al broker; causa non accertata | Ripetuto, riuscito |
+| Windows, `c61aef1` | `H2DeduplicationTest` da solo, senza Docker: fallito, perché avviava PostgreSQL | Corretto in `a536e8e` |
+| Windows, `c61aef1` | Primo `verify` di Produzione: 1 prova fallita, subito dopo il riavvio del broker | Corretto in `5c44285` |
+| Windows, `c61aef1` | Runner degli eventi fermo in consumer-database-down, con 503 invece di 404 | Corretto in `ce829d5` |
+| Windows, `c61aef1` | Cartella di persistenza in Postman: tre 401 con token scaduti | Ripetuta con token nuovi, riuscita |
+| Windows, `cfd5c1f` | Primo `verify` di Produzione: 2 prove fallite in `EventPublicationTests` | Corretto in `d082e4e` |
+| Windows, `cfd5c1f` | Primo avvio del runner interrotto prima degli scenari da `TransactionTimedOutException`, nel caricamento demo di Magazzino | Ripetuto senza modifiche, riuscito; causa non accertata |
+| Windows, `7a7b3c2` | `EventPublicationTests`: 2 esecuzioni fallite su 5, attesa crescente misurata con due orologi | Corretto in `d12f99f` |
+
+I fallimenti corretti riguardavano i test e il runner, non il comportamento dei servizi.
+
+#### Esito dei criteri
+
+Tutti i criteri sono verificati. «Maven» e «runner» indicano le prove della tabella precedente, eseguite da entrambi sul rispettivo sistema; le classi e gli scenari di ogni criterio sono in [Criteri ed esiti automatici](#criteri-ed-esiti-automatici--19-dicembre-2026). I numeri sono le richieste della prova grafica Postman, superate da entrambi.
+
+| ID | Esito | Prove che lo coprono | Postman | Differenze fra Linux e Windows |
+| --- | --- | --- | --- | --- |
+| AC10-01 | Verificato | Runner: pf026-rejection-rework-closable, con eventi conformi agli schemi e accessi ai database altrui rifiutati | 06–08, 17–19, 25–28 | Nessuna |
+| AC10-02 | Verificato | Maven Produzione: replay, gara e rollback; runner: duplicate-without-effects | 07 | Nessuna |
+| AC10-03 | Verificato | Maven Qualità; runner: pf026-rejection-rework-closable, passi 1–8 | 04, 08 | Nessuna |
+| AC10-04 | Verificato | Maven Produzione: broker fermo e messaggio restituito; runner: broker-down-at-completion e SIGKILL fra commit e pubblicazione | — | Linux: anche a mano, con broker fermo |
+| AC10-05 | Verificato | Maven Qualità: inspection-before-lot e piece-identity; `PieceIdentityTest` nei due servizi | 05, 16, 55 | Nessuna |
+| AC10-06 | Verificato | Maven Qualità: inspection-idempotency-and-conflicts; runner | 11–18 | Nessuna |
+| AC10-07 | Verificato | Maven Qualità e Produzione: riverifica, decisione e completamento; runner: PF-026-P020, 20 pezzi | 17, 23–28 | Nessuna |
+| AC10-08 | Verificato | Maven Produzione: closable-counts-pieces; runner | 31–34 | Nessuna |
+| AC10-09 | Verificato | Maven Qualità; runner: duplicate-without-effects, con SIGKILL dopo la conferma del broker | — | Linux: anche un duplicato pubblicato a mano |
+| AC10-10 | Verificato | Maven nei due servizi; runner: superseded-version | — | Nessuna |
+| AC10-11 | Verificato | Maven nei due servizi; runner: unprocessable-to-dlq | — | Linux: anche un messaggio malformato pubblicato a mano |
+| AC10-12 | Verificato | Maven nei due servizi: ACK dopo il commit, riconsegne e recupero a mano; runner: consumer-database-down | — | Windows: scenario del runner completo solo dopo la correzione, su `cfd5c1f` |
+| AC10-13 | Verificato | Maven: i sette `concurrencyScenarios` su PostgreSQL reale | — | Nessuna |
+| AC10-14 | Verificato | Maven nei due servizi, con decoder JWT reale: matrici, validazione e precedenza | 40–60 | Nessuna |
+| AC10-15 | Verificato | Maven Qualità: `BrokerTopologyTest`, con i tentativi negati; confronto via API e interfaccia di RabbitMQ | — | Nessuna |
+| AC10-16 | Verificato | Maven: test Pact nei due servizi e `PactSensitivityTest`; file rigenerati e confrontati anche in CI | — | Nessuna |
+| AC10-17 | Verificato dopo la correzione | `H2DeduplicationTest` da solo, senza Docker, e stesso caso su PostgreSQL. Non soddisfatto su `c61aef1` | — | Linux: container senza socket; Windows: motore Docker spento |
+| AC10-18 | Verificato | Maven: prove di TSK-03, TSK-04 e TSK-09 e migrazione V4 su dati popolati; provisioning ripetuto | — | Runner di regressione e provisioning su un volume già popolato solo su Linux |
+| AC10-19 | Verificato | Build, test e JAR sui due sistemi, `ci` verde sull'head e su main, export puliti, prove grafiche registrate | Tutte le cartelle | Newman solo su Linux |
+| AC10-20 | Verificato | Maven Qualità: open-lots-list, ordinamento e permessi | 09, 36, 42, 43 | Nessuna |
+
+#### Correzioni documentali della chiusura
+
+- **ADR-0008 §8:** lo starter è `spring-boot-starter-rabbitmq`, con una nota datata. Le decisioni non cambiano.
+- **Contratti di eventi, Qualità e rilavorazione:** nei sei JSON «proposto» diventa concordato in `title`, `description` e `purpose`; nei tre dataset `status` passa da `proposed` ad `accepted`, come nel dataset della pianificazione. I tre documenti OpenAPI e AsyncAPI non avevano un campo di stato e non è stato aggiunto.
+- **Contratto della pianificazione:** l'OpenAPI non dice più «non API già implementata», perché l'API è integrata con TSK-09.
+- **Controllo:** confronto con main di tutti i 14 JSON dei contratti. Sette cambiano, solo in quei campi; tolti quelli, contenuto e ordine delle chiavi sono identici. Gli altri sette, compresi i file pact, sono identici byte per byte. Nessun test, runner o impronta dipende dai testi cambiati.
+- **`./mvnw -B clean verify` su Linux dopo le modifiche:** Produzione 106 e Qualità 40 prove riuscite, nessuna saltata; JAR prodotti.
+
+#### Seguiti e limiti
+
+Seguiti assegnati ad altri task dalla [sequenza](../project-sequence.md#6--lavorazioni-e-qualità) e dall'[ADR-0008](../adr/0008-qualita-eventi-proposta.md#perimetro-escluso):
+
+- **TSK-11:** schermate di lavorazioni, verifiche e rilavorazione, con lettura periodica perché gli esiti arrivano con un ritardo; spiegazione del 409 RESERVATION_IN_USE nel browser. I contratti non cambiano.
+- **TSK-12:** Manutenzione e i suoi eventi.
+- **TSK-21, TSK-22 e TSK-23:** resilienza delle chiamate REST, laboratori Kafka e Redis, saga e 2PC.
+- **Senza un task assegnato:** comando di chiusura della commessa, consumo dei materiali e chiusura della riserva.
+
+Limiti residui:
+
+- **Prove non ripetute sull'head approvato.** Prove grafiche, Newman, topologia, runner e test H2 senza Docker sono sugli head indicati sopra; su Windows anche i `verify` completi, fermi a `7a7b3c2`. Le modifiche successive riguardano solo test, runner e documenti. `production-smoke.py` non è stato ripetuto dopo `2b2b507`.
+- **Commesse precedenti.** Le lavorazioni completate prima di TSK-10 non hanno eventi e non aprono un lotto: la dimostrazione usa commesse nuove.
+- **Giacenze demo.** Ogni percorso completo della collection impegna 5 ST su 10: se ne possono eseguire due per volume.
+- **DLQ.** I messaggi si recuperano a mano, ripubblicandoli; un guasto del database del consumatore più lungo dei tre tentativi vi porta anche messaggi validi. Il messaggio malformato della prova Linux è rimasto nella DLQ dello stack locale.
+- **Crescita dei dati.** Outbox e inbox non hanno pulizia né allarmi, le code non hanno una lunghezza massima e l'elenco dei lotti non è paginato.
+- **Definizioni di RabbitMQ.** Il file aggiunge ciò che manca ma non aggiorna una coda già esistente con argomenti diversi.
+- **Code quorum su un solo nodo:** nessuna alta disponibilità.
+- **Rilavorazione.** Non impegna macchine, operatori o materiali, non registra chi l'ha decisa e non ha un numero massimo.
+- **H2** non dimostra gare, lock, relay concorrenti e guasti: restano su PostgreSQL.
+- **GitGuardian** segnala la credenziale dimostrativa pubblica del broker; la segnalazione va chiusa come falso positivo da chi amministra il collegamento.
+- **Diciture ancora superate, fuori da questa chiusura:** gli OpenAPI della [commessa](../../contracts/production/work-orders-v1.openapi.json) e delle [riserve](../../contracts/material-reservations/material-reservations-v1.openapi.json) dicono che le API non sono implementate; [README](../../README.md) e [matrice dei requisiti](../requirements/README.md) indicano ancora realizzata la sola Produzione.
+
+Questa chiusura non prepara né avvia TSK-11: registra solo le responsabilità previste nella [sequenza](../project-sequence.md#6--lavorazioni-e-qualità).
