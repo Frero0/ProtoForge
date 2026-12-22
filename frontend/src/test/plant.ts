@@ -22,7 +22,7 @@ interface Rework { reworkId: string; inspectionNumber: number; status: string; r
 interface Order { id: string; code: string; quantity: number; reserved: boolean; operations: WorkOperation[]; openedAt?: string;
   pieces: Map<number, { inspections: Inspection[]; reworked: boolean }>; outcomes: Map<number, { last: Inspection; reworks: Rework[] }> }
 export interface Call { method: string; path: string; body: unknown }
-type Rule = { method: string; fragment: string; act: (call: Call, handle: () => Response) => Response | Promise<Response> };
+type Rule = { method: string; fragment: string; act: (call: Call, handle: () => Response, signal?: AbortSignal | null) => Response | Promise<Response> };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status,
   headers: { 'Content-Type': status >= 400 ? 'application/problem+json' : 'application/json' } });
 /**
@@ -53,6 +53,12 @@ export class Plant {
   lostAfter(method: string, fragment: string) { this.once(method, fragment, (_call, handle) => { handle(); throw new TypeError('rete'); }); }
   respond(method: string, fragment: string, response: () => Response) { this.once(method, fragment, response); }
   problem(method: string, fragment: string, code: string, data: Dataset) { this.respond(method, fragment, () => json(data.examples.problems[code], data.examples.problems[code].status)); }
+  /** Nessuna risposta: la chiamata termina solo quando il client la annulla. */
+  silent(method: string, fragment: string) {
+    this.once(method, fragment, (_call, _handle, signal) => new Promise((_resolve, reject) => {
+      signal?.addEventListener('abort', () => reject(signal.reason));
+    }));
+  }
   /** L'altra persona agisce subito prima che il servizio riceva la chiamata. */
   meanwhile(method: string, fragment: string, action: () => void) { this.once(method, fragment, (_call, handle) => { action(); return handle(); }); }
   slow(method: string, fragment: string) {
@@ -66,7 +72,7 @@ export class Plant {
     this.calls.push(call);
     const index = this.rules.findIndex(rule => rule.method === call.method && call.path.includes(rule.fragment));
     const handle = () => this.handle(call);
-    return index < 0 ? handle() : this.rules.splice(index, 1)[0].act(call, handle);
+    return index < 0 ? handle() : this.rules.splice(index, 1)[0].act(call, handle, options?.signal);
   };
   private refuse(code: string, data: Dataset, extra: object = {}) { return json({ ...data.examples.problems[code], ...extra }, data.examples.problems[code].status); }
   private handle({ method, path, body }: Call): Response {

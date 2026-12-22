@@ -3,6 +3,7 @@ import { NewWorkOrder } from './pages/NewWorkOrder';
 import { WorkOrderDetail } from './pages/WorkOrderDetail';
 import { MaterialReservation } from './pages/MaterialReservation';
 import { WorkPlanning } from './pages/WorkPlanning';
+import { WorkOrderOutcomes } from './pages/WorkOrderOutcomes';
 import { OpenLots } from './pages/OpenLots';
 import { QualityLot } from './pages/QualityLot';
 import { PieceInspection } from './pages/PieceInspection';
@@ -28,6 +29,7 @@ export function App() {
     <Route path="/commesse/:orderId" element={<WorkOrderDetail />} />
     <Route path="/commesse/:orderId/lavorazioni" element={<WorkPlanning />} />
     <Route path="/commesse/:orderId/riserve/:requestId" element={<MaterialReservation />} />
+    <Route path="/commesse/:orderId/esiti" element={<WorkOrderOutcomes />} />
     <Route path="/qualita" element={<RequireSession><OpenLots /></RequireSession>} />
     <Route path="/qualita/commesse/:orderId" element={<QualityLot />} />
     <Route path="/qualita/commesse/:orderId/pezzi/:pieceId" element={<PieceInspection />} />

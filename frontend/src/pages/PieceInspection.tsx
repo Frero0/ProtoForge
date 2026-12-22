@@ -47,7 +47,8 @@ function PiecePage({ orderId, pieceId }: { orderId: string; pieceId: string }) {
     {piece && data && <><p>Stato: <strong>{statusLabels[piece.status]}</strong></p>
       {allAccepted(data.lot) && <p className={styles.success}>Tutti i pezzi del lotto sono accettati.</p>}
       {piece.status === 'REJECTED' && <p>La rilavorazione la decide Produzione. Quando è completata, il pezzo torna da riverificare dopo qualche secondo, con lo stesso ID.</p>}
-      {stale && live && <div role="alert" className={styles.warning}><h2>Il pezzo è cambiato</h2>
+      {/* Se l'esito del comando ha già annunciato il cambiamento, un secondo annuncio sarebbe un doppione. */}
+      {stale && live && <div role={command.outcome && !confirmed ? undefined : 'alert'} className={styles.warning}><h2>Il pezzo è cambiato</h2>
         <p>Il modulo è compilato per la verifica {live.number}, che non è più quella attesa. {next === null ? `Stato attuale: ${statusLabels[piece.status].toLowerCase()}.` : `Ora è attesa la verifica ${next}.`} Leggi lo storico e decidi di nuovo.</p>
         <div className={styles.actions}>{next !== null && <button onClick={() => setDraft({ ...live, number: next })}>Usa il modulo per la verifica {next}</button>}
           <button className={styles.quiet} onClick={() => setDraft(undefined)}>Scarta il modulo</button></div></div>}
