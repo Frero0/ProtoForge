@@ -1,4 +1,6 @@
+import { Link } from 'react-router';
 import { ApiError, errorMessage } from '../api/client';
+import { planPath } from '../routing';
 import styles from '../pages/WorkOrders.module.css';
 const messages: Record<string, string> = {
   IDEMPOTENCY_KEY_REUSED: 'La chiave è già associata a un’altra commessa. Puoi inviare una nuova richiesta esplicita.',
@@ -9,7 +11,12 @@ const messages: Record<string, string> = {
   VALIDATION_ERROR: 'Richiesta non valida.', UNSUPPORTED_MEDIA_TYPE: 'Formato della richiesta non supportato.',
   DATABASE_UNAVAILABLE: 'Il database di Produzione è temporaneamente indisponibile.',
 };
-export function ReservationFailure({ error }: { error: unknown }) {
+// Rifiuto certo: un'assegnazione si può cambiare ma non annullare, quindi non si invita a riprovare.
+export const reservationInUse = (error: unknown) => error instanceof ApiError && !error.outcomeUnconfirmed && error.code === 'RESERVATION_IN_USE';
+export function ReservationFailure({ error, orderId }: { error: unknown; orderId: string }) {
+  if (reservationInUse(error)) return <div role="alert" className={styles.error}><h2>Rilascio non eseguito</h2>
+    <p>La riserva è usata dalle lavorazioni e resta confermata. Il rilascio non è stato eseguito.</p>
+    <p><Link to={planPath(orderId)}>Apri le lavorazioni</Link></p><p className={styles.meta}>HTTP 409 · RESERVATION_IN_USE</p></div>;
   const apiError = error instanceof ApiError ? error : null;
   const message = apiError ? messages[apiError.code ?? ''] ?? errorMessage(apiError, 'Produzione')
     : 'Memoria locale non disponibile o dati della riserva non validi. Conserva il collegamento al tentativo.';

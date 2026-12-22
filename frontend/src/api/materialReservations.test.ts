@@ -99,4 +99,16 @@ describe('client unico e operazioni della riserva', () => {
       expect(timeout).toHaveBeenCalledWith(ms); expect(transport).toHaveBeenCalledOnce();
     } finally { timeout.mockRestore(); vi.useRealTimers(); }
   });
+  it('RESERVATION_IN_USE è un rifiuto certo solo sul rilascio, con requestId e stateUrl', async () => {
+    const problem = reservationContract.paths['/api/production/work-orders/{orderId}/material-reservations/{requestId}/release']
+      .put.responses['409'].content['application/problem+json'].examples.reservationInUse.value;
+    const { api, transport } = fixture(); const answer = (body: unknown) => transport.mockResolvedValueOnce(jsonResponse(body, 409, 'application/problem+json'));
+    answer(problem); await expect(reservationCommand(api, orderId, 'release', requestId)).rejects.toMatchObject({ code: 'RESERVATION_IN_USE', outcomeUnconfirmed: false });
+    for (const operation of ['request', 'reconcile'] as const) {
+      answer(problem); await expect(reservationCommand(api, orderId, operation, requestId)).rejects.toMatchObject({ kind: 'invalid', outcomeUnconfirmed: true });
+    }
+    for (const field of ['requestId', 'stateUrl']) {
+      answer({ ...problem, [field]: undefined }); await expect(reservationCommand(api, orderId, 'release', requestId)).rejects.toMatchObject({ kind: 'invalid', outcomeUnconfirmed: true });
+    }
+  });
 });

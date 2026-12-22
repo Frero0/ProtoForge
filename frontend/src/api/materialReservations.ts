@@ -40,9 +40,9 @@ export async function reservationCommand(api: ApiClient, orderId: string, operat
     }
     const known: Record<string, number> = { VALIDATION_ERROR: 400, UNSUPPORTED_MEDIA_TYPE: 415,
       ORDER_NOT_FOUND: 404, REQUEST_NOT_FOUND: 404, DEMAND_NOT_DEFINED: 422, DEMAND_OUT_OF_RANGE: 422,
-      IDEMPOTENCY_KEY_REUSED: 409, RESERVATION_NOT_ACTIVE: 409 };
+      IDEMPOTENCY_KEY_REUSED: 409, RESERVATION_NOT_ACTIVE: 409, ...(operation === 'release' ? { RESERVATION_IN_USE: 409 } : {}) };
     if ('decision' in p || known[String(p.code)] !== error.status
-      || (['IDEMPOTENCY_KEY_REUSED', 'RESERVATION_NOT_ACTIVE'].includes(String(p.code)) && (!isOrderId(p.requestId) || typeof p.stateUrl !== 'string'))) return invalid(error.status, true);
+      || (['IDEMPOTENCY_KEY_REUSED', 'RESERVATION_NOT_ACTIVE', 'RESERVATION_IN_USE'].includes(String(p.code)) && (!isOrderId(p.requestId) || typeof p.stateUrl !== 'string'))) return invalid(error.status, true);
     throw error;
   }
 }

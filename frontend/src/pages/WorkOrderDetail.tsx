@@ -7,7 +7,7 @@ import { readWorkOrder } from '../api/workOrders';
 import { ApiFailure } from '../components/ApiFailure';
 import { WorkOrderView } from '../components/WorkOrderView';
 import { ReservationSection } from '../components/ReservationSection';
-import { isOrderId } from '../routing';
+import { isOrderId, outcomesPath, planPath } from '../routing';
 import type { WorkOrder } from '../workOrders/model';
 import styles from './WorkOrders.module.css';
 type Result = { state: 'loading' } | { state: 'ready'; order: WorkOrder; status: number } | { state: 'error'; error: ApiError };
@@ -32,7 +32,8 @@ function OrderDetail({ id }: { id: string }) {
     {created && <div className={styles.success} role="status"><h2>Commessa salvata</h2><p>ID: <code>{id}</code>. Conserva questo collegamento per riaprire il dettaglio.</p></div>}
     {result.state === 'loading' && <p role="status">Caricamento della commessa…</p>}
     {result.state === 'error' && <><ApiFailure error={result.error} /><button onClick={() => setAttempt(n => n + 1)}>Rileggi commessa</button></>}
-    {result.state === 'ready' && <><p className={styles.meta}>HTTP {result.status} · Dati salvati in Produzione</p><WorkOrderView order={result.order} /><ReservationSection key={id} orderId={id} /></>}
+    {result.state === 'ready' && <><p className={styles.meta}>HTTP {result.status} · Dati salvati in Produzione</p><nav className={styles.actions} aria-label="Avanzamento della commessa"><Link to={planPath(id)}>Lavorazioni</Link><Link to={outcomesPath(id)}>Esiti e rilavorazioni</Link></nav>
+      <WorkOrderView order={result.order} /><ReservationSection key={id} orderId={id} /></>}
   </section>;
 }
 export function WorkOrderDetail() {

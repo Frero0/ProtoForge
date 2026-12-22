@@ -1,4 +1,6 @@
 import { isOrderId } from '../routing';
+import { closed, integer, matches, record, sameId, utc } from '../validation';
+export { record, sameId };
 export type MaterialLine = { materialCode: string; quantity: string; unit: 'PCE' | 'KG' };
 export type Shortage = { materialCode: string; requested: string; available: string; unit: 'PCE' | 'KG' };
 export type Demand = { specificationId: string; specificationRevision: number; recipeRevision: number;
@@ -12,7 +14,6 @@ export type Attempt = { requestId: string; workOrderId: string; intent: 'RESERVE
 export type RejectionProblem = { code: string; status: number; requestId: string; decision: Decision;
   shortages?: Shortage[]; blockingRequestId?: string };
 export const terminal = (status: Attempt['status']) => status === 'REJECTED' || status === 'RELEASED';
-export const sameId = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 // Il confronto non dipende dall'ordine delle proprietà JSON o delle righe materiali.
 export function sameObservation(a: unknown, b: unknown): boolean {
   if (typeof a === 'string' && typeof b === 'string' && isOrderId(a) && isOrderId(b)) return sameId(a, b);
@@ -26,12 +27,7 @@ export function sameObservation(a: unknown, b: unknown): boolean {
     && Object.keys(a).every(k => Object.hasOwn(b, k) && sameObservation(a[k], b[k]));
   return a === b;
 }
-export const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
-function closed(value: Record<string, unknown>, fields: string) { return Object.keys(value).every(key => fields.split(' ').includes(key)); }
-function matches(value: unknown, pattern: RegExp): value is string { return typeof value === 'string' && pattern.test(value); }
 const code = (v: unknown) => matches(v, /^[A-Z0-9][A-Z0-9-]{0,63}(?![\s\S])/);
-const integer = (v: unknown, max = Number.MAX_SAFE_INTEGER): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v > 0 && v <= max;
-const utc = (v: unknown): v is string => matches(v, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z(?![\s\S])/) && Number.isFinite(Date.parse(v));
 const amount = (v: unknown): v is string => matches(v, /^(?:0|[1-9][0-9]{0,14})\.[0-9]{3}(?![\s\S])/);
 const units = (v: unknown): v is 'PCE' | 'KG' => v === 'PCE' || v === 'KG';
 // Millesimi interi: nessuna perdita di precisione nelle quantità canoniche.

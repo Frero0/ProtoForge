@@ -2,6 +2,7 @@ import { WorkOrderSearch } from './pages/WorkOrderSearch';
 import { NewWorkOrder } from './pages/NewWorkOrder';
 import { WorkOrderDetail } from './pages/WorkOrderDetail';
 import { MaterialReservation } from './pages/MaterialReservation';
+import { WorkPlanning } from './pages/WorkPlanning';
 import { Component, type ReactNode } from 'react';
 import { Link, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
@@ -22,6 +23,7 @@ export function App() {
     <Route path="/commesse" element={<RequireSession><WorkOrderSearch /></RequireSession>} />
     <Route path="/commesse/nuova" element={<RequireSession><NewWorkOrder /></RequireSession>} />
     <Route path="/commesse/:orderId" element={<WorkOrderDetail />} />
+    <Route path="/commesse/:orderId/lavorazioni" element={<WorkPlanning />} />
     <Route path="/commesse/:orderId/riserve/:requestId" element={<MaterialReservation />} />
     <Route path="*" element={<section><h1>Pagina non trovata</h1><p>Il collegamento richiesto non è disponibile.</p><Link to="/">Torna all’inizio</Link></section>} />
   </Routes></Layout></ErrorBoundary>;
