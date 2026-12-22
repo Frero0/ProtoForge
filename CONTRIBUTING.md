@@ -24,11 +24,11 @@ Prima di iniziare, concordare assegnazione e presa in carico nel [registro attiv
 - Scrivere commit piccoli e coerenti con messaggi descrittivi, ad esempio `docs: descrive il flusso di riserva materiali`.
 - Aprire una pull request verso la destinazione dichiarata nella scheda, collegando ID del task ed eventuale issue.
 - Descrivere il comportamento introdotto e riportare le verifiche effettivamente svolte.
-- Richiedere la revisione dell'altro componente; usare una draft PR per il lavoro ancora in corso.
+- Far verificare la pull request prima del merge secondo la [revisione indipendente](docs/tasks/README.md#revisione-indipendente); usare una draft PR per il lavoro ancora in corso.
 - Preferire lo squash merge ed eliminare il branch remoto concluso.
 - Aggiornare la propria base condivisa dopo l'integrazione.
 
-La revisione reciproca è una convenzione di lavoro; eventuali vincoli automatici dipendono dalle regole configurate sulla repository.
+La revisione indipendente è una convenzione di lavoro; eventuali vincoli automatici dipendono dalle regole configurate sulla repository.
 
 ## Criteri di completamento
 
@@ -51,7 +51,7 @@ Le decisioni che incidono su più componenti vanno discusse in un'issue e regist
 
 Codex è lo strumento principale del team. Claude Code usa le stesse regole tramite CLAUDE.md e AGENTS.md.
 Ogni persona lavora nel proprio clone; attività simultanee usano checkout/worktree separati e branch distinti.
-Il registro indica un esecutore, un revisore e lo stato; la scheda collegata indica i criteri di completamento. Le eventuali issue rimandano alla scheda. Il revisore verifica le modifiche e deve saperle spiegare.
+Il registro indica un esecutore, chi può svolgere la revisione e lo stato; la scheda collegata indica i criteri di completamento. Le eventuali issue rimandano alla scheda. Chi svolge la revisione verifica le modifiche e deve saperle spiegare.
 Il responsabile di ciascun task ne coordina l'esecuzione. Il [registro attività](docs/tasks/BOARD.md) conserva le assegnazioni correnti e l'accordo operativo del 2 dicembre; la revisione resta necessaria prima dell'integrazione. Il verbale e gli inventari conservano le responsabilità e le evidenze storiche.
 Prima di passare il lavoro, aggiornare il documento autorevole interessato e, se cambia il punto raggiunto, context/STATE.md.
 Per il lavoro autonomo vedere [procedura attività](docs/tasks/README.md); per la verifica degli ambienti vedere [docs/development.md](docs/development.md).

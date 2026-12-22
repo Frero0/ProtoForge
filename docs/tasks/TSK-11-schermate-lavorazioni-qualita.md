@@ -21,7 +21,7 @@ Termini usati qui:
 
 Riferimenti: [US02, AC02-01…08](../requirements/US02.md); ADR accettate [0006](../adr/0006-base-frontend-proposta.md) per la base del frontend, [0007](../adr/0007-pianificazione-lavorazioni-proposta.md) per il piano e [0008](../adr/0008-qualita-eventi-proposta.md) per Qualità e rilavorazione. Contratti: [pianificazione](../../contracts/work-planning/README.md), [Qualità](../../contracts/quality/README.md), [esiti e rilavorazione](../../contracts/rework/README.md), [identità dei pezzi](../../contracts/events/README.md#identità-dei-pezzi) e [riserva](../../contracts/material-reservations/README.md). Schermate di partenza: [TSK-05](TSK-05-react-base-local-login.md), [TSK-06](TSK-06-work-order-form-detail.md) e [TSK-08](TSK-08-material-reservation-ui.md).
 
-Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). Prima dell'integrazione di questa preparazione TSK-11 è proposta; con l'integrazione è **Pronta**, senza PR di stato successive.
+Responsabile e autore **Federico**. La [revisione indipendente](README.md#revisione-indipendente) può svolgerla Davide oppure avviarla Federico. Assegnazione e stato autorevoli nel [registro](BOARD.md). Prima dell'integrazione di questa preparazione TSK-11 è proposta; con l'integrazione è **Pronta**, senza PR di stato successive.
 
 ## Ambito
 
@@ -62,7 +62,7 @@ L'esecuzione esclude:
 
 TSK-05, TSK-06, TSK-08, TSK-09 e TSK-10 sono Concluse: base del frontend, commessa, riserva, piano, Qualità e rilavorazione sono disponibili. L'audience `protoforge-quality` è già concessa al client del frontend dal provisioning di TSK-10.
 
-Le decisioni seguenti sono di Federico, del 22 dicembre 2026. L'accordo di Davide è chiesto nella review della PR di preparazione. Prima dell'integrazione sono proposte; con l'integrazione valgono per l'esecuzione. Le alternative scartate compaiono dove ne sono state valutate.
+Le decisioni 1–11, le due precisazioni dell'ADR-0006, le scelte d'autore e le conseguenze sono accettate da Federico il 22 dicembre 2026, con decorrenza dall'integrazione di questa preparazione. Davide ne è informato nella PR e può proporre modifiche anche dopo il merge, secondo la [procedura](README.md#revisione-indipendente). Le alternative scartate compaiono dove ne sono state valutate.
 
 ### 1. Pagine separate
 
@@ -178,16 +178,16 @@ Due punti dell'[ADR-0006](../adr/0006-base-frontend-proposta.md#client-api-proxy
 
 ### Scelte d'autore
 
-Da valutare nella review, distinte dalle decisioni sopra:
+Accettate insieme alle decisioni, da cui restano distinte:
 
 - **Conferma esplicita** prima del completamento di una lavorazione e di una rilavorazione, che sono definitivi. Per la verifica nessuna finestra di conferma, perché sono molte: il pulsante nomina pezzo ed esito.
 - **Verifica già registrata:** una risposta 200 si mostra come già registrata, distinta dal 201.
 - **Lettura discreta:** la lettura periodica non azzera i moduli, non sposta il focus e non fa ripetere gli annunci ai lettori di schermo.
 - **Ordine delle risposte:** una lettura partita prima di un comando non può sovrascrivere lo stato successivo.
 
-### Conseguenze da confermare nella review
+### Conseguenze delle decisioni
 
-Le decisioni non nominano questi punti. La lettura proposta è la più vicina al loro testo:
+Le undici decisioni non nominano questi punti. Sono accettati insieme a loro:
 
 - **Diagnostica nel menu:** richiede il ruolo `production`, quindi segue la stessa regola di Commesse.
 - **Rientro non riconosciuto:** oggi ogni percorso non ammesso porta a `/diagnostica`; diventa la pagina iniziale, altrimenti `quality-demo` riceverebbe ancora 403. I test di TSK-05 e TSK-08 che si aspettano `/diagnostica` cambiano solo in questo.
@@ -243,11 +243,11 @@ Un codice sconosciuto è una risposta non valida: dopo un comando vale l'esito i
 
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
-| Preparazione documentale | `docs/tsk-11-preparazione`, da origin/main `38dae1cb8508738663e6c369d09c81a441f83fdf`, verificato con fetch il 22 dicembre 2026 | PR verso main, review di Davide; Pronta decorre dall'integrazione |
-| Esecuzione applicativa | `feat/tsk-11-schermate`, da main aggiornato dopo l'integrazione della preparazione; annotare la revisione alla presa in carico | PR verso main con `ci` verde e branch aggiornato |
-| Chiusura documentale | `docs/tsk-11-chiusura`, da main aggiornato dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
+| Preparazione documentale | `docs/tsk-11-preparazione`, da origin/main `38dae1cb8508738663e6c369d09c81a441f83fdf`, verificato con fetch il 22 dicembre 2026 | PR verso main, revisione indipendente; Pronta decorre dall'integrazione |
+| Esecuzione applicativa | `feat/tsk-11-schermate`, da main aggiornato dopo l'integrazione della preparazione; annotare la revisione alla presa in carico | PR verso main con revisione indipendente, `ci` verde e branch aggiornato |
+| Chiusura documentale | `docs/tsk-11-chiusura`, da main aggiornato dopo il merge applicativo verificato | PR verso main, revisione indipendente; Conclusa decorre dall'integrazione della chiusura |
 
-Worktree separato dal clone principale. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e non modifica il branch dell'autore.
+Worktree separato dal clone principale. Chi verifica segue la [procedura](README.md#revisione-indipendente), in un altro worktree, e non modifica il branch dell'autore.
 
 ## Criteri di accettazione
 
@@ -269,9 +269,9 @@ Gli scenari sono nei dataset di [pianificazione](../../contracts/work-planning/w
 | AC11-12 | 409 RESERVATION_IN_USE secondo la [decisione 10](#10-riserva-in-uso); gli altri esiti della riserva invariati | Test isolati su P release-blocked-by-plan e regressioni di TSK-08; browser |
 | AC11-13 | Esempi e controesempi letti da `contracts/`, senza copie; risposte incoerenti rifiutate; regressioni di TSK-05, TSK-06 e TSK-08 verdi | Test isolati con import `?raw`, come nelle schermate esistenti; elenco dei test preesistenti modificati e motivo |
 | AC11-14 | Perimetro rispettato; manifest e lockfile invariati; nessun nuovo avviso ESLint; tastiera, focus e 320 px; nessun token nei log o nella memoria persistente del browser | Confronto con la base; browser con sola tastiera, finestra stretta, console e memoria persistente |
-| AC11-15 | `lint`, `typecheck`, `test` e `build` riusciti su Linux e Windows, `ci` verde, prova grafica Linux registrata, verifica Windows in revisione | Evidenze per persona e revisione, secondo la regola sotto |
+| AC11-15 | `lint`, `typecheck`, `test` e `build` riusciti su Linux, `ci` verde, prova grafica Linux registrata, revisione indipendente con esito sull'head esatto. Su Windows gli stessi comandi e la prova nel browser, se Davide è disponibile | Evidenze per persona, sistema e head, secondo la regola sotto |
 
-**Se Davide non può svolgere la revisione,** la verifica tecnica la fa Federico ed è registrata come verifica dell'autore, non come review. La parte Windows si dichiara non eseguita.
+**Chi verifica.** La [revisione indipendente](README.md#revisione-indipendente) la svolge Davide oppure la avvia Federico in una sessione diversa da quella che ha realizzato la PR; l'esito dice chi l'ha svolta. Se Davide non è disponibile, la prova Windows si dichiara non eseguita e non blocca il merge.
 
 ## Piano dell'incaricato
 
@@ -328,7 +328,7 @@ Una seconda commessa da 20 pezzi riceverebbe INSUFFICIENT_STOCK: restano 10 AL.
 
 Alla fine fermare lo stack con `stop`, conservando i volumi.
 
-**Windows, Davide in revisione.** I quattro comandi del frontend e la prova nel browser su uno stack proprio; esiti nella PR, registrati qui dall'autore.
+**Windows, se Davide è disponibile.** I quattro comandi del frontend e la prova nel browser su uno stack proprio; esiti nella PR, registrati qui dall'autore. Altrimenti la prova si dichiara non eseguita e non blocca il merge.
 
 Limiti già noti della prova grafica:
 
@@ -347,22 +347,24 @@ Base verificata con fetch: origin/main `38dae1cb8508738663e6c369d09c81a441f83fdf
 - [x] Rinvio nell'ADR-0006.
 - [x] Registro, stato, indice, sequenza e roadmap.
 - [x] README, matrice dei requisiti e descrizione dei due OpenAPI.
-- [x] Controlli finali.
+- [x] Regola della revisione indipendente: procedura, istruzioni di lavoro, convenzioni, registro, stato e rinvio nell'ADR-0001.
+- [x] Controlli finali, ripetuti dopo il cambio della regola.
 
 Verifiche eseguite:
 
 | Controllo | Esito |
 | --- | --- |
-| Collegamenti relativi e ancore dei 9 Markdown modificati | Tutti risolti: 288 |
-| Tabelle | Numero di colonne coerente in 22 tabelle |
+| Collegamenti relativi e ancore dei 13 Markdown modificati | Tutti risolti: 312 |
+| Tabelle | Numero di colonne coerente in 23 tabelle |
 | Codici d'errore | 26 codici distinti, 16 di pianificazione, 10 di Qualità e 8 di esiti e rilavorazione: tutti nella [tabella](#messaggi-per-codice-derrore), con lo stesso HTTP dei contratti e senza codici in più |
 | Scenari citati nei criteri | Tutti presenti nei tre dataset |
 | Scorte del piano delle prove | Confrontate con giacenze e ricette del dataset della riserva: tre commesse impegnano 20 AL, 10 ST e 5 kg AUX |
 | OpenAPI di [commessa](../../contracts/production/work-orders-v1.openapi.json) e [riserve](../../contracts/material-reservations/material-reservations-v1.openapi.json) | Cambia solo `info.description`: tolto quel campo con `jq`, i due file sono identici a main |
 | Dipendenze da quel testo | Nessuna in test, script, frontend e CI: ricerca del testo, di letture di `info` e di impronte dei file |
 | JSON dei contratti | 14 file validi |
+| Frasi in contrasto con la revisione indipendente | Cercate in istruzioni di lavoro, convenzioni, procedura, registro, stato e in questa scheda. Corrette quelle che chiedevano la revisione reciproca o dell'altro componente; restano i nomi dei revisori nei task conclusi, che sono storia |
 | `git diff --check` e perimetro | Pulito; modificati solo i documenti elencati sopra e i due OpenAPI |
 
 **Che cosa non è stato eseguito.** Build e test in locale, perché nessun codice cambia: la CI li esegue sulla PR. Nessuna schermata è stata realizzata o provata: decisioni, tempi e messaggi sono da verificare nell'esecuzione. Il piano della prova grafica non è stato percorso.
 
-Prossimo punto alla consegna della preparazione: review di Davide sulla PR. Dopo l'integrazione, presa in carico applicativa da main aggiornato.
+Prossimo punto alla consegna della preparazione: revisione indipendente sull'head della PR, con esito in un commento o in una review. Dopo l'integrazione, presa in carico applicativa da main aggiornato.

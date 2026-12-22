@@ -13,7 +13,7 @@ Un'attività autorizzata consente le normali scelte esecutive necessarie a compl
 Le proposte non sono decisioni accettate. Non trasformare automaticamente un ADR proposto in requisito.
 Segnalare i conflitti fra requisito, decisione e comportamento effettivo; non risolverli inventando requisiti.
 Le evoluzioni dei confini dei servizi e dei contratti vanno motivate e concordate dal team.
-Il responsabile di ciascun task ne coordina l'esecuzione; la revisione è reciproca. Non attribuire ruoli globali o assegnazioni non registrati nel verbale o nel registro.
+Il responsabile di ciascun task ne coordina l'esecuzione; ogni PR riceve una [revisione indipendente](docs/tasks/README.md#revisione-indipendente) prima del merge. Non attribuire ruoli globali o assegnazioni non registrati nel verbale o nel registro.
 Il revisore non scrive sul branch dell'autore: vedere il [ruolo del revisore](docs/tasks/README.md#ruolo-del-revisore).
 
 ## Vincoli di dominio della PR2

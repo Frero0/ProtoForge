@@ -1,6 +1,6 @@
 ---
 stato: accettata
-aggiornato: 2026-11-27
+aggiornato: 2026-12-22
 ---
 # ADR-0001 - Contesto condiviso e strumenti
 
@@ -22,6 +22,8 @@ Ciascun incaricato sviluppa il piano con il proprio strumento a partire dalle re
 Il responsabile di ciascun task ne coordina l'esecuzione; la revisione è reciproca, come registrato nel verbale del 27 novembre. Non è deliberato un coordinatore globale del progetto.
 STATE conserva la fase attuale, non una copia dell'intera cronologia di Git.
 Le scelte tecniche registrate nella chiamata sono consolidate in ADR-0002; le questioni aperte restano distinte dalle decisioni accettate.
+
+Rinvio del 22 dicembre 2026: la revisione reciproca è sostituita dalla [revisione indipendente](../tasks/README.md#revisione-indipendente), decisa da Federico.
 
 ## Alternative
 Una cartella Drive contenente anche il codice renderebbe ambigua la sincronizzazione con Git.
