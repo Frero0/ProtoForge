@@ -1,6 +1,6 @@
 ---
 stato: accettata
-aggiornato: 2026-12-09
+aggiornato: 2026-12-22
 ---
 # ADR-0006 — Base frontend React e login locale
 
@@ -96,6 +96,8 @@ Il browser chiama l’API mediante un solo client HTTP; ammettere il bearer solt
 In sviluppo usare un proxy limitato a `/api/production/` verso `http://127.0.0.1:8080`, mantenendo il percorso: la diagnostica resta `/api/production/diagnostics`. La stessa origine riguarda **pagina e API**; le richieste OIDC a Keycloak restano verso l’issuer su porta 8180 e richiedono il web origin esatto nel client Keycloak. Il proxy Vite non è un BFF e non è l’ingresso production di TSK-15. Nessuna configurazione CORS in Spring viene introdotta da TSK-05.
 
 Il client distingue guasto di rete, 401, 403, altri 4xx e 5xx, compresi gli errori del proxy quando Produzione non risponde. Layout e route mostrano caricamento o errore; callback, URL diretto, refresh e pagina sconosciuta devono avere un risultato leggibile. Le prove di fallback riguardano il server di sviluppo; costruire `dist` non dimostra la configurazione del futuro Nginx.
+
+Rinvio: la [scheda TSK-11](../tasks/TSK-11-schermate-lavorazioni-qualita.md#precisazioni-delladr-0006) precisa due punti. Client e proxy di sviluppo si estendono a `/api/quality/`; alla scadenza del token i dati già letti restano visibili mentre si chiede l’accesso.
 
 ## Conseguenze
 

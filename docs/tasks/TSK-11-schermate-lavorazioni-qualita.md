@@ -62,7 +62,7 @@ L'esecuzione esclude:
 
 TSK-05, TSK-06, TSK-08, TSK-09 e TSK-10 sono Concluse: base del frontend, commessa, riserva, piano, Qualità e rilavorazione sono disponibili. L'audience `protoforge-quality` è già concessa al client del frontend dal provisioning di TSK-10.
 
-Le decisioni seguenti sono di Federico, del 22 dicembre 2026. L'accordo di Davide è chiesto nella review della PR di preparazione. Prima dell'integrazione sono proposte; con l'integrazione valgono per l'esecuzione.
+Le decisioni seguenti sono di Federico, del 22 dicembre 2026. L'accordo di Davide è chiesto nella review della PR di preparazione. Prima dell'integrazione sono proposte; con l'integrazione valgono per l'esecuzione. Le alternative scartate compaiono dove ne sono state valutate.
 
 ### 1. Pagine separate
 
@@ -79,8 +79,6 @@ Il ruolo si legge dal token e serve solo a informare. Chi ha `production` vede C
 Dopo il login dalla pagina iniziale si torna alla pagina iniziale, con le voci del proprio ruolo. Oggi si finisce sulla Diagnostica di Produzione, che a `quality-demo` darebbe 403. Anche il ruolo nell'intestazione va corretto: oggi conosce solo `production`.
 
 *Motivo:* ognuno trova subito il proprio lavoro, senza spostare nel browser un controllo che spetta al servizio.
-
-*Scartate:* menu uguale per tutti, che porta spesso a un 403; blocco delle pagine nel browser, che sembrerebbe un'autorizzazione senza esserlo.
 
 ### 3. Lettura periodica
 
@@ -127,8 +125,6 @@ Se la rilettura mostra una situazione diversa da quella di partenza, per esempio
 
 *Motivo:* i cinque comandi sono ripetibili senza effetti doppi e la loro identità è già in commessa, lavorazione, pezzo e numero di verifica. Per questo non serve una chiave in localStorage, a differenza della riserva.
 
-*Scartate:* ripetizione automatica, che deciderebbe al posto della persona; chiave salvata nel browser, inutile qui.
-
 ### 6. Scelta del pezzo
 
 In alto stanno i pezzi da riverificare. Sotto, un campo con il **numero** del pezzo, già compilato con il primo mai verificato. Dopo la registrazione si propone il successivo e resta visibile l'esito dell'ultima verifica.
@@ -153,15 +149,11 @@ La stessa base, configurata per servizio con prefisso e nome. Il client di Produ
 
 *Motivo:* le regole su token, redirect e errori restano scritte una volta sola.
 
-*Scartate:* un secondo client copiato; un solo client che accetta entrambi i prefissi, dove un errore di percorso arriverebbe al servizio sbagliato.
-
 ### 9. Esiti e rilavorazione
 
 I conteggi stanno in alto e i pezzi respinti per primi. Verifiche e rilavorazioni di un pezzo stanno sotto lo stesso ID. La pagina spiega il ritardo fra servizi in entrambe le direzioni: l'esito arriva in Produzione dopo la verifica, e il pezzo torna da riverificare in Qualità dopo la rilavorazione. «Commessa chiudibile» viene solo dal campo `closable` ed è un avviso, senza comando di chiusura.
 
 *Motivo:* il lavoro da decidere è in vista, e si vede che il pezzo è sempre lo stesso.
-
-*Scartate:* calcolare nel browser se la commessa è chiudibile; un pulsante di chiusura disattivato, che prometterebbe una funzione assente.
 
 ### 10. Riserva in uso
 
@@ -169,15 +161,11 @@ Il 409 RESERVATION_IN_USE nella pagina della riserva è un **rifiuto certo**, no
 
 *Motivo:* oggi il codice non è riconosciuto e compare «Esito incerto», come descritto in [TSK-09](TSK-09-pianificazione-lavorazioni.md#dipendenze-e-decisioni).
 
-*Scartate:* lasciare il messaggio generico; nascondere il rilascio leggendo prima il piano, che potrebbe essere già cambiato.
-
 ### 11. Interfaccia semplice
 
 Prima le funzioni: aspetto attuale, CSS Modules, leggibile a 320 px.
 
 *Motivo:* il valore del task è il percorso completo di US02.
-
-*Scartate:* nuova grafica o libreria di componenti, che aggiungerebbe una dipendenza.
 
 ### Precisazioni dell'ADR-0006
 
@@ -280,7 +268,7 @@ Gli scenari sono nei dataset di [pianificazione](../../contracts/work-planning/w
 | AC11-11 | AC02-06, AC02-07 e AC02-08: decisione e completamento della rilavorazione, stesso ID e nuovo numero di verifica, OUTCOME_NOT_AVAILABLE spiegato, secondo respingimento gestito, commessa chiudibile solo da `closable` | Test isolati su E rework-decision-and-completion e closable-counts-pieces; browser con due respingimenti dello stesso pezzo |
 | AC11-12 | 409 RESERVATION_IN_USE secondo la [decisione 10](#10-riserva-in-uso); gli altri esiti della riserva invariati | Test isolati su P release-blocked-by-plan e regressioni di TSK-08; browser |
 | AC11-13 | Esempi e controesempi letti da `contracts/`, senza copie; risposte incoerenti rifiutate; regressioni di TSK-05, TSK-06 e TSK-08 verdi | Test isolati con import `?raw`, come nelle schermate esistenti; elenco dei test preesistenti modificati e motivo |
-| AC11-14 | Perimetro rispettato; manifest e lockfile invariati; nessun nuovo avviso ESLint; tastiera, focus e 320 px; nessun token in log o memoria del browser | Confronto con la base; browser con sola tastiera, finestra stretta, console e memoria |
+| AC11-14 | Perimetro rispettato; manifest e lockfile invariati; nessun nuovo avviso ESLint; tastiera, focus e 320 px; nessun token nei log o nella memoria persistente del browser | Confronto con la base; browser con sola tastiera, finestra stretta, console e memoria persistente |
 | AC11-15 | `lint`, `typecheck`, `test` e `build` riusciti su Linux e Windows, `ci` verde, prova grafica Linux registrata, verifica Windows in revisione | Evidenze per persona e revisione, secondo la regola sotto |
 
 **Se Davide non può svolgere la revisione,** la verifica tecnica la fa Federico ed è registrata come verifica dell'autore, non come review. La parte Windows si dichiara non eseguita.
@@ -336,7 +324,7 @@ Una seconda commessa da 20 pezzi riceverebbe INSUFFICIENT_STOCK: restano 10 AL.
 9. **Guasti ed esito incerto su C.** Con Qualità spenta registrare una verifica, riavviare il servizio, aggiornare e usare Ripeti. Ripetere con Produzione spenta per una rilavorazione. Fermare PostgreSQL per il messaggio sul database.
 10. **Lettura periodica.** Nel pannello Network: intervallo, scheda nascosta e ritorno, stop su lotto accettato e commessa chiudibile.
 11. **Sessione.** Lasciare scadere il token con un modulo compilato, leggere l'avviso, rientrare. In una finestra privata nuova provare `viewer-demo`.
-12. **Accessibilità.** Percorso con la sola tastiera, focus delle conferme, 320 px, console e memoria del browser senza token.
+12. **Accessibilità.** Percorso con la sola tastiera, focus delle conferme, 320 px, console, localStorage e sessionStorage senza token.
 
 Alla fine fermare lo stack con `stop`, conservando i volumi.
 
@@ -356,7 +344,7 @@ Limiti già noti della prova grafica:
 Base verificata con fetch: origin/main `38dae1cb8508738663e6c369d09c81a441f83fdf`; nessuna PR aperta. Clone principale e suoi file non tracciati non toccati.
 
 - [x] Scheda, decisioni, messaggi, criteri e piano.
-- [ ] Rinvio nell'ADR-0006.
+- [x] Rinvio nell'ADR-0006.
 - [ ] Registro, stato, indice, sequenza e roadmap.
 - [ ] README, matrice dei requisiti e descrizione dei due OpenAPI.
 - [ ] Controlli finali.
