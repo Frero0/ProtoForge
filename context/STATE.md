@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-19
+aggiornato: 2026-12-20
 ---
 # Stato corrente
 
@@ -34,7 +34,7 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - TSK-07 Conclusa secondo la [chiusura della scheda](../docs/tasks/TSK-07-ci-pipeline.md#chiusura-documentale--14-dicembre-2026): restano seguiti le regole del compiler react-hooks e l’avviso in RequireSession.tsx; prove end-to-end, coverage e scansioni restano fuori dalla CI attuale. Ogni PR verso main richiede `ci` verde e branch aggiornato. Per TSK-08 il seguito sulla classificazione incerta di 502/503 dopo un POST è recepito per i comandi di riserva e chiuso nella [scheda](../docs/tasks/TSK-08-material-reservation-ui.md#seguiti-e-limiti), verificato nel client e nel workflow; i guasti dopo inoltro/commit restano prove isolate, distinti dagli arresti reali prima dell’invio.
 - Corso: ultimo controllo Moodle autenticato il [15 dicembre](../docs/course-updates/2026-12-15.md), con la nuova sezione Circuit Breaker & Service Mesh. La sintesi CI/CD del 30/11 è ancora attesa: la docente la sta riverificando.
 - Regola del team del 15 dicembre 2026: ogni tecnologia mostrata a lezione sarà impiegata, programmata in una fase successiva e non anticipata nel task in corso; i concetti senza strumento restano studio per l'orale. La [sequenza](../docs/project-sequence.md#gli-altri-argomenti-del-corso) aggiunge TSK-21 resilienza, TSK-22 laboratori Kafka/Redis e TSK-23 saga, 2PC e streaming gRPC, e rende previsto TSK-19 osservabilità. Sono scomposizione pianificata, non assegnati né Pronti.
-- [TSK-10 · Qualità ed eventi](../docs/tasks/TSK-10-qualita-eventi.md): da provare per primi, in esecuzione, l’immagine RabbitMQ con le definizioni e Pact JVM con Java 25 e Boot 4.2, la cui compatibilità non è dichiarata dalle fonti.
+- [TSK-10 · Qualità ed eventi](../docs/tasks/TSK-10-qualita-eventi.md): implementazione In revisione nella [PR #36](https://github.com/Frero0/ProtoForge/pull/36). Prova grafica Linux e prova Windows di Davide registrate nella scheda; le correzioni chieste nella sua review del 20 dicembre (test H2 senza Docker, due attese nelle prove) attendono la nuova revisione. Il nome dello starter RabbitMQ, confermato da Davide, si corregge nell’ADR-0008 alla chiusura documentale.
 - Decisioni rimandate alle schede: effetto di un fermo su lavorazioni già assegnate (TSK-12); streaming gRPC in TSK-16 o TSK-23; adozione di Istio, strategie di rilascio e scopo di Job/CronJob (TSK-17); fallback, stato in attesa con 202 sulla riserva e lettura dal browser (TSK-21); collocazione dei laboratori (TSK-22); verticale o esempio dedicato per saga e 2PC (TSK-23).
 
 ## Prossima azione

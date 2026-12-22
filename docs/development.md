@@ -461,7 +461,8 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | --- | --- | --- |
 | `frontend` | Node da `frontend/.node-version`, poi npm 12.2.3; installazione pulita e quattro controlli; alla fine verifica che manifest, lockfile e albero di `frontend/` non siano cambiati | `npm ci --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
-| `ci` | Gira sempre dopo gli altri tre e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
+| `quality` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
+| `ci` | Gira sempre dopo gli altri quattro e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
 
 `ci` è l’unico check da richiedere per integrare in `main`. Sulle PR un nuovo push annulla il run precedente della stessa PR; sui push a `main` ogni run resta indipendente. Le cache conservano soltanto i download npm e, per ciascun servizio, le dipendenze Maven e la distribuzione del Wrapper: chiavi dal lockfile, dal POM e da `maven-wrapper.properties`. `node_modules`, JDK e immagini Docker non vengono messi in cache.
 
@@ -473,7 +474,7 @@ I comandi sono quelli già documentati sopra e funzionano allo stesso modo sui d
 
 ### Leggere un run rosso
 
-Nella PR, la sezione dei check mostra `CI / ci` e i tre job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
+Nella PR, la sezione dei check mostra `CI / ci` e i quattro job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
 - Nel job `frontend`, il passo rosso indica il controllo: errori ESLint con file e riga, errori TypeScript, test Vitest falliti con il nome del caso, build, oppure «Lockfile e albero invariati» se un comando ha modificato file versionati.
 - Nei job dei servizi, «Versioni di Java, Maven e Docker» fallisce se la JDK o Maven non corrispondono; in «Maven verify» cercare `Tests run:` e le righe `FAILURE`/`ERROR` di Surefire, con il nome della classe e del test. Se Docker non è disponibile i test di persistenza falliscono, non vengono saltati.
 - Un job annullato o saltato rende comunque rosso `ci`: rilanciare il run dalla pagina Actions se l’annullamento non era voluto.
@@ -564,3 +565,120 @@ python3 tools/development/run-service.py production
 ```
 
 Alla fine `docker compose -p protoforge-tsk09 -f infra/compose.yaml stop` conserva container e volume. Procedura grafica nel [README Postman](../tools/postman/README.md#pianificazione-delle-lavorazioni--tsk-09). Questa sequenza è stata provata su Linux con un progetto usa e getta e con la collection eseguita da terminale (Newman 6.2.3 installato temporaneamente fuori dal repository): 51 richieste e 112 asserzioni senza errori, compresa la rilettura dopo il riavvio di Produzione e PostgreSQL. Non sostituisce la prova grafica.
+
+## Qualità ed eventi — TSK-10
+
+TSK-10 aggiunge il servizio Qualità (`backend/services/quality`, porta 8082) e gli eventi che lo collegano a Produzione attraverso RabbitMQ ([scheda](tasks/TSK-10-qualita-eventi.md), [ADR-0008](adr/0008-qualita-eventi-proposta.md), contratti di [eventi](../contracts/events/README.md), [Qualità](../contracts/quality/README.md) e [rilavorazione](../contracts/rework/README.md)). I due servizi non si chiamano: chi registra un fatto salva l'evento nella propria tabella `outbox_events`, nella stessa transazione, e un componente del servizio (il *relay*) lo pubblica poco dopo. Chi riceve annota l'evento in `inbox_events`, così una seconda consegna non ha effetti. Un messaggio che non si può elaborare finisce in una coda separata, la *dead letter queue* (DLQ), dove lo esamina una persona.
+
+### Build e test
+
+```bash
+python3 tools/development/rabbitmq-definitions.py --check
+cd backend/services/production
+./mvnw -B verify
+cd ../inventory
+./mvnw -B verify
+cd ../quality
+./mvnw -B verify
+cd ../../..
+```
+
+Docker è necessario: i test usano PostgreSQL 18.7 e RabbitMQ 4.4.2 reali, il secondo con le definizioni versionate. Fa eccezione `H2DeduplicationTest`, che prova persistenza e deduplicazione di Qualità in memoria e parte anche senza Docker:
+
+```bash
+cd backend/services/quality
+./mvnw -B test -Dtest=H2DeduplicationTest
+cd ../../..
+```
+
+**Provare che il test H2 non usa Docker.** Impostare `DOCKER_HOST` su un indirizzo inesistente non basta: se trova `/var/run/docker.sock`, Testcontainers ripiega sul motore locale e un test PostgreSQL passerebbe ugualmente. La prova affidabile esegue Maven in un container senza socket di Docker e senza rete, con le dipendenze già scaricate da una build precedente in `~/.m2`:
+
+```bash
+for test in H2DeduplicationTest PostgresDeduplicationTest; do
+  docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp -e MAVEN_USER_HOME=/m2 \
+    -v "$HOME/.m2:/m2" -v "$PWD:/w" -w /w/backend/services/quality eclipse-temurin:25-jdk \
+    ./mvnw -B -o -Dmaven.repo.local=/m2/repository test -Dtest=$test
+done
+```
+
+Il comando parte dalla radice del repository. `H2DeduplicationTest` deve riuscire: 1 prova, nessun errore. `PostgresDeduplicationTest` deve fallire con `Could not find a valid Docker environment`: è il controllo che nel container Docker manca davvero.
+
+**Test di contratto (Pact).** Chi riceve un evento dichiara in un file i campi che gli servono; chi lo pubblica dimostra di produrli. `EventConsumerPactTest` genera il file in `target/pacts` e fallisce se è diverso da quello versionato in `contracts/events/pacts/`; `EventProducerPactTest` dell'altro servizio verifica il file versionato sui messaggi salvati nella propria outbox. Se un consumatore cambia davvero ciò di cui ha bisogno, il test indica quale file copiare, da rigenerare con `./mvnw clean test` per non conservare voci precedenti: la copia si concorda come ogni modifica a un contratto.
+
+### Prova distribuita
+
+```bash
+python3 tools/testing/quality-events-distributed.py
+```
+
+Richiede i tre JAR costruiti e, oltre a `cryptography`, il pacchetto Python `jsonschema`. Avvia tre JVM, un PostgreSQL e un RabbitMQ temporanei su porte libere ed esegue i sei scenari del dataset degli eventi con relay e listener al lavoro; poi termina Produzione con SIGKILL fra il completamento e la pubblicazione e riavvia tutto, broker compreso, con un messaggio in attesa. Dura circa due minuti e non usa volumi Compose.
+
+### Stack locale, senza cancellare volumi
+
+Se un altro stack occupa le porte, fermarlo con `stop`, che conserva container e volumi. Un progetto Compose dedicato crea volumi nuovi:
+
+```bash
+docker compose -p protoforge-tsk10 -f infra/compose.yaml up -d --wait --wait-timeout 180
+python3 tools/development/provision-inventory.py --project protoforge-tsk10
+python3 tools/development/provision-quality.py --project protoforge-tsk10
+python3 tools/development/run-service.py inventory --seed
+```
+
+`provision-quality.py` crea database e utente di Qualità, ruolo `quality`, utente `quality-demo` e audience `protoforge-quality`. Serve anche su uno stack creato prima di TSK-10 e si può ripetere. Il caricamento delle giacenze avviene **dopo** la riga `Started InventoryApplication`: attendere qualche secondo, poi Ctrl+C. Per controllare che le tre righe ci siano:
+
+```bash
+docker compose -p protoforge-tsk10 -f infra/compose.yaml exec -T postgres psql -U postgres_admin -d inventory -c "SELECT * FROM material_stock"
+```
+
+Se la tabella è vuota, ripetere il comando con `--seed`. Poi, in tre terminali alla radice:
+
+```bash
+python3 tools/development/run-service.py inventory
+python3 tools/development/run-service.py production
+python3 tools/development/run-service.py quality
+```
+
+In PowerShell usare `python` al posto di `python3`. Porte e credenziali dimostrative sono in `infra/.env.example`. Le variabili del processo Java aggiunte da TSK-10:
+
+| Variabile | Valore predefinito | Servizio |
+| --- | --- | --- |
+| QUALITY_PORT | 8082 | Qualità |
+| QUALITY_DB_URL / QUALITY_DB_USER / QUALITY_DB_PASSWORD | Database `quality` sulla porta 5433 | Qualità |
+| RABBITMQ_HOST / RABBITMQ_PORT | 127.0.0.1 / 5672 | Produzione e Qualità |
+| PRODUCTION_BROKER_USER / PRODUCTION_BROKER_PASSWORD | `production-service` | Produzione |
+| QUALITY_BROKER_USER / QUALITY_BROKER_PASSWORD | `quality-service` | Qualità |
+
+Procedura grafica nel [README Postman](../tools/postman/README.md#qualità-ed-eventi--tsk-10). Per la cartella di persistenza, Ctrl+C sui terminali di Produzione e Qualità, quindi:
+
+```bash
+docker compose -p protoforge-tsk10 -f infra/compose.yaml stop postgres rabbitmq
+docker compose -p protoforge-tsk10 -f infra/compose.yaml up -d --wait --wait-timeout 90 postgres rabbitmq
+python3 tools/development/run-service.py production
+python3 tools/development/run-service.py quality
+```
+
+Gli ultimi due comandi in terminali separati. Alla fine `docker compose -p protoforge-tsk10 -f infra/compose.yaml stop` conserva container e volumi.
+
+### Interfaccia di gestione di RabbitMQ
+
+Aprire <http://127.0.0.1:15672> con `broker-admin-local` / `admin-broker-local-only`, credenziali pubbliche della demo. Lo stesso confronto con il contratto si può fare da terminale:
+
+```bash
+python3 tools/development/rabbitmq-definitions.py --live http://127.0.0.1:15672
+```
+
+1. **Topologia.** In *Exchanges* e *Queues* controllare exchange, code, DLQ e binding indicati nel [contratto](../contracts/events/README.md).
+2. **Duplicato.** Copiare il corpo dell'ultimo completamento già pubblicato:
+
+   ```bash
+   docker compose -p protoforge-tsk10 -f infra/compose.yaml exec -T postgres psql -U postgres_admin -d production -At -c "SELECT body FROM outbox_events WHERE event_type='production.operation-completed' ORDER BY id DESC LIMIT 1"
+   ```
+
+   In *Exchanges* → `protoforge.events` → *Publish message* usare routing key `production.operation-completed`, proprietà `content_type` = `application/json` e il corpo copiato. Il log di Qualità riporta `DUPLICATE`; lotto, pezzi e conteggi non cambiano.
+3. **Messaggio malformato.** Pubblicare allo stesso modo il corpo `{"eventType":`. Compare in `quality.production-events.dlq` e il log di Qualità riporta `MALFORMED`; un duplicato pubblicato subito dopo viene elaborato, quindi la coda principale continua a lavorare.
+4. **Broker fermo.** Fermare RabbitMQ, completare una lavorazione da Postman (risposta 200), riavviarlo: il lotto si apre da solo entro pochi secondi.
+
+   ```bash
+   docker compose -p protoforge-tsk10 -f infra/compose.yaml stop rabbitmq
+   docker compose -p protoforge-tsk10 -f infra/compose.yaml up -d --wait --wait-timeout 90 rabbitmq
+   ```

@@ -143,6 +143,8 @@ class Rig:
         self.tmp=Path(tempfile.mkdtemp(prefix='pf-reservations-'));self.container='pf-reservations-'+uuid.uuid4().hex[:12];self.processes={};self.logs=[]
         self.identity=None if real else Identity();self.ports={k:free_port() for k in ('production','inventory')};self.proxy=Proxy(self.ports['inventory'])
         self.env=os.environ.copy()
+        # No broker here: a disposable Production must not read the queues of a local stack.
+        self.env.update(RABBITMQ_HOST='127.0.0.1',RABBITMQ_PORT='1')
         if real:
             # Real issuer, JWKS and client credentials; the secret only travels in the child environment.
             self.env.update(KEYCLOAK_ISSUER=real['issuer'],INVENTORY_TOKEN_URL=real['issuer']+'/protocol/openid-connect/token',

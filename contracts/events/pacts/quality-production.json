@@ -1,0 +1,337 @@
+{
+  "consumer": {
+    "name": "quality"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "it.protoforge.quality.EventConsumerPactTest.readsACompletedOperation(AsynchronousMessage)"
+      },
+      "contents": {
+        "content": {
+          "aggregateId": "5e230650-4da9-4c06-9647-f41fd5062005:1",
+          "aggregateType": "work-operation",
+          "aggregateVersion": 2,
+          "correlationId": "5e230650-4da9-4c06-9647-f41fd5062005",
+          "eventId": "e0e10650-4da9-4c06-9647-f41fd5060003",
+          "eventType": "production.operation-completed",
+          "eventVersion": 1,
+          "occurredAt": "2026-12-16T15:00:00Z",
+          "payload": {
+            "completedAt": "2026-12-16T15:00:00Z",
+            "completionId": "c0a10650-4da9-4c06-9647-f41fd5062005",
+            "lastOperation": true,
+            "machineId": "MC-CNC-01",
+            "operationCode": "MILL",
+            "operationVersion": 2,
+            "operatorId": "OP-04",
+            "quantity": 5,
+            "sequence": 1,
+            "workOrderCode": "PF-DEMO-005",
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005"
+          },
+          "producer": "production"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "una lavorazione completata",
+      "key": "446f0807",
+      "matchingRules": {
+        "body": {
+          "$.aggregateId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,9}"
+              }
+            ]
+          },
+          "$.aggregateVersion": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.correlationId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.completedAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.completionId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.payload.lastOperation": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.payload.machineId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.payload.operationCode": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": ".{1,64}"
+              }
+            ]
+          },
+          "$.payload.operationVersion": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.payload.operatorId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.payload.quantity": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.payload.sequence": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.payload.workOrderCode": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.payload.workOrderId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "it.protoforge.quality.EventConsumerPactTest.readsACompletedRework(AsynchronousMessage)"
+      },
+      "contents": {
+        "content": {
+          "aggregateId": "PF-026-P020",
+          "aggregateType": "piece-rework",
+          "aggregateVersion": 1,
+          "correlationId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "eventId": "e0e10650-4da9-4c06-9647-f41fd5060201",
+          "eventType": "production.rework-completed",
+          "eventVersion": 1,
+          "occurredAt": "2026-12-17T14:00:00Z",
+          "payload": {
+            "completedAt": "2026-12-17T14:00:00Z",
+            "inspectionNumber": 1,
+            "pieceId": "PF-026-P020",
+            "reworkId": "b0c10650-4da9-4c06-9647-f41fd5060201",
+            "workOrderCode": "PF-026",
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001"
+          },
+          "producer": "production"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "una rilavorazione completata",
+      "key": "6d59d4fe",
+      "matchingRules": {
+        "body": {
+          "$.aggregateId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}-P[0-9]{3,10}"
+              }
+            ]
+          },
+          "$.aggregateVersion": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.correlationId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.completedAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.inspectionNumber": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.payload.pieceId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}-P[0-9]{3,10}"
+              }
+            ]
+          },
+          "$.payload.reworkId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.payload.workOrderCode": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.payload.workOrderId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "production"
+  }
+}

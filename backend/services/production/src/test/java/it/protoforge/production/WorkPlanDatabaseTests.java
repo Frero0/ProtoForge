@@ -63,10 +63,10 @@ class WorkPlanDatabaseTests {
     @Test
     void emptyDatabaseMigratesWithIndexesAndNoData() throws Exception {
         String db = database("plan_empty");
-        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(3);
+        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(4);
         try (var c = PlanningDatabase.app(db)) {
             assertThat(rows(c, "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank"))
-                    .containsExactly(List.of("1"), List.of("2"), List.of("3"));
+                    .containsExactly(List.of("1"), List.of("2"), List.of("3"), List.of("4"));
             assertThat(rows(c, "SELECT indexname, indexdef FROM pg_indexes WHERE tablename='work_plan_operations' AND indexname LIKE 'uq_%' ORDER BY 1"))
                     .extracting(r -> r.get(0) + " " + ((String) r.get(1)).replaceAll(".* USING btree ", ""))
                     .containsExactly("uq_work_plan_machine_assigned (machine_id) WHERE ((status)::text = 'ASSIGNED'::text)",
@@ -91,12 +91,56 @@ class WorkPlanDatabaseTests {
         String dump = "SELECT * FROM work_orders ORDER BY id; SELECT * FROM work_order_operations ORDER BY 1,2; SELECT * FROM material_demands; SELECT * FROM material_attempts";
         List<List<List<Object>>> before = new ArrayList<>();
         try (var c = PlanningDatabase.app(db)) { for (var q : dump.split("; ")) before.add(rows(c, q)); }
-        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(1);
+        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(2);
         try (var c = PlanningDatabase.app(db)) {
             for (int i = 0; i < before.size(); i++) assertThat(rows(c, dump.split("; ")[i])).isEqualTo(before.get(i));
             assertThat(rows(c, "SELECT count(*) FROM work_plan_operations")).containsExactly(List.of(0L));
             // Existing orders need no data migration: their plan rows can be created later.
             exec(c, "INSERT INTO work_plan_operations VALUES (?,1,'ASSIGNED',1,'MC-SAW-01','OP-02'), (?,2,'UNASSIGNED',0,NULL,NULL)", order, order);
+        }
+    }
+
+    /** TSK-10: V4 on a database where TSK-09 already planned and completed work. */
+    @Test
+    void qualityMigrationKeepsPlansAndOpensNothingForPastCompletions() throws Exception {
+        String db = database("plan_quality");
+        flyway(db, "3").migrate();
+        try (var c = PlanningDatabase.app(db)) {
+            var order = order(c, "PF-026", 20, "CUT", "DRILL");
+            exec(c, "INSERT INTO material_demands VALUES (?, '{}')", order);
+            exec(c, "INSERT INTO material_attempts VALUES (?,?,?,'RESERVED','{\"status\":\"RESERVED\"}')", UUID.randomUUID(), UUID.randomUUID(), order);
+            exec(c, "INSERT INTO work_plan_operations VALUES (?,1,'COMPLETED',2,'MC-SAW-01','OP-02'), (?,2,'ASSIGNED',1,'MC-DRL-01','OP-01')", order, order);
+            exec(c, "INSERT INTO work_plan_assignments VALUES (?,1,1,'MC-SAW-01','OP-02',now()), (?,2,1,'MC-DRL-01','OP-01',now())", order, order);
+            exec(c, "INSERT INTO work_plan_completions VALUES (?,?,1,2,'MC-SAW-01','OP-02',now())", UUID.randomUUID(), order);
+        }
+        var tables = List.of("work_orders", "work_order_operations", "material_demands", "material_attempts", "work_plan_operations", "work_plan_assignments", "work_plan_completions");
+        var before = new ArrayList<List<List<Object>>>();
+        try (var c = PlanningDatabase.app(db)) { for (var t : tables) before.add(rows(c, "SELECT * FROM " + t + " ORDER BY 1,2")); }
+        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(1);
+        assertThat(flyway(db, null).migrate().migrationsExecuted).as("ripetibile").isZero();
+        try (var c = PlanningDatabase.app(db)) {
+            for (int i = 0; i < tables.size(); i++) assertThat(rows(c, "SELECT * FROM " + tables.get(i) + " ORDER BY 1,2")).as(tables.get(i)).isEqualTo(before.get(i)).isNotEmpty();
+            for (var t : List.of("outbox_events", "inbox_events", "inspected_pieces", "inspection_outcomes", "piece_reworks")) assertThat(rows(c, "SELECT count(*) FROM " + t)).as(t).containsExactly(List.of(0L));
+        }
+    }
+
+    @Test
+    void constraintsProtectOutcomesAndReworks() throws Exception {
+        String db = database("plan_outcomes");
+        flyway(db, null).migrate();
+        try (var c = PlanningDatabase.app(db)) {
+            var order = order(c, "PF-A", 20, "CUT");
+            exec(c, "INSERT INTO inspected_pieces VALUES ('PF-A-P001',?,1)", order);
+            assertThat(violation(() -> exec(c, "INSERT INTO inspected_pieces VALUES ('PF-A-P0001',?,1)", order))).isEqualTo("23505:uq_inspected_piece_number");
+            assertThat(violation(() -> exec(c, "INSERT INTO inspected_pieces VALUES ('PF-B-P001',?,1)", UUID.randomUUID()))).isEqualTo("23503:fk_inspected_piece_order");
+            String outcome = "INSERT INTO inspection_outcomes VALUES (?,'PF-A-P001',%s,now())", rework = "INSERT INTO piece_reworks VALUES (?,'PF-A-P001',%s)";
+            exec(c, outcome.formatted("1,'REJECTED','OTHER'"), UUID.randomUUID());
+            assertThat(violation(() -> exec(c, outcome.formatted("1,'ACCEPTED',NULL"), UUID.randomUUID()))).isEqualTo("23505:uq_outcome_number");
+            assertThat(violation(() -> exec(c, outcome.formatted("2,'REJECTED',NULL"), UUID.randomUUID()))).isEqualTo("23514:ck_outcome_defect");
+            assertThat(violation(() -> exec(c, rework.formatted("2,now(),NULL"), UUID.randomUUID()))).isEqualTo("23503:fk_rework_outcome");
+            assertThat(violation(() -> exec(c, rework.formatted("1,now(),now()-interval '1 s'"), UUID.randomUUID()))).isEqualTo("23514:ck_rework_instants");
+            exec(c, rework.formatted("1,now(),NULL"), UUID.randomUUID());
+            assertThat(violation(() -> exec(c, rework.formatted("1,now(),NULL"), UUID.randomUUID()))).isEqualTo("23505:uq_rework_inspection");
         }
     }
 

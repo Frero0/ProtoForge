@@ -15,6 +15,7 @@
 	<description>Servizio di Produzione ProtoForge</description>
 	<properties>
 		<java.version>25</java.version>
+		<pact.version>4.7.7</pact.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -39,11 +40,20 @@
 
         <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
 
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-rabbitmq</artifactId></dependency>
+
         <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-postgresql</artifactId><scope>test</scope></dependency>
+
+        <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-rabbitmq</artifactId><scope>test</scope></dependency>
 
         <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-junit-jupiter</artifactId><scope>test</scope></dependency>
 
         <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
+
+        <!-- Message contracts (ADR-0008); not managed by the Boot BOM. -->
+        <dependency><groupId>au.com.dius.pact.consumer</groupId><artifactId>junit5</artifactId><version>${pact.version}</version><scope>test</scope></dependency>
+
+        <dependency><groupId>au.com.dius.pact.provider</groupId><artifactId>junit5</artifactId><version>${pact.version}</version><scope>test</scope></dependency>
 
 	</dependencies>
 
@@ -84,6 +94,20 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<pact.rootDir>${project.build.directory}/pacts</pact.rootDir>
+						<!-- No usage statistics sent by the Pact libraries. -->
+						<pact_do_not_track>true</pact_do_not_track>
+					</systemPropertyVariables>
+					<environmentVariables>
+						<pact_do_not_track>true</pact_do_not_track>
+					</environmentVariables>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>
