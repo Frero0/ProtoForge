@@ -8,7 +8,15 @@ Progetto del corso **Tecniche e Architetture Avanzate per lo Sviluppo del Softwa
 
 ## Stato del progetto
 
-Il servizio Produzione è in `backend/services/production/`: crea e rilegge una commessa persistita su PostgreSQL, con permessi per ruolo e Keycloak locale (TSK-03). Magazzino, Qualità, Manutenzione e frontend restano da realizzare. Per avviare il servizio seguire [sviluppo](docs/development.md); per il punto operativo leggere [STATE](context/STATE.md) e, per l'ordine dei lavori, la [sequenza delle fasi](docs/project-sequence.md).
+Tre dei quattro servizi sono realizzati, ciascuno con il proprio database PostgreSQL e l'accesso tramite Keycloak locale:
+
+- **Produzione**, in `backend/services/production/`: commessa, richiesta della riserva, piano delle lavorazioni, esiti dei pezzi e rilavorazione.
+- **Magazzino**, in `backend/services/inventory/`: giacenze e riserva dei materiali, richiesta da Produzione via REST.
+- **Qualità**, in `backend/services/quality/`: lotti e verifiche dei pezzi, collegati a Produzione con eventi RabbitMQ.
+
+Il **frontend**, in `frontend/`, copre accesso, commessa e riserva. Le schermate di lavorazioni, verifiche e rilavorazione sono l'attività [TSK-11](docs/tasks/TSK-11-schermate-lavorazioni-qualita.md). **Manutenzione** resta da realizzare.
+
+Per avviare i servizi seguire [sviluppo](docs/development.md); per il punto operativo leggere [STATE](context/STATE.md) e, per l'ordine dei lavori, la [sequenza delle fasi](docs/project-sequence.md).
 
 Il riferimento è l'ultima Project Review 2 avanzata; struttura e direzione tecnica sono registrate negli ADR.
 
@@ -29,7 +37,7 @@ I quattro servizi di dominio previsti sono **Produzione**, **Qualità**, **Magaz
 - Keycloak per autenticazione OAuth2/OIDC, con Google e GitHub come provider esterni.
 - Docker Compose per l'avvio locale dei componenti.
 
-Il [documento di architettura](docs/architecture.md) riassume responsabilità e vincoli della PR2. L'organizzazione del codice è confermata in ADR-0002. Le versioni del bootstrap sono accettate in [ADR-0003](docs/adr/0003-versioni-bootstrap-proposta.md); framework frontend e altri parametri aperti restano da scegliere.
+Il [documento di architettura](docs/architecture.md) riassume responsabilità e vincoli della PR2. L'organizzazione del codice è confermata in ADR-0002. Le versioni del bootstrap sono accettate in [ADR-0003](docs/adr/0003-versioni-bootstrap-proposta.md); la base del frontend, React con Vite, in [ADR-0006](docs/adr/0006-base-frontend-proposta.md).
 
 ## Iniziare a collaborare
 
