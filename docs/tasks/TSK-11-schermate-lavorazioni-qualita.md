@@ -55,6 +55,7 @@ L'esecuzione esclude:
 - WebSocket e altre notifiche inviate dal servizio;
 - elenco delle commesse, che Produzione non offre;
 - rinnovo del token (TSK-14);
+- controllo di versione nel servizio per assegnazione e completamento, per esempio con If-Match: cambia contratto e backend; è un seguito **senza un task assegnato**, motivato nella [decisione 5](#5-esito-incerto);
 - prove end-to-end in CI;
 - tecnologie di altre fasi: Manutenzione (TSK-12 e TSK-13), Nginx (TSK-15), resilienza (TSK-21).
 
@@ -111,19 +112,31 @@ Quando il token scade la lettura si sospende **prima** di provocare un 401. I da
 
 Vale per cinque comandi: assegnazione, completamento, verifica, decisione e completamento della rilavorazione. L'esito è incerto dopo un errore di rete, un timeout, un 5xx, un errore del proxy o una risposta non valida.
 
-La pagina mostra un avviso e rilegge lo stato da sola. Poi dice «risulta registrato» oppure offre **Ripeti**, che invia gli stessi identici dati. Nessun comando parte o si ripete da solo.
+La pagina mostra un avviso e rilegge lo stato da sola. Poi dice «risulta registrato» oppure offre **Ripeti**, che invia gli stessi identici dati. Per assegnazione e completamento Ripeti rilegge ancora il piano subito prima di inviare. Nessun comando parte o si ripete da solo.
 
-| Comando | Che cosa si rilegge | Risulta registrato se | Ripeti è offerto se |
-| --- | --- | --- | --- |
-| Assegnazione | Piano | La lavorazione ha la macchina e l'operatore inviati | Stato e versione sono quelli di partenza |
-| Completamento | Piano | La lavorazione è COMPLETED | È ancora ASSIGNED con la versione di partenza |
-| Verifica | Pezzo | Quel numero di verifica ha lo stesso contenuto inviato | Quel numero è ancora quello atteso |
-| Decisione di rilavorare | Esiti | Esiste la rilavorazione di quella verifica | Il pezzo è ancora REJECTED per quella verifica |
-| Completamento della rilavorazione | Esiti | La rilavorazione è COMPLETED | È ancora REQUESTED |
+| Comando | Che cosa si rilegge | Risulta registrato se | Ripeti è offerto se | Rilettura subito prima di Ripeti |
+| --- | --- | --- | --- | --- |
+| Assegnazione | Piano | La lavorazione ha la macchina e l'operatore inviati | Stato e versione sono quelli di partenza | Sì, del piano |
+| Completamento | Piano | La lavorazione è COMPLETED | È ancora ASSIGNED con la versione di partenza | Sì, del piano |
+| Verifica | Pezzo | Quel numero di verifica ha lo stesso contenuto inviato | Quel numero è ancora quello atteso | No, basta il numero nel percorso |
+| Decisione di rilavorare | Esiti | Esiste la rilavorazione di quella verifica | Il pezzo è ancora REJECTED per quella verifica | No, basta il numero nel percorso |
+| Completamento della rilavorazione | Esiti | La rilavorazione è COMPLETED | È ancora REQUESTED | No, basta il numero nel percorso |
 
 Se la rilettura mostra una situazione diversa da quella di partenza, per esempio un'altra assegnazione, Ripeti non viene offerto e la persona decide di nuovo. Se anche la rilettura fallisce, l'esito resta incerto e si usa Aggiorna.
 
-*Motivo:* i cinque comandi sono ripetibili senza effetti doppi e la loro identità è già in commessa, lavorazione, pezzo e numero di verifica. Per questo non serve una chiave in localStorage, a differenza della riserva.
+**Se interviene un'altra persona.** Le API di assegnazione e completamento non ricevono la versione vista dal browser. Se un'altra persona cambia la lavorazione fra l'ultima lettura e l'invio, il comando si applica al nuovo stato: può sostituire la sua assegnazione, oppure completare una coppia macchina e operatore diversa da quella mostrata. Vale per ogni invio, non solo per Ripeti. Verifica, decisione e completamento della rilavorazione non hanno questo limite: il numero della verifica nel percorso li lega al fatto giusto.
+
+La pagina riduce il rischio e lo rende visibile:
+
+- **Prima di Ripeti.** Se nella rilettura stato o versione non sono più quelli di partenza, la pagina non invia, mostra la situazione attuale e la persona decide di nuovo. Se la rilettura fallisce non invia e l'esito resta incerto.
+- **Dopo ogni risposta valida,** anche al primo invio, la pagina confronta la versione ricevuta con quella di partenza. Un'assegnazione effettiva o un completamento portano a versione +1; ripetere la coppia già assegnata lascia la versione uguale.
+- **Avviso.** Con una versione più alta del previsto, o con macchina e operatore del completamento diversi da quelli mostrati, il comando risulta registrato ma compare un avviso: un'altra persona è intervenuta, con che cosa è cambiato, ricavato dallo storico.
+
+**Limite accettato.** Resta scoperto l'intervallo fra lettura e invio, e un comando in ritardo può arrivare dopo una decisione successiva. Un completamento non si annulla. Lo storico conserva ogni assegnazione.
+
+*Motivo:* ripetere lo stesso comando non crea effetti doppi, perché la sua identità è già in commessa, lavorazione, pezzo e numero di verifica: per questo non serve una chiave in localStorage, a differenza della riserva. Questo non protegge dall'intervento di un'altra persona, che per assegnazione e completamento si può solo segnalare con le API attuali.
+
+*Scartata:* controllo di versione nel servizio, per esempio con If-Match, già valutato nell'[ADR-0007](../adr/0007-pianificazione-lavorazioni-proposta.md#alternative-considerate). Chiuderebbe il caso, ma cambia contratto e backend, esclusi da TSK-11.
 
 ### 6. Scelta del pezzo
 
@@ -180,7 +193,7 @@ Due punti dell'[ADR-0006](../adr/0006-base-frontend-proposta.md#client-api-proxy
 
 Accettate insieme alle decisioni, da cui restano distinte:
 
-- **Conferma esplicita** prima del completamento di una lavorazione e di una rilavorazione, che sono definitivi. Per la verifica nessuna finestra di conferma, perché sono molte: il pulsante nomina pezzo ed esito.
+- **Conferma esplicita** prima del completamento di una lavorazione e di una rilavorazione, che sono definitivi. Per la lavorazione la conferma mostra lavorazione, macchina e operatore. Per la verifica nessuna finestra di conferma, perché sono molte: il pulsante nomina pezzo ed esito.
 - **Verifica già registrata:** una risposta 200 si mostra come già registrata, distinta dal 201.
 - **Lettura discreta:** la lettura periodica non azzera i moduli, non sposta il focus e non fa ripetere gli annunci ai lettori di schermo.
 - **Ordine delle risposte:** una lettura partita prima di un comando non può sovrascrivere lo stato successivo.
@@ -236,6 +249,7 @@ Casi senza un codice di questi contratti:
 | 403 | «Accesso negato. Il tuo account non ha il ruolo richiesto.» | La sessione resta; cambiare account se serve |
 | Errore del proxy, 502 | «Produzione» oppure «Qualità non è raggiungibile.» | In lettura si attende; dopo un comando vale l'esito incerto |
 | Rete, timeout, altro 5xx, risposta non valida | Nome del servizio e tipo di problema | Come sopra |
+| Risposta valida di assegnazione o completamento, con versione più alta del previsto o coppia diversa da quella mostrata | «Registrato, ma un'altra persona è intervenuta nel frattempo.» Con le assegnazioni cambiate, dallo storico | Controllare il piano; un'assegnazione si può cambiare, un completamento no |
 
 Un codice sconosciuto è una risposta non valida: dopo un comando vale l'esito incerto. Il 503 DATABASE_UNAVAILABLE dei contratti indica un rollback, ma il browser lo tratta comunque come incerto, come in [TSK-08](TSK-08-material-reservation-ui.md#stati-della-ui-e-recupero): la rilettura costa poco e toglie il dubbio.
 
@@ -259,8 +273,8 @@ Gli scenari sono nei dataset di [pianificazione](../../contracts/work-planning/w
 | AC11-02 | Menu e intestazione secondo il ruolo, anche con entrambi i ruoli o nessuno; rientro alla pagina iniziale dopo il login da lì; link diretti e F5; ID malformati respinti senza login né chiamate; 403 con sessione conservata per `production-demo` su Qualità, `quality-demo` su Produzione e `viewer-demo` su entrambe | Test isolati su ruoli, percorsi ammessi e ID; browser con i tre utenti |
 | AC11-03 | Ogni client chiama solo il proprio servizio; il proxy inoltra i due prefissi. Qualità spenta e database non disponibile danno messaggi distinti che nominano il servizio giusto | Test isolati con percorsi dell'altro servizio rifiutati prima dell'invio; browser con Qualità, Produzione e PostgreSQL fermati uno alla volta |
 | AC11-04 | AC02-04: il piano mostra stati, storico delle assegnazioni, prossima lavorazione e riserva mancante; le risorse stanno nei tre gruppi con il motivo; ogni rifiuto del contratto ha il proprio messaggio, compresi macchina incompatibile e ferma | Test isolati su P incompatible-and-stopped-resources, materials-not-reserved e machine-and-operator-conflicts e su ogni riga della [tabella](#messaggi-per-codice-derrore); browser per i rifiuti riproducibili |
-| AC11-05 | Assegnazione, riassegnazione e completamento: un solo invio al doppio clic; conferma mostrata solo dopo una risposta valida; annullare la conferma non invia nulla | Test isolati su P pf026-sequence-reassignment-completion con risposte ritardate; browser con il pannello Network |
-| AC11-06 | Esito incerto per tutti e cinque i comandi: con risposta persa dopo la registrazione compare «risulta registrato»; con comando mai arrivato compare Ripeti, che invia gli stessi dati; con situazione cambiata Ripeti non c'è | Test isolati: cinque comandi per tre situazioni, più rilettura fallita; browser per il comando mai arrivato. La risposta persa si prova solo nei test |
+| AC11-05 | Assegnazione, riassegnazione e completamento: un solo invio al doppio clic; successo mostrato solo dopo una risposta valida; la richiesta di conferma del completamento mostra lavorazione, macchina e operatore, e annullarla non invia nulla | Test isolati su P pf026-sequence-reassignment-completion con risposte ritardate; browser con il pannello Network |
+| AC11-06 | Esito incerto per tutti e cinque i comandi: con risposta persa dopo la registrazione compare «risulta registrato»; con comando mai arrivato compare Ripeti, che invia gli stessi dati; con situazione già cambiata Ripeti non c'è. Se per assegnazione o completamento il cambiamento emerge nella rilettura subito prima di Ripeti, non parte alcun invio. Se un'altra persona interviene dopo l'ultima lettura, sia prima di Ripeti sia al primo invio, il comando risulta registrato con l'avviso e con che cosa è cambiato | Test isolati: cinque comandi per tre situazioni, più rilettura fallita; poi le [sequenze con un'altra persona](#sequenze-con-unaltra-persona). Browser per il comando mai arrivato. La risposta persa si prova solo nei test |
 | AC11-07 | Lettura periodica secondo la [decisione 3](#3-lettura-periodica): intervallo dalla fine della lettura, una alla volta, scheda nascosta e ritorno, attese 10, 20, 30 e ritorno a 5, tutti i casi di stop, LOT_NOT_FOUND che continua, risposte superate ignorate, nessun comando avviato da una lettura | Test isolati con tempi simulati, un caso per riga della tabella; browser con Network e scheda nascosta |
 | AC11-08 | Scadenza secondo la [decisione 4](#4-scadenza-della-sessione): lettura sospesa prima del 401, dati visibili, avviso sul modulo da ricompilare, rientro nella stessa pagina; un 401 reale si comporta come oggi; nessun rinnovo | Test isolati con tempi simulati; browser lasciando scadere il token |
 | AC11-09 | Scelta del pezzo corretta su tutti i `pieceIdentityExamples`, compresa la quantità massima; primo mai verificato corretto anche con verifiche non consecutive; un pezzo verificato nel frattempo da altri è riconosciuto | Test isolati sugli esempi di P e sui `pieceIdentityCounterexamples` degli [eventi](../../contracts/events/events-demo-data.json); nessun elenco lungo quanto la quantità |
@@ -272,6 +286,17 @@ Gli scenari sono nei dataset di [pianificazione](../../contracts/work-planning/w
 | AC11-15 | `lint`, `typecheck`, `test` e `build` riusciti su Linux, `ci` verde, prova grafica Linux registrata, revisione indipendente con esito sull'head esatto. Su Windows gli stessi comandi e la prova nel browser, se Davide è disponibile | Evidenze per persona, sistema e head, secondo la regola sotto |
 
 **Chi verifica.** La [revisione indipendente](README.md#revisione-indipendente) la svolge Davide oppure la avvia Federico in una sessione diversa da quella che ha realizzato la PR; l'esito dice chi l'ha svolta. Se Davide non è disponibile, la prova Windows si dichiara non eseguita e non blocca il merge.
+
+### Sequenze con un'altra persona
+
+Test isolati di AC11-06, con trasporto simulato che applica le regole del contratto. S1 e S2 si provano due volte: con l'intervento fra la rilettura e Ripeti, e con l'intervento fra la lettura della pagina e il primo invio.
+
+| Sequenza | Partenza | Intervento dell'altra persona | Comando inviato | Risultato atteso |
+| --- | --- | --- | --- | --- |
+| S1, assegnazione sostituita | UNASSIGNED, versione 0 | Assegna MC-SAW-02 e OP-02, versione 1 | Assegnazione di MC-SAW-01 e OP-01 | Versione 2 invece di 1: registrato, con avviso che nomina MC-SAW-02 e OP-02 |
+| S2, coppia diversa completata | ASSIGNED, versione 1, MC-SAW-01 e OP-01 | Riassegna a MC-SAW-02 e OP-02, versione 2 | Completamento | Versione 3 invece di 2 e coppia diversa: registrato, con avviso |
+| S3, cambiamento già visibile | Come S1 e come S2, dopo un esito incerto | Come sopra, ma prima della rilettura di Ripeti | Nessuno | Nessun PUT o POST; situazione attuale mostrata e nuova decisione |
+| S4, ripetizione della stessa coppia | ASSIGNED, versione 1 | Nessuno | Assegnazione della stessa coppia | Versione 1: nessun avviso |
 
 ## Piano dell'incaricato
 
@@ -348,14 +373,15 @@ Base verificata con fetch: origin/main `38dae1cb8508738663e6c369d09c81a441f83fdf
 - [x] Registro, stato, indice, sequenza e roadmap.
 - [x] README, matrice dei requisiti e descrizione dei due OpenAPI.
 - [x] Regola della revisione indipendente: procedura, istruzioni di lavoro, convenzioni, registro, stato e rinvio nell'ADR-0001.
-- [x] Controlli finali, ripetuti dopo il cambio della regola.
+- [x] Correzione richiesta dalla [revisione indipendente](#revisione-indipendente--22-dicembre-2026).
+- [x] Controlli finali, ripetuti dopo il cambio della regola e dopo la correzione.
 
 Verifiche eseguite:
 
 | Controllo | Esito |
 | --- | --- |
-| Collegamenti relativi e ancore dei 15 Markdown modificati | Tutti risolti: 328 |
-| Tabelle | Numero di colonne coerente in 24 tabelle |
+| Collegamenti relativi e ancore dei 15 Markdown modificati | Tutti risolti: 335 |
+| Tabelle | Numero di colonne coerente in 26 tabelle |
 | Codici d'errore | 26 codici distinti, 16 di pianificazione, 10 di Qualità e 8 di esiti e rilavorazione: tutti nella [tabella](#messaggi-per-codice-derrore), con lo stesso HTTP dei contratti e senza codici in più |
 | Scenari citati nei criteri | Tutti presenti nei tre dataset |
 | Scorte del piano delle prove | Confrontate con giacenze e ricette del dataset della riserva: tre commesse impegnano 20 AL, 10 ST e 5 kg AUX |
@@ -367,4 +393,14 @@ Verifiche eseguite:
 
 **Che cosa non è stato eseguito.** Build e test in locale, perché nessun codice cambia: la CI li esegue sulla PR. Nessuna schermata è stata realizzata o provata: decisioni, tempi e messaggi sono da verificare nell'esecuzione. Il piano della prova grafica non è stato percorso.
 
-Prossimo punto alla consegna della preparazione: revisione indipendente sull'head della PR, con esito in un commento o in una review. Dopo l'integrazione, presa in carico applicativa da main aggiornato.
+### Revisione indipendente — 22 dicembre 2026
+
+[Esito](https://github.com/Frero0/ProtoForge/pull/38#issuecomment-7950814439) **MODIFICHE RICHIESTE** sullo SHA `37bf6d4d0ae517ce35cc81da6507d6cedeb4c4cf`. La verifica è stata svolta in una sessione indipendente avviata da Federico, su Linux, in un worktree separato; prove eseguite e non eseguite sono nel commento.
+
+| Rilievo | Correzione |
+| --- | --- |
+| Bloccante. La versione letta non protegge Ripeti da una modifica successiva di un'altra persona: assegnazione e completamento non inviano una versione attesa. Due sequenze riprodotte con le classi di dominio: assegnazione altrui sostituita e coppia diversa completata. La frase «ripetibili senza effetti doppi» e AC11-06 non descrivevano il caso | Accettato. La [decisione 5](#5-esito-incerto) distingue la ripetizione dall'intervento di un'altra persona, aggiunge rilettura prima di Ripeti, confronto delle versioni e avviso, e dichiara il limite. AC11-06 comprende le [sequenze](#sequenze-con-unaltra-persona); AC11-05 mostra lavorazione, macchina e operatore nella conferma. Il controllo di versione nel servizio è fra le [esclusioni](#esclusioni) |
+
+Nessun rilievo non bloccante. La correzione cambia solo questa scheda e la descrizione della PR; contratti e backend restano invariati.
+
+Prossimo punto alla consegna della preparazione: nuova verifica sull'head corretto, con esito in un commento o in una review. Dopo l'integrazione, presa in carico applicativa da main aggiornato.
