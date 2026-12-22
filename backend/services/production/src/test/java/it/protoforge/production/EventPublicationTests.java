@@ -13,6 +13,7 @@ import it.protoforge.production.infrastructure.messaging.OutboxRelay;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.AfterEach;
@@ -174,10 +175,14 @@ class EventPublicationTests {
             assertThat(unpublished()).isEqualTo(1);
             assertThat(relay.relay(20)).as("attesa prima del nuovo tentativo").isZero();
             due();
+            // The relay computes the deadline with the clock of the JVM, in microseconds: the limits come from the same clock.
+            var before = Instant.now().truncatedTo(ChronoUnit.MICROS);
             relay.relay(20);
-            var row = jdbc.queryForMap("SELECT attempts, EXTRACT(EPOCH FROM next_attempt_at - now())::int wait FROM outbox_events");
+            var after = Instant.now();
+            var row = jdbc.queryForMap("SELECT attempts, next_attempt_at FROM outbox_events");
             assertThat(row.get("attempts")).isEqualTo(2);
-            assertThat((Integer) row.get("wait")).as("attesa crescente").isBetween(1, 2);
+            assertThat(((Timestamp) row.get("next_attempt_at")).toInstant()).as("attesa crescente")
+                    .isBetween(before.plusSeconds(2), after.plusSeconds(2));
         } finally {
             Broker.restart();
         }
