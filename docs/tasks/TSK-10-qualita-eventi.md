@@ -121,7 +121,7 @@ Piano esecutivo per tappe. A ogni tappa seguono commit, push e aggiornamento di 
 | 4. Servizio Qualità | Consumatore con inbox, lotto, pezzi, verifiche, outbox, quattro rotte, sicurezza | Fatto: `backend/services/quality`, 35 prove su PostgreSQL, RabbitMQ e H2; [scelte](#servizio-qualità--19-dicembre-2026) |
 | 5. Esiti e rilavorazione in Produzione | Consumatore con inbox, proiezione, decisione, completamento con evento, tre rotte | Fatto: `ReworkTests`, `OutcomeConsumptionTests` e migrazione V4 su dati popolati; [scelte](#esiti-e-rilavorazione-in-produzione--19-dicembre-2026) |
 | 6. Contratti, gare e consegna | Pact dei tre eventi, H2, gare su PostgreSQL reale, CI, regressioni, Postman, guida | Fatto: [criteri ed esiti](#criteri-ed-esiti-automatici--19-dicembre-2026), [prova grafica Linux](#prova-grafica-linux--20-dicembre-2026) e [prova Windows di Davide](#revisione-di-davide-e-prova-windows--20-dicembre-2026) |
-| 7. Correzioni della revisione | Test H2 senza Docker, attesa limitata dopo il riavvio del broker in `EventPublicationTests` e dopo il ripristino del database nel runner; scadenza forzata dei test con l'orologio del relay | Fatto: [correzioni](#correzioni-della-revisione--21-dicembre-2026); in attesa della nuova revisione di Davide |
+| 7. Correzioni della revisione | Test H2 senza Docker, attesa limitata dopo il riavvio del broker in `EventPublicationTests` e dopo il ripristino del database nel runner; scadenza forzata e misura dell'attesa crescente nei test con il solo orologio della JVM | Fatto: [correzioni](#correzioni-della-revisione--21-dicembre-2026); in attesa della nuova revisione di Davide |
 
 Ordine suggerito dalla preparazione:
 
@@ -397,7 +397,7 @@ Il container usa Temurin 25.0.5.1, la versione della CI.
 - **Osservazione.** Su Windows il primo dei due `verify` di Produzione ha dato 106 prove con 2 fallimenti, il secondo nessuno. I fallimenti erano in `aStoppedBrokerDoesNotPreventTheCompletionAndTheEventLeavesLater` (2 tentativi attesi, 1 trovato, prima del riavvio del broker) e in `aReturnedMessageIsNotPublishedEvenIfConfirmed` (nessuna riga da pubblicare attesa, 1 trovata). In una diagnosi separata di Davide, 137 righe su 500 appena forzate risultavano ancora future per la JVM.
 - **Causa.** L'helper `due()` scriveva in `next_attempt_at` il `now()` di PostgreSQL, mentre il relay confronta la scadenza con `Instant.now()` della JVM. Se l'orologio del database è avanti anche di pochi millisecondi, il relay non prende la riga. È una fragilità della preparazione del test, non un difetto della pubblicazione.
 - **Correzione, `d082e4e`.** `due()` scrive un istante della JVM di 5 secondi prima. Conteggi, asserzioni, attese del servizio e codice applicativo non cambiano.
-- **Altri helper.** Controllate tutte le scritture di istanti nei test di Produzione e Qualità: `due()`, usato in tre prove della classe, è l'unico punto che forza una scadenza. Gli altri `now()` di PostgreSQL riempiono date di creazione o provano vincoli fra istanti dello stesso orologio. La lettura dell'attesa crescente in `EventPublicationTests` confronta i due orologi, ma arrotonda al secondo e non forza tempi: è rimasta invariata.
+- **Altri helper.** Controllate tutte le scritture di istanti nei test di Produzione e Qualità: `due()`, usato in tre prove della classe, è l'unico punto che forza una scadenza. Gli altri `now()` di PostgreSQL riempiono date di creazione o provano vincoli fra istanti dello stesso orologio. La lettura dell'attesa crescente nella stessa classe confrontava ancora i due orologi. Era stata lasciata perché arrotondata al secondo, valutazione che la review successiva ha smentito: è corretta [più sotto](#correzioni-della-revisione--21-dicembre-2026), in «Misura dell'attesa crescente».
 
 | Prova su Linux | Esito |
 | --- | --- |
@@ -405,7 +405,25 @@ Il container usa Temurin 25.0.5.1, la versione della CI.
 | `EventPublicationTests` con la correzione, 12 esecuzioni | 12 riuscite, 9 prove ciascuna |
 | `./mvnw -B clean verify` in Produzione e Qualità | 106 e 40 prove riuscite, nessuna saltata; JAR prodotti |
 
-La conferma su Windows spetta alla nuova revisione.
+**Misura dell'attesa crescente — 22 dicembre 2026.** Nella [review](https://github.com/Frero0/ProtoForge/pull/36#pullrequestreview-6456634638) del 22 dicembre su `7a7b3c2` Davide ha accettato la correzione di `due()` e ha chiesto una modifica, bloccante, alla verifica dell'attesa crescente in `aStoppedBrokerDoesNotPreventTheCompletionAndTheEventLeavesLater`.
+
+| Prova Windows di Davide su `7a7b3c2` | Esito |
+| --- | --- |
+| `EventPublicationTests`, 5 esecuzioni separate da 9 prove | 3 riuscite, 2 fallite: nella prima e nella quarta una prova fallita, con 3 secondi letti invece di 1 o 2. Il conteggio di due tentativi era corretto; i due errori legati a `due()` non si sono ripresentati |
+| `verify` completo di Produzione e Qualità | 106 e 40 prove riuscite, nessuna saltata; JAR prodotti |
+
+- **Causa.** La query calcolava `next_attempt_at - now()`: la scadenza viene dalla JVM, `now()` da PostgreSQL. L'arrotondamento al secondo non elimina lo scarto fra i due orologi. Il difetto è nella misura del test, non nella pubblicazione.
+- **Correzione, `d12f99f`.** Il test prende un istante della JVM subito prima e uno subito dopo il secondo tentativo, legge `next_attempt_at` e verifica che cada fra i due istanti più 2 secondi, estremi inclusi. Il primo istante è troncato ai microsecondi come fa il servizio. Il conteggio di due tentativi, l'attesa di 2 secondi, le asserzioni finali e il codice applicativo non cambiano.
+- **Altri confronti.** Ricontrollate scritture e letture di istanti in tutti i test di Produzione e Qualità: nessun'altra asserzione confronta un istante della JVM con uno di PostgreSQL. Le altre confrontano istanti dello stesso orologio, valori fissi o il solo formato.
+
+| Prova su Linux | Esito |
+| --- | --- |
+| Orologio di PostgreSQL 1 secondo indietro, simulato | Asserzione precedente: 9 prove, 1 fallimento, con 3 secondi letti come su Windows. Asserzione nuova: 9 riuscite |
+| Orologio di PostgreSQL 1 secondo avanti, simulato | Asserzione precedente: 9 riuscite, perché legge 1 secondo, ancora accettato. Asserzione nuova: 9 riuscite |
+| `EventPublicationTests` con la correzione, 12 esecuzioni | 12 riuscite, 9 prove ciascuna |
+| `./mvnw -B clean verify` in Produzione e Qualità | 106 e 40 prove riuscite, nessuna saltata; JAR prodotti |
+
+Lo scarto è stato simulato in copie temporanee, non registrate, sostituendo `now()` nelle sessioni del test con una funzione che aggiunge o toglie un secondo. La conferma su Windows spetta alla nuova revisione.
 
 ### Prove ancora da fare
 
@@ -416,6 +434,7 @@ Comandi e passi sono nella [guida](../development.md#qualità-ed-eventi--tsk-10)
 - [x] Windows, Davide in revisione: build, test e JAR, stack, collection e topologia, [20 dicembre](#revisione-di-davide-e-prova-windows--20-dicembre-2026).
 - [x] Davide: conferma di `spring-boot-starter-rabbitmq` al posto del nome scritto nell'ADR-0008. La correzione del testo dell'ADR spetta alla chiusura documentale.
 - [x] Davide: nuova revisione mirata delle [correzioni](#correzioni-della-revisione--21-dicembre-2026), approvata il 21 dicembre su `cfd5c1f`.
-- [ ] Davide: revisione della correzione del 22 dicembre sulla scadenza forzata nei test.
+- [x] Davide: revisione della correzione sulla scadenza forzata nei test, accettata il 22 dicembre su `7a7b3c2` con richiesta di modifiche sulla misura dell'attesa crescente.
+- [ ] Davide: revisione della correzione sulla misura dell'attesa crescente, con ripetizione su Windows.
 
 **Segnalazione di GitGuardian.** Il check esterno segnala `broker-admin-local` / `admin-broker-local-only` nei test. È la credenziale dimostrativa pubblica del broker locale, già in `infra/.env.example`: non protegge nulla e non è un segreto. Il check non è fra quelli richiesti per integrare; la segnalazione va chiusa come falso positivo da chi amministra il collegamento.
