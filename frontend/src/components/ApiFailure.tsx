@@ -1,8 +1,8 @@
-import { ApiError, errorMessages } from '../api/client';
+import { type ApiError, errorMessage } from '../api/client';
 import styles from '../pages/WorkOrders.module.css';
 export function ApiFailure({ error }: { error: ApiError }) {
   let title = 'Richiesta non riuscita';
-  let message = errorMessages[error.kind];
+  let message = errorMessage(error, 'Produzione');
   if (error.outcomeUnconfirmed) {
     title = 'Esito non confermato';
     message = 'Non è possibile confermare il salvataggio. Nessun nuovo invio viene eseguito automaticamente. Un nuovo invio può ricevere 409 perché il codice è già presente. Senza l’ID restituito non è possibile recuperare la commessa tramite codice.';

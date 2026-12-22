@@ -1,10 +1,15 @@
 export type ApiErrorKind = 'network' | 'unauthorized' | 'forbidden' | 'client' | 'server' | 'proxy' | 'invalid';
-export interface ApiErrorDetails { code?: string; problemStatus?: number; outcomeUnconfirmed?: boolean;
+export type ServiceName = 'Produzione' | 'Qualità';
+export interface ApiService { name: ServiceName; prefix: string }
+export const production: ApiService = { name: 'Produzione', prefix: '/api/production/' };
+export const quality: ApiService = { name: 'Qualità', prefix: '/api/quality/' };
+export interface ApiErrorDetails { code?: string; timedOut?: boolean; problemStatus?: number; outcomeUnconfirmed?: boolean;
   requestId?: string; blockingRequestId?: string; decision?: unknown; problem?: unknown }
 export class ApiError extends Error {
   readonly code?: string;
   readonly problemStatus?: number;
   readonly outcomeUnconfirmed: boolean;
+  readonly timedOut: boolean;
   readonly requestId?: string;
   readonly blockingRequestId?: string;
   readonly decision?: unknown;
@@ -12,22 +17,27 @@ export class ApiError extends Error {
   constructor(public kind: ApiErrorKind, public status?: number, details: ApiErrorDetails = {}) {
     super(kind); this.name = 'ApiError';
     this.code = details.code; this.problemStatus = details.problemStatus;
-    this.outcomeUnconfirmed = details.outcomeUnconfirmed ?? false;
+    this.outcomeUnconfirmed = details.outcomeUnconfirmed ?? false; this.timedOut = details.timedOut ?? false;
     this.requestId = details.requestId; this.blockingRequestId = details.blockingRequestId;
     this.decision = details.decision; this.problem = details.problem;
   }
 }
 export interface ApiResponse { data: unknown; status: number }
-export interface RequestOptions { timeoutMs?: number; idempotencyKey?: string; reservationCommand?: boolean; expectJson?: boolean }
-export const errorMessages: Record<ApiErrorKind, string> = {
-  network: 'Connessione non riuscita. Controlla la rete e riprova.',
-  unauthorized: 'Sessione terminata. Accedi di nuovo per continuare.',
-  forbidden: 'Accesso negato. Il tuo account non ha il ruolo richiesto.',
-  client: 'La richiesta non è stata accettata dal servizio.',
-  server: 'Produzione ha incontrato un problema. Riprova tra poco.',
-  proxy: 'Produzione non è raggiungibile. Verifica che il servizio sia avviato e riprova.',
-  invalid: 'Il servizio ha restituito una risposta inattesa.',
-};
+export interface RequestOptions { timeoutMs?: number; idempotencyKey?: string; expectJson?: boolean;
+  /** Comando di cui si può rileggere lo stato: dopo un 5xx o un errore del proxy l'esito è incerto. */
+  recoverableCommand?: boolean }
+export function errorMessage(error: Pick<ApiError, 'kind' | 'timedOut'>, service: ServiceName): string {
+  switch (error.kind) {
+    case 'network': return error.timedOut ? `${service} non ha risposto entro il tempo previsto. Riprova tra poco.`
+      : `Connessione a ${service} non riuscita. Controlla la rete e riprova.`;
+    case 'unauthorized': return 'Sessione terminata. Accedi di nuovo per continuare.';
+    case 'forbidden': return 'Accesso negato. Il tuo account non ha il ruolo richiesto.';
+    case 'client': return `La richiesta non è stata accettata da ${service}.`;
+    case 'server': return `${service} ha incontrato un problema. Riprova tra poco.`;
+    case 'proxy': return `${service} non è raggiungibile. Verifica che il servizio sia avviato e riprova.`;
+    case 'invalid': return `${service} ha restituito una risposta inattesa.`;
+  }
+}
 
 async function problemDetails(response: Response): Promise<ApiErrorDetails> {
   if (response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/problem+json') return {};
@@ -44,12 +54,12 @@ async function problemDetails(response: Response): Promise<ApiErrorDetails> {
   } catch { return {}; }
 }
 
-export function createApiClient({ origin, token, unauthorized, transport = fetch }: {
-  origin: string; token: () => string | undefined; unauthorized: () => Promise<void>; transport?: typeof fetch;
+export function createApiClient({ origin, token, unauthorized, transport = fetch, service = production }: {
+  origin: string; token: () => string | undefined; unauthorized: () => Promise<void>; transport?: typeof fetch; service?: ApiService;
 }) {
   async function request(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, signal?: AbortSignal, options: RequestOptions = {}): Promise<ApiResponse> {
     const url = new URL(path, origin);
-    if (url.origin !== origin || !url.pathname.startsWith('/api/production/')
+    if (url.origin !== origin || !url.pathname.startsWith(service.prefix)
       || url.username || url.password || url.hash || /[%\\]/.test(url.pathname) || path.includes('\\')) {
       throw new Error('Destinazione API non ammessa');
     }
@@ -67,19 +77,20 @@ export function createApiClient({ origin, token, unauthorized, transport = fetch
         ...(write ? { body: json } : {}),
         redirect: 'error', credentials: 'omit', cache: 'no-store',
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(options.timeoutMs ?? 10000)]) : AbortSignal.timeout(options.timeoutMs ?? 10000) });
-    } catch {
+    } catch (error) {
       if (method === 'GET' && signal?.aborted) throw new DOMException('Richiesta annullata', 'AbortError');
-      throw new ApiError('network', undefined, { outcomeUnconfirmed: write });
+      throw new ApiError('network', undefined, { outcomeUnconfirmed: write,
+        timedOut: error instanceof DOMException && error.name === 'TimeoutError' });
     }
     if (method === 'GET' && signal?.aborted) throw new DOMException('Richiesta annullata', 'AbortError');
     if (response.status === 401) { await unauthorized(); throw new ApiError('unauthorized', 401); }
     if (response.status === 403) throw new ApiError('forbidden', 403);
     if (response.headers.get('X-ProtoForge-Proxy-Error') === 'unavailable') throw new ApiError('proxy', response.status,
-      { outcomeUnconfirmed: !!options.reservationCommand });
+      { outcomeUnconfirmed: !!options.recoverableCommand });
     if (!response.ok) {
       const details = await problemDetails(response);
       throw new ApiError(response.status >= 500 ? 'server' : 'client', response.status,
-        { ...details, outcomeUnconfirmed: !!options.reservationCommand && response.status >= 500 });
+        { ...details, outcomeUnconfirmed: !!options.recoverableCommand && response.status >= 500 });
     }
     if (options.expectJson && response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
       throw new ApiError('invalid', response.status, { outcomeUnconfirmed: write });

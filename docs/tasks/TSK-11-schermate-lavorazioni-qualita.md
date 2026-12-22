@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: in esecuzione
 aggiornato: 2026-12-22
 ---
 # TSK-11 — Schermate di lavorazioni, verifiche e rilavorazione
@@ -300,11 +300,15 @@ Test isolati di AC11-06, con trasporto simulato che applica le regole del contra
 
 ## Piano dell'incaricato
 
-Da completare alla presa in carico, con la revisione di partenza. Ogni tappa termina con commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
+**Presa in carico:** Federico, 22 dicembre 2026. Branch `feat/tsk-11-schermate` da origin/main `1b247db160805e33b818e9cb8e8e4640118b03f6`, squash della PR #38 con albero `edfff335a36a2d0534c2e29cd3d5f476146e12de` e `ci` verde, verificati dopo il fetch. Worktree separato dal clone principale.
+
+Controlli di partenza su Linux, Node 26.15.0 e npm 12.2.3, prima di scrivere codice: `lint` con il solo avviso noto in `RequireSession.tsx`, `typecheck` e `build` riusciti, `test` con 360 prove riuscite in 13 file. SHA-256 di `frontend/package-lock.json`: `0711c8dcb1c2d40783348c39eef75b50e46b038ddfdad023d4189be6002401c3`.
+
+Ogni tappa termina con commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Base | Client per servizio, proxy, ruoli, rotte e rientro | AC11-02, AC11-03 | Da fare |
+| 1. Base | Client per servizio, proxy, ruoli, rotte e rientro | AC11-02, AC11-03 | Conclusa: parti isolate provate |
 | 2. Lettura periodica e sessione | Intervallo, pause, attese, stop, scadenza | AC11-07, AC11-08 | Da fare |
 | 3. Lavorazioni | Piano, risorse, assegnazione, completamento, esito incerto, 409 della riserva | AC11-04, AC11-05, AC11-06, AC11-12 | Da fare |
 | 4. Qualità | Lotti, lotto, pezzo e verifica | AC11-06, AC11-09, AC11-10 | Da fare |

@@ -17,7 +17,7 @@ export async function reservationCommand(api: ApiClient, orderId: string, operat
   if (!isOrderId(id)) throw new Error('ID non valido');
   const path = endpoint(orderId, operation === 'request' ? undefined : id);
   try {
-    const options = { timeoutMs: operation === 'reconcile' ? 20000 : 15000, reservationCommand: true, expectJson: true,
+    const options = { timeoutMs: operation === 'reconcile' ? 20000 : 15000, recoverableCommand: true, expectJson: true,
       ...(operation === 'request' ? { idempotencyKey: id } : {}) };
     const response = operation === 'release' ? await api.put(`${path}/release`, {}, undefined, options)
       : await api.post(operation === 'reconcile' ? `${path}/reconcile` : path, {}, undefined, options);

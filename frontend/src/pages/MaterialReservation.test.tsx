@@ -46,7 +46,7 @@ describe('route e recupero nel browser simulato', () => {
   });
   it.each([path + '?a=1', path + '#x', path + '/extra', path.replace('/riserve/', '/%72iserve/'), 'https://external.invalid' + path,
     path.replace(requestId, '%39' + requestId.slice(1)), path.replace('/riserve/', '\\riserve/')])('allowlist rifiuta %s', route => {
-    expect(allowedReturnPath(route)).toBe('/diagnostica');
+    expect(allowedReturnPath(route)).toBe('/');
   });
   it.each([['productionPending', 'Riserva non confermata: decisione in attesa'], ['productionUnknown', 'Riserva non confermata: esito incerto'],
     ['productionRejected', 'Richiesta rifiutata'], ['productionReleasePending', 'Rilascio non confermato'], ['productionReleased', 'Riserva rilasciata']])(

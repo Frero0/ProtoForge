@@ -17,12 +17,12 @@ describe('confine OIDC', () => {
     expect(localStorage.getItem('oidc.test-state')).toBe('test-correlation'); expect(sessionStorage.length).toBe(0);
   });
   it('non accetta destinazioni esterne dal ritorno del login', () => {
-    expect(returnPath({ returnTo: 'https://external.invalid' })).toBe('/diagnostica');
+    expect(returnPath({ returnTo: 'https://external.invalid' })).toBe('/');
   });
   it('mostra il ruolo dal claim e non lo deduce dal nome', () => {
     const jwt = `test.${btoa(JSON.stringify({ realm_access: { roles: ['production'] } }))}.test`;
     expect(displayIdentity(jwt, { name: 'Demo' })).toEqual({ name: 'Demo', role: 'production' });
-    expect(displayIdentity('invalid', { name: 'production-demo' }).role).toBe('Nessun ruolo production');
+    expect(displayIdentity('invalid', { name: 'production-demo' }).role).toBe('Nessun ruolo production o quality');
   });
 });
 
@@ -35,6 +35,6 @@ describe('allowlist del ritorno alle pagine di commessa', () => {
     '/commesse/../diagnostica', '/commesse/', '/commesse/UUID', '/commesse/nuova?x=1', '/commesse#x', '/auth/callback',
     '/commesse/1e230650-4da9-4c06-9647-f41fd5062001/extra', '/commesse/1e230650-4da9-4c06-9647-f41fd5062001\n',
     ' /commesse', null, 42])('rifiuta destinazioni estranee o codificate: %j', path => {
-      expect(returnPath({ returnTo: path })).toBe('/diagnostica');
+      expect(returnPath({ returnTo: path })).toBe('/');
     });
 });

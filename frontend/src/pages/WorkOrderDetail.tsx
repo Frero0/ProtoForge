@@ -2,7 +2,7 @@ import { RequireSession } from '../auth/RequireSession';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { ApiError } from '../api/client';
-import { useProductionApi } from '../api/useProductionApi';
+import { useProductionApi } from '../api/useApi';
 import { readWorkOrder } from '../api/workOrders';
 import { ApiFailure } from '../components/ApiFailure';
 import { WorkOrderView } from '../components/WorkOrderView';
