@@ -346,5 +346,23 @@ Base verificata con fetch: origin/main `38dae1cb8508738663e6c369d09c81a441f83fdf
 - [x] Scheda, decisioni, messaggi, criteri e piano.
 - [x] Rinvio nell'ADR-0006.
 - [x] Registro, stato, indice, sequenza e roadmap.
-- [ ] README, matrice dei requisiti e descrizione dei due OpenAPI.
-- [ ] Controlli finali.
+- [x] README, matrice dei requisiti e descrizione dei due OpenAPI.
+- [x] Controlli finali.
+
+Verifiche eseguite:
+
+| Controllo | Esito |
+| --- | --- |
+| Collegamenti relativi e ancore dei 9 Markdown modificati | Tutti risolti: 288 |
+| Tabelle | Numero di colonne coerente in 22 tabelle |
+| Codici d'errore | 26 codici distinti, 16 di pianificazione, 10 di Qualità e 8 di esiti e rilavorazione: tutti nella [tabella](#messaggi-per-codice-derrore), con lo stesso HTTP dei contratti e senza codici in più |
+| Scenari citati nei criteri | Tutti presenti nei tre dataset |
+| Scorte del piano delle prove | Confrontate con giacenze e ricette del dataset della riserva: tre commesse impegnano 20 AL, 10 ST e 5 kg AUX |
+| OpenAPI di [commessa](../../contracts/production/work-orders-v1.openapi.json) e [riserve](../../contracts/material-reservations/material-reservations-v1.openapi.json) | Cambia solo `info.description`: tolto quel campo con `jq`, i due file sono identici a main |
+| Dipendenze da quel testo | Nessuna in test, script, frontend e CI: ricerca del testo, di letture di `info` e di impronte dei file |
+| JSON dei contratti | 14 file validi |
+| `git diff --check` e perimetro | Pulito; modificati solo i documenti elencati sopra e i due OpenAPI |
+
+**Che cosa non è stato eseguito.** Build e test in locale, perché nessun codice cambia: la CI li esegue sulla PR. Nessuna schermata è stata realizzata o provata: decisioni, tempi e messaggi sono da verificare nell'esecuzione. Il piano della prova grafica non è stato percorso.
+
+Prossimo punto alla consegna della preparazione: review di Davide sulla PR. Dopo l'integrazione, presa in carico applicativa da main aggiornato.
