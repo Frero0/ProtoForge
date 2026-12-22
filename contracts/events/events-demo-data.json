@@ -1,6 +1,6 @@
 {
-  "purpose": "Dataset di accettazione TSK-10 per gli eventi, proposto con ADR-0008: esempi, controesempi e scenari. Dati inventati, non seed operativo.",
-  "status": "proposed",
+  "purpose": "Dataset di accettazione TSK-10 per gli eventi, concordato con ADR-0008: esempi, controesempi e scenari. Dati inventati, non seed operativo.",
+  "status": "accepted",
   "sources": {
     "workOrders": "contracts/production/work-orders-demo-data.json",
     "materialReservations": "contracts/material-reservations/material-reservations-demo-data.json",

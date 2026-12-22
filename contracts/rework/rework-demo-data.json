@@ -1,6 +1,6 @@
 {
-  "purpose": "Dataset di accettazione TSK-10 per esiti e rilavorazione in Produzione, proposto con ADR-0008. Dati inventati, non seed operativo.",
-  "status": "proposed",
+  "purpose": "Dataset di accettazione TSK-10 per esiti e rilavorazione in Produzione, concordato con ADR-0008. Dati inventati, non seed operativo.",
+  "status": "accepted",
   "sources": {
     "workOrders": "contracts/production/work-orders-demo-data.json",
     "workPlanning": "contracts/work-planning/work-planning-demo-data.json",

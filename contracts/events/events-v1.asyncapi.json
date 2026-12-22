@@ -2,9 +2,9 @@
   "asyncapi": "3.0.0",
   "id": "urn:protoforge:events:v1",
   "info": {
-    "title": "ProtoForge — eventi di completamento, esito e rilavorazione (proposto)",
+    "title": "ProtoForge — eventi di completamento, esito e rilavorazione (concordato)",
     "version": "0.1.0",
-    "description": "Contratto TSK-10 proposto con ADR-0008. Vista complessiva di Produzione e Qualità: x-service indica chi svolge ogni operazione. Regole di elaborazione, vincoli fra campi ed evoluzione nel README adiacente."
+    "description": "Contratto TSK-10 concordato il 19 dicembre 2026 con ADR-0008 Accettata. Vista complessiva di Produzione e Qualità: x-service indica chi svolge ogni operazione. Regole di elaborazione, vincoli fra campi ed evoluzione nel README adiacente."
   },
   "defaultContentType": "application/json",
   "servers": {
