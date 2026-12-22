@@ -313,7 +313,7 @@ Ogni tappa termina con commit, push e aggiornamento di questa tabella, così il 
 | 3. Lavorazioni | Piano, risorse, assegnazione, completamento, esito incerto, 409 della riserva | AC11-04, AC11-05, AC11-06, AC11-12 | Conclusa: parti isolate provate |
 | 4. Qualità | Lotti, lotto, pezzo e verifica | AC11-06, AC11-09, AC11-10 | Conclusa: parti isolate provate |
 | 5. Esiti e rilavorazione | Conteggi, storico, decisione, completamento, commessa chiudibile | AC11-06, AC11-11 | Conclusa: parti isolate provate |
-| 6. Consegna | Test completi, guida, prova grafica | AC11-01, AC11-13, AC11-14, AC11-15 | Da fare |
+| 6. Consegna | Test completi, guida, prova grafica | AC11-01, AC11-13, AC11-14, AC11-15 | In corso: test e guida pronti; mancano prova grafica e revisione indipendente |
 
 ## Operazioni manuali previste
 
@@ -367,6 +367,63 @@ Limiti già noti della prova grafica:
 - OUTCOME_NOT_AVAILABLE e i conflitti fra due persone sono difficili da riprodurre a mano: sono nei test isolati.
 
 ## Evidenze e passaggio di consegne
+
+### Esecuzione, parti isolate — 22 dicembre 2026
+
+Linux, Node 26.15.0 e npm 12.2.3. Le tappe da 1 a 5 e la parte senza browser della tappa 6 sono realizzate. **Nessuno stack avviato e nessuna prova nel browser**: i criteri che la richiedono restano aperti, anche dove i test sono verdi.
+
+| Controllo | Partenza | Ora |
+| --- | --- | --- |
+| `lint` | Un avviso noto in `RequireSession.tsx` | Lo stesso avviso, nessuno nuovo |
+| `typecheck` e `build` | Riusciti | Riusciti |
+| `test` | 360 prove in 13 file | 751 prove in 29 file, tutte riuscite |
+| SHA-256 di `package-lock.json` | `0711c8dc…2401c3` | Identico |
+
+| Criterio | Verificato dai test isolati | Attende |
+| --- | --- | --- |
+| AC11-01 | — | Percorso US02 completo nel browser con due finestre |
+| AC11-02 | Menu e intestazione per ruolo, percorsi di rientro ammessi, ID malformati senza login né chiamate, 403 con sessione conservata | Browser con i tre utenti, F5 e collegamenti diretti |
+| AC11-03 | Percorsi dell'altro servizio rifiutati prima dell'invio, regole del proxy, messaggi che nominano il servizio giusto | Browser con Qualità, Produzione e PostgreSQL fermati uno alla volta |
+| AC11-04 | Stati, storico, prossima lavorazione, riserva mancante, tre gruppi con il motivo, ogni riga della tabella dei messaggi | Browser per i rifiuti riproducibili |
+| AC11-05 | Un solo invio al doppio clic, successo solo dopo una risposta valida, contenuto della conferma e annullamento | Browser con il pannello Network |
+| AC11-06 | Cinque comandi per tre situazioni, rilettura fallita, 5xx, proxy, timeout e risposta non valida; S1 e S2 nei due momenti, S3 e S4 | Browser per il comando mai arrivato |
+| AC11-07 | Ogni riga della tabella della decisione 3, risposte superate, smontaggio, nessun comando avviato da una lettura | Browser con Network e scheda nascosta |
+| AC11-08 | Lettura sospesa prima della scadenza, anche a scheda nascosta, dati e modulo visibili, rientro nella stessa pagina, 401 reale come prima | Browser lasciando scadere il token |
+| AC11-09 | Tutti gli esempi e i controesempi di identità, quantità massima, verifiche non consecutive, pezzo verificato da altri | — |
+| AC11-10 | 201 e 200 distinti, codice difetto, note fino a 500 caratteri, avviso sui dati personali, ogni 409 | Browser per 201 e respingimento |
+| AC11-11 | Decisione e completamento, stesso ID per tre verifiche, OUTCOME_NOT_AVAILABLE, «chiudibile» solo da `closable` | Browser con due respingimenti dello stesso pezzo |
+| AC11-12 | Rifiuto certo con riserva ancora confermata e collegamento; senza `requestId` o `stateUrl` resta incerto; prove di TSK-08 verdi | Browser |
+| AC11-13 | Esempi e controesempi importati da `contracts/` con `?raw`; prove di TSK-05, TSK-06 e TSK-08 verdi | — |
+| AC11-14 | Perimetro, manifest, lockfile e avvisi ESLint; focus delle conferme e degli errori | Browser con sola tastiera, 320 px, console e memoria persistente |
+| AC11-15 | Quattro comandi riusciti su Linux; l'esito di `ci` è sulla PR | Prova grafica Linux, revisione indipendente, Windows se disponibile |
+
+**Prove delle protezioni.** Tolta una protezione alla volta e rieseguita la suite, almeno un test è fallito in tutti i 16 casi; poi il codice è stato ripristinato.
+
+| Gruppo | Protezioni tolte |
+| --- | --- |
+| Lettura periodica | Stop a lavoro finito, stop alla scadenza, pausa a scheda nascosta, attese crescenti, risposta superata, stop allo smontaggio |
+| Esito incerto | Distinzione dal rifiuto, rilettura prima di Ripeti, confronto con la situazione di partenza, riconoscimento del comando registrato, controllo della risposta |
+| Altre | Guardia del doppio clic, confronto delle versioni, avviso a schermo, versione int64 non sicura, modulo legato al numero della verifica |
+
+**Test preesistenti modificati.** Tutti per la decisione 2 e per la riga «Rientro non riconosciuto»: il percorso predefinito diventa la pagina iniziale.
+
+| File | Modifica |
+| --- | --- |
+| `src/auth/oidc.test.ts` | Ritorno esterno o rifiutato verso `/`; etichetta senza ruoli noti |
+| `src/auth/SessionProvider.test.tsx` | Ritorno predefinito `/` |
+| `src/pages/MaterialReservation.test.tsx` | Percorso non ammesso verso `/`; aggiunte le prove del 409 |
+| `src/App.test.tsx` | Rientro con destinazione esterna sulla pagina iniziale invece di Diagnostica |
+
+**Scelte dove la scheda non dava indicazioni.**
+
+- La lettura si considera scaduta 10 secondi prima del token, quanto il tempo massimo di una lettura. Si fermano solo le letture avviate dalla pagina: Aggiorna e i comandi partono comunque e un 401 reale segue la via di prima.
+- Un 401 o 403 ricevuto da Ripeti lascia incerto il primo invio, perché non dice nulla su quello.
+- Un modulo compilato per una verifica non più attesa resta visibile ma non si può inviare: si riusa per il nuovo numero o si scarta con un gesto esplicito.
+- Note di soli spazi equivalgono a nessuna nota; le altre si inviano come scritte.
+- Gli elenchi dei pezzi mostrano 20 elementi per pagina.
+- L'ultima verifica registrata accompagna il passaggio al pezzo successivo e il ritorno al lotto.
+
+**Lasciati invariati.** Il login con Keycloak spento si comporta come prima. Il README principale descrive ancora le schermate come attività da svolgere: è fuori dai percorsi modificabili e si aggiorna con la chiusura.
 
 ### Preparazione documentale — 22 dicembre 2026
 

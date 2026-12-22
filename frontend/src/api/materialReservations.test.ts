@@ -3,6 +3,7 @@ import { createApiClient } from './client';
 import { readReservation, reservationCommand } from './materialReservations';
 import { jsonResponse } from '../test/productionFixtures';
 import { attempt, key, orderId, requestId, reservationDemo, reservationContract } from '../test/reservationFixtures';
+import { planning, steps } from '../test/plant';
 function fixture(response = jsonResponse(attempt(), 201)) {
   const transport = vi.fn<typeof fetch>().mockResolvedValue(response); const unauthorized = vi.fn();
   const api = createApiClient({ origin: 'http://localhost:5173', token: () => 'test-only-token', unauthorized, transport });
@@ -110,5 +111,12 @@ describe('client unico e operazioni della riserva', () => {
     for (const field of ['requestId', 'stateUrl']) {
       answer({ ...problem, [field]: undefined }); await expect(reservationCommand(api, orderId, 'release', requestId)).rejects.toMatchObject({ kind: 'invalid', outcomeUnconfirmed: true });
     }
+  });
+  it('lo scenario release-blocked-by-plan usa il codice e lo stato HTTP riconosciuti', () => {
+    const problem = reservationContract.paths['/api/production/work-orders/{orderId}/material-reservations/{requestId}/release']
+      .put.responses['409'].content['application/problem+json'].examples.reservationInUse.value;
+    const refused = steps(planning, 'release-blocked-by-plan').filter(step => step.expect?.code);
+    expect(refused).toHaveLength(2);
+    for (const step of refused) expect(step.expect).toMatchObject({ http: problem.status, code: problem.code, attemptStatus: 'RESERVED' });
   });
 });
