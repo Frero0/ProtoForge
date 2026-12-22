@@ -1,6 +1,6 @@
 ---
 stato: piano-operativo
-aggiornato: 2026-12-19
+aggiornato: 2026-12-22
 ---
 # Come costruiremo ProtoForge
 
@@ -165,7 +165,7 @@ Con due API di dominio disponibili portiamo il primo percorso nel browser e rend
 
 **TSK-11** realizza le viste delle lavorazioni da controllare e degli esiti e permette le azioni previste per il ruolo pertinente. Il responsabile della produzione mantiene la decisione sulla rilavorazione. Più controlli sullo stesso pezzo non creano nuovi manufatti: l'identità va conservata anche nelle schermate. Mostra anche il nuovo rifiuto del rilascio della riserva introdotto da TSK-09.
 
-**Responsabilità previste.** Federico è autore e Davide revisore di TSK-09 e TSK-10; per TSK-11 Davide è autore e Federico revisore. Il contratto degli eventi non viene scritto in parallelo da entrambi. Il [registro](tasks/BOARD.md) resta autorevole: TSK-11 diventa attività quando vi compare la sua riga.
+**Responsabilità previste.** Federico è autore e Davide revisore di TSK-09, TSK-10 e TSK-11. Per TSK-11 i ruoli erano invertiti: lo scambio è concordato il 22 dicembre 2026 e Davide lo conferma nella review della PR che chiude TSK-10; prima della sua integrazione è proposto, con l'integrazione è corrente. Sostituisce l'indicazione «TSK-11 (Davide)» dell'[ADR-0008 §7](adr/0008-qualita-eventi-proposta.md#7-accesso), che resta come testo dell'accordo del 19 dicembre. Il contratto degli eventi non viene scritto in parallelo da entrambi. Il [registro](tasks/BOARD.md) resta autorevole: TSK-11 diventa attività quando vi compare la sua riga.
 
 Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; una notifica push o WebSocket sarebbe una scelta ulteriore da valutare. Stabiliamo quindi come aggiornare la vista senza rappresentare come immediatamente conclusa un'operazione asincrona.
 
