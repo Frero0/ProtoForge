@@ -724,7 +724,7 @@ npm run build
 
 ### Stack protoforge-tsk11 e due finestre
 
-I comandi seguenti riprendono la [guida di TSK-10](#stack-locale-senza-cancellare-volumi) con un altro nome di progetto. **Con questo nome non sono ancora stati eseguiti**: lo saranno nella prova grafica.
+I comandi seguenti riprendono la [guida di TSK-10](#stack-locale-senza-cancellare-volumi) con un altro nome di progetto. Eseguiti su Linux il 22 dicembre 2026 fino all'arresto con `stop`; la [prova grafica](tasks/TSK-11-schermate-lavorazioni-qualita.md#prova-grafica-linux-parziale--22-dicembre-2026) è parziale. Su Windows non sono ancora stati eseguiti.
 
 Prima fermare con `stop` lo stack che occupa le porte. Poi, dalla radice:
 
@@ -745,5 +745,7 @@ npm run dev
 ```
 
 Aprire `http://localhost:5173` in **due finestre**: una normale con `production-demo` e una privata con `quality-demo`. Due schede della stessa finestra condividono l'accesso a Keycloak, quindi non bastano. Commesse da creare e passi sono nella [scheda](tasks/TSK-11-schermate-lavorazioni-qualita.md#operazioni-manuali-previste).
+
+Dopo un riavvio del PC bastano di nuovo `up` e i quattro terminali: provisioning e `--seed` non si ripetono, perché container e volumi si conservano.
 
 Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk11 -f infra/compose.yaml stop`, che conserva container e volumi.
