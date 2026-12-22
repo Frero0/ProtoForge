@@ -1,6 +1,6 @@
 ---
 stato_documento: modello
-aggiornato: 2026-11-27
+aggiornato: 2026-12-22
 ---
 # TSK-XX - Titolo concreto
 
@@ -14,7 +14,7 @@ Componenti modificabili ed esclusioni necessarie.
 Attività richieste, scelte già accettate e questioni ancora aperte. Non iniziare implementazioni dipendenti da scelte irrisolte.
 
 ## Branch
-- Base: main aggiornato, salvo eccezione esplicita concordata.
+- Base: main aggiornato, salvo eccezione esplicita con il motivo registrato qui.
 - Destinazione della PR: main, salvo la stessa eccezione.
 - Branch di lavoro: da scegliere dall'incaricato.
 - Revisione di partenza: da annotare alla presa in carico.

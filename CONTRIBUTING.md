@@ -8,7 +8,7 @@ Per invitare il secondo componente del gruppo: **Settings → Collaborators → 
 
 ## Branch
 
-`main` è la base condivisa di Federico e Davide. I branch delle attività partono da `main` aggiornato e le pull request tornano su `main`. Le schede registrano la revisione di partenza; una base diversa richiede un motivo esplicito concordato dal team. Per ogni attività si crea un branch breve e dedicato:
+`main` è la base condivisa di Federico e Davide. I branch delle attività partono da `main` aggiornato e le pull request tornano su `main`. Le schede registrano la revisione di partenza; una base diversa richiede un motivo esplicito registrato nella scheda. Per ogni attività si crea un branch breve e dedicato:
 
 | Prefisso | Utilizzo | Esempio |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Per invitare il secondo componente del gruppo: **Settings → Collaborators → 
 | `docs/` | Documentazione | `docs/local-setup` |
 | `chore/` | Configurazione e manutenzione | `chore/backend-bootstrap` |
 
-Prima di iniziare, concordare assegnazione e presa in carico nel [registro attività](docs/tasks/BOARD.md). Leggere base e destinazione nella scheda; aggiornare una base pulita e creare il branch dedicato conservando qualsiasi lavoro presente.
+Prima di iniziare, registrare assegnazione e presa in carico nel [registro attività](docs/tasks/BOARD.md). Leggere base e destinazione nella scheda; aggiornare una base pulita e creare il branch dedicato conservando qualsiasi lavoro presente.
 
 ## Commit e pull request
 
@@ -45,7 +45,7 @@ Con il primo codice applicativo, documentare versioni degli strumenti e comandi 
 
 ## Decisioni di progetto
 
-Le decisioni che incidono su più componenti vanno discusse in un'issue e registrate in un [ADR](docs/adr/README.md). API ed eventi devono avere contratti espliciti e coerenti fra produttore e consumatore.
+Le decisioni che incidono su più componenti vanno motivate e registrate in un [ADR](docs/adr/README.md) o nella scheda prima di applicarle; può accettarle uno dei due componenti, secondo la [procedura](docs/tasks/README.md#revisione-indipendente). API ed eventi devono avere contratti espliciti e coerenti fra produttore e consumatore.
 
 ## Coordinamento e continuità
 

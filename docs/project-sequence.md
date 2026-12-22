@@ -69,7 +69,7 @@ Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attivi
 
 Presentiamo con parole concrete il problema, il motivo per cui lo affrontiamo ora, il risultato visibile e le verifiche necessarie. Spieghiamo termini nuovi e operazioni manuali nel momento in cui servono. Quando proponiamo un prompt indichiamo il livello di ragionamento e le precauzioni pertinenti.
 
-Il responsabile concordato sviluppa il proprio piano entro i vincoli condivisi; l'altro revisiona. Per lavorare contemporaneamente servono branch e checkout separati, basati su main aggiornato. Le scelte di contratto o di architettura che coinvolgono entrambi vanno concordate prima di essere applicate.
+Il responsabile concordato sviluppa il proprio piano entro i vincoli condivisi; ogni PR riceve una [revisione indipendente](tasks/README.md#revisione-indipendente). Per lavorare contemporaneamente servono branch e checkout separati, basati su main aggiornato. Le scelte di contratto o di architettura che coinvolgono entrambi vanno decise e motivate prima di essere applicate.
 
 Le novità del corso diventano prima fonti e proposte. La loro presenza in una slide non autorizza automaticamente un ampliamento del task in corso.
 
@@ -99,7 +99,7 @@ Le versioni backend accettate sono in [ADR-0003](adr/0003-versioni-bootstrap-pro
 
 Per il frontend la direzione proposta è **React**. TSK-05 dovrà fissare la toolchain concreta, le versioni di Node/React, l'eventuale TypeScript, lo strumento di build, la navigazione e le convenzioni grafiche: questi dettagli non vengono dichiarati accettati dal solo schema. Definiamo come l'interfaccia parlerà con le API: campi, risposte, errori e permessi. Non occorre progettare in dettaglio tutte le schermate future: bastano accordi chiari sul primo percorso.
 
-Prepariamo anche il modo di integrare il lavoro: branch brevi, revisione reciproca e controlli automatici. La CI è il processo che costruisce e verifica una modifica quando viene proposta. GitHub Actions è la soluzione proposta per questa repository; la configurazione concreta è TSK-07.
+Prepariamo anche il modo di integrare il lavoro: branch brevi, revisione indipendente e controlli automatici. La CI è il processo che costruisce e verifica una modifica quando viene proposta. GitHub Actions è la soluzione proposta per questa repository; la configurazione concreta è TSK-07.
 
 **Risultato:** entrambi sanno spiegare il percorso dell'utente e trovare requisiti, decisioni e fonti; il punto di partenza dei due computer è conosciuto, con assenze e differenze annotate. GitHub conserva il contesto operativo vicino al codice; Drive conserva materiali didattici e originali delle review, con collegamenti alla repository. Non serve installare subito tutte le tecnologie del corso.
 

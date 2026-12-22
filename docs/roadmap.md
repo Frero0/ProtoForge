@@ -28,7 +28,7 @@ Storico: prima della presa in carico di TSK-04 servivano incaricato e revisore c
 La [sequenza](project-sequence.md) orienta i risultati successivi. Il prossimo task è [TSK-11](tasks/TSK-11-schermate-lavorazioni-qualita.md), con scheda, decisioni e criteri nella propria preparazione: Pronta decorre dalla sua integrazione. Restano i seguiti non bloccanti documentati nelle schede TSK-08, TSK-09 e TSK-10 e nella chiusura TSK-07; ogni nuovo incremento richiede una preparazione separata nel registro.
 
 ## Verifica progressiva
-Per ogni incremento: criterio osservabile nella scheda, verifiche appropriate, istruzioni riproducibili e revisione dell'altro membro.
+Per ogni incremento: criterio osservabile nella scheda, verifiche appropriate, istruzioni riproducibili e [revisione indipendente](tasks/README.md#revisione-indipendente).
 Prima della demo: percorso conforme, rilavorazione, conflitto materiali, fermo/ripristino, accesso negato, dipendenza indisponibile ed evento duplicato.
 Allineare [matrice requisiti](requirements/README.md), architettura e presentazione a ciò che è realmente dimostrabile.
 
