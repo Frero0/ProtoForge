@@ -323,7 +323,7 @@ Una seconda commessa da 20 pezzi riceverebbe INSUFFICIENT_STOCK: restano 10 AL.
 8. **Ritardo visibile.** Riservare C e assegnare MILL. Fermare RabbitMQ, completare: Qualità mostra «lotto non ancora aperto». Riavviare RabbitMQ: il lotto compare senza ricaricare.
 9. **Guasti ed esito incerto su C.** Con Qualità spenta registrare una verifica, riavviare il servizio, aggiornare e usare Ripeti. Ripetere con Produzione spenta per una rilavorazione. Fermare PostgreSQL per il messaggio sul database.
 10. **Lettura periodica.** Nel pannello Network: intervallo, scheda nascosta e ritorno, stop su lotto accettato e commessa chiudibile.
-11. **Sessione.** Lasciare scadere il token con un modulo compilato, leggere l'avviso, rientrare. In una finestra privata nuova provare `viewer-demo`.
+11. **Sessione.** Lasciare scadere il token con un modulo compilato, leggere l'avviso, rientrare. Chiusa la finestra privata di Qualità, aprirne una nuova e provare `viewer-demo`.
 12. **Accessibilità.** Percorso con la sola tastiera, focus delle conferme, 320 px, console, localStorage e sessionStorage senza token.
 
 Alla fine fermare lo stack con `stop`, conservando i volumi.
