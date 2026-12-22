@@ -10,7 +10,9 @@ import it.protoforge.production.application.WorkPlanning;
 import it.protoforge.production.domain.WorkOrder;
 import it.protoforge.production.infrastructure.messaging.EventPublisher;
 import it.protoforge.production.infrastructure.messaging.OutboxRelay;
+import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.AfterEach;
@@ -80,7 +82,10 @@ class EventPublicationTests {
     }
     private int unpublished() { return jdbc.queryForObject("SELECT count(*) FROM outbox_events WHERE published_at IS NULL", Integer.class); }
     private int outbox() { return jdbc.queryForObject("SELECT count(*) FROM outbox_events", Integer.class); }
-    private void due() { jdbc.update("UPDATE outbox_events SET next_attempt_at=now() WHERE published_at IS NULL"); }
+    /** The relay compares the deadline with the clock of the JVM: an instant already past there, not now() of PostgreSQL, which may be ahead. */
+    private void due() {
+        jdbc.update("UPDATE outbox_events SET next_attempt_at=? WHERE published_at IS NULL", Timestamp.from(Instant.now().minusSeconds(5)));
+    }
 
     @Test
     void everyCompletionSavesOneConformingEventAndAReplayNone() throws Exception {
