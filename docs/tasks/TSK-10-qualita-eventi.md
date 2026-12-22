@@ -441,7 +441,7 @@ Nessuna: l'elenco è completo e gli esiti sono nella [chiusura documentale](#chi
 
 ### Chiusura documentale — 22 dicembre 2026
 
-Responsabile e autore **Federico**, revisore **Davide**. Il branch `docs/tsk-10-chiusura` parte da origin/main `6f96e8f31153791b2c2880bed2c019a0af96cbbb`, verificato con fetch, in un worktree separato dal clone principale. La chiusura modifica documenti e testi descrittivi dei contratti, non codice. Gli esiti sotto provengono dalle sezioni precedenti e dalle review indicate; la sola prova nuova è il `verify` dei due servizi dopo le modifiche ai JSON.
+Responsabile e autore di TSK-10 **Federico**, revisore dell'applicativo **Davide**. Il branch `docs/tsk-10-chiusura` parte da origin/main `6f96e8f31153791b2c2880bed2c019a0af96cbbb`, verificato con fetch, in un worktree separato dal clone principale. La chiusura modifica documenti e testi descrittivi dei contratti, non codice. Gli esiti sotto provengono dalle sezioni precedenti e dalle review indicate; la sola prova nuova è il `verify` dei due servizi dopo le modifiche ai JSON.
 
 La [PR #36](https://github.com/Frero0/ProtoForge/pull/36) è approvata da Davide sull'head `9b068a2e9d131dac70ca4b6f47c44c3e8de53031` nella [review 6458260633](https://github.com/Frero0/ProtoForge/pull/36#pullrequestreview-6458260633), che dichiara risolto l'ultimo rilievo bloccante. Il [run ci 51020999209](https://github.com/Frero0/ProtoForge/actions/runs/51020999209) su quell'head è verde.
 
@@ -452,7 +452,7 @@ La [PR #36](https://github.com/Frero0/ProtoForge/pull/36) è approvata da Davide
 | Albero | `8e2064c84c2431dc280d51a71b79832001c86185`, identico a quello dell'head approvato |
 | CI su main | [run 51040073974](https://github.com/Frero0/ProtoForge/actions/runs/51040073974) da push, verde: frontend, inventory, production, quality e ci |
 
-Il contenuto integrato coincide con quello revisionato. TSK-10 è **Conclusa nella presente registrazione**; prima dell'integrazione di questa PR documentale la registrazione è proposta e soggetta alla review di Davide. Con l'integrazione diventa corrente, senza PR di stato successive.
+Il contenuto integrato coincide con quello revisionato. TSK-10 è **Conclusa nella presente registrazione**; prima dell'integrazione di questa PR documentale la registrazione è proposta; con l'integrazione diventa corrente, senza PR di stato successive. La verifica di questa PR documentale è a cura dell'autore, perché Davide in questo momento non può svolgerla; l'applicativo resta approvato da Davide nella review 6458260633.
 
 #### Prove e loro attribuzione
 
