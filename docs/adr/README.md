@@ -2,7 +2,7 @@
 
 Un Architecture Decision Record (ADR) conserva il contesto di una scelta, le alternative considerate e le sue conseguenze.
 
-Per una nuova decisione, copiare [il modello](0000-template.md) in un file numerato, ad esempio `0001-organizzazione-repository.md`, e discuterlo mediante pull request.
+Per una nuova decisione, copiare [il modello](0000-template.md) in un file numerato, ad esempio `0001-organizzazione-repository.md`, e proporlo mediante pull request. Può accettare la decisione uno dei due componenti, secondo la [procedura](../tasks/README.md#revisione-indipendente).
 
 Stati: **Proposta**, **Accettata**, **Superata**. Quando una decisione viene sostituita, conservare il documento e collegare quello nuovo.
 

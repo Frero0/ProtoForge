@@ -51,7 +51,7 @@ Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attivi
 | TSK-08 | Richiesta ed esito della riserva nel browser | Frontend | React | TSK-05/06; contratto e API di TSK-04 |
 | TSK-09 | Pianificazione e completamento delle lavorazioni | Backend | JPA | Commessa TSK-03 e riserva TSK-04; anagrafica, regole e contratto in [ADR-0007](adr/0007-pianificazione-lavorazioni-proposta.md) e [contratto](../contracts/work-planning/README.md) |
 | TSK-10 | Servizio Qualità ed eventi di completamento ed esito | Backend | RabbitMQ e interfaccia di gestione, DLQ, idempotenza, test di contratto degli eventi, H2 | TSK-09; decisioni in [ADR-0008](adr/0008-qualita-eventi-proposta.md); contratti di [eventi](../contracts/events/README.md), [Qualità](../contracts/quality/README.md) e [rilavorazione](../contracts/rework/README.md) |
-| TSK-11 | Schermate di lavorazioni, verifiche e rilavorazione | Frontend | React | Base React; contratti di TSK-09/10 |
+| TSK-11 | Schermate di lavorazioni, verifiche e rilavorazione | Frontend | React | Base React; contratti di TSK-09/10; decisioni e criteri nella [scheda](tasks/TSK-11-schermate-lavorazioni-qualita.md) |
 | TSK-12 | Servizio Manutenzione, fermi e ripristini | Backend | RabbitMQ | Contratti US03; anagrafica delle macchine di Produzione, riferita per ID (ADR-0007) |
 | TSK-13 | Schermate di stato macchine e ripianificazione | Frontend | React | TSK-05; contratti di TSK-12 |
 | TSK-14 | Login Google/GitHub tramite Keycloak, rinnovo e uscita | Frontend | OAuth2/OIDC | Accesso locale TSK-05; configurazione dei provider |
@@ -69,7 +69,7 @@ Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attivi
 
 Presentiamo con parole concrete il problema, il motivo per cui lo affrontiamo ora, il risultato visibile e le verifiche necessarie. Spieghiamo termini nuovi e operazioni manuali nel momento in cui servono. Quando proponiamo un prompt indichiamo il livello di ragionamento e le precauzioni pertinenti.
 
-Il responsabile concordato sviluppa il proprio piano entro i vincoli condivisi; l'altro revisiona. Per lavorare contemporaneamente servono branch e checkout separati, basati su main aggiornato. Le scelte di contratto o di architettura che coinvolgono entrambi vanno concordate prima di essere applicate.
+Il responsabile concordato sviluppa il proprio piano entro i vincoli condivisi; ogni PR riceve una [revisione indipendente](tasks/README.md#revisione-indipendente). Per lavorare contemporaneamente servono branch e checkout separati, basati su main aggiornato. Le scelte di contratto o di architettura che coinvolgono entrambi vanno decise e motivate prima di essere applicate.
 
 Le novità del corso diventano prima fonti e proposte. La loro presenza in una slide non autorizza automaticamente un ampliamento del task in corso.
 
@@ -99,7 +99,7 @@ Le versioni backend accettate sono in [ADR-0003](adr/0003-versioni-bootstrap-pro
 
 Per il frontend la direzione proposta è **React**. TSK-05 dovrà fissare la toolchain concreta, le versioni di Node/React, l'eventuale TypeScript, lo strumento di build, la navigazione e le convenzioni grafiche: questi dettagli non vengono dichiarati accettati dal solo schema. Definiamo come l'interfaccia parlerà con le API: campi, risposte, errori e permessi. Non occorre progettare in dettaglio tutte le schermate future: bastano accordi chiari sul primo percorso.
 
-Prepariamo anche il modo di integrare il lavoro: branch brevi, revisione reciproca e controlli automatici. La CI è il processo che costruisce e verifica una modifica quando viene proposta. GitHub Actions è la soluzione proposta per questa repository; la configurazione concreta è TSK-07.
+Prepariamo anche il modo di integrare il lavoro: branch brevi, revisione indipendente e controlli automatici. La CI è il processo che costruisce e verifica una modifica quando viene proposta. GitHub Actions è la soluzione proposta per questa repository; la configurazione concreta è TSK-07.
 
 **Risultato:** entrambi sanno spiegare il percorso dell'utente e trovare requisiti, decisioni e fonti; il punto di partenza dei due computer è conosciuto, con assenze e differenze annotate. GitHub conserva il contesto operativo vicino al codice; Drive conserva materiali didattici e originali delle review, con collegamenti alla repository. Non serve installare subito tutte le tecnologie del corso.
 
@@ -163,11 +163,11 @@ Con due API di dominio disponibili portiamo il primo percorso nel browser e rend
 
 **TSK-09** prepara pianificazione, assegnazione e completamento delle lavorazioni in Produzione, con decisioni esplicite su operatori, macchine e relativi dati: sono nell'[ADR-0007](adr/0007-pianificazione-lavorazioni-proposta.md) e nella [scheda](tasks/TSK-09-pianificazione-lavorazioni.md). **TSK-10** introduce il servizio Qualità e gli scambi concordati: il completamento di una lavorazione produce un evento che Qualità riceve tramite RabbitMQ. Messaggi, stati e transizioni sono definiti prima di collegare i servizi, nell'[ADR-0008](adr/0008-qualita-eventi-proposta.md) e nella [scheda](tasks/TSK-10-qualita-eventi.md). Ogni servizio conserva i propri dati e deve gestire messaggi ripetuti e fallimenti.
 
-**TSK-11** realizza le viste delle lavorazioni da controllare e degli esiti e permette le azioni previste per il ruolo pertinente. Il responsabile della produzione mantiene la decisione sulla rilavorazione. Più controlli sullo stesso pezzo non creano nuovi manufatti: l'identità va conservata anche nelle schermate. Mostra anche il nuovo rifiuto del rilascio della riserva introdotto da TSK-09.
+**TSK-11** realizza le viste delle lavorazioni da controllare e degli esiti e permette le azioni previste per il ruolo pertinente. Il responsabile della produzione mantiene la decisione sulla rilavorazione. Più controlli sullo stesso pezzo non creano nuovi manufatti: l'identità va conservata anche nelle schermate. Mostra anche il nuovo rifiuto del rilascio della riserva introdotto da TSK-09. Pagine, lettura periodica e trattamento degli esiti incerti sono nella [scheda](tasks/TSK-11-schermate-lavorazioni-qualita.md).
 
-**Responsabilità previste.** Federico è autore e Davide revisore di TSK-09, TSK-10 e TSK-11. Per TSK-11 i ruoli erano invertiti: lo scambio è concordato da Federico e Davide il 22 dicembre 2026. Sostituisce l'indicazione «TSK-11 (Davide)» dell'[ADR-0008 §7](adr/0008-qualita-eventi-proposta.md#7-accesso), che resta come testo dell'accordo del 19 dicembre. Il contratto degli eventi non viene scritto in parallelo da entrambi. Il [registro](tasks/BOARD.md) resta autorevole: TSK-11 diventa attività quando vi compare la sua riga.
+**Responsabilità previste.** Federico è autore di TSK-09, TSK-10 e TSK-11; Davide è revisore di TSK-09 e TSK-10. Per TSK-11 i ruoli erano invertiti: lo scambio è concordato da Federico e Davide il 22 dicembre 2026, e la revisione segue la [procedura](tasks/README.md#revisione-indipendente). Sostituisce l'indicazione «TSK-11 (Davide)» dell'[ADR-0008 §7](adr/0008-qualita-eventi-proposta.md#7-accesso), che resta come testo dell'accordo del 19 dicembre. Il contratto degli eventi non viene scritto in parallelo da entrambi. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato.
 
-Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; una notifica push o WebSocket sarebbe una scelta ulteriore da valutare. Stabiliamo quindi come aggiornare la vista senza rappresentare come immediatamente conclusa un'operazione asincrona.
+Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; TSK-11 li aggiorna con una lettura periodica, senza notifiche push o WebSocket, e non rappresenta come immediatamente conclusa un'operazione asincrona.
 
 **Risultato:** US02 completa: completamento, controllo ed eventuale rilavorazione sono dimostrabili. Proviamo duplicati, conferme di elaborazione e casi di errore. L'outbox chiude la finestra di guasto fra salvataggio e pubblicazione, con le motivazioni dell'ADR-0008. TSK-10 introduce anche i test di contratto degli eventi con Pact e un test rapido su H2 affiancato alla prova su PostgreSQL, che resta autorevole secondo ADR-0004. L'interfaccia di gestione di RabbitMQ serve a mostrare exchange, code e messaggi.
 

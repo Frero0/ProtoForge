@@ -12,8 +12,8 @@ La fase corrente e le attività pronte sono in context/STATE.md e docs/tasks/BOA
 Un'attività autorizzata consente le normali scelte esecutive necessarie a completarla: non richiedere approvazione per ogni file o passaggio reversibile.
 Le proposte non sono decisioni accettate. Non trasformare automaticamente un ADR proposto in requisito.
 Segnalare i conflitti fra requisito, decisione e comportamento effettivo; non risolverli inventando requisiti.
-Le evoluzioni dei confini dei servizi e dei contratti vanno motivate e concordate dal team.
-Il responsabile di ciascun task ne coordina l'esecuzione; la revisione è reciproca. Non attribuire ruoli globali o assegnazioni non registrati nel verbale o nel registro.
+Le evoluzioni dei confini dei servizi e dei contratti vanno motivate e decise secondo la [procedura](docs/tasks/README.md#revisione-indipendente).
+Il responsabile di ciascun task ne coordina l'esecuzione; ogni PR riceve una [revisione indipendente](docs/tasks/README.md#revisione-indipendente) prima del merge. Non attribuire ruoli globali o assegnazioni non registrati nel verbale o nel registro.
 Il revisore non scrive sul branch dell'autore: vedere il [ruolo del revisore](docs/tasks/README.md#ruolo-del-revisore).
 
 ## Vincoli di dominio della PR2
@@ -51,7 +51,7 @@ Il revisore non scrive sul branch dell'autore: vedere il [ruolo del revisore](do
 - Registrare una decisione stabile negli ADR; conservare l'eventuale decisione superata.
 - Il registro docs/tasks/BOARD.md è autorevole per assegnazioni e stato; la scheda collegata definisce obiettivo, dipendenze e accettazione. Le issue eventualmente collegate rimandano alla scheda senza duplicarla.
 - Identificare un'attività pronta assegnata alla persona che lavora; non inventare assegnazioni o anticipare dipendenze. L'incaricato sviluppa il piano esecutivo con il proprio strumento: non serve un prompt preparato da altri.
-- main è la base condivisa: ogni branch di attività parte da main aggiornato e torna su main tramite PR. Registrare la revisione di partenza nella scheda; eventuali eccezioni richiedono un motivo esplicito concordato dal team. Non usare altri branch come base soltanto perché sono predefiniti su GitHub.
+- main è la base condivisa: ogni branch di attività parte da main aggiornato e torna su main tramite PR. Registrare la revisione di partenza nella scheda; una base diversa richiede un motivo esplicito registrato nella scheda. Non usare altri branch come base soltanto perché sono predefiniti su GitHub.
 - Non segnare conclusa una modifica ancora da revisionare e integrare.
 - Per una nuova API, seguire docs/testing/postman.md e consegnare le verifiche riproducibili pertinenti.
 - La memoria personale di uno strumento non sostituisce lo stato condiviso nel repository.

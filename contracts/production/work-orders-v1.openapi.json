@@ -3,7 +3,7 @@
   "info": {
     "title": "ProtoForge — prima commessa di Produzione",
     "version": "0.1.0",
-    "description": "Contratto TSK-03 accettato il 2 dicembre 2026, non API già implementata. Ambito: creazione e lettura per ID della commessa con snapshot persistenti. La semantica completa e i prerequisiti simulati sono in README.md."
+    "description": "Contratto TSK-03 accettato il 2 dicembre 2026; API integrata in Produzione con TSK-03. Ambito: creazione e lettura per ID della commessa con snapshot persistenti. La semantica completa e i prerequisiti simulati sono in README.md."
   },
   "x-protoforge-status": "accepted",
   "servers": [
