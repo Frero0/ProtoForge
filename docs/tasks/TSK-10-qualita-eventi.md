@@ -132,7 +132,7 @@ Ordine suggerito dalla preparazione:
 5. Proiezione e rilavorazione in Produzione.
 6. Pact, H2, gare, CI, Postman, guida e prove sui due sistemi.
 
-Nuove dipendenze previste e motivate nell'[ADR-0008](../adr/0008-qualita-eventi-proposta.md#8-test): starter AMQP, Pact JVM, H2 e Testcontainers RabbitMQ; le ultime tre solo nei test.
+Nuove dipendenze previste e motivate nell'[ADR-0008](../adr/0008-qualita-eventi-proposta.md#8-test): starter RabbitMQ (`spring-boot-starter-rabbitmq`), Pact JVM, H2 e Testcontainers RabbitMQ; le ultime tre solo nei test.
 
 ## Operazioni manuali previste
 
