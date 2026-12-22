@@ -28,3 +28,6 @@
   .form button { width: 100%; }
   .error, .success { padding: .85rem; }
 }
+.warning { padding: 1rem 1.25rem; margin-block: 1.5rem; border-left: 4px solid #be5700; border-radius: .25rem; background: #fff8ef; }
+.warning h2 { margin-top: 0; }
+.warning p:last-child { margin-bottom: 0; }

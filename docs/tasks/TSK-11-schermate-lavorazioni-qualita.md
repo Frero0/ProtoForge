@@ -309,7 +309,7 @@ Ogni tappa termina con commit, push e aggiornamento di questa tabella, così il 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
 | 1. Base | Client per servizio, proxy, ruoli, rotte e rientro | AC11-02, AC11-03 | Conclusa: parti isolate provate |
-| 2. Lettura periodica e sessione | Intervallo, pause, attese, stop, scadenza | AC11-07, AC11-08 | Da fare |
+| 2. Lettura periodica e sessione | Intervallo, pause, attese, stop, scadenza | AC11-07, AC11-08 | Conclusa: parti isolate provate |
 | 3. Lavorazioni | Piano, risorse, assegnazione, completamento, esito incerto, 409 della riserva | AC11-04, AC11-05, AC11-06, AC11-12 | Da fare |
 | 4. Qualità | Lotti, lotto, pezzo e verifica | AC11-06, AC11-09, AC11-10 | Da fare |
 | 5. Esiti e rilavorazione | Conteggi, storico, decisione, completamento, commessa chiudibile | AC11-06, AC11-11 | Da fare |
