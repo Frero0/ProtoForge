@@ -31,11 +31,32 @@ final class Events {
         if (defect != null) payload.put("defectCode", defect);
         return event;
     }
+    // ---- events of Maintenance, from the examples of its dataset
+
+    static final JsonNode MACHINES = read("contracts/events/machine-events-demo-data.json");
+    static ObjectNode machine(String example) { return (ObjectNode) MACHINES.at("/examples/" + example).deepCopy(); }
+    /** Each stoppage starts one minute after the previous one, whatever the machine: the order of the reads is known. */
+    private static Instant stoppageTime = Instant.parse("2026-12-28T08:00:00Z");
+    static synchronized ObjectNode stopped(String machineId, int number, String reason) {
+        stoppageTime = stoppageTime.plusSeconds(60);
+        return machine("sawStopped", machineId, number, 2L * number - 1, "stoppedAt", stoppageTime.toString(), reason);
+    }
+    static ObjectNode restored(String machineId, int number) { return machine("sawRestored", machineId, number, 2L * number, "restoredAt", "2026-12-30T10:00:00Z", null); }
+    private static ObjectNode machine(String example, String machineId, int number, long version, String instant, String at, String reason) {
+        var event = copy(machine(example));
+        String stoppage = UUID.nameUUIDFromBytes((machineId + "#" + number).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+        event.put("aggregateId", machineId).put("aggregateVersion", version).put("correlationId", stoppage).put("occurredAt", at);
+        var payload = (ObjectNode) event.get("payload");
+        payload.put("machineId", machineId).put("stoppageId", stoppage).put("stoppageNumber", number).put(instant, at);
+        if (reason != null) payload.put("reason", reason);
+        return event;
+    }
+
     static byte[] bytes(JsonNode event) { return MAPPER.writeValueAsBytes(event); }
 
     /** The two orders of the dataset, with no outcome received and nothing to publish. */
     static void isolate(JdbcTemplate jdbc) {
-        for (String table : new String[] {"piece_reworks", "inspection_outcomes", "inspected_pieces", "inbox_events", "outbox_events"}) jdbc.execute("DELETE FROM " + table);
+        for (String table : new String[] {"piece_reworks", "inspection_outcomes", "inspected_pieces", "machine_states", "inbox_events", "outbox_events"}) jdbc.execute("DELETE FROM " + table);
         String order = "INSERT INTO work_orders VALUES (?,?,?,'CREATED',now(),'SPEC-DEMO-026',1,'t','MAT-DEMO-AL','x','QUOTE-DEMO-026','ACCEPTED',?) ON CONFLICT DO NOTHING";
         jdbc.update(order, PF026, "PF-026", 20, 20);
         jdbc.update(order, PFD005, "PF-DEMO-005", 5, 5);

@@ -1,5 +1,6 @@
 package it.protoforge.production.application;
 
+import it.protoforge.production.domain.MachineStoppages.State;
 import it.protoforge.production.domain.Planning.*;
 import it.protoforge.production.domain.WorkOrder;
 import java.time.Instant;
@@ -21,10 +22,10 @@ public class WorkPlanning {
 
     private final PlanStore store;
     private final ResourceCatalog catalog;
-    private final MachineAvailability availability;
+    private final MachineStates states;
     private final EventOutbox outbox;
-    public WorkPlanning(PlanStore store, ResourceCatalog catalog, MachineAvailability availability, EventOutbox outbox) {
-        this.store = store; this.catalog = catalog; this.availability = availability; this.outbox = outbox;
+    public WorkPlanning(PlanStore store, ResourceCatalog catalog, MachineStates states, EventOutbox outbox) {
+        this.store = store; this.catalog = catalog; this.states = states; this.outbox = outbox;
     }
 
     // Reads use several queries: REPEATABLE READ gives them one PostgreSQL snapshot, taken at the first query,
@@ -34,8 +35,9 @@ public class WorkPlanning {
     public Resources resources() {
         var machines = store.machineHolders();
         var operators = store.operatorHolders();
+        var known = states.known();
         return new Resources(
-                catalog.machines().stream().map(m -> new MachineView(m, availability.of(m.id()), machines.get(m.id()))).toList(),
+                catalog.machines().stream().map(m -> new MachineView(m, availability(known.get(m.id())), machines.get(m.id()))).toList(),
                 catalog.operators().stream().map(o -> new OperatorView(o, operators.get(o.id()))).toList());
     }
 
@@ -85,11 +87,14 @@ public class WorkPlanning {
         return new Context() {
             public Optional<Machine> machine(String id) { return catalog.machines().stream().filter(m -> m.id().equals(id)).findFirst(); }
             public Optional<Operator> operator(String id) { return catalog.operators().stream().filter(o -> o.id().equals(id)).findFirst(); }
-            public Availability availability(String machineId) { return availability.of(machineId); }
+            public Availability availability(String machineId) { return WorkPlanning.availability(states.known().get(machineId)); }
             public Optional<Holder> machineHolder(String machineId) { return store.machineHolder(machineId); }
             public Optional<Holder> operatorHolder(String operatorId) { return store.operatorHolder(operatorId); }
         };
     }
+
+    /** No event received from Maintenance means an available machine. */
+    private static Availability availability(State state) { return state != null && state.stopped() ? Availability.STOPPED : Availability.AVAILABLE; }
 
     private static Instant now() { return Instant.now().truncatedTo(ChronoUnit.MICROS); }
 }

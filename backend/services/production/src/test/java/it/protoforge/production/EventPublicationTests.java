@@ -56,7 +56,7 @@ class EventPublicationTests {
 
     @BeforeEach
     void isolate() throws Exception {
-        jdbc.execute("DELETE FROM outbox_events; DELETE FROM work_plan_completions; DELETE FROM work_plan_assignments; DELETE FROM work_plan_operations");
+        jdbc.execute("DELETE FROM outbox_events; DELETE FROM work_plan_completions; DELETE FROM work_plan_assignments; DELETE FROM work_plan_operations; DELETE FROM machine_states");
         Broker.drain(QUEUE);
         login();
     }

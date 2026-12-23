@@ -105,7 +105,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | 1. Parti confrontate dalla CI | Le tre parti rinviate da questa preparazione, con il codice che le legge: vedere [sotto](#prima-tappa-parti-confrontate-dalla-ci) | Fatta: [prove](#broker-già-popolato-e-prima-tappa--23-dicembre-2026) |
 | 2. Infrastruttura e accesso | Database e utente di Manutenzione anche su volume popolato, utente del broker, provisioning di ruolo, utente e audience | Fatta: [prove](#infrastruttura-e-accesso--23-dicembre-2026) |
 | 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci`; [rilievo N1](#rilievo-n1-della-preparazione) | Fatta: [prove](#servizio-manutenzione--23-dicembre-2026) |
-| 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Da fare |
+| 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Fatta: [prove](#produzione-eventi-e-proiezione--23-dicembre-2026) |
 | 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Da fare |
 | 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Da fare |
 | 7. Controllo di versione | `If-Match` su assegnazione e completamento, scenario e gara dedicati | Da fare |
@@ -222,3 +222,16 @@ Provati su Linux con un progetto Compose temporaneo, su porte diverse da quelle 
 | Sensibilità delle gare | Senza `FOR UPDATE` tutte e quattro danno un esito diverso; senza la riga creata prima, due primi fermi non si vedono. I vincoli del database impediscono comunque due fermi aperti o due numeri uguali |
 | Relay | Due relay contemporanei non prendono la stessa riga; senza `SKIP LOCKED` pubblicano due volte lo stesso evento |
 | N1 | I quattro casi del dataset ricevono 400. Il surrogato isolato è la seconda metà di una coppia (`\udc00`), perché `jq` non legge un file che contiene la prima; la prima metà e la coppia invertita sono provate direttamente dal test. 500 emoji sono accettate, 501 no |
+
+### Produzione, eventi e proiezione — 23 dicembre 2026
+
+`./mvnw -B verify` in `backend/services/production` su Linux: 115 prove, nessuna fallita o saltata.
+
+| Prova | Esito |
+| --- | --- |
+| Migrazione V5 | Su un database con piano, esiti ed eventi di TSK-10 aggiunge solo la tabella vuota `machine_states`; ogni riga precedente è conservata |
+| Versione per macchina | Duplicato, stesso fatto con altro `eventId`, fermo vecchio dopo il ripristino, ripristino senza il suo fermo e versione intermedia mancante, ricevuti da RabbitMQ reale: esiti uguali al contratto |
+| Fatti non elaborabili | 14 messaggi in DLQ al primo tentativo, nessuna riga creata, i successivi proseguono |
+| Nessun effetto sul piano | Dopo fermo e ripristino tutte le tabelle, tranne proiezione e inbox, sono identiche, con una lavorazione assegnata alla macchina |
+| Due consumatori insieme | Stesso evento, stesso fatto, fermo e ripristino nei due ordini, con riga assente e presente. Senza `FOR UPDATE` il fermo vecchio sovrascrive il ripristino |
+| Code separate | Un evento di Manutenzione bloccato non ritarda quelli di Qualità |

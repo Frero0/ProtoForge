@@ -19,7 +19,7 @@ public class JpaEventInbox implements EventInbox {
     public JpaEventInbox(EntityManager em) { this.em = em; }
 
     // The primary key decides between two consumers: the second waits for the first, then finds the event processed.
-    @Override public boolean claim(Incoming event) {
+    @Override public boolean claim(Incoming<?> event) {
         return em.createNativeQuery("INSERT INTO inbox_events (event_id, event_type, aggregate_id, aggregate_version, result, received_at) "
                         + "VALUES (:id, :type, :aggregate, :version, 'PROCESSING', :now) ON CONFLICT DO NOTHING")
                 .setParameter("id", event.eventId()).setParameter("type", event.eventType())
@@ -27,7 +27,7 @@ public class JpaEventInbox implements EventInbox {
                 .setParameter("now", Instant.now().truncatedTo(ChronoUnit.MICROS)).executeUpdate() == 1;
     }
 
-    @Override public OptionalLong lastVersion(Incoming event) {
+    @Override public OptionalLong lastVersion(Incoming<?> event) {
         var max = (Number) em.createNativeQuery("SELECT max(aggregate_version) FROM inbox_events "
                         + "WHERE event_type = :type AND aggregate_id = :aggregate AND event_id <> :id")
                 .setParameter("type", event.eventType()).setParameter("aggregate", event.aggregateId())

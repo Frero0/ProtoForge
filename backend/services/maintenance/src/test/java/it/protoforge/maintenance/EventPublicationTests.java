@@ -74,7 +74,9 @@ class EventPublicationTests {
 
         assertThat(relay.relay(20)).isEqualTo(3);
         assertThat(unpublished()).isZero();
-        var messages = Broker.drain(QUEUE);
+        // The messages of one batch travel on more channels: the broker does not guarantee their order, the version does.
+        var messages = new ArrayList<>(Broker.drain(QUEUE));
+        messages.sort(Comparator.comparing(m -> Events.MAPPER.readTree(m.getBody()).get("aggregateVersion").asLong()));
         assertThat(messages).hasSize(3);
         for (int i = 0; i < 3; i++) {
             var message = messages.get(i);

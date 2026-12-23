@@ -2,7 +2,6 @@ package it.protoforge.production;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 
 import com.nimbusds.jose.JWSAlgorithm;
@@ -15,9 +14,10 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpServer;
 import it.protoforge.production.application.InventoryGateway;
-import it.protoforge.production.application.MachineAvailability;
+import it.protoforge.production.application.IncomingEvents.Result;
+import it.protoforge.production.application.MachineFacts;
 import it.protoforge.production.application.WorkPlanning;
-import it.protoforge.production.domain.Planning.Availability;
+import it.protoforge.production.infrastructure.messaging.EventReader;
 import it.protoforge.production.infrastructure.persistence.JpaPlanStore;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -85,7 +85,8 @@ class WorkPlanningTests {
     @Autowired JsonMapper mapper;
     @Autowired FakeInventory inventory;
     @Autowired WorkPlanning planning;
-    @MockitoSpyBean MachineAvailability availability;
+    @Autowired MachineFacts facts;
+    @Autowired EventReader reader;
     @MockitoSpyBean JpaPlanStore store;
     private ContractSchema contract;
     private JsonNode data;
@@ -96,7 +97,7 @@ class WorkPlanningTests {
         data = mapper.readTree(ContractSchema.ROOT.resolve("contracts/work-planning/work-planning-demo-data.json").toFile());
         // Each scenario starts from an isolated environment: no plan rows and the initial stock.
         StatementPause.disarm();
-        jdbc.execute("DELETE FROM work_plan_completions; DELETE FROM work_plan_assignments; DELETE FROM work_plan_operations");
+        jdbc.execute("DELETE FROM work_plan_completions; DELETE FROM work_plan_assignments; DELETE FROM work_plan_operations; DELETE FROM machine_states");
         inventory.reset();
     }
 
@@ -272,7 +273,10 @@ class WorkPlanningTests {
         return orders;
     }
 
-    private void stopped(String machineId) { Mockito.doReturn(Availability.STOPPED).when(availability).of(machineId); }
+    /** The first stoppage of the machine, as Production receives it from Maintenance. */
+    private void stopped(String machineId) {
+        assertThat(facts.apply(reader.readMachine(Events.bytes(Events.stopped(machineId, 1, "BREAKDOWN"))))).isEqualTo(Result.APPLIED);
+    }
 
     private void step(JsonNode step, Map<String, JsonNode> orders, Map<String, String> requests,
                       Map<Integer, JsonNode> steps, Map<String, JsonNode> saved) throws Exception {
@@ -386,7 +390,7 @@ class WorkPlanningTests {
     }
 
     @Test
-    void availabilityComesFromThePort() throws Exception {
+    void availabilityComesFromTheEventsOfMaintenance() throws Exception {
         var order = pfDemo005();
         reserved(order.get("id").asString());
         stopped("MC-CNC-01");
