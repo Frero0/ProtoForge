@@ -2,7 +2,7 @@
 
 ## Perimetro
 
-Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design del verticale. Sono realizzati Produzione, Magazzino, Qualità, gli eventi fra Produzione e Qualità e il frontend di US02; restano da realizzare Manutenzione, i provider di accesso esterni, l'ingresso Nginx e il deploy completo.
+Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design del verticale. Sono realizzati i quattro servizi, i loro eventi e il frontend di US02; restano da realizzare le schermate di US03, i provider di accesso esterni, l'ingresso Nginx e il deploy completo.
 
 L'organizzazione tecnica accettata del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
 
@@ -23,7 +23,7 @@ Progettazione e Commerciale sono rappresentati da dati simulati per specifiche a
 
 REST viene usato per richieste che richiedono una risposta immediata. Nel flusso US02, Produzione richiede a Magazzino una riserva dei materiali: la sola lettura della disponibilità non impedisce prenotazioni concorrenti. Un conflitto nella riserva è rappresentato da una risposta HTTP `409`.
 
-RabbitMQ distribuisce fatti di dominio attraverso l'exchange topic `protoforge.events`. I primi tre eventi della tabella sono realizzati con [TSK-10](tasks/TSK-10-qualita-eventi.md); quelli di Manutenzione sono definiti nell'[ADR-0009](adr/0009-manutenzione-fermi-proposta.md) e si realizzano con [TSK-12](tasks/TSK-12-manutenzione-fermi.md).
+RabbitMQ distribuisce fatti di dominio attraverso l'exchange topic `protoforge.events`. I primi tre eventi della tabella sono realizzati con [TSK-10](tasks/TSK-10-qualita-eventi.md); quelli di Manutenzione, decisi nell'[ADR-0009](adr/0009-manutenzione-fermi-proposta.md), con [TSK-12](tasks/TSK-12-manutenzione-fermi.md).
 
 | Evento | Produttore | Consumatore nel prototipo |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md
 
 ## Struttura futura e confini aperti
 
-La struttura accettata usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. Sono presenti production, inventory, quality e `frontend/`; maintenance verrà introdotta con TSK-12.
+La struttura accettata usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. Sono presenti i quattro servizi e `frontend/`.
 Gli strati api, application, domain e infrastructure e la proprietà distinta dei dati PostgreSQL sono confermati in ADR-0002; i parametri aperti sono indicati separatamente.
 
 Le questioni di riserva/rilascio, proprietà dei dati delle macchine, verifica dei singoli pezzi e ritardi delle proiezioni sono decise per US02 negli ADR richiamati in [US02](requirements/US02.md#questioni-tecniche-aperte); quelle dei fermi negli ADR richiamati in [US03](requirements/US03.md#questioni-tecniche-decise).

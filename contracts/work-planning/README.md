@@ -8,7 +8,7 @@ Questo contratto descrive come il responsabile della produzione organizza le lav
 
 È concordato nell'[accordo del team del 15 dicembre 2026](../../docs/adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026) registrato nell'ADR-0007 Accettata. L'API è disponibile in Produzione da TSK-09, integrata con la [PR #33](https://github.com/Frero0/ProtoForge/pull/33). L'ADR conserva motivazioni e alternative; questo README e l'OpenAPI sono l'autorità di campi, esiti e regole. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-09](../../docs/tasks/TSK-09-pianificazione-lavorazioni.md).
 
-Con [TSK-12](../../docs/tasks/TSK-12-manutenzione-fermi.md) i fermi diventano reali. Le regole nuove, accettate nell'[ADR-0009](../../docs/adr/0009-manutenzione-fermi-proposta.md), sono raccolte nelle [modifiche previste](#modifiche-previste-con-tsk-12) e valgono dalla sua esecuzione; il resto del documento descrive il comportamento di TSK-09.
+Con [TSK-12](../../docs/tasks/TSK-12-manutenzione-fermi.md) i fermi sono reali. Le regole aggiunte, accettate nell'[ADR-0009](../../docs/adr/0009-manutenzione-fermi-proposta.md), sono raccolte in [Fermi reali e controllo di versione](#fermi-reali-e-controllo-di-versione); il resto del documento descrive il comportamento di TSK-09, che vale ancora.
 
 - [OpenAPI 3.1](work-planning-v1.openapi.json): rotte, schemi, codici HTTP ed esempi.
 - [Dataset](work-planning-demo-data.json): anagrafica simulata di macchine e operatori, esempi, scenari di accettazione e controesempi.
@@ -43,12 +43,12 @@ Macchine e operatori sono dati inventati posseduti da Produzione, come specifich
 - una macchina è **compatibile** con una lavorazione se il suo elenco `operationCodes` contiene il codice della lavorazione;
 - un operatore è **qualificato** se il suo elenco `qualifiedCodes` contiene quel codice.
 
-| Macchina | Codici | Disponibilità simulata |
-| --- | --- | --- |
-| MC-SAW-01, MC-SAW-02 | CUT | AVAILABLE |
-| MC-DRL-01 | DRILL | AVAILABLE |
-| MC-CNC-01 | CUT, DRILL, MILL | AVAILABLE |
-| MC-CNC-02 | DRILL, MILL | STOPPED |
+| Macchina | Codici |
+| --- | --- |
+| MC-SAW-01, MC-SAW-02 | CUT |
+| MC-DRL-01 | DRILL |
+| MC-CNC-01 | CUT, DRILL, MILL |
+| MC-CNC-02 | DRILL, MILL |
 
 | Operatore | Codici qualificati |
 | --- | --- |
@@ -58,9 +58,9 @@ Macchine e operatori sono dati inventati posseduti da Produzione, come specifich
 | OP-04 | MILL |
 | OP-05 | CUT, MILL |
 
-Ogni codice ha almeno due macchine compatibili e due operatori qualificati; MILL ha una sola macchina disponibile perché MC-CNC-02 è ferma. Il confronto dei codici è esatto, senza conversioni. Gli operatori sono figure di reparto, non account: nessun legame con l'utente Keycloak che usa l'API.
+Ogni codice ha almeno due macchine compatibili e due operatori qualificati. Il confronto dei codici è esatto, senza conversioni. Gli operatori sono figure di reparto, non account: nessun legame con l'utente Keycloak che usa l'API.
 
-La fermata è **simulata**: in TSK-09 MC-CNC-02 resta STOPPED per tutto il tempo. Le regole leggono la disponibilità da una porta applicativa, implementata ora dall'adattatore del dataset. TSK-12 la sostituisce con la [proiezione dei fermi](#disponibilità-reale) di Manutenzione, che riferisce le stesse macchine per ID: il codice MACHINE_STOPPED e il campo `availability` non cambiano.
+La disponibilità non è nel dataset: viene dalla [proiezione dei fermi](#disponibilità-reale) di Manutenzione, che riferisce le stesse macchine per ID. In TSK-09 era simulata, con MC-CNC-02 sempre ferma; il codice MACHINE_STOPPED e il campo `availability` non sono cambiati.
 
 Il JSON è dataset di accettazione, non seed. Durante l'esecuzione il POM di Produzione lo confeziona nel JAR dalla stessa fonte `contracts/work-planning/`, come il dataset della commessa; nessuna copia parallela in `src/main/resources`. Le migrazioni non caricano anagrafiche né creano piani.
 
@@ -93,7 +93,7 @@ POST registra che la lavorazione assegnata è stata eseguita sull'intera quantit
 
 Il comando è **idempotente per stato**: su una lavorazione COMPLETED restituisce 200 con lo stesso identico completamento, senza nuova scrittura. Due completamenti concorrenti producono un solo completamento salvato. Una lavorazione UNASSIGNED dà 409 OPERATION_NOT_ASSIGNED. Non si accettano completamenti parziali né corpi diversi da `{}`.
 
-Il completamento non controlla di nuovo riserva o disponibilità: la riserva non può essere rilasciata mentre la lavorazione è assegnata, e in TSK-09 una macchina assegnata non può fermarsi. Con i fermi reali il completamento controlla anche la macchina: vedere le [modifiche previste](#completamento-su-macchina-ferma). Da TSK-10 ogni nuovo completamento pubblica un [evento](../events/README.md); la ripetizione no.
+Il completamento non controlla di nuovo riserva o disponibilità: la riserva non può essere rilasciata mentre la lavorazione è assegnata, e in TSK-09 una macchina assegnata non poteva fermarsi. Con i fermi reali il completamento controlla anche la [macchina](#completamento-su-macchina-ferma). Da TSK-10 ogni nuovo completamento pubblica un [evento](../events/README.md); la ripetizione no.
 
 ## Rilascio della riserva bloccato dal piano
 
@@ -135,9 +135,9 @@ Per il POST di completamento i passi 1–3 sono identici; poi, sotto lock: COMPL
 
 Nel rilascio di Produzione il nuovo controllo si colloca dopo autenticazione, validazione e associazione commessa/tentativo (404) e prima delle transizioni esistenti; il dettaglio è nel [contratto delle riserve](../material-reservations/README.md#decisioni-errori-e-precedenze).
 
-## Modifiche previste con TSK-12
+## Fermi reali e controllo di versione
 
-Queste regole valgono dall'esecuzione di TSK-12. L'OpenAPI e il dataset sono confrontati dalla CI con il codice di Produzione e del frontend: cambiano nella [prima tappa](../../docs/tasks/TSK-12-manutenzione-fermi.md#piano-dellincaricato), insieme a quel codice, con le [modifiche elencate](#modifiche-a-openapi-e-dataset) sotto.
+Regole aggiunte da TSK-12. OpenAPI, dataset e codice che li legge sono cambiati insieme, come [elencato](#modifiche-a-openapi-e-dataset) sotto.
 
 ### Disponibilità reale
 

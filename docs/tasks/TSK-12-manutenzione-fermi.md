@@ -18,7 +18,7 @@ Termini usati qui:
 - **Proiezione:** copia locale di dati altrui, aggiornata dagli eventi. Qui è lo stato delle macchine visto da Produzione.
 - **Gara:** due operazioni contemporanee sullo stesso dato, di cui va definito l'esito in entrambi gli ordini.
 
-Riferimenti: [US03, AC03-01…07](../requirements/US03.md) e AC02-04 di [US02](../requirements/US02.md); [ADR-0009 Accettata](../adr/0009-manutenzione-fermi-proposta.md) per le decisioni di questo task; ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md), [0007](../adr/0007-pianificazione-lavorazioni-proposta.md) e [0008](../adr/0008-qualita-eventi-proposta.md). Contratti: [Manutenzione](../../contracts/maintenance/README.md), [macchine ferme](../../contracts/machine-stoppages/README.md), [eventi](../../contracts/events/README.md#eventi-di-manutenzione), [pianificazione](../../contracts/work-planning/README.md#modifiche-previste-con-tsk-12).
+Riferimenti: [US03, AC03-01…07](../requirements/US03.md) e AC02-04 di [US02](../requirements/US02.md); [ADR-0009 Accettata](../adr/0009-manutenzione-fermi-proposta.md) per le decisioni di questo task; ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md), [0007](../adr/0007-pianificazione-lavorazioni-proposta.md) e [0008](../adr/0008-qualita-eventi-proposta.md). Contratti: [Manutenzione](../../contracts/maintenance/README.md), [macchine ferme](../../contracts/machine-stoppages/README.md), [eventi](../../contracts/events/README.md#eventi-di-manutenzione), [pianificazione](../../contracts/work-planning/README.md#fermi-reali-e-controllo-di-versione).
 
 Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la [PR #41](https://github.com/Frero0/ProtoForge/pull/41) nel commit `4ce3ee463a6ce162c797ad8e91a41cc5da743278`. Federico ha preso in carico l'esecuzione il 23 dicembre 2026: TSK-12 è **In corso**.
 
@@ -108,8 +108,8 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Fatta: [prove](#produzione-eventi-e-proiezione--23-dicembre-2026) |
 | 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Fatta: [prove](#produzione-comandi-e-lettura--23-dicembre-2026) |
 | 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Fatta: [prove](#contratti-e-guasti--23-dicembre-2026) |
-| 7. Controllo di versione | `If-Match` su assegnazione e completamento, scenario e gara dedicati | Da fare |
-| 8. Prova guidata e consegna | Prova Linux, evidenze, PR | Da fare |
+| 7. Controllo di versione | `If-Match` su assegnazione e completamento, scenario e gara dedicati | Fatta: [prove](#controllo-di-versione--23-dicembre-2026) |
+| 8. Prova guidata e consegna | Prova Linux, evidenze, PR | In corso: [verifiche finali](#verifiche-finali--23-dicembre-2026), poi prova guidata |
 
 ### Prima tappa: parti confrontate dalla CI
 
@@ -117,7 +117,7 @@ Tre parti dei contratti sono confrontate dalla CI con codice o infrastruttura. C
 
 | Parte | Modifiche esatte | Che cosa cambia insieme |
 | --- | --- | --- |
-| `x-topology` in `events-v1.asyncapi.json`, con i tre `operations` | [Eventi](../../contracts/events/README.md#modifiche-previste-a-x-topology) | Definizioni di RabbitMQ, script che le genera, `infra/.env.example`, `BrokerTopologyTest` di Qualità |
+| `x-topology` in `events-v1.asyncapi.json`, con i tre `operations` | [Eventi](../../contracts/events/README.md#topologia) | Definizioni di RabbitMQ, script che le genera, `infra/.env.example`, `BrokerTopologyTest` di Qualità |
 | `work-planning-v1.openapi.json` | [Pianificazione](../../contracts/work-planning/README.md#modifiche-a-openapi-e-dataset) | Codice, messaggio e test di OPERATION_CHANGED nel frontend |
 | `work-planning-demo-data.json` | [Pianificazione](../../contracts/work-planning/README.md#modifiche-a-openapi-e-dataset) | Adattatore Java della disponibilità, `WorkPlanningTests`, dati di prova del frontend, runner e collection di TSK-09 |
 
@@ -259,7 +259,22 @@ Eseguito su Linux; runner e stack usano solo container e volumi temporanei.
 | `machine-events-distributed.py` | I sei scenari del dataset con processi reali; SIGKILL dopo il commit con il broker fermo; riavvio di JVM, PostgreSQL e RabbitMQ con due messaggi in attesa: nessun evento perso, nessun doppio effetto |
 | `work-planning-distributed.py` | I cinque scenari di TSK-09 con MC-CNC-02 fermata da Manutenzione, invece della disponibilità simulata |
 | `quality-events-distributed.py`, `material-reservations-distributed.py` | Senza modifiche, tutti i controlli superati |
-| Collection, con Newman e i quattro utenti di Keycloak | TSK-12: 73 richieste e 124 asserzioni, compresa la rilettura dopo il riavvio. TSK-09, con il fermo vero: 55 e 115. Nessun errore |
+| Collection, con Newman e i quattro utenti di Keycloak | TSK-12: 79 richieste e 138 asserzioni, comprese la cartella sul controllo di versione, aggiunta con la tappa 7, e la rilettura dopo il riavvio. TSK-09, con il fermo vero: 55 e 115. Nessun errore |
 | `production-smoke.py`, `work-orders-smoke.py` | Superati, rilettura dopo il riavvio compresa |
 
 Newman è stato installato fuori dal repository e non sostituisce la prova grafica in Postman.
+
+### Controllo di versione — 23 dicembre 2026
+
+`./mvnw -B verify` in `backend/services/production` su Linux: 136 prove, nessuna fallita o saltata. `WorkPlanningTests` e `PlanningRulesTest` di TSK-09 non sono stati toccati in questa tappa: senza intestazione il comportamento è lo stesso.
+
+| Prova | Esito |
+| --- | --- |
+| Scenario version-check | I 17 passi via HTTP, con le posizioni previste rispetto a ripetizioni, MACHINE_STOPPED e OPERATION_ALREADY_COMPLETED |
+| Forme non valide | 23 varianti, comprese intestazione ripetuta, elenco, valore debole e numero oltre il massimo: 400 su assegnazione e completamento, anche per una commessa inesistente; database identico. Nessuna risposta contiene `ETag` |
+| Gara fra due decisioni sulla stessa versione | Nei due ordini: la prima riceve 200, la seconda attende e riceve 412; nello storico entra una sola decisione |
+| Sensibilità | Senza il lock sulla commessa nessuna delle due riceve 412: il solo confronto non basta |
+
+### Verifiche finali — 23 dicembre 2026
+
+Prossimo punto: ripetere almeno 10 volte le classi con gare, broker o tempi; `verify` dei quattro servizi e controlli del frontend sull'ultimo codice; poi descrizione della PR.
