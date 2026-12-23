@@ -16,11 +16,11 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** AC10-15: the broker started with the versioned definitions is the one of x-topology, with minimal permissions. */
+/** AC10-15 and AC12-18: the broker started with the versioned definitions is the one of x-topology, with minimal permissions. */
 class BrokerTopologyTest {
     private static final JsonNode TOPOLOGY = Events.read("contracts/events/events-v1.asyncapi.json").get("x-topology");
     private static final Map<String, String> PASSWORDS = Map.of("production-service", "production-broker-local-only",
-            "quality-service", "quality-broker-local-only", "broker-admin-local", "admin-broker-local-only");
+            "quality-service", "quality-broker-local-only", "maintenance-service", "maintenance-broker-local-only", "broker-admin-local", "admin-broker-local-only");
 
     private static HttpResponse<String> management(String user, String path) throws Exception {
         String basic = Base64.getEncoder().encodeToString((user + ":" + PASSWORDS.get(user)).getBytes(StandardCharsets.UTF_8));
@@ -57,31 +57,51 @@ class BrokerTopologyTest {
 
     interface Attempt { void on(Channel channel) throws Exception; }
 
+    /** What each user may do; every other queue and event of the contract must be refused. */
+    record Service(String user, List<String> reads, List<String> publishes) {}
+
     @Test
     void eachServiceCanOnlyDoWhatItNeeds() throws Exception {
-        for (var service : List.of(List.of("production-service", "production.quality-events", "quality.production-events", "production.rework-completed", "quality.inspection-recorded"),
-                List.of("quality-service", "quality.production-events", "production.quality-events", "quality.inspection-recorded", "production.rework-completed"))) {
-            String user = service.get(0), own = service.get(1), other = service.get(2), key = service.get(3), foreign = service.get(4);
+        var services = List.of(
+                new Service("production-service", List.of("production.quality-events", "production.maintenance-events"),
+                        List.of("production.operation-completed", "production.rework-completed")),
+                new Service("quality-service", List.of("quality.production-events"), List.of("quality.inspection-recorded")),
+                new Service("maintenance-service", List.of(), List.of("maintenance.machine-stopped", "maintenance.machine-restored")));
+        var queues = set(TOPOLOGY.get("queues"), q -> q.get("name").asString());
+        var events = services.stream().flatMap(s -> s.publishes().stream()).toList();
+        for (var service : services) {
             var factory = new ConnectionFactory();
             factory.setHost(Broker.RABBIT.getHost()); factory.setPort(Broker.RABBIT.getAmqpPort());
-            factory.setUsername(user); factory.setPassword(PASSWORDS.get(user)); factory.setAutomaticRecoveryEnabled(false);
+            factory.setUsername(service.user()); factory.setPassword(PASSWORDS.get(service.user())); factory.setAutomaticRecoveryEnabled(false);
+            var denied = new LinkedHashMap<String, Attempt>();
+            denied.put("creare una coda", c -> c.queueDeclare("mine", true, false, false, null));
+            denied.put("creare un exchange", c -> c.exchangeDeclare("mine", "topic"));
+            denied.put("pubblicare su protoforge.dlx", c -> publish(c, "protoforge.dlx", "production.quality-events"));
+            denied.put("pubblicare direttamente in una coda", c -> publish(c, "", "production.quality-events"));
+            for (var queue : queues) {
+                denied.put("eliminare " + queue, c -> c.queueDelete(queue));
+                denied.put("collegare " + queue, c -> c.queueBind(queue, Broker.EXCHANGE, "#"));
+                if (!service.reads().contains(queue)) {
+                    denied.put("svuotare " + queue, c -> c.queuePurge(queue));
+                    denied.put("leggere " + queue, c -> c.basicGet(queue, true));
+                }
+            }
+            for (var event : events) if (!service.publishes().contains(event)) denied.put("pubblicare " + event, c -> publish(c, Broker.EXCHANGE, event));
             try (var connection = factory.newConnection()) {
-                for (Attempt denied : List.<Attempt>of(c -> c.queueDeclare("mine", true, false, false, null), c -> c.exchangeDeclare("mine", "topic"),
-                        c -> c.queueDelete(own), c -> c.queueBind(own, Broker.EXCHANGE, "#"), c -> c.queuePurge(other), c -> c.basicGet(other, true),
-                        c -> c.basicGet(own + ".dlq", true), c -> c.basicGet(other + ".dlq", true),
-                        c -> publish(c, Broker.EXCHANGE, foreign), c -> publish(c, "protoforge.dlx", own), c -> publish(c, "", own))) {
+                for (var attempt : denied.entrySet()) {
                     var channel = connection.createChannel();
                     channel.confirmSelect();
-                    assertThatThrownBy(() -> denied.on(channel)).satisfies(e -> assertThat(reason(e)).as(user).contains("ACCESS_REFUSED"));
+                    assertThatThrownBy(() -> attempt.getValue().on(channel)).as(service.user() + " non può " + attempt.getKey())
+                            .satisfies(e -> assertThat(reason(e)).contains("ACCESS_REFUSED"));
                 }
                 var channel = connection.createChannel();
                 channel.confirmSelect();
-                publish(channel, Broker.EXCHANGE, key);
-                channel.basicGet(own, true);
+                for (var event : service.publishes()) publish(channel, Broker.EXCHANGE, event);
+                for (var queue : service.reads()) channel.basicGet(queue, true);
             }
-            assertThat(management(user, "queues").statusCode()).as("interfaccia di gestione").isEqualTo(401);
+            assertThat(management(service.user(), "queues").statusCode()).as("interfaccia di gestione").isEqualTo(401);
         }
-        for (String queue : List.of("quality.production-events", "production.quality-events")) Broker.drain(queue);
+        for (var queue : queues) Broker.drain(queue);
     }
     private static void publish(Channel channel, String exchange, String key) throws Exception {
         channel.basicPublish(exchange, key, new AMQP.BasicProperties(), "{}".getBytes(StandardCharsets.UTF_8));

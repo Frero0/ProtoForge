@@ -15,9 +15,9 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpServer;
 import it.protoforge.production.application.InventoryGateway;
+import it.protoforge.production.application.MachineAvailability;
 import it.protoforge.production.application.WorkPlanning;
 import it.protoforge.production.domain.Planning.Availability;
-import it.protoforge.production.infrastructure.demo.SimulatedMachineAvailability;
 import it.protoforge.production.infrastructure.persistence.JpaPlanStore;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -85,7 +85,7 @@ class WorkPlanningTests {
     @Autowired JsonMapper mapper;
     @Autowired FakeInventory inventory;
     @Autowired WorkPlanning planning;
-    @MockitoSpyBean SimulatedMachineAvailability availability;
+    @MockitoSpyBean MachineAvailability availability;
     @MockitoSpyBean JpaPlanStore store;
     private ContractSchema contract;
     private JsonNode data;
@@ -272,6 +272,8 @@ class WorkPlanningTests {
         return orders;
     }
 
+    private void stopped(String machineId) { Mockito.doReturn(Availability.STOPPED).when(availability).of(machineId); }
+
     private void step(JsonNode step, Map<String, JsonNode> orders, Map<String, String> requests,
                       Map<Integer, JsonNode> steps, Map<String, JsonNode> saved) throws Exception {
         String action = step.get("action").asString();
@@ -305,6 +307,7 @@ class WorkPlanningTests {
                 requests.put(alias, r.body().get("requestId").asString());
                 return;
             }
+            case "recordStoppage" -> { stopped(step.get("machineId").asString()); return; }
             case "releaseReservation" -> r = release(order.get("id").asString(), requests.get(alias));
             case "getWorkOrder" -> r = send("GET", ORDERS + "/" + order.get("id").asString(), null);
             case "getPlan" -> r = plan(order);
@@ -386,9 +389,7 @@ class WorkPlanningTests {
     void availabilityComesFromThePort() throws Exception {
         var order = pfDemo005();
         reserved(order.get("id").asString());
-        problem(assign(order, 1, "MC-CNC-02", "OP-04"), 409, "MACHINE_STOPPED");
-        Mockito.doReturn(Availability.AVAILABLE).when(availability).of("MC-CNC-02");
-        Mockito.doReturn(Availability.STOPPED).when(availability).of("MC-CNC-01");
+        stopped("MC-CNC-01");
         problem(assign(order, 1, "MC-CNC-01", "OP-04"), 409, "MACHINE_STOPPED");
         var ok = assign(order, 1, "MC-CNC-02", "OP-04");
         assertThat(ok.status()).isEqualTo(200);

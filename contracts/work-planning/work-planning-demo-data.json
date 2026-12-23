@@ -1,6 +1,6 @@
 {
   "status": "accepted",
-  "purpose": "Dataset di accettazione TSK-09 concordato con ADR-0007: anagrafica simulata di macchine e operatori posseduta da Produzione, esempi e scenari. Dati inventati, non seed operativo. La disponibilità delle macchine è simulata e raggiunge le regole tramite una porta che TSK-12 sostituirà.",
+  "purpose": "Dataset di accettazione TSK-09 concordato con ADR-0007: anagrafica simulata di macchine e operatori posseduta da Produzione, esempi e scenari. Dati inventati, non seed operativo. La disponibilità delle macchine deriva dai fermi registrati in Manutenzione (TSK-12).",
   "sources": {
     "workOrders": "contracts/production/work-orders-demo-data.json",
     "materialReservations": "contracts/material-reservations/material-reservations-demo-data.json"
@@ -16,24 +16,21 @@
       "name": "Sega a nastro 1",
       "operationCodes": [
         "CUT"
-      ],
-      "simulatedAvailability": "AVAILABLE"
+      ]
     },
     {
       "id": "MC-SAW-02",
       "name": "Sega a nastro 2",
       "operationCodes": [
         "CUT"
-      ],
-      "simulatedAvailability": "AVAILABLE"
+      ]
     },
     {
       "id": "MC-DRL-01",
       "name": "Trapano a colonna 1",
       "operationCodes": [
         "DRILL"
-      ],
-      "simulatedAvailability": "AVAILABLE"
+      ]
     },
     {
       "id": "MC-CNC-01",
@@ -42,8 +39,7 @@
         "CUT",
         "DRILL",
         "MILL"
-      ],
-      "simulatedAvailability": "AVAILABLE"
+      ]
     },
     {
       "id": "MC-CNC-02",
@@ -51,8 +47,7 @@
       "operationCodes": [
         "DRILL",
         "MILL"
-      ],
-      "simulatedAvailability": "STOPPED"
+      ]
     }
   ],
   "operators": [
@@ -154,7 +149,7 @@
             "DRILL",
             "MILL"
           ],
-          "availability": "STOPPED",
+          "availability": "AVAILABLE",
           "currentAssignment": null
         }
       ],
@@ -527,6 +522,12 @@
         "status": 409,
         "code": "OPERATION_NOT_ASSIGNED"
       },
+      "OPERATION_CHANGED": {
+        "type": "about:blank",
+        "title": "Lavorazione cambiata",
+        "status": 412,
+        "code": "OPERATION_CHANGED"
+      },
       "UNSUPPORTED_MEDIA_TYPE": {
         "type": "about:blank",
         "title": "Tipo di contenuto non supportato",
@@ -895,6 +896,19 @@
           "alias": "PFD005",
           "expect": {
             "status": "RESERVED"
+          }
+        },
+        {
+          "action": "recordStoppage",
+          "machineId": "MC-CNC-02",
+          "number": 1,
+          "body": {
+            "reason": "PLANNED_MAINTENANCE",
+            "description": "Sostituzione programmata dei filtri"
+          },
+          "expect": {
+            "http": 201,
+            "receivedByProduction": true
           }
         }
       ],

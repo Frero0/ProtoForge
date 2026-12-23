@@ -3,7 +3,7 @@
   "info": {
     "title": "ProtoForge — pianificazione e completamento delle lavorazioni (concordato)",
     "version": "0.1.0",
-    "description": "Contratto TSK-09 concordato il 15 dicembre 2026 con ADR-0007 Accettata; API integrata in Produzione con TSK-09. Ambito: anagrafica simulata di macchine e operatori, piano delle lavorazioni di una commessa, assegnazione con storico e completamento idempotente per stato. Preserva work-orders-v1.openapi.json; la modifica additiva al rilascio della riserva è in material-reservations-v1.openapi.json. Semantica, vincoli fra campi e precedenze nel README adiacente."
+    "description": "Contratto TSK-09 concordato il 15 dicembre 2026 con ADR-0007 Accettata; API integrata in Produzione con TSK-09, eventi di completamento con TSK-10; TSK-12, con ADR-0009 Accettata, aggiunge la disponibilità reale delle macchine, il rifiuto del completamento su macchina ferma e il controllo di versione facoltativo con If-Match. Ambito: anagrafica simulata di macchine e operatori, piano delle lavorazioni di una commessa, assegnazione con storico e completamento idempotente per stato. Preserva work-orders-v1.openapi.json; la modifica additiva al rilascio della riserva è in material-reservations-v1.openapi.json. Semantica, vincoli fra campi e precedenze nel README adiacente."
   },
   "x-status": "accepted",
   "x-adr": "../../docs/adr/0007-pianificazione-lavorazioni-proposta.md",
@@ -28,7 +28,7 @@
         "operationId": "getWorkResources",
         "x-service": "production",
         "summary": "Legge macchine e operatori dell'anagrafica simulata",
-        "description": "Anagrafica simulata posseduta da Produzione, letta dal dataset confezionato. availability proviene dalla porta di disponibilità; currentAssignment dalle lavorazioni ASSIGNED. Nessuna scrittura, nessun filtro o paginazione.",
+        "description": "Anagrafica simulata posseduta da Produzione, letta dal dataset confezionato. availability proviene dalla proiezione dei fermi di Manutenzione; currentAssignment dalle lavorazioni ASSIGNED. Nessuna scrittura, nessun filtro o paginazione.",
         "security": [
           {
             "productionBearer": []
@@ -94,7 +94,7 @@
                             "DRILL",
                             "MILL"
                           ],
-                          "availability": "STOPPED",
+                          "availability": "AVAILABLE",
                           "currentAssignment": null
                         }
                       ],
@@ -571,6 +571,19 @@
         "x-service": "production",
         "summary": "Assegna o riassegna macchina e operatore a una lavorazione",
         "description": "Decisione del responsabile della produzione. Richiede riserva RESERVED nello stato locale di Produzione, senza chiamate remote; ammessa solo sulla prima lavorazione non completata. Stessa coppia già assegnata: 200 senza nuovo effetto. Coppia diversa: riassegnazione con nuova voce di storico. La prima assegnazione riuscita crea le righe del piano nella stessa transazione. Precedenza dei controlli nel README.",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "Versione della lavorazione letta dal client, fra virgolette doppie. Senza intestazione nessun controllo. Al massimo \"9223372036854775807\"; *, elenchi, valori deboli e intestazioni ripetute sono 400.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\"(0|[1-9][0-9]{0,18})\"(?![\\s\\S])"
+            },
+            "example": "\"1\""
+          }
+        ],
         "security": [
           {
             "productionBearer": []
@@ -837,6 +850,38 @@
               }
             }
           },
+          "412": {
+            "description": "Versione diversa da quella indicata in If-Match: nessun effetto, il client rilegge il piano.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 412
+                        },
+                        "code": {
+                          "enum": [
+                            "OPERATION_CHANGED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Lavorazione cambiata",
+                  "status": 412,
+                  "code": "OPERATION_CHANGED"
+                }
+              }
+            }
+          },
           "415": {
             "description": "Content-Type diverso da application/json.",
             "content": {
@@ -995,7 +1040,20 @@
         "operationId": "completeOperation",
         "x-service": "production",
         "summary": "Registra il completamento di una lavorazione assegnata",
-        "description": "Registrato dal ruolo production sull'intera quantità della commessa. Idempotente per stato: su una lavorazione COMPLETED restituisce 200 con lo stesso completamento, senza nuovo effetto. Salva completionId, operationVersion e completedAt UTC; libera macchina e operatore. Nessun evento pubblicato in TSK-09.",
+        "description": "Registrato dal ruolo production sull'intera quantità della commessa. Idempotente per stato: su una lavorazione COMPLETED restituisce 200 con lo stesso completamento, senza nuovo effetto. Salva completionId, operationVersion e completedAt UTC; libera macchina e operatore. Ogni nuovo completamento pubblica un evento (TSK-10), la ripetizione no. Su una macchina ferma è rifiutato con 409 MACHINE_STOPPED (TSK-12).",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "Versione della lavorazione letta dal client, fra virgolette doppie. Senza intestazione nessun controllo. Al massimo \"9223372036854775807\"; *, elenchi, valori deboli e intestazioni ripetute sono 400.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\"(0|[1-9][0-9]{0,18})\"(?![\\s\\S])"
+            },
+            "example": "\"1\""
+          }
+        ],
         "security": [
           {
             "productionBearer": []
@@ -1159,7 +1217,7 @@
             }
           },
           "409": {
-            "description": "Lavorazione non assegnata: nessun completamento registrato.",
+            "description": "Lavorazione non assegnata, oppure macchina assegnata ferma: nessun completamento registrato.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1174,7 +1232,52 @@
                         },
                         "code": {
                           "enum": [
-                            "OPERATION_NOT_ASSIGNED"
+                            "OPERATION_NOT_ASSIGNED",
+                            "MACHINE_STOPPED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "OPERATION_NOT_ASSIGNED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lavorazione non assegnata",
+                      "status": 409,
+                      "code": "OPERATION_NOT_ASSIGNED"
+                    }
+                  },
+                  "MACHINE_STOPPED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina ferma",
+                      "status": 409,
+                      "code": "MACHINE_STOPPED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Versione diversa da quella indicata in If-Match: nessun effetto, il client rilegge il piano.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 412
+                        },
+                        "code": {
+                          "enum": [
+                            "OPERATION_CHANGED"
                           ]
                         }
                       }
@@ -1183,9 +1286,9 @@
                 },
                 "example": {
                   "type": "about:blank",
-                  "title": "Lavorazione non assegnata",
-                  "status": 409,
-                  "code": "OPERATION_NOT_ASSIGNED"
+                  "title": "Lavorazione cambiata",
+                  "status": 412,
+                  "code": "OPERATION_CHANGED"
                 }
               }
             }
@@ -1602,7 +1705,7 @@
               "AVAILABLE",
               "STOPPED"
             ],
-            "description": "Disponibilità nota a Produzione, letta tramite la porta di disponibilità: in TSK-09 simulata dal dataset."
+            "description": "Disponibilità nota a Produzione, dalla proiezione dei fermi aggiornata con gli eventi di Manutenzione. Nessun evento ricevuto significa AVAILABLE."
           },
           "currentAssignment": {
             "oneOf": [
@@ -1713,6 +1816,7 @@
               "MACHINE_BUSY",
               "OPERATOR_BUSY",
               "OPERATION_NOT_ASSIGNED",
+              "OPERATION_CHANGED",
               "UNSUPPORTED_MEDIA_TYPE",
               "MACHINE_NOT_FOUND",
               "OPERATOR_NOT_FOUND",

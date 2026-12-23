@@ -101,7 +101,9 @@ export class Plant {
     return null;
   }
   resources() {
-    const examples = planning.examples.resourcesInitial as { machines: Machine[]; operators: Operator[] };
+    // Le prove usano MC-CNC-02 ferma, come dopo un fermo registrato.
+    const { machines } = planning.examples.resourcesWithAssignment as { machines: Machine[] };
+    const examples = { ...planning.examples.resourcesInitial as { operators: Operator[] }, machines };
     return { machines: examples.machines.map(item => ({ ...item, currentAssignment: this.holder('machineId', item.id) })),
       operators: examples.operators.map(item => ({ ...item, currentAssignment: this.holder('operatorId', item.id) })) };
   }

@@ -102,7 +102,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 
 | Tappa | Contenuto | Stato |
 | --- | --- | --- |
-| 1. Parti confrontate dalla CI | Le tre parti rinviate da questa preparazione, con il codice che le legge: vedere [sotto](#prima-tappa-parti-confrontate-dalla-ci) | Da fare |
+| 1. Parti confrontate dalla CI | Le tre parti rinviate da questa preparazione, con il codice che le legge: vedere [sotto](#prima-tappa-parti-confrontate-dalla-ci) | Fatta: [prove](#broker-già-popolato-e-prima-tappa--23-dicembre-2026) |
 | 2. Infrastruttura e accesso | Database e utente di Manutenzione anche su volume popolato, utente del broker, provisioning di ruolo, utente e audience | Da fare |
 | 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci`; [rilievo N1](#rilievo-n1-della-preparazione) | Da fare |
 | 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Da fare |
@@ -123,7 +123,7 @@ Tre parti dei contratti sono confrontate dalla CI con codice o infrastruttura. C
 
 Nelle prime tre tappe la proiezione non esiste ancora: l'adattatore dichiara disponibili tutte le macchine e i test che richiedono MC-CNC-02 ferma usano un'implementazione di prova della porta. Dalla quarta usano un fermo vero. La prima tappa mette `If-Match` e 412 nel contratto perché il frontend ne confronta i codici; il comportamento arriva con la settima, nella stessa PR.
 
-**Da provare subito:** l'importazione delle definizioni su un broker già avviato in passato aggiorna il permesso di lettura di `production-service`? Se non lo fa, serve un passo documentato che conservi code e messaggi.
+**Da provare subito:** l'importazione delle definizioni su un broker già avviato in passato aggiorna il permesso di lettura di `production-service`? Se non lo fa, serve un passo documentato che conservi code e messaggi. [Provato](#broker-già-popolato-e-prima-tappa--23-dicembre-2026): lo aggiorna.
 
 ### Rilievo N1 della preparazione
 
@@ -181,3 +181,19 @@ Base verificata con fetch: origin/main `41b8dd0c89cdb95e7d3b495accd86695023dfb74
 - Collegamenti e ancore risolti; `git diff --check` pulito.
 
 **Non dimostrano** il comportamento di Manutenzione, che non esiste ancora: lock, deadlock, outbox, provisioning e permessi del broker si provano in esecuzione. Il simulatore esegue le gare in sequenza, non con transazioni sovrapposte. I test di Magazzino non sono stati eseguiti in locale.
+
+### Broker già popolato e prima tappa — 23 dicembre 2026
+
+Svolte su Linux con Temurin 25.0.4.1 e Docker, prima del codice applicativo. Container e volume temporanei, rimossi alla fine; nessuno stack esistente toccato.
+
+**Domanda:** le definizioni nuove, importate su un broker che ha già quelle vecchie e dei messaggi, aggiornano il permesso di lettura di `production-service`? **Sì**, e conservano code e messaggi.
+
+| Passo | Esito |
+| --- | --- |
+| Broker con le definizioni di main, 2 messaggi in `production.quality-events`, 1 in `quality.production-events`, 3 nella DLQ | `production-service` legge la coda di Qualità; su `production.maintenance-events` riceve 403 ACCESS_REFUSED |
+| File delle definizioni sostituito e container solo riavviato | Stessi messaggi in ogni coda. `production-service` legge entrambe le proprie code; la DLQ resta vietata |
+| Container ricreato sullo stesso volume, poi riavviato ancora | Stesso risultato; `rabbitmq-definitions.py --live` trova la topologia uguale a `x-topology`: 6 code, 8 binding, 4 utenti |
+
+RabbitMQ importa il file a ogni avvio e sovrascrive i permessi degli utenti elencati. Serve quindi un riavvio del container: finché resta acceso usa le definizioni precedenti. Il comando è nella [guida](../development.md).
+
+**Prima tappa.** `x-topology`, `operations` e `info` dell'AsyncAPI, OpenAPI e dataset di work-planning sono cambiati insieme a definizioni, script, Produzione e frontend. L'adattatore della disponibilità dichiara disponibili tutte le macchine; i test che chiedono una macchina ferma sostituiscono la porta. Verifiche: 40 test in Qualità, dove `BrokerTopologyTest` prova anche `maintenance-service`, e 106 in Produzione; nel frontend lint, typecheck, 752 test e build.

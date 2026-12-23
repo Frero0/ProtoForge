@@ -24,6 +24,7 @@ public class WorkPlanErrors {
             Map.entry(Reason.OPERATION_ALREADY_COMPLETED, 409), Map.entry(Reason.MATERIALS_NOT_RESERVED, 409),
             Map.entry(Reason.OPERATION_OUT_OF_SEQUENCE, 409), Map.entry(Reason.MACHINE_STOPPED, 409),
             Map.entry(Reason.MACHINE_BUSY, 409), Map.entry(Reason.OPERATOR_BUSY, 409), Map.entry(Reason.OPERATION_NOT_ASSIGNED, 409),
+            Map.entry(Reason.OPERATION_CHANGED, 412),
             Map.entry(Reason.MACHINE_NOT_FOUND, 422), Map.entry(Reason.OPERATOR_NOT_FOUND, 422),
             Map.entry(Reason.MACHINE_INCOMPATIBLE, 422), Map.entry(Reason.OPERATOR_NOT_QUALIFIED, 422));
     private static final Map<String, String> TITLE = Map.ofEntries(
@@ -37,6 +38,7 @@ public class WorkPlanErrors {
             Map.entry("MACHINE_BUSY", "Macchina già impegnata da un'altra lavorazione assegnata"),
             Map.entry("OPERATOR_BUSY", "Operatore già impegnato in un'altra lavorazione assegnata"),
             Map.entry("OPERATION_NOT_ASSIGNED", "Lavorazione non assegnata"),
+            Map.entry("OPERATION_CHANGED", "Lavorazione cambiata"),
             Map.entry("UNSUPPORTED_MEDIA_TYPE", "Tipo di contenuto non supportato"),
             Map.entry("MACHINE_NOT_FOUND", "Macchina sconosciuta"),
             Map.entry("OPERATOR_NOT_FOUND", "Operatore sconosciuto"),
