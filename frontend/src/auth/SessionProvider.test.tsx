@@ -82,6 +82,6 @@ describe('percorso inviato al login', () => {
   });
   it.each(['https://external.invalid', '//external.invalid', '/auth/callback', '/commesse/%2f'])('non propaga una destinazione estranea %s', async path => {
     start(path); fireEvent.click(screen.getByText('Accedi'));
-    await waitFor(() => expect(manager.signinRedirect).toHaveBeenCalledWith({ state: { returnTo: '/diagnostica' } }));
+    await waitFor(() => expect(manager.signinRedirect).toHaveBeenCalledWith({ state: { returnTo: '/' } }));
   });
 });

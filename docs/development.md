@@ -682,3 +682,70 @@ python3 tools/development/rabbitmq-definitions.py --live http://127.0.0.1:15672
    docker compose -p protoforge-tsk10 -f infra/compose.yaml stop rabbitmq
    docker compose -p protoforge-tsk10 -f infra/compose.yaml up -d --wait --wait-timeout 90 rabbitmq
    ```
+
+## Lavorazioni, verifiche e rilavorazione nel browser — TSK-11
+
+La [scheda TSK-11](tasks/TSK-11-schermate-lavorazioni-qualita.md) definisce decisioni, messaggi, criteri e passi della prova grafica. Le schermate usano le API di TSK-09 e TSK-10 senza cambiarle.
+
+### Schermate e uso
+
+| Percorso | Chi la usa | Che cosa si fa |
+| --- | --- | --- |
+| `/commesse/{orderId}/lavorazioni` | Produzione | Assegnare macchina e operatore, riassegnare, completare con conferma |
+| `/commesse/{orderId}/esiti` | Produzione | Leggere i conteggi, decidere e completare la rilavorazione, vedere «Commessa chiudibile» |
+| `/qualita` | Qualità | Trovare i lotti da verificare |
+| `/qualita/commesse/{orderId}` | Qualità | Riprendere i pezzi da riverificare o scegliere un pezzo per numero |
+| `/qualita/commesse/{orderId}/pezzi/{pieceId}` | Qualità | Registrare l'esito e leggere lo storico |
+
+- **Accesso.** Il menu mostra solo le voci del proprio ruolo. Le altre pagine si aprono comunque dal collegamento diretto: è il servizio a rispondere con accesso negato. Dopo il login si torna alla pagina di partenza.
+- **Lavorazioni e risorse** non si aggiornano da sole: si rileggono dopo ogni comando o con Aggiorna.
+- **Esiti, lotti, lotto e pezzo** si rileggono ogni 5 secondi dalla fine della lettura precedente. Se il servizio non risponde l'attesa sale a 10, 20 e 30 secondi. A scheda nascosta la lettura si ferma e riprende al ritorno. Si ferma del tutto quando il lotto è accettato o la commessa è chiudibile.
+- **Esito incerto.** Se un comando non riceve una risposta certa, la pagina rilegge lo stato. Compare «Risulta registrato» se il comando era arrivato, Ripeti se la situazione è quella di partenza, nessuno dei due se è cambiata. Nessun comando si ripete da solo.
+- **Intervento di un'altra persona.** Assegnazione e completamento si applicano allo stato che il servizio trova. Se nel frattempo qualcuno l'ha cambiato, il comando risulta registrato con un avviso che dice che cosa è cambiato.
+- **Sessione.** Il token dura 5 minuti e non si rinnova. Prima della scadenza la lettura periodica si ferma e compare l'invito ad accedere di nuovo: i dati restano visibili, ma un modulo non inviato va ricompilato.
+
+### Proxy di sviluppo
+
+`npm run dev` inoltra i percorsi `/api/production/` alla porta 8080 e `/api/quality/` alla porta 8082, dove rispondono Produzione e Qualità. Il browser vede una sola origine, `http://localhost:5173`, e non chiama Magazzino. Se un servizio è spento il proxy risponde con un errore riconoscibile e la pagina nomina il servizio giusto.
+
+### Controlli del frontend
+
+Eseguiti su Linux con Node 26.15.0 e npm 12.2.3, in `frontend/`:
+
+```bash
+npm ci --no-audit --no-fund
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+`lint` riporta solo l'avviso già noto in `RequireSession.tsx`. I test simulano rete e tempi e leggono esempi e scenari da `contracts/`; `src/test/plant.ts` è un trasporto simulato che applica le regole dei tre contratti ed è confrontato con gli scenari dei dataset. Non provano servizi reali, browser, tastiera o finestra stretta.
+
+### Stack protoforge-tsk11 e due finestre
+
+I comandi seguenti riprendono la [guida di TSK-10](#stack-locale-senza-cancellare-volumi) con un altro nome di progetto. Eseguiti su Linux il 22 dicembre 2026 fino all'arresto con `stop`; la [prova grafica](tasks/TSK-11-schermate-lavorazioni-qualita.md#prova-grafica-linux-parziale--22-dicembre-2026) è parziale. Su Windows non sono ancora stati eseguiti.
+
+Prima fermare con `stop` lo stack che occupa le porte. Poi, dalla radice:
+
+```bash
+docker compose -p protoforge-tsk11 -f infra/compose.yaml up -d --wait --wait-timeout 180
+python3 tools/development/provision-inventory.py --project protoforge-tsk11
+python3 tools/development/provision-quality.py --project protoforge-tsk11
+python3 tools/development/run-service.py inventory --seed
+```
+
+`--seed` si usa una volta sola, su Magazzino vuoto; dopo la riga `Started InventoryApplication` fermare con Ctrl+C. Poi quattro terminali, i primi tre dalla radice e l'ultimo in `frontend/`:
+
+```bash
+python3 tools/development/run-service.py inventory
+python3 tools/development/run-service.py production
+python3 tools/development/run-service.py quality
+npm run dev
+```
+
+Aprire `http://localhost:5173` in **due finestre**: una normale con `production-demo` e una privata con `quality-demo`. Due schede della stessa finestra condividono l'accesso a Keycloak, quindi non bastano. Commesse da creare e passi sono nella [scheda](tasks/TSK-11-schermate-lavorazioni-qualita.md#operazioni-manuali-previste).
+
+Dopo un riavvio del PC bastano di nuovo `up` e i quattro terminali: provisioning e `--seed` non si ripetono, perché container e volumi si conservano.
+
+Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk11 -f infra/compose.yaml stop`, che conserva container e volumi.

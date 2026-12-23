@@ -5,7 +5,7 @@ import { isOrderId } from '../routing';
 import { ApiError } from '../api/client';
 import { sameObservation, terminal, type Attempt } from '../reservations/model';
 import { useReservationWorkflow } from '../reservations/useReservationWorkflow';
-import { ReservationFailure } from '../components/ReservationFailure';
+import { ReservationFailure, reservationInUse } from '../components/ReservationFailure';
 import { ReservationView } from '../components/ReservationView';
 import { reservationPath } from '../components/ReservationSection';
 import styles from './WorkOrders.module.css';
@@ -48,9 +48,14 @@ function ReservationPage({ orderId, requestId }: { orderId: string; requestId: s
           else if (result.kind === 'attempt') accept(result.attempt);
         }
       }
-    } catch (failure) { if (alive.current) setError(failure); }
+    } catch (failure) {
+      if (alive.current) setError(failure);
+      // Dopo il rifiuto si rilegge; se la rilettura fallisce resta valida l'ultima osservazione, che il 409 conferma.
+      if (alive.current && reservationInUse(failure)) await workflow.read(requestId).then(data => { if (alive.current) accept(data); }).catch(() => undefined);
+    }
     finally { active.current = false; if (alive.current) { setBusy(false); setStorageWarning(!!workflow.storageWarning); } }
   }
+  const unconfirmed = error !== undefined && !reservationInUse(error);
   return <section className={styles.page}><h1>Tentativo di riserva materiali</h1>
     <div className={styles.actions}><Link to={`/commesse/${orderId}`}>Torna alla commessa</Link>
       <Link to={reservationPath(orderId, requestId)}>Collegamento a questo tentativo</Link></div>
@@ -61,9 +66,9 @@ function ReservationPage({ orderId, requestId }: { orderId: string; requestId: s
       <p>La memoria non è accessibile o il record non è valido. I dati ricevuti dal servizio restano visibili.
         Puoi rileggere, riconciliare o rilasciare questo tentativo usando l’ID nel collegamento.
         Le nuove richieste sono bloccate finché la memoria locale non torna utilizzabile.</p></div>}
-    {error !== undefined && <ReservationFailure error={error} />}
-    {attempt && <>{error !== undefined && <p>Seguono i dati dell’ultima osservazione valida; il comando successivo non è confermato.</p>}
-      <ReservationView attempt={attempt} historical={error !== undefined || busy} /></>}
+    {error !== undefined && <ReservationFailure error={error} orderId={orderId} />}
+    {attempt && <>{unconfirmed && <p>Seguono i dati dell’ultima osservazione valida; il comando successivo non è confermato.</p>}
+      <ReservationView attempt={attempt} historical={unconfirmed || busy} /></>}
     <div className={styles.actions}>
       <button disabled={busy} onClick={() => void execute('read')}>Rileggi tentativo</button>
       {attempt && ['PENDING', 'UNKNOWN', 'RELEASE_PENDING'].includes(attempt.status) && <button disabled={busy} onClick={() => void execute('reconcile')}>Riconcilia tentativo</button>}

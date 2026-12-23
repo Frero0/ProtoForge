@@ -26,8 +26,8 @@ export function returnPath(state: unknown): string {
   return allowedReturnPath(state && typeof state === 'object' && 'returnTo' in state ? state.returnTo : undefined);
 }
 
-export function displayIdentity(accessToken: string, profile: { name?: unknown; preferred_username?: unknown }) {
-  let roles: string[] = [];
+// Il ruolo informa menu e intestazione: l'autorizzazione rimane nel servizio.
+function realmRoles(accessToken: string): string[] {
   try {
     const segment = accessToken.split('.')[1];
     const normalized = segment.replace(/-/g, '+').replace(/_/g, '/');
@@ -35,11 +35,23 @@ export function displayIdentity(accessToken: string, profile: { name?: unknown; 
     if (payload && typeof payload === 'object' && 'realm_access' in payload) {
       const realm = payload.realm_access;
       if (realm && typeof realm === 'object' && 'roles' in realm && Array.isArray(realm.roles)) {
-        roles = realm.roles.filter((role): role is string => typeof role === 'string');
+        return realm.roles.filter((role): role is string => typeof role === 'string');
       }
     }
-  } catch { /* Il claim è solo informativo: l'autorizzazione rimane nel servizio. */ }
+  } catch { /* Un token illeggibile equivale a nessun ruolo noto. */ }
+  return [];
+}
+
+export interface Menu { production: boolean; quality: boolean }
+export function menuFor(accessToken: string | undefined): Menu {
+  const roles = accessToken ? realmRoles(accessToken) : [];
+  const menu = { production: roles.includes('production'), quality: roles.includes('quality') };
+  return menu.production || menu.quality ? menu : { production: true, quality: true };
+}
+
+export function displayIdentity(accessToken: string, profile: { name?: unknown; preferred_username?: unknown }) {
+  const known = realmRoles(accessToken).filter(role => role === 'production' || role === 'quality').sort();
   const name = typeof profile.name === 'string' ? profile.name
     : typeof profile.preferred_username === 'string' ? profile.preferred_username : 'Utente locale';
-  return { name, role: roles.includes('production') ? 'production' : 'Nessun ruolo production' };
+  return { name, role: known.join(', ') || 'Nessun ruolo production o quality' };
 }

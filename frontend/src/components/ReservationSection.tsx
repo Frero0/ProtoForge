@@ -28,7 +28,7 @@ export function ReservationSection({ orderId }: { orderId: string }) {
   return <section className={styles.group} aria-labelledby="materials-title"><h2 id="materials-title">Riserva materiali</h2>
     <p>Richiedi l’intero fabbisogno della commessa. La riserva non avvia le lavorazioni.</p>
     <p>La storia dei tentativi chiusi non è recuperabile senza il relativo collegamento. Conserva i link dei tentativi.</p>
-    {!!(error || view.error) && <ReservationFailure error={error || view.error} />}
+    {!!(error || view.error) && <ReservationFailure error={error || view.error} orderId={orderId} />}
     {view.local.command?.state === 'uncertain' && <p role="status">Esito incerto del precedente invio. Ripeti esplicitamente con la stessa chiave per ritrovare il tentativo.</p>}
     <div className={styles.actions}>
       {knownId && <Link to={reservationPath(orderId, knownId)}>Apri il tentativo noto</Link>}

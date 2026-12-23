@@ -1,7 +1,7 @@
-import { useProductionApi } from '../api/useProductionApi';
+import { useProductionApi } from '../api/useApi';
 import { useCallback, useEffect, useState } from 'react';
 import { useSession } from '../auth/SessionContext';
-import { ApiError, errorMessages } from '../api/client';
+import { ApiError, errorMessage } from '../api/client';
 import { displayIdentity } from '../auth/oidc';
 export function Diagnostics() {
   const session = useSession();
@@ -15,7 +15,7 @@ export function Diagnostics() {
       if (!data || typeof data !== 'object' || !('service' in data) || data.service !== 'production') throw new ApiError('invalid', status);
       if (!signal.aborted) setResult({ status: 'ok', message: 'Produzione è raggiungibile. Accesso autorizzato.', httpStatus: status });
     } catch (error) {
-      if (!signal.aborted) setResult({ status: 'error', message: error instanceof ApiError ? errorMessages[error.kind] : errorMessages.invalid, httpStatus: error instanceof ApiError ? error.status : undefined });
+      if (!signal.aborted) setResult({ status: 'error', message: errorMessage(error instanceof ApiError ? error : new ApiError('invalid'), 'Produzione'), httpStatus: error instanceof ApiError ? error.status : undefined });
     }
   }, [api]);
   useEffect(() => { const controller = new AbortController(); void load(controller.signal); return () => controller.abort(); }, [load, attempt]);

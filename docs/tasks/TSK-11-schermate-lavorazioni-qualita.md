@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: in esecuzione
 aggiornato: 2026-12-22
 ---
 # TSK-11 — Schermate di lavorazioni, verifiche e rilavorazione
@@ -300,16 +300,20 @@ Test isolati di AC11-06, con trasporto simulato che applica le regole del contra
 
 ## Piano dell'incaricato
 
-Da completare alla presa in carico, con la revisione di partenza. Ogni tappa termina con commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
+**Presa in carico:** Federico, 22 dicembre 2026. Branch `feat/tsk-11-schermate` da origin/main `1b247db160805e33b818e9cb8e8e4640118b03f6`, squash della PR #38 con albero `edfff335a36a2d0534c2e29cd3d5f476146e12de` e `ci` verde, verificati dopo il fetch. Worktree separato dal clone principale.
+
+Controlli di partenza su Linux, Node 26.15.0 e npm 12.2.3, prima di scrivere codice: `lint` con il solo avviso noto in `RequireSession.tsx`, `typecheck` e `build` riusciti, `test` con 360 prove riuscite in 13 file. SHA-256 di `frontend/package-lock.json`: `0711c8dcb1c2d40783348c39eef75b50e46b038ddfdad023d4189be6002401c3`.
+
+Ogni tappa termina con commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Base | Client per servizio, proxy, ruoli, rotte e rientro | AC11-02, AC11-03 | Da fare |
-| 2. Lettura periodica e sessione | Intervallo, pause, attese, stop, scadenza | AC11-07, AC11-08 | Da fare |
-| 3. Lavorazioni | Piano, risorse, assegnazione, completamento, esito incerto, 409 della riserva | AC11-04, AC11-05, AC11-06, AC11-12 | Da fare |
-| 4. Qualità | Lotti, lotto, pezzo e verifica | AC11-06, AC11-09, AC11-10 | Da fare |
-| 5. Esiti e rilavorazione | Conteggi, storico, decisione, completamento, commessa chiudibile | AC11-06, AC11-11 | Da fare |
-| 6. Consegna | Test completi, guida, prova grafica | AC11-01, AC11-13, AC11-14, AC11-15 | Da fare |
+| 1. Base | Client per servizio, proxy, ruoli, rotte e rientro | AC11-02, AC11-03 | Conclusa: parti isolate provate |
+| 2. Lettura periodica e sessione | Intervallo, pause, attese, stop, scadenza | AC11-07, AC11-08 | Conclusa: parti isolate provate |
+| 3. Lavorazioni | Piano, risorse, assegnazione, completamento, esito incerto, 409 della riserva | AC11-04, AC11-05, AC11-06, AC11-12 | Conclusa: parti isolate provate |
+| 4. Qualità | Lotti, lotto, pezzo e verifica | AC11-06, AC11-09, AC11-10 | Conclusa: parti isolate provate |
+| 5. Esiti e rilavorazione | Conteggi, storico, decisione, completamento, commessa chiudibile | AC11-06, AC11-11 | Conclusa: parti isolate provate |
+| 6. Consegna | Test completi, guida, prova grafica | AC11-01, AC11-13, AC11-14, AC11-15 | In revisione: test e guida pronti, [prova grafica Linux parziale](#prova-grafica-linux-parziale--22-dicembre-2026); mancano le prove elencate lì e la revisione indipendente |
 
 ## Operazioni manuali previste
 
@@ -363,6 +367,103 @@ Limiti già noti della prova grafica:
 - OUTCOME_NOT_AVAILABLE e i conflitti fra due persone sono difficili da riprodurre a mano: sono nei test isolati.
 
 ## Evidenze e passaggio di consegne
+
+### Prova grafica Linux, parziale — 22 dicembre 2026
+
+**La prova è iniziata e non è completa.** Sono riusciti i passi 1, 2 e 3 e una parte del 4; il completamento delle lavorazioni e i passi da 5 a 12 non sono stati eseguiti. Nessun difetto del frontend trovato nella parte provata.
+
+- **Head provato:** `16e2a5d5a7c093c62cdeb9fac2304bcf5f1e44f5`, `ci` verde. I commit successivi della prova cambiano solo documenti.
+- **Browser:** Firefox su Linux; versione 161.0 rilevata da terminale. Due finestre, normale con `production-demo` e privata con `quality-demo`.
+- **Stack:** progetto Compose nuovo `protoforge-tsk11`, tre JAR costruiti dal branch senza rieseguire i test, Node 26.15.0 e npm 12.2.3. Provisioning e seed eseguiti una volta, su Magazzino vuoto: 30 AL, 10 ST, 10 AUX.
+
+La prima colonna riporta solo ciò che Federico ha visto e confermato, la seconda ciò che è stato letto da terminale. «Con immagine» indica una schermata acquisita; il resto è confermato a parole.
+
+| Passo | Visto da Federico | Controlli da terminale |
+| --- | --- | --- |
+| 1. Accesso | Riuscito, salvo `viewer-demo`. Rientro alla pagina iniziale, menu e ruolo dei due utenti. Con immagine: collegamento diretto e F5 sulle lavorazioni, 403 di `production-demo` su `/qualita` con sessione conservata, ID malformato senza accesso. A parole: 403 di `quality-demo` su Diagnostica e lavorazioni, ID del pezzo malformato | Accessi registrati da Keycloak coerenti con le pagine aperte; nessuno per gli ID malformati |
+| 2. Riserva mancante | Riuscito. MATERIALS_NOT_RESERVED su CUT, poi riserva di A confermata | `PF-026` con 20 pezzi, riserva RESERVED, 20 AL e 2,5 kg AUX impegnati |
+| 3. Risorse occupate | Riuscito. MILL di B assegnata e poi riassegnata a MC-CNC-01 e OP-05: con immagine, doppio clic e una sola `PUT` 200. Su CUT, MACHINE_BUSY e OPERATOR_BUSY | MILL alla versione 2 con due assegnazioni nello storico; 5 ST e 1,25 kg AUX impegnati; CUT invariata dopo i rifiuti |
+| 4. Risorse non adatte | Parziale. MACHINE_INCOMPATIBLE e, con immagine, OPERATOR_NOT_QUALIFIED; gruppi delle risorse; con immagine, CUT riassegnata a MC-SAW-02 e OP-02. **Non eseguiti:** conferma e completamento di CUT, macchina ferma | CUT alla versione 2, ASSIGNED; nessun completamento e nessun evento in outbox |
+| 5–12 | **Non eseguiti** | Nessun lotto, nessuna verifica, code vuote |
+
+**Differenze rispetto al piano.** CUT è stata assegnata prima del passo 3: i rifiuti su A sono quindi riassegnazioni respinte, non prime assegnazioni. MILL è stata assegnata una prima volta a OP-03 invece di OP-05 e poi corretta.
+
+**Ambiente.** Prima della creazione delle commesse il PC ha esaurito la memoria ed è stato riavviato. Volumi e utenti si sono conservati: sono bastati `up -d` e il riavvio dei servizi, senza ripetere provisioning e seed. I passi dal collegamento diretto in poi sono stati eseguiti dopo il riavvio.
+
+**Da eseguire.**
+
+| Passo | Che cosa manca | Criteri |
+| --- | --- | --- |
+| 1 e 11 | `viewer-demo` su Produzione e Qualità; scadenza del token con un modulo compilato e rientro | AC11-02, AC11-08 |
+| 4 | Conferma di CUT: contenuto, Annulla ed Esc senza invii, completamento con una sola `POST`; DRILL con MC-CNC-02, ferma | AC11-04, AC11-05, AC11-14 |
+| 5 | Rilascio della riserva di B rifiutato, con il collegamento alle lavorazioni | AC11-12 |
+| 6 | DRILL, lotto in Qualità, 19 pezzi accettati, PF-026-P020 respinto, rilavorato e riverificato, commessa chiudibile | AC11-01, AC11-10, AC11-11 |
+| 7 | Due respingimenti dello stesso pezzo di B | AC11-11 |
+| 8 | RabbitMQ fermo: lotto non ancora aperto, poi visibile da solo | AC11-01, AC11-07 |
+| 9 | Qualità, Produzione e PostgreSQL fermati uno alla volta; comando mai arrivato e Ripeti | AC11-03, AC11-06 |
+| 10 | Intervallo, scheda nascosta e ritorno, stop su lotto accettato e commessa chiudibile | AC11-07 |
+| 12 | Sola tastiera, focus delle conferme, 320 px, console, localStorage e sessionStorage | AC11-14 |
+
+**Come riprendere.** Lo stack Linux è fermo con `stop` e conserva i volumi: A ha CUT assegnata a MC-SAW-02 e OP-02, B ha MILL assegnata a MC-CNC-01 e OP-05, C non è stata creata e restano liberi 10 AL, 5 ST e 6,25 kg AUX. Su un altro PC questi dati non ci sono: si parte da uno stack nuovo e si creano A, B e C secondo il [piano](#commesse-disponibili).
+
+**Questione aperta.** Federico propone che le prove mancanti si svolgano durante la revisione, da parte di Davide; il suo accordo non è registrato. AC11-15 chiede una prova grafica **Linux**: se le prove mancanti vengono svolte su Windows si registrano come tali, e Federico decide prima del merge se completare anche quelle su Linux.
+
+### Esecuzione, parti isolate — 22 dicembre 2026
+
+Linux, Node 26.15.0 e npm 12.2.3. Le tappe da 1 a 5 e la parte senza browser della tappa 6 sono realizzate. Questi controlli non hanno avviato lo stack né usato il browser. La colonna «Browser» riporta la successiva [prova parziale](#prova-grafica-linux-parziale--22-dicembre-2026): i criteri con parti mancanti restano aperti, anche dove i test sono verdi.
+
+| Controllo | Partenza | Ora |
+| --- | --- | --- |
+| `lint` | Un avviso noto in `RequireSession.tsx` | Lo stesso avviso, nessuno nuovo |
+| `typecheck` e `build` | Riusciti | Riusciti |
+| `test` | 360 prove in 13 file | 751 prove in 29 file, tutte riuscite |
+| SHA-256 di `package-lock.json` | `0711c8dc…2401c3` | Identico |
+
+| Criterio | Verificato dai test isolati | Browser, Linux | Manca |
+| --- | --- | --- | --- |
+| AC11-01 | — | Solo l'inizio: commessa, riserva, assegnazione di CUT | Percorso US02 dal completamento di CUT in poi, con due finestre |
+| AC11-02 | Menu e intestazione per ruolo, percorsi di rientro ammessi, ID malformati senza login né chiamate, 403 con sessione conservata | Due utenti, rientro, F5, collegamenti diretti, ID malformati, 403 nei due sensi | `viewer-demo` |
+| AC11-03 | Percorsi dell'altro servizio rifiutati prima dell'invio, regole del proxy, messaggi che nominano il servizio giusto | I due prefissi raggiungono i servizi reali | Qualità, Produzione e PostgreSQL fermati uno alla volta |
+| AC11-04 | Stati, storico, prossima lavorazione, riserva mancante, tre gruppi con il motivo, ogni riga della tabella dei messaggi | Gruppi e cinque rifiuti: riserva mancante, macchina e operatore occupati, macchina incompatibile, operatore non qualificato | Macchina ferma |
+| AC11-05 | Un solo invio al doppio clic, successo solo dopo una risposta valida, contenuto della conferma e annullamento | Assegnazione, riassegnazione, una sola `PUT` al doppio clic | Conferma, annullamento e completamento |
+| AC11-06 | Cinque comandi per tre situazioni, rilettura fallita, 5xx, proxy, timeout e risposta non valida; S1 e S2 nei due momenti, S3 e S4 | Non provato | Comando mai arrivato |
+| AC11-07 | Ogni riga della tabella della decisione 3, risposte superate, smontaggio, nessun comando avviato da una lettura | Non provato | Network e scheda nascosta |
+| AC11-08 | Lettura sospesa prima della scadenza, anche a scheda nascosta, dati e modulo visibili, rientro nella stessa pagina, 401 reale come prima | Non provato | Scadenza del token |
+| AC11-09 | Tutti gli esempi e i controesempi di identità, quantità massima, verifiche non consecutive, pezzo verificato da altri | Non previsto | — |
+| AC11-10 | 201 e 200 distinti, codice difetto, note fino a 500 caratteri, avviso sui dati personali, ogni 409 | Non provato | 201 e respingimento |
+| AC11-11 | Decisione e completamento, stesso ID per tre verifiche, OUTCOME_NOT_AVAILABLE, «chiudibile» solo da `closable` | Non provato | Due respingimenti dello stesso pezzo |
+| AC11-12 | Rifiuto certo con riserva ancora confermata e collegamento; senza `requestId` o `stateUrl` resta incerto; prove di TSK-08 verdi | Non provato | Rilascio rifiutato |
+| AC11-13 | Esempi e controesempi importati da `contracts/` con `?raw`; prove di TSK-05, TSK-06 e TSK-08 verdi | Non previsto | — |
+| AC11-14 | Perimetro, manifest, lockfile e avvisi ESLint; focus delle conferme e degli errori | Non provato | Sola tastiera, 320 px, console e memoria persistente |
+| AC11-15 | Quattro comandi riusciti su Linux; l'esito di `ci` è sulla PR | Prova Linux parziale; Windows non eseguita | Resto della prova Linux, revisione indipendente, Windows se disponibile |
+
+**Prove delle protezioni.** Tolta una protezione alla volta e rieseguita la suite, almeno un test è fallito in tutti i 16 casi; poi il codice è stato ripristinato.
+
+| Gruppo | Protezioni tolte |
+| --- | --- |
+| Lettura periodica | Stop a lavoro finito, stop alla scadenza, pausa a scheda nascosta, attese crescenti, risposta superata, stop allo smontaggio |
+| Esito incerto | Distinzione dal rifiuto, rilettura prima di Ripeti, confronto con la situazione di partenza, riconoscimento del comando registrato, controllo della risposta |
+| Altre | Guardia del doppio clic, confronto delle versioni, avviso a schermo, versione int64 non sicura, modulo legato al numero della verifica |
+
+**Test preesistenti modificati.** Tutti per la decisione 2 e per la riga «Rientro non riconosciuto»: il percorso predefinito diventa la pagina iniziale.
+
+| File | Modifica |
+| --- | --- |
+| `src/auth/oidc.test.ts` | Ritorno esterno o rifiutato verso `/`; etichetta senza ruoli noti |
+| `src/auth/SessionProvider.test.tsx` | Ritorno predefinito `/` |
+| `src/pages/MaterialReservation.test.tsx` | Percorso non ammesso verso `/`; aggiunte le prove del 409 |
+| `src/App.test.tsx` | Rientro con destinazione esterna sulla pagina iniziale invece di Diagnostica |
+
+**Scelte dove la scheda non dava indicazioni.**
+
+- La lettura si considera scaduta 10 secondi prima del token, quanto il tempo massimo di una lettura. Si fermano solo le letture avviate dalla pagina: Aggiorna e i comandi partono comunque e un 401 reale segue la via di prima.
+- Un 401 o 403 ricevuto da Ripeti lascia incerto il primo invio, perché non dice nulla su quello.
+- Un modulo compilato per una verifica non più attesa resta visibile ma non si può inviare: si riusa per il nuovo numero o si scarta con un gesto esplicito.
+- Note di soli spazi equivalgono a nessuna nota; le altre si inviano come scritte.
+- Gli elenchi dei pezzi mostrano 20 elementi per pagina.
+- L'ultima verifica registrata accompagna il passaggio al pezzo successivo e il ritorno al lotto.
+
+**Lasciati invariati.** Il login con Keycloak spento si comporta come prima. Il README principale descrive ancora le schermate come attività da svolgere: è fuori dai percorsi modificabili e si aggiorna con la chiusura.
 
 ### Preparazione documentale — 22 dicembre 2026
 

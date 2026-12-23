@@ -17,7 +17,7 @@ export async function reservationCommand(api: ApiClient, orderId: string, operat
   if (!isOrderId(id)) throw new Error('ID non valido');
   const path = endpoint(orderId, operation === 'request' ? undefined : id);
   try {
-    const options = { timeoutMs: operation === 'reconcile' ? 20000 : 15000, reservationCommand: true, expectJson: true,
+    const options = { timeoutMs: operation === 'reconcile' ? 20000 : 15000, recoverableCommand: true, expectJson: true,
       ...(operation === 'request' ? { idempotencyKey: id } : {}) };
     const response = operation === 'release' ? await api.put(`${path}/release`, {}, undefined, options)
       : await api.post(operation === 'reconcile' ? `${path}/reconcile` : path, {}, undefined, options);
@@ -40,9 +40,9 @@ export async function reservationCommand(api: ApiClient, orderId: string, operat
     }
     const known: Record<string, number> = { VALIDATION_ERROR: 400, UNSUPPORTED_MEDIA_TYPE: 415,
       ORDER_NOT_FOUND: 404, REQUEST_NOT_FOUND: 404, DEMAND_NOT_DEFINED: 422, DEMAND_OUT_OF_RANGE: 422,
-      IDEMPOTENCY_KEY_REUSED: 409, RESERVATION_NOT_ACTIVE: 409 };
+      IDEMPOTENCY_KEY_REUSED: 409, RESERVATION_NOT_ACTIVE: 409, ...(operation === 'release' ? { RESERVATION_IN_USE: 409 } : {}) };
     if ('decision' in p || known[String(p.code)] !== error.status
-      || (['IDEMPOTENCY_KEY_REUSED', 'RESERVATION_NOT_ACTIVE'].includes(String(p.code)) && (!isOrderId(p.requestId) || typeof p.stateUrl !== 'string'))) return invalid(error.status, true);
+      || (['IDEMPOTENCY_KEY_REUSED', 'RESERVATION_NOT_ACTIVE', 'RESERVATION_IN_USE'].includes(String(p.code)) && (!isOrderId(p.requestId) || typeof p.stateUrl !== 'string'))) return invalid(error.status, true);
     throw error;
   }
 }

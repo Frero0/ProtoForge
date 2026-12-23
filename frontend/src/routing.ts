@@ -2,12 +2,30 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function isOrderId(value: unknown): value is string {
   return typeof value === 'string' && value.length === 36 && uuid.test(value);
 }
+// Solo la forma: intervallo e numero di cifre dipendono dalla quantità della commessa.
+export function isPieceId(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= 44 && /^[A-Z0-9][A-Z0-9-]{0,31}-P[0-9]{3,10}(?![\s\S])/.test(value);
+}
+export const homePath = '/';
+export const lotsPath = '/qualita';
+export const orderPath = (orderId: string) => `/commesse/${orderId}`;
+export const planPath = (orderId: string) => `/commesse/${orderId}/lavorazioni`;
+export const outcomesPath = (orderId: string) => `/commesse/${orderId}/esiti`;
+export const lotPath = (orderId: string) => `/qualita/commesse/${orderId}`;
+export const piecePath = (orderId: string, pieceId: string) => `/qualita/commesse/${orderId}/pezzi/${pieceId}`;
+const fixed = [homePath, '/diagnostica', '/commesse', '/commesse/nuova', lotsPath];
+// Ogni segmento variabile ha il proprio controllo: un percorso codificato o esterno non è mai ammesso.
+const withIds: [RegExp, ((value: unknown) => boolean)[]][] = [
+  [/^\/commesse\/([^/]+)(?:\/(?:lavorazioni|esiti))?$/, [isOrderId]],
+  [/^\/commesse\/([^/]+)\/riserve\/([^/]+)$/, [isOrderId, isOrderId]],
+  [/^\/qualita\/commesse\/([^/]+)$/, [isOrderId]],
+  [/^\/qualita\/commesse\/([^/]+)\/pezzi\/([^/]+)$/, [isOrderId, isPieceId]],
+];
 export function allowedReturnPath(value: unknown): string {
-  if (typeof value !== 'string') return '/diagnostica';
-  if (['/diagnostica', '/commesse', '/commesse/nuova'].includes(value)) return value;
-  const prefix = '/commesse/';
-  if (value.startsWith(prefix) && isOrderId(value.slice(prefix.length))) return value;
-  const reservation = /^\/commesse\/([^/]+)\/riserve\/([^/]+)$/.exec(value);
-  if (reservation && isOrderId(reservation[1]) && isOrderId(reservation[2])) return value;
-  return '/diagnostica';
+  if (typeof value !== 'string') return homePath;
+  if (fixed.includes(value)) return value;
+  return withIds.some(([pattern, checks]) => {
+    const found = pattern.exec(value);
+    return !!found && checks.every((check, index) => check(found[index + 1]));
+  }) ? value : homePath;
 }

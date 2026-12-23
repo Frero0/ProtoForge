@@ -1,0 +1,163 @@
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PF026, PFD005, Plant, planning } from '../test/plant';
+import { openApp, pass } from '../test/app';
+import { fakeSession } from '../test/session';
+import { jsonResponse } from '../test/productionFixtures';
+import { planPath } from '../routing';
+let plant: Plant;
+const A = { machineId: 'MC-SAW-01', operatorId: 'OP-01' }; const B = { machineId: 'MC-SAW-02', operatorId: 'OP-02' };
+const button = (name: string | RegExp) => screen.getByRole('button', { name }); const click = (name: string | RegExp) => fireEvent.click(button(name));
+const choose = ({ machineId, operatorId }: typeof A) => { for (const id of [machineId, operatorId]) fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^${id} `) })); };
+async function open(id = PF026) { const page = openApp(planPath(id), plant); await pass(); return page; }
+async function assign(pair: typeof A, code = 'CUT') { choose(pair); click(new RegExp(`^(Assegna|Riassegna) ${code}$`)); await pass(); }
+async function complete(code = 'CUT') { click(`Completa ${code}`); click('Conferma completamento'); await pass(); }
+const cut = () => plant.order(PF026).operations[0]; const item = (code: string) => screen.getByRole('heading', { name: new RegExp(`^${code} · `) }).closest('li')!;
+beforeEach(() => { vi.useFakeTimers(); plant = new Plant(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+describe('piano e risorse', () => {
+  it('mostra stati, prossima lavorazione, storico e risorse nei tre gruppi, senza lettura periodica né comandi al montaggio', async () => {
+    plant.assign(PF026, 1, A); plant.assign(PF026, 1, B); await open();
+    expect(screen.getByRole('heading', { name: 'CUT · Assegnata · prossima' })).toBeInTheDocument(); expect(screen.getByRole('heading', { name: 'DRILL · Da assegnare' })).toBeInTheDocument();
+    expect(within(item('CUT')).getByText(/^MC-SAW-01 e OP-01 · .* · versione 1$/)).toBeInTheDocument(); expect(within(item('CUT')).getByText(/^MC-SAW-02 e OP-02 · .* · versione 2$/)).toBeInTheDocument();
+    const unsuitable = screen.getByRole('group', { name: 'Macchina: Non compatibili' });
+    expect(within(unsuitable).getByRole('radio', { name: /MC-CNC-02 .*non esegue CUT; ferma/ })).toBeEnabled();
+    expect(screen.getAllByRole('radio')).toHaveLength(planning.machines.length + planning.operators.length);
+    const reads = plant.calls.length; await pass(120000); expect(plant.calls).toHaveLength(reads); expect(plant.commands()).toHaveLength(0);
+  });
+  it('segnala la riserva mancante ma lascia al servizio il rifiuto', async () => {
+    plant.order(PF026).reserved = false; await open(); expect(screen.getByRole('link', { name: /richiedi la riserva/ })).toHaveAttribute('href', `/commesse/${PF026}`);
+    await assign(A); expect(screen.getByRole('alert')).toHaveTextContent('Prima di assegnare serve una riserva materiali confermata.'); expect(plant.count('PUT')).toBe(1);
+  });
+  it('la scelta mancante si segnala sul campo, con il focus e senza invio', async () => {
+    await open(); click('Assegna CUT'); expect(screen.getByText('Scegli una macchina.')).toBeInTheDocument(); expect(screen.getByRole('radio', { name: /^MC-SAW-01 / })).toHaveFocus();
+    fireEvent.click(screen.getByRole('radio', { name: /^MC-SAW-01 / })); click('Assegna CUT'); expect(screen.getByRole('radio', { name: /^OP-01 / })).toHaveFocus(); expect(plant.commands()).toHaveLength(0);
+  });
+  it.each([['macchina incompatibile', PF026, { machineId: 'MC-DRL-01', operatorId: 'OP-02' }, 'La macchina non può eseguire questa lavorazione.'],
+    ['operatore non qualificato', PF026, { machineId: 'MC-SAW-01', operatorId: 'OP-04' }, 'L’operatore non è qualificato per questa lavorazione.'],
+    ['macchina ferma', PFD005, { machineId: 'MC-CNC-02', operatorId: 'OP-04' }, 'La macchina è ferma.']])('rifiuto reale: %s', async (_name, id, pair, message) => {
+      await open(id); await assign(pair, id === PF026 ? 'CUT' : 'MILL'); expect(screen.getByRole('alert')).toHaveTextContent(message); expect(plant.count('PUT')).toBe(1);
+      expect(plant.order(id).operations[0].status).toBe('UNASSIGNED');
+    });
+  it('macchina e operatore occupati altrove danno due rifiuti distinti', async () => {
+    plant.assign(PFD005, 1, { machineId: 'MC-CNC-01', operatorId: 'OP-05' }); await open();
+    expect(within(screen.getByRole('group', { name: 'Macchina: Occupati o fermi' })).getByText(/in uso per PF-DEMO-005/)).toBeInTheDocument();
+    await assign({ machineId: 'MC-CNC-01', operatorId: 'OP-02' }); expect(screen.getByRole('alert')).toHaveTextContent('La macchina è impegnata in un’altra lavorazione.');
+    await assign({ machineId: 'MC-SAW-01', operatorId: 'OP-05' }); expect(screen.getByRole('alert')).toHaveTextContent('L’operatore è impegnato in un’altra lavorazione.');
+  });
+  it('una lavorazione successiva si può scegliere e il servizio la rifiuta', async () => {
+    await open(); fireEvent.change(screen.getByLabelText('Lavorazione'), { target: { value: '2' } }); await assign({ machineId: 'MC-DRL-01', operatorId: 'OP-01' }, 'DRILL');
+    expect(screen.getByRole('alert')).toHaveTextContent('Prima va completata la lavorazione precedente.');
+  });
+  it('dopo un rifiuto certo rilegge lo stato, non ripete il comando e non offre Ripeti', async () => {
+    await open(); plant.problem('PUT', 'assignment', 'OPERATION_ALREADY_COMPLETED', planning); const reads = plant.count('GET', 'work-plan'); await assign(A);
+    expect(screen.getByRole('alert')).toHaveTextContent('Non eseguito'); expect(plant.count('GET', 'work-plan')).toBe(reads + 1); await pass(60000);
+    expect(plant.count('PUT')).toBe(1); expect(screen.queryByRole('button', { name: 'Ripeti' })).not.toBeInTheDocument();
+  });
+  it.each([['ORDER_NOT_FOUND', 'Commessa non trovata.'], ['DATABASE_UNAVAILABLE', 'Il database di Produzione non è disponibile.']])('lettura %s', async (code, message) => {
+    for (let i = 0; i < 2; i++) plant.problem('GET', 'work-plan', code, planning); await open(); expect(screen.getByRole('alert')).toHaveTextContent(message);
+  });
+  it('403 nega l’accesso e conserva la sessione; 401 la termina', async () => {
+    for (let i = 0; i < 2; i++) plant.respond('GET', 'work-plan', () => jsonResponse({}, 403)); const { value } = await open();
+    expect(screen.getByRole('alert')).toHaveTextContent('Accesso negato'); expect(value.expire).not.toHaveBeenCalled();
+    plant.respond('GET', 'work-plan', () => jsonResponse({}, 401)); click('Aggiorna'); await pass(); expect(value.expire).toHaveBeenCalledOnce();
+  });
+  it('una risposta incoerente non viene mostrata', async () => {
+    const wrong = planning.semanticCounterexamples.find(entry => entry.id === 'next-sequence-wrong')!.value;
+    for (let i = 0; i < 2; i++) plant.respond('GET', 'work-plan', () => jsonResponse(wrong)); await open();
+    expect(screen.getByRole('alert')).toHaveTextContent('Produzione ha restituito una risposta inattesa.'); expect(screen.queryByText('PF-026')).not.toBeInTheDocument();
+  });
+  it('un ID malformato si ferma senza login né chiamate', async () => {
+    const { value } = openApp('/commesse/non-uuid/lavorazioni', plant, fakeSession({ status: 'anonymous' })); await pass();
+    expect(screen.getByRole('heading', { name: 'ID non valido' })).toBeInTheDocument(); expect(value.login).not.toHaveBeenCalled(); expect(plant.calls).toHaveLength(0);
+  });
+});
+describe('assegnazione, riassegnazione e completamento', () => {
+  it('percorre la sequenza di PF-026 fino all’ultima lavorazione', async () => {
+    await open(); await assign(A); expect(screen.getByRole('status')).toHaveTextContent('CUT è assegnata a MC-SAW-01 e OP-01.');
+    await assign(B); expect(screen.getByRole('status')).toHaveTextContent('CUT è assegnata a MC-SAW-02 e OP-02.'); expect(cut().version).toBe(2);
+    await complete(); expect(screen.getByRole('status')).toHaveTextContent('CUT è completata con MC-SAW-02 e OP-02.'); expect(screen.getAllByRole('radio').every(radio => !(radio as HTMLInputElement).checked)).toBe(true);
+    await assign({ machineId: 'MC-DRL-01', operatorId: 'OP-01' }, 'DRILL'); await complete('DRILL');
+    expect(screen.getByText(/Tutte le lavorazioni sono completate/)).toBeInTheDocument(); expect(screen.queryByRole('button', { name: /^Assegna/ })).not.toBeInTheDocument(); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+  it('doppio clic: un solo invio, nessun successo prima della risposta', async () => {
+    await open(); const release = plant.slow('PUT', 'assignment'); choose(A); const send = button('Assegna CUT');
+    // Due invii nello stesso istante, prima che il pulsante si disabiliti.
+    act(() => { send.click(); send.click(); }); await pass(); expect(plant.count('PUT')).toBe(1);
+    expect(screen.getByRole('status')).toHaveTextContent('Invio in corso'); expect(screen.queryByText(/Registrato/)).not.toBeInTheDocument(); expect(send).toBeDisabled();
+    release(); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Registrato'); expect(plant.count('PUT')).toBe(1);
+  });
+  it('la conferma del completamento mostra lavorazione, macchina e operatore; annullarla non invia nulla', async () => {
+    plant.assign(PF026, 1, A); await open(); click('Completa CUT'); const dialog = screen.getByRole('dialog', { name: 'Confermi il completamento di CUT?' });
+    for (const text of ['1. CUT', 'MC-SAW-01', 'OP-01']) expect(within(dialog).getByText(text)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Annulla' })).toHaveFocus(); fireEvent.click(within(dialog).getByRole('button', { name: 'Annulla' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(button('Completa CUT')).toHaveFocus();
+    click('Completa CUT'); fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' }); await pass(); expect(plant.commands()).toHaveLength(0); expect(cut().status).toBe('ASSIGNED');
+  });
+  it('doppio clic sulla conferma: un solo completamento e focus sull’esito', async () => {
+    plant.assign(PF026, 1, A); await open(); click('Completa CUT'); const confirm = button('Conferma completamento'); confirm.focus();
+    act(() => { confirm.click(); confirm.click(); }); await pass(); expect(plant.count('POST')).toBe(1); expect(screen.getByRole('status')).toHaveFocus();
+  });
+  it('se il piano cambia con la conferma aperta, la conferma sparisce', async () => {
+    plant.assign(PF026, 1, A); await open(); click('Completa CUT'); plant.assign(PF026, 1, B); click('Aggiorna'); await pass();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(plant.commands()).toHaveLength(0);
+  });
+  it('una risposta valida di forma ma con un’altra coppia non è una conferma', async () => {
+    await open(); plant.respond('PUT', 'assignment', () => jsonResponse(planning.examples.operationAssigned)); await assign(A);
+    expect(screen.getByRole('alert')).toHaveTextContent('risposta inattesa'); expect(screen.getByRole('alert')).toHaveTextContent('Esito incerto'); expect(button('Ripeti')).toBeEnabled();
+  });
+  it('un 401 sul comando termina la sessione senza riletture o ripetizioni', async () => {
+    const { value } = await open(); plant.respond('PUT', 'assignment', () => jsonResponse({}, 401)); const reads = plant.count('GET'); await assign(A);
+    expect(value.expire).toHaveBeenCalledOnce(); expect(plant.count('GET')).toBe(reads); expect(plant.count('PUT')).toBe(1);
+  });
+  it('con il token scaduto avvisa ma non blocca il comando', async () => {
+    const start = Date.now() / 1000; openApp(planPath(PF026), plant, fakeSession({ expiresAt: start + 60 })); await pass(); await pass(55000);
+    expect(screen.getByRole('alert')).toHaveTextContent('Sessione scaduta'); const reads = plant.count('GET'); await assign(A);
+    expect(screen.getByText('CUT è assegnata a MC-SAW-01 e OP-01.')).toBeInTheDocument(); expect(plant.count('GET')).toBe(reads);
+  });
+});
+describe('sequenze con un’altra persona', () => {
+  const alert = () => screen.getByRole('alert');
+  it('S1 al primo invio: assegnazione altrui sostituita, registrata con avviso', async () => {
+    await open(); plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); await assign(A); expect(cut().version).toBe(2);
+    expect(alert()).toHaveTextContent('Registrato, ma un’altra persona è intervenuta nel frattempo.'); expect(alert()).toHaveTextContent('MC-SAW-02 e OP-02 (versione 1)');
+    expect(alert()).toHaveTextContent('CUT è assegnata a MC-SAW-01 e OP-01.');
+  });
+  it('S1 fra la rilettura e Ripeti', async () => {
+    await open(); plant.lostBefore('PUT', 'assignment'); await assign(A); expect(alert()).toHaveTextContent('Esito incerto');
+    plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); click('Ripeti'); await pass();
+    expect(cut().version).toBe(2); expect(alert()).toHaveTextContent('un’altra persona è intervenuta'); expect(alert()).toHaveTextContent('MC-SAW-02 e OP-02 (versione 1)');
+    expect(plant.commands().map(call => call.body)).toEqual([A, A]);
+  });
+  it('S2 al primo invio: completata una coppia diversa da quella mostrata', async () => {
+    plant.assign(PF026, 1, A); await open(); plant.meanwhile('POST', 'completion', () => plant.assign(PF026, 1, B)); await complete(); expect(cut().version).toBe(3);
+    expect(alert()).toHaveTextContent('un’altra persona è intervenuta'); expect(alert()).toHaveTextContent('È stata completata con MC-SAW-02 e OP-02, non con MC-SAW-01 e OP-01.');
+  });
+  it('S2 fra la rilettura e Ripeti', async () => {
+    plant.assign(PF026, 1, A); await open(); plant.lostBefore('POST', 'completion'); await complete();
+    plant.meanwhile('POST', 'completion', () => plant.assign(PF026, 1, B)); click('Ripeti'); await pass();
+    expect(cut()).toMatchObject({ status: 'COMPLETED', version: 3 }); expect(alert()).toHaveTextContent('Assegnazioni cambiate: MC-SAW-02 e OP-02 (versione 2).'); expect(plant.count('POST')).toBe(2);
+  });
+  it.each(['assegnazione', 'completamento'])('S3: il cambiamento visibile prima di Ripeti non fa partire alcun invio (%s)', async kind => {
+    if (kind === 'completamento') plant.assign(PF026, 1, A); await open();
+    plant.lostBefore(kind === 'completamento' ? 'POST' : 'PUT', 'operations/1'); if (kind === 'completamento') await complete(); else await assign(A);
+    plant.assign(PF026, 1, B); const sent = plant.commands().length; click('Ripeti'); await pass();
+    expect(plant.commands()).toHaveLength(sent); expect(alert()).toHaveTextContent('La situazione è cambiata'); expect(screen.queryByRole('button', { name: 'Ripeti' })).not.toBeInTheDocument();
+    expect(within(item('CUT')).getByText('MC-SAW-02')).toBeInTheDocument(); expect(button('Riassegna CUT')).toBeEnabled();
+  });
+  it('S4: ripetere la stessa coppia lascia la versione uguale e non avvisa', async () => {
+    plant.assign(PF026, 1, A); await open(); await assign(A); expect(cut().version).toBe(1);
+    expect(screen.getByRole('status')).toHaveTextContent('nulla è cambiato'); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+  it('risposta persa e intervento altrui: risulta registrato, con l’avviso', async () => {
+    await open(); plant.once('PUT', 'assignment', () => { plant.assign(PF026, 1, B); plant.assign(PF026, 1, A); throw new TypeError('rete'); }); await assign(A);
+    expect(alert()).toHaveTextContent('Risulta registrato'); expect(alert()).toHaveTextContent('MC-SAW-02 e OP-02 (versione 1)');
+  });
+  it('se fallisce la rilettura prima di Ripeti non invia; Aggiorna chiarisce l’esito', async () => {
+    await open(); plant.lostBefore('PUT', 'assignment'); await assign(A); plant.lostBefore('GET', 'work-plan'); click('Ripeti'); await pass();
+    expect(plant.count('PUT')).toBe(1); expect(screen.getByText(/Usa Aggiorna/)).toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'Ripeti' })).not.toBeInTheDocument();
+    click('Aggiorna'); await pass(); expect(button('Ripeti')).toBeEnabled(); expect(plant.count('PUT')).toBe(1);
+    plant.assign(PF026, 1, A); click('Aggiorna'); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Risulta registrato');
+  });
+});

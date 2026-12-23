@@ -5,7 +5,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { User } from 'oidc-client-ts';
 import { App } from '../App';
 import { SessionContext, type Session } from '../auth/SessionContext';
-import { attempt, orderId, requestId, key, reservationDemo } from '../test/reservationFixtures';
+import { attempt, orderId, requestId, key, reservationContract, reservationDemo } from '../test/reservationFixtures';
 import { jsonResponse, demo } from '../test/productionFixtures';
 import { allowedReturnPath } from '../routing';
 import { readLocal, storageKey } from '../reservations/workflow';
@@ -46,7 +46,7 @@ describe('route e recupero nel browser simulato', () => {
   });
   it.each([path + '?a=1', path + '#x', path + '/extra', path.replace('/riserve/', '/%72iserve/'), 'https://external.invalid' + path,
     path.replace(requestId, '%39' + requestId.slice(1)), path.replace('/riserve/', '\\riserve/')])('allowlist rifiuta %s', route => {
-    expect(allowedReturnPath(route)).toBe('/diagnostica');
+    expect(allowedReturnPath(route)).toBe('/');
   });
   it.each([['productionPending', 'Riserva non confermata: decisione in attesa'], ['productionUnknown', 'Riserva non confermata: esito incerto'],
     ['productionRejected', 'Richiesta rifiutata'], ['productionReleasePending', 'Rilascio non confermato'], ['productionReleased', 'Riserva rilasciata']])(
@@ -184,5 +184,24 @@ describe('route e recupero nel browser simulato', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Torna alla commessa' }));
     expect(await screen.findByRole('link', { name: 'Apri il tentativo noto' })).toHaveAttribute('href', reservationPath(orderId, boundId));
     expect(readLocal(orderId, localStorage).command).toEqual({ key, state: 'bound', requestId: boundId });
+  });
+});
+describe('riserva usata dalle lavorazioni', () => {
+  const inUse = reservationContract.paths['/api/production/work-orders/{orderId}/material-reservations/{requestId}/release']
+    .put.responses['409'].content['application/problem+json'].examples.reservationInUse.value;
+  const release = async (problem: unknown) => {
+    transport.mockImplementation((_url, options) => Promise.resolve(options?.method === 'PUT' ? jsonResponse(problem, 409, 'application/problem+json') : jsonResponse(attempt())));
+    start(); await ready(); fireEvent.click(screen.getByRole('button', { name: 'Rilascia riserva' })); fireEvent.click(screen.getByRole('button', { name: 'Conferma rilascio totale' }));
+    return screen.findByRole('alert');
+  };
+  it('è un rifiuto certo: la riserva resta confermata, con il collegamento alle lavorazioni e senza invito a riprovare', async () => {
+    const alert = await release(inUse); await waitFor(() => expect(screen.getByRole('button', { name: 'Rilascia riserva' })).toBeEnabled());
+    expect(alert).toHaveTextContent('La riserva è usata dalle lavorazioni e resta confermata. Il rilascio non è stato eseguito.'); expect(alert).not.toHaveTextContent(/incerto|riprova|ripet/i);
+    expect(screen.getByRole('link', { name: 'Apri le lavorazioni' })).toHaveAttribute('href', `/commesse/${orderId}/lavorazioni`);
+    expect(screen.getByRole('heading', { name: 'Riserva confermata' })).toBeInTheDocument(); expect(screen.queryByText(/non è confermato/)).not.toBeInTheDocument();
+    expect(transport.mock.calls.filter(([, options]) => options?.method === 'PUT')).toHaveLength(1);
+  });
+  it.each(['requestId', 'stateUrl'])('senza %s non rispetta il contratto e resta incerto', async field => {
+    expect(await release({ ...inUse, [field]: undefined })).toHaveTextContent('Esito incerto');
   });
 });
