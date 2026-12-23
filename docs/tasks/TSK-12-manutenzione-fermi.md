@@ -56,8 +56,7 @@ Le decisioni sono accettate da Federico il 23 dicembre 2026 nell'[ADR-0009](../a
 
 1. Una riga della proiezione che ancora non esiste va resa bloccabile prima di controllarla: vedere l'[ADR-0009 §9](../adr/0009-manutenzione-fermi-proposta.md#9-gara-fra-evento-e-comandi).
 2. L'ordine degli eventi si controlla sulla proiezione e non sull'inbox, che distingue per tipo.
-3. Una macchina sconosciuta nel percorso di Manutenzione è un 422, mentre gli altri contratti usano 404 per ciò che manca nel percorso.
-4. I tre `operations` degli eventi di Manutenzione entrano nell'AsyncAPI con l'esecuzione, insieme a `x-topology`.
+3. I tre `operations` degli eventi di Manutenzione entrano nell'AsyncAPI con l'esecuzione, insieme a `x-topology`.
 
 ## Branch
 
@@ -79,7 +78,7 @@ Gli scenari sono nei dataset di [Manutenzione](../../contracts/maintenance/maint
 | AC12-02 | AC03-06 | Stessa registrazione ripetuta: 200 senza effetto né nuovo evento, anche dopo il ripristino. Fatto ed evento insieme o nessuno dei due | M stoppage-idempotency-and-conflicts e restoration-idempotency-and-conflicts; E duplicate-machine-events e gara stoppage-rollback; righe outbox contate |
 | AC12-03 | AC03-01 | Contenuto diverso, numero inatteso, fermo già aperto e ripristino senza fermo ricevono il codice previsto, secondo la precedenza | Gli stessi scenari M; combinazioni di più errori insieme |
 | AC12-04 | AC03-01 | Elenco delle macchine con stato, fermo aperto e prossimo numero; storico in ordine; nessuna scrittura | M stoppage-lifecycle; database invariato dopo le letture |
-| AC12-05 | — | Macchina sconosciuta 422; corpo o parametri non validi 400; nessuna riga creata | M unknown-machine-and-validation; `validationCounterexamples` |
+| AC12-05 | — | Macchina sconosciuta 404 nelle tre rotte che la contengono; corpo o parametri non validi 400; nessuna riga creata | M unknown-machine-and-validation; `validationCounterexamples` |
 | AC12-06 | AC03-06 | Due fermi, fermo e ripristino, due ripristini insieme: mai due fermi aperti, un evento per ogni 201, nessun 500. Una riga outbox è presa da un solo relay | `concurrencyScenarios` di M e gara maintenance-relay-race di E su PostgreSQL reale, senza vincitore prefissato |
 | AC12-07 | AC03-02 | Con il broker fermo il fermo riesce e l'evento parte alla ripresa; un arresto dopo il commit non perde l'evento | E broker-down-at-stoppage; runner con arresto del processo |
 | AC12-08 | AC03-06, AC03-07 | Duplicati ed eventi vecchi senza effetto; un ripristino senza il suo fermo è applicato; ciò che non si può elaborare va in DLQ senza fermare gli altri messaggi | E duplicate-machine-events, out-of-order-machine-events, unprocessable-machine-events, production-database-down |
@@ -128,16 +127,19 @@ Nelle prime tre tappe la proiezione non esiste ancora: l'adattatore dichiara dis
 
 ## Operazioni manuali previste
 
-**Linux, Federico.** Nello stack Compose `protoforge-tsk12`, separato da quello abituale, con **un servizio Java avviato alla volta**. RabbitMQ conserva gli eventi fra l'arresto di un servizio e l'avvio dell'altro: la prova mostra anche che i due non devono essere accesi insieme.
+**Linux, Federico.** Nello stack Compose `protoforge-tsk12`, separato da quello abituale. I servizi Java si avviano **uno per volta**, controllando la memoria disponibile prima di ogni avvio, con **al massimo due accesi insieme**. Qualità resta spenta.
 
-1. Preparare lo stack: database, definizioni del broker, provisioning eseguito due volte.
-2. Con Produzione: creare la commessa PF-026 e assegnare CUT a MC-SAW-01. La riserva richiede Magazzino: avviarlo per quel solo passo, seguendo la guida, oppure partire da dati già preparati.
-3. Con Manutenzione: elenco delle macchine, fermo di MC-SAW-01, ripetizione identica, contenuto diverso, numero inatteso. Nell'interfaccia di RabbitMQ il messaggio è in `production.maintenance-events`.
-4. Con Produzione: macchina ferma, lavorazione coinvolta e alternative; completamento rifiutato; riassegnazione a MC-SAW-02.
-5. Pubblicare a mano un duplicato, un evento vecchio e un messaggio malformato: i primi due senza effetto, il terzo in DLQ.
-6. Con Manutenzione: fermare RabbitMQ, ripristinare MC-SAW-01, riavviare RabbitMQ e attendere la pubblicazione.
-7. Con Produzione: macchina disponibile e nessuna lavorazione ripartita.
-8. In Postman, permessi con `maintenance-demo`, `production-demo`, `quality-demo` e `viewer-demo`.
+Commesse, fermi, ripristini e completamenti sono definitivi: non si correggono e non si annullano. In ogni passo si provano per primi, confermando il valore prima dell'invio; ripetizioni ed errori vengono dopo.
+
+1. Senza servizi Java accesi, preparare lo stack: database, definizioni del broker, provisioning eseguito due volte.
+2. Avviare Magazzino, poi Produzione. Creare PF-026 e PF-DEMO-005 e riservarne i materiali. Assegnare CUT di PF-026 a MC-SAW-01 e MILL di PF-DEMO-005 a MC-CNC-01.
+3. Spegnere Magazzino e avviare Manutenzione. Registrare il fermo di MC-SAW-01; poi elenco delle macchine, ripetizione identica, contenuto diverso e numero inatteso.
+4. In Produzione: macchina ferma, lavorazione coinvolta e alternative; completamento rifiutato; riassegnazione di CUT a MC-SAW-02.
+5. Fermare RabbitMQ, ripristinare MC-SAW-01 e riavviare RabbitMQ: l'evento arriva, la macchina torna disponibile e nessuna lavorazione riparte.
+6. Nell'interfaccia di RabbitMQ pubblicare a mano un duplicato del ripristino, il vecchio fermo con un nuovo `eventId` e un messaggio malformato: i primi due senza effetto, il terzo in DLQ.
+7. Spegnere Produzione e registrare il fermo di MC-CNC-01: il messaggio attende in `production.maintenance-events`. Riaccendere Produzione: l'evento atteso in coda arriva e MILL risulta coinvolta, con MC-CNC-02 come alternativa.
+8. Ripristinare MC-CNC-01: l'assegnazione di MILL torna valida con la stessa versione. Completarla: ora è accettato.
+9. In Postman, permessi con `maintenance-demo`, `production-demo`, `quality-demo` e `viewer-demo`.
 
 **Revisione.** Segue la [revisione indipendente](README.md#revisione-indipendente). Le prove su un sistema non disponibile si dichiarano non eseguite.
 
@@ -166,7 +168,7 @@ Base verificata con fetch: origin/main `41b8dd0c89cdb95e7d3b495accd86695023dfb74
 - Topologia prevista conforme al proprio schema, con instradamento e permessi coerenti: 6 code, 8 binding, 4 utenti. `rabbitmq-definitions.py --check` verde su quella attuale.
 - ID e nomi delle macchine, codici, `sequence` e commesse coerenti con i dataset esistenti. Le tre parti rinviate sono identiche a main; le altre modifiche all'AsyncAPI sono soltanto aggiunte.
 - 9 pattern con lo stesso risultato in Python ed ECMAScript su 33 stringhe.
-- `./mvnw -B verify`: 106 test in Produzione e 40 in Qualità, nessuno fallito o saltato, con Temurin 25.0.4.1; la CI usa 25.0.5.1. `npm test` nel frontend: 751 test riusciti con Node 26.15.0.
+- `./mvnw -B verify`: 106 test in Produzione e 40 in Qualità, nessuno fallito o saltato, con Temurin 25.0.4.1; la CI usa 25.0.5.1. `npm test` nel frontend: 751 test riusciti con Node 26.15.0. Eseguiti sul commit `370814f` e non ripetuti in locale: le modifiche successive riguardano documenti e il contratto di Manutenzione, che nessun test esistente legge. La CI li esegue su ogni head.
 - Collegamenti e ancore risolti; `git diff --check` pulito.
 
 **Non dimostrano** il comportamento di Manutenzione, che non esiste ancora: lock, deadlock, outbox, provisioning e permessi del broker si provano in esecuzione. Il simulatore esegue le gare in sequenza, non con transazioni sovrapposte. I test di Magazzino non sono stati eseguiti in locale.

@@ -26,7 +26,7 @@ Una macchina è AVAILABLE oppure STOPPED: è ferma quando ha un fermo aperto. Ne
 
 ## Macchine conosciute
 
-L'anagrafica è di Produzione. Manutenzione legge dal [dataset di TSK-09](../work-planning/work-planning-demo-data.json), confezionato nel proprio JAR, soltanto ID e nome delle macchine; codici di lavorazione e operatori non la riguardano. Un ID ben formato ma assente da quell'elenco riceve 422 MACHINE_NOT_FOUND in ogni rotta che lo contiene.
+L'anagrafica è di Produzione. Manutenzione legge dal [dataset di TSK-09](../work-planning/work-planning-demo-data.json), confezionato nel proprio JAR, soltanto ID e nome delle macchine; codici di lavorazione e operatori non la riguardano. Un ID ben formato ma assente da quell'elenco riceve 404 MACHINE_NOT_FOUND in ogni rotta che lo contiene.
 
 ## Registrare un fermo
 
@@ -58,18 +58,18 @@ Gli errori applicativi sono `application/problem+json` con `type`, `title`, `sta
 | --- | --- |
 | 400 | VALIDATION_ERROR: JSON, campi o parametri non validi |
 | 401 / 403 | Token non valido, scaduto o con audience errata / token valido senza ruolo `maintenance` |
+| 404 | MACHINE_NOT_FOUND: la macchina nel percorso non è nell'elenco locale |
 | 409 | STOPPAGE_CONFLICT, RESTORATION_CONFLICT, MACHINE_ALREADY_STOPPED, MACHINE_NOT_STOPPED, STOPPAGE_NUMBER_UNEXPECTED |
 | 415 | UNSUPPORTED_MEDIA_TYPE |
-| 422 | MACHINE_NOT_FOUND |
 | 503 | DATABASE_UNAVAILABLE: database non raggiungibile o lock non ottenuto, con rollback |
 
-Il 409 indica che è lo stato corrente a impedire il comando. La macchina sconosciuta è un 422 anche se compare nel percorso: è un riferimento all'anagrafica di Produzione, con lo stesso codice e lo stesso stato già usati nella [pianificazione](../work-planning/README.md#esiti-e-precedenza-dei-controlli).
+Il 409 indica che è lo stato corrente a impedire il comando. Il 404 vale solo per la macchina: un numero di fermo mai registrato è un 409. Lo stesso codice MACHINE_NOT_FOUND è un 422 nella [pianificazione](../work-planning/README.md#esiti-e-precedenza-dei-controlli), perché lì l'ID è nel corpo del comando e non nel percorso.
 
 I primi tre controlli sono comuni ai due PUT; vince il primo che fallisce:
 
 1. JWT (401), poi ruolo `maintenance` (403).
 2. Content-Type (415), poi corpo e parametri (400).
-3. Macchina sconosciuta: 422 MACHINE_NOT_FOUND.
+3. Macchina sconosciuta: 404 MACHINE_NOT_FOUND.
 
 | Passo | Fermo | Ripristino |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ I primi tre controlli sono comuni ai due PUT; vince il primo che fallisce:
 | 5 | Un altro fermo è aperto: 409 MACHINE_ALREADY_STOPPED | Nessun fermo aperto: 409 MACHINE_NOT_STOPPED |
 | 6 | Numero diverso dal prossimo: 409 STOPPAGE_NUMBER_UNEXPECTED | Numero diverso da quello aperto: 409 STOPPAGE_NUMBER_UNEXPECTED |
 
-STOPPAGE_NUMBER_UNEXPECTED porta `expectedStoppageNumber`: il prossimo numero per un fermo, il numero del fermo aperto per un ripristino. Nelle letture: 401/403, parametro (400), 422; l'elenco non ha parametri.
+STOPPAGE_NUMBER_UNEXPECTED porta `expectedStoppageNumber`: il prossimo numero per un fermo, il numero del fermo aperto per un ripristino. Nelle letture: 401/403, parametro (400), macchina sconosciuta (404); l'elenco non ha parametri.
 
 I passi 4–6 e la scrittura si serializzano sulla macchina, che ha una propria riga da bloccare anche prima del primo fermo, creata come descritto nell'[ADR-0009 §9](../../docs/adr/0009-manutenzione-fermi-proposta.md#9-gara-fra-evento-e-comandi). La coppia macchina/numero univoca e l'indice univoco parziale sui fermi aperti sono la seconda barriera. Due richieste concorrenti ricevono 201, 200 o 409 secondo il contenuto, mai 500. Attese: 1 s per il lock e 2 s per lo statement, come negli altri servizi.
 

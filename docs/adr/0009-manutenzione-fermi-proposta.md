@@ -48,11 +48,11 @@ Due letture servono alle schermate di TSK-13: l'elenco delle macchine con stato,
 
 ### 3. Macchine riferite per ID
 
-L'anagrafica resta di Produzione ([ADR-0007 §1](0007-pianificazione-lavorazioni-proposta.md#1-anagrafica-di-macchine-e-operatori)). Manutenzione tiene un elenco locale di soli ID e nomi, letto dallo stesso dataset versionato e confezionato nel proprio JAR. Un ID sconosciuto riceve 422 MACHINE_NOT_FOUND.
+L'anagrafica resta di Produzione ([ADR-0007 §1](0007-pianificazione-lavorazioni-proposta.md#1-anagrafica-di-macchine-e-operatori)). Manutenzione tiene un elenco locale di soli ID e nomi, letto dallo stesso dataset versionato e confezionato nel proprio JAR. Un ID sconosciuto riceve 404 MACHINE_NOT_FOUND.
 
-*Motivo.* Manutenzione deve rifiutare una macchina inesistente e mostrarne il nome senza dipendere da Produzione. L'anagrafica è simulata e cambia solo con una nuova versione del codice.
+*Motivo.* Manutenzione deve rifiutare una macchina inesistente e mostrarne il nome senza dipendere da Produzione. L'anagrafica è simulata e cambia solo con una nuova versione del codice. L'ID è nel percorso, e negli altri contratti ciò che manca nel percorso è un 404.
 
-*Scartate.* **Chiamata REST a Produzione**: un guasto di Produzione impedirebbe di registrare un fermo. **Controllo del solo formato**: un errore di battitura fermerebbe una macchina che non esiste, e l'evento finirebbe in DLQ. **Evento con l'anagrafica**: aggiunge un flusso e uno stato iniziale da gestire per dati che non cambiano.
+*Scartate.* **Chiamata REST a Produzione**: un guasto di Produzione impedirebbe di registrare un fermo. **Controllo del solo formato**: un errore di battitura fermerebbe una macchina che non esiste, e l'evento finirebbe in DLQ. **Evento con l'anagrafica**: aggiunge un flusso e uno stato iniziale da gestire per dati che non cambiano. **422 per la macchina sconosciuta**: è lo stato usato in work-planning, dove però l'ID è nel corpo del comando; nel percorso sarebbe un'eccezione agli altri contratti.
 
 ### 4. Eventi
 
@@ -169,7 +169,7 @@ Porta 8083, database `maintenance`, utente PostgreSQL `maintenance_app`. L'utent
 - PostgreSQL e RabbitMQ reali con Testcontainers. Niente H2: il comportamento da provare sono lock e indici parziali di PostgreSQL.
 - Gare: fermo/assegnazione, fermo/completamento, due fermi, fermo/ripristino.
 - Runner con processi reali: broker fermo, arresto dopo il commit, duplicati, evento vecchio e DLQ.
-- Regressioni e collection Postman. Prova guidata su Linux nello stack `protoforge-tsk12`, un servizio Java avviato alla volta.
+- Regressioni e collection Postman. Prova guidata su Linux nello stack `protoforge-tsk12`, con i servizi Java avviati uno per volta e al massimo due accesi insieme: prima Magazzino e Produzione, poi Produzione e Manutenzione. Qualità resta spenta.
 
 ## Scelte d'autore
 
@@ -177,8 +177,7 @@ Nomi e codici non fissati dalle decisioni, scelti nella preparazione. Si possono
 
 - **Nomi dei campi.** Manutenzione: `reason`, `description`, `workPerformed`, `stoppageId`, `number`, `stoppedAt`, `restoration`, `restoredAt`, `status`, `openStoppage`, `nextStoppageNumber`. Eventi: `stoppageNumber` per il numero. Produzione: `machineStoppages`, `affectedOperation`, `operationCode`, `operationVersion`, `alternativeMachines`.
 - **Codici di Manutenzione.** STOPPAGE_CONFLICT e RESTORATION_CONFLICT (stesso numero, contenuto diverso), MACHINE_ALREADY_STOPPED (fermo ancora aperto), MACHINE_NOT_STOPPED (ripristino senza un fermo aperto), STOPPAGE_NUMBER_UNEXPECTED con `expectedStoppageNumber`.
-- **422 per una macchina nel percorso.** Lo stato è fissato dalla decisione 3. Nei contratti esistenti ciò che manca nel percorso è un 404, come il pezzo di Qualità; qui la macchina non è una risorsa di Manutenzione ma un riferimento all'anagrafica di Produzione, e lo stesso codice MACHINE_NOT_FOUND è già un 422 in work-planning.
-- **Nessun 404 in Manutenzione.** Ripristinare un numero mai registrato è un numero inatteso, quindi 409, oppure MACHINE_NOT_STOPPED se nulla è fermo.
+- **404 solo per la macchina.** Un numero di fermo mai registrato resta un 409: ripristinarlo è STOPPAGE_NUMBER_UNEXPECTED, oppure MACHINE_NOT_STOPPED se nulla è fermo.
 - **`nextStoppageNumber` nullo con un fermo aperto**, come `nextInspectionNumber` in Qualità: finché non si ripristina, un nuovo fermo non è ammesso.
 - **Descrizioni di soli spazi rifiutate.** Un testo obbligatorio deve contenere almeno un carattere diverso da spazio, tabulazione e a capo. Il testo si salva com'è, senza rifilature.
 - **`reason` a forma fissa nell'evento e nella lettura di Produzione,** come il codice difetto di ADR-0008: un motivo nuovo non richiede una nuova `eventVersion`. In Manutenzione l'elenco è chiuso.

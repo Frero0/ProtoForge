@@ -196,7 +196,7 @@
       "MACHINE_NOT_FOUND": {
         "type": "about:blank",
         "title": "Macchina sconosciuta",
-        "status": 422,
+        "status": 404,
         "code": "MACHINE_NOT_FOUND"
       },
       "STOPPAGE_CONFLICT": {
@@ -1350,7 +1350,7 @@
             "description": "Lama rotta durante il taglio"
           },
           "expect": {
-            "http": 422,
+            "http": 404,
             "code": "MACHINE_NOT_FOUND",
             "outboxRowsAdded": 0
           }
@@ -1378,7 +1378,7 @@
             "workPerformed": "Lama sostituita e prova di taglio eseguita"
           },
           "expect": {
-            "http": 422,
+            "http": 404,
             "code": "MACHINE_NOT_FOUND",
             "outboxRowsAdded": 0
           }
@@ -1388,7 +1388,7 @@
           "action": "getHistory",
           "machineId": "MC-SAW-99",
           "expect": {
-            "http": 422,
+            "http": 404,
             "code": "MACHINE_NOT_FOUND"
           }
         },

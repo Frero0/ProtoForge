@@ -192,7 +192,7 @@
           "schema": {
             "$ref": "#/components/schemas/MachineId"
           },
-          "description": "ID della macchina. Forma errata: 400. Forma corretta ma ID sconosciuto: 422 MACHINE_NOT_FOUND."
+          "description": "ID della macchina. Forma errata: 400. Forma corretta ma ID sconosciuto: 404 MACHINE_NOT_FOUND."
         }
       ],
       "get": {
@@ -334,7 +334,7 @@
           "403": {
             "description": "JWT valido senza ruolo realm maintenance. Corpo non contrattualizzato."
           },
-          "422": {
+          "404": {
             "description": "Macchina non presente nell'elenco locale.",
             "content": {
               "application/problem+json": {
@@ -346,7 +346,7 @@
                     {
                       "properties": {
                         "status": {
-                          "const": 422
+                          "const": 404
                         },
                         "code": {
                           "enum": [
@@ -362,7 +362,7 @@
                     "value": {
                       "type": "about:blank",
                       "title": "Macchina sconosciuta",
-                      "status": 422,
+                      "status": 404,
                       "code": "MACHINE_NOT_FOUND"
                     }
                   }
@@ -418,7 +418,7 @@
           "schema": {
             "$ref": "#/components/schemas/MachineId"
           },
-          "description": "ID della macchina. Forma errata: 400. Forma corretta ma ID sconosciuto: 422 MACHINE_NOT_FOUND."
+          "description": "ID della macchina. Forma errata: 400. Forma corretta ma ID sconosciuto: 404 MACHINE_NOT_FOUND."
         },
         {
           "name": "number",
@@ -590,6 +590,42 @@
           "403": {
             "description": "JWT valido senza ruolo realm maintenance. Corpo non contrattualizzato."
           },
+          "404": {
+            "description": "Macchina non presente nell'elenco locale.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "MACHINE_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "MACHINE_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina sconosciuta",
+                      "status": 404,
+                      "code": "MACHINE_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "Lo stato corrente non ammette il fermo.",
             "content": {
@@ -681,42 +717,6 @@
               }
             }
           },
-          "422": {
-            "description": "Macchina non presente nell'elenco locale.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/Problem"
-                    },
-                    {
-                      "properties": {
-                        "status": {
-                          "const": 422
-                        },
-                        "code": {
-                          "enum": [
-                            "MACHINE_NOT_FOUND"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                "examples": {
-                  "MACHINE_NOT_FOUND": {
-                    "value": {
-                      "type": "about:blank",
-                      "title": "Macchina sconosciuta",
-                      "status": 422,
-                      "code": "MACHINE_NOT_FOUND"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "503": {
             "description": "Database di Manutenzione non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
             "content": {
@@ -765,7 +765,7 @@
           "schema": {
             "$ref": "#/components/schemas/MachineId"
           },
-          "description": "ID della macchina. Forma errata: 400. Forma corretta ma ID sconosciuto: 422 MACHINE_NOT_FOUND."
+          "description": "ID della macchina. Forma errata: 400. Forma corretta ma ID sconosciuto: 404 MACHINE_NOT_FOUND."
         },
         {
           "name": "number",
@@ -933,6 +933,42 @@
           "403": {
             "description": "JWT valido senza ruolo realm maintenance. Corpo non contrattualizzato."
           },
+          "404": {
+            "description": "Macchina non presente nell'elenco locale.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "MACHINE_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "MACHINE_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina sconosciuta",
+                      "status": 404,
+                      "code": "MACHINE_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "Lo stato corrente non ammette il ripristino.",
             "content": {
@@ -1018,42 +1054,6 @@
                       "title": "Tipo di contenuto non supportato",
                       "status": 415,
                       "code": "UNSUPPORTED_MEDIA_TYPE"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Macchina non presente nell'elenco locale.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/Problem"
-                    },
-                    {
-                      "properties": {
-                        "status": {
-                          "const": 422
-                        },
-                        "code": {
-                          "enum": [
-                            "MACHINE_NOT_FOUND"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                "examples": {
-                  "MACHINE_NOT_FOUND": {
-                    "value": {
-                      "type": "about:blank",
-                      "title": "Macchina sconosciuta",
-                      "status": 422,
-                      "code": "MACHINE_NOT_FOUND"
                     }
                   }
                 }
