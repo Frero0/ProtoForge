@@ -1,6 +1,6 @@
 ---
 stato: riserva-materiali-verificata-su-linux
-aggiornato: 2026-12-14
+aggiornato: 2026-12-23
 ---
 # Ambiente di sviluppo
 
@@ -100,7 +100,7 @@ Richiede Python 3 con sola libreria standard; su Windows usare l'interprete Pyth
 
 ## Passaggio di consegne
 
-TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. TSK-03 realizza le due API di commessa, con evidenze e limiti nella propria scheda. Frontend e login esterni restano successivi. Le prove Windows del 2 dicembre e le conferme manuali del 3 dicembre sono recepite nella scheda TSK-03; l’applicativo e il consolidamento sono approvati e integrati tramite PR #9. La scheda registra il commit effettivo e la verifica dei contenuti; la chiusura documentale è stata approvata e integrata con PR #10 e TSK-03 è Conclusa.
+TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. TSK-03 realizza le due API di commessa, con evidenze e limiti nella propria scheda. Il frontend è descritto [più avanti](#base-react-e-login-locale--tsk-05); i login esterni restano successivi. Le prove Windows del 2 dicembre e le conferme manuali del 3 dicembre sono recepite nella scheda TSK-03; l’applicativo e il consolidamento sono approvati e integrati tramite PR #9. La scheda registra il commit effettivo e la verifica dei contenuti; la chiusura documentale è stata approvata e integrata con PR #10 e TSK-03 è Conclusa.
 
 ## PostgreSQL e prima commessa — TSK-03
 
@@ -395,7 +395,7 @@ cd frontend
 npm run dev
 ```
 
-Aprire **http://localhost:5173/**, usando localhost come negli URI concordati. Vite usa porta 5173 con strictPort: se occupata fallisce, senza cambiare porta. Solo `/api/production/` passa al proxy `http://127.0.0.1:8080`, mantenendo il percorso; non viene aggiunto CORS a Spring. Il frontend non chiama Magazzino. `npm run preview` serve soltanto a ispezionare la build: il proxy di sviluppo e l’integrazione OIDC/API sono verificati con `npm run dev`, non costituiscono l’ingresso production di TSK-15.
+Aprire **http://localhost:5173/**, usando localhost come negli URI concordati. Vite usa porta 5173 con strictPort: se occupata fallisce, senza cambiare porta. `/api/production/` passa al proxy `http://127.0.0.1:8080`, mantenendo il percorso; da TSK-11 il proxy inoltra anche [`/api/quality/`](#proxy-di-sviluppo); non viene aggiunto CORS a Spring. Il frontend non chiama Magazzino. `npm run preview` serve soltanto a ispezionare la build: il proxy di sviluppo e l’integrazione OIDC/API sono verificati con `npm run dev`, non costituiscono l’ingresso production di TSK-15.
 
 ### Reimport del realm su un container nuovo
 
@@ -710,7 +710,7 @@ La [scheda TSK-11](tasks/TSK-11-schermate-lavorazioni-qualita.md) definisce deci
 
 ### Controlli del frontend
 
-Eseguiti su Linux con Node 26.15.0 e npm 12.2.3, in `frontend/`:
+Eseguiti da Federico su Linux e da Davide su Windows con Node 26.15.0 e npm 12.2.3, in `frontend/`:
 
 ```bash
 npm ci --no-audit --no-fund
@@ -724,7 +724,7 @@ npm run build
 
 ### Stack protoforge-tsk11 e due finestre
 
-I comandi seguenti riprendono la [guida di TSK-10](#stack-locale-senza-cancellare-volumi) con un altro nome di progetto. Eseguiti su Linux il 22 dicembre 2026 fino all'arresto con `stop`; la [prova grafica](tasks/TSK-11-schermate-lavorazioni-qualita.md#prova-grafica-linux-parziale--22-dicembre-2026) è parziale. Su Windows non sono ancora stati eseguiti.
+I comandi seguenti riprendono la [guida di TSK-10](#stack-locale-senza-cancellare-volumi) con un altro nome di progetto. Federico li ha eseguiti su Linux il 22 dicembre 2026, fino all'arresto con `stop`, e il giorno dopo ha riavviato lo stesso stack senza ripetere provisioning e seed. Davide ha usato uno stack `protoforge-tsk11` proprio su Windows il 22 dicembre, con provisioning e seed. La prova grafica Linux è completata per i passi decisi, 1–4 e 6; i passi 5 e 7–12 sono stati provati su Windows. Esiti e limiti nella [chiusura](tasks/TSK-11-schermate-lavorazioni-qualita.md#chiusura-documentale--23-dicembre-2026).
 
 Prima fermare con `stop` lo stack che occupa le porte. Poi, dalla radice:
 

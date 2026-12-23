@@ -1,6 +1,6 @@
 ---
 stato: base-progettuale
-aggiornato: 2026-12-22
+aggiornato: 2026-12-23
 fonti: [SRC-01, SRC-02, SRC-03, SRC-04]
 ---
 # Requisiti e copertura
@@ -15,11 +15,11 @@ Le fonti sono in [SOURCES](../../context/SOURCES.md).
 | ID | Obbligo o obiettivo | Evidenza finale prevista | Stato effettivo |
 | --- | --- | --- | --- |
 | R01 | Quattro microservizi, almeno tre di dominio | Quattro servizi con responsabilità e dati propri | Parziale, 3 di 4: Produzione ([TSK-03](../tasks/TSK-03-first-persistent-work-order.md), [TSK-09](../tasks/TSK-09-pianificazione-lavorazioni.md)), Magazzino ([TSK-04](../tasks/TSK-04-material-reservations.md)) e Qualità ([TSK-10](../tasks/TSK-10-qualita-eventi.md)); Manutenzione da realizzare con TSK-12 |
-| R02 | Due storie articolate con collaborazione | Percorsi US02 e US03 dimostrabili | Descritto |
+| R02 | Due storie articolate con collaborazione | Percorsi US02 e US03 dimostrabili | Parziale: US02 percorsa dal browser fino alla commessa chiudibile, con evidenze nella [chiusura di TSK-11](../tasks/TSK-11-schermate-lavorazioni-qualita.md#chiusura-documentale--23-dicembre-2026); il comando di chiusura non esiste. US03 da realizzare con TSK-12 e TSK-13 |
 | R03 | Comunicazione sincrona REST | Riserva materiali Produzione-Magazzino | Realizzata in [TSK-04](../tasks/TSK-04-material-reservations.md), con evidenze Linux e Windows nella scheda; dimostrazione sullo stack completo ancora da svolgere |
 | R04 | Comunicazione asincrona RabbitMQ o Kafka | Eventi di qualità e manutenzione su RabbitMQ | Parziale: eventi fra Produzione e Qualità realizzati in [TSK-10](../tasks/TSK-10-qualita-eventi.md), con evidenze nella scheda; eventi di Manutenzione da realizzare con TSK-12 |
 | R05 | Separazione coerente con DDD e low coupling | Dati privati, aggregati e confini documentati | Da dettagliare |
-| R06 | Frontend, ingress e deploy completo Compose in production mode | Avvio riproducibile sul portatile del team | Parziale: frontend con accesso ([TSK-05](../tasks/TSK-05-react-base-local-login.md)), commessa ([TSK-06](../tasks/TSK-06-work-order-form-detail.md)) e riserva ([TSK-08](../tasks/TSK-08-material-reservation-ui.md)); lavorazioni e Qualità nel browser in [TSK-11](../tasks/TSK-11-schermate-lavorazioni-qualita.md); ingress e Compose in production mode da realizzare con TSK-15 |
+| R06 | Frontend, ingress e deploy completo Compose in production mode | Avvio riproducibile sul portatile del team | Parziale: frontend con accesso ([TSK-05](../tasks/TSK-05-react-base-local-login.md)), commessa ([TSK-06](../tasks/TSK-06-work-order-form-detail.md)), riserva ([TSK-08](../tasks/TSK-08-material-reservation-ui.md)), lavorazioni, verifiche e rilavorazione ([TSK-11](../tasks/TSK-11-schermate-lavorazioni-qualita.md)); ingress e Compose in production mode da realizzare con TSK-15 |
 | R07 | Spring Security, JWT/OAuth2, due provider e più ruoli | Endpoint protetti, accessi consentiti e negati, login esterni | Parziale: controllo JWT/ruolo in [TSK-02](../tasks/TSK-02-bootstrap-production.md#evidenze); permessi di metodo sulle API della commessa in [TSK-03](../tasks/TSK-03-first-persistent-work-order.md); identità applicativa fra Produzione e Magazzino in [TSK-04](../tasks/TSK-04-material-reservations.md); login locale con PKCE in [TSK-05](../tasks/TSK-05-react-base-local-login.md); ruolo `quality` in [TSK-10](../tasks/TSK-10-qualita-eventi.md). Provider esterni (TSK-14) e ruoli restanti da realizzare |
 | R08 | Presentazione aggiornata, UML essenziale e topologia messaggi | Coerenza fra sistema eseguito e documentazione | PR2 disponibile; allineamento finale da svolgere |
 
@@ -31,7 +31,7 @@ La copia delle linee guida consultata indica fino a 26 per un nucleo imprescindi
 | A02 | Deploy Kubernetes/Minikube, anche parziale | Pianificare dopo un verticale stabile |
 | A03 | Servizio terzo non visto a lezione, esterno o self-hosted | Scegliere un uso utile; non conteggiare automaticamente Keycloak |
 
-SAGA/outbox, streaming gRPC, osservabilità e altri plus sono estensioni distinte nelle linee guida: non si assumono già implementati né tutti necessari al bootstrap.
+SAGA/outbox, streaming gRPC, osservabilità e altri plus sono estensioni distinte nelle linee guida. L'outbox è realizzata in [TSK-10](../tasks/TSK-10-qualita-eventi.md); gli altri non si assumono già implementati.
 Tutti i membri devono saper spiegare ciò che il team dichiara completato.
 
 ## Esito della chiamata del 27 novembre

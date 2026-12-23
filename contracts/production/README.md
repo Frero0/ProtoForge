@@ -1,6 +1,6 @@
 ---
 stato: concordato
-aggiornato: 2026-12-02
+aggiornato: 2026-12-23
 ---
 # Prima commessa: contratto concordato per TSK-03
 
@@ -19,7 +19,7 @@ Il responsabile della produzione fornisce codice della commessa, quantità e rif
 | Creazione | POST `/api/production/work-orders` | 201, header Location e commessa persistita |
 | Lettura per ID | GET `/api/production/work-orders/{orderId}` | 200 e dati salvati |
 
-Il percorso usa il ruolo realm `production`, già presente nel bootstrap. Il nome inglese work order indica la commessa governata da Produzione. Elenco, filtri, modifica e cancellazione non fanno parte di questo primo contratto: il frontend futuro potrà richiederli con un incremento concordato.
+Il percorso usa il ruolo realm `production`, già presente nel bootstrap. Il nome inglese work order indica la commessa governata da Produzione. Elenco, filtri, modifica e cancellazione non fanno parte di questo primo contratto: il frontend potrà richiederli con un incremento concordato.
 
 ## Dati e regole concordate
 
