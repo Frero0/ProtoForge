@@ -1,0 +1,260 @@
+{
+  "consumer": {
+    "name": "production"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "it.protoforge.production.MachineEventConsumerPactTest.readsAStoppage(AsynchronousMessage)"
+      },
+      "contents": {
+        "content": {
+          "aggregateId": "MC-SAW-01",
+          "aggregateType": "machine",
+          "aggregateVersion": 1,
+          "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+          "eventType": "maintenance.machine-stopped",
+          "eventVersion": 1,
+          "occurredAt": "2026-12-28T08:15:00Z",
+          "payload": {
+            "machineId": "MC-SAW-01",
+            "reason": "BREAKDOWN",
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+            "stoppageNumber": 1,
+            "stoppedAt": "2026-12-28T08:15:00Z"
+          },
+          "producer": "maintenance"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "un fermo registrato",
+      "key": "84344d79",
+      "matchingRules": {
+        "body": {
+          "$.aggregateId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.aggregateVersion": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.correlationId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.machineId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.payload.reason": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z][A-Z0-9_]{0,31}"
+              }
+            ]
+          },
+          "$.payload.stoppageId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.payload.stoppageNumber": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.payload.stoppedAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "it.protoforge.production.MachineEventConsumerPactTest.readsARestoration(AsynchronousMessage)"
+      },
+      "contents": {
+        "content": {
+          "aggregateId": "MC-SAW-01",
+          "aggregateType": "machine",
+          "aggregateVersion": 2,
+          "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+          "eventType": "maintenance.machine-restored",
+          "eventVersion": 1,
+          "occurredAt": "2026-12-28T10:40:00Z",
+          "payload": {
+            "machineId": "MC-SAW-01",
+            "restoredAt": "2026-12-28T10:40:00Z",
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+            "stoppageNumber": 1
+          },
+          "producer": "maintenance"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "un ripristino registrato",
+      "key": "c4ce63a7",
+      "matchingRules": {
+        "body": {
+          "$.aggregateId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.aggregateVersion": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.correlationId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.eventId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.machineId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z0-9][A-Z0-9-]{0,31}"
+              }
+            ]
+          },
+          "$.payload.restoredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?Z"
+              }
+            ]
+          },
+          "$.payload.stoppageId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.payload.stoppageNumber": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "maintenance"
+  }
+}
