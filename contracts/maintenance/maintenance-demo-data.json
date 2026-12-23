@@ -1,0 +1,1702 @@
+{
+  "purpose": "Dataset di accettazione di TSK-12 per le API di Manutenzione (ADR-0009): esempi, controesempi, scenari e gare. Dati inventati, non seed operativo.",
+  "status": "accepted",
+  "sources": {
+    "machines": "contracts/work-planning/work-planning-demo-data.json#/machines",
+    "events": "contracts/events/machine-events-demo-data.json"
+  },
+  "examples": {
+    "stoppageCommand": {
+      "reason": "BREAKDOWN",
+      "description": "Lama rotta durante il taglio"
+    },
+    "plannedCommand": {
+      "reason": "PLANNED_MAINTENANCE",
+      "description": "Sostituzione programmata dei filtri"
+    },
+    "restorationCommand": {
+      "workPerformed": "Lama sostituita e prova di taglio eseguita"
+    },
+    "stoppageOpen": {
+      "machineId": "MC-SAW-01",
+      "number": 1,
+      "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+      "reason": "BREAKDOWN",
+      "description": "Lama rotta durante il taglio",
+      "stoppedAt": "2026-12-28T08:15:00Z",
+      "restoration": null
+    },
+    "stoppageRestored": {
+      "machineId": "MC-SAW-01",
+      "number": 1,
+      "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+      "reason": "BREAKDOWN",
+      "description": "Lama rotta durante il taglio",
+      "stoppedAt": "2026-12-28T08:15:00Z",
+      "restoration": {
+        "workPerformed": "Lama sostituita e prova di taglio eseguita",
+        "restoredAt": "2026-12-28T10:40:00Z"
+      }
+    },
+    "machinesInitial": {
+      "machines": [
+        {
+          "machineId": "MC-SAW-01",
+          "machineName": "Sega a nastro 1",
+          "status": "AVAILABLE",
+          "openStoppage": null,
+          "nextStoppageNumber": 1
+        },
+        {
+          "machineId": "MC-SAW-02",
+          "machineName": "Sega a nastro 2",
+          "status": "AVAILABLE",
+          "openStoppage": null,
+          "nextStoppageNumber": 1
+        },
+        {
+          "machineId": "MC-DRL-01",
+          "machineName": "Trapano a colonna 1",
+          "status": "AVAILABLE",
+          "openStoppage": null,
+          "nextStoppageNumber": 1
+        },
+        {
+          "machineId": "MC-CNC-01",
+          "machineName": "Centro di lavoro 1",
+          "status": "AVAILABLE",
+          "openStoppage": null,
+          "nextStoppageNumber": 1
+        },
+        {
+          "machineId": "MC-CNC-02",
+          "machineName": "Centro di lavoro 2",
+          "status": "AVAILABLE",
+          "openStoppage": null,
+          "nextStoppageNumber": 1
+        }
+      ]
+    },
+    "machinesWithStoppage": {
+      "machines": [
+        {
+          "machineId": "MC-SAW-01",
+          "machineName": "Sega a nastro 1",
+          "status": "STOPPED",
+          "openStoppage": {
+            "machineId": "MC-SAW-01",
+            "number": 1,
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio",
+            "stoppedAt": "2026-12-28T08:15:00Z",
+            "restoration": null
+          },
+          "nextStoppageNumber": null
+        },
+        {
+          "machineId": "MC-SAW-02",
+          "machineName": "Sega a nastro 2",
+          "status": "AVAILABLE",
+          "openStoppage": null,
+          "nextStoppageNumber": 1
+        },
+        {
+          "machineId": "MC-DRL-01",
+          "machineName": "Trapano a colonna 1",
+          "status": "AVAILABLE",
+          "openStoppage": null,
+          "nextStoppageNumber": 1
+        },
+        {
+          "machineId": "MC-CNC-01",
+          "machineName": "Centro di lavoro 1",
+          "status": "AVAILABLE",
+          "openStoppage": null,
+          "nextStoppageNumber": 1
+        },
+        {
+          "machineId": "MC-CNC-02",
+          "machineName": "Centro di lavoro 2",
+          "status": "AVAILABLE",
+          "openStoppage": null,
+          "nextStoppageNumber": 1
+        }
+      ]
+    },
+    "historyEmpty": {
+      "machineId": "MC-DRL-01",
+      "machineName": "Trapano a colonna 1",
+      "status": "AVAILABLE",
+      "nextStoppageNumber": 1,
+      "stoppages": []
+    },
+    "historyRestored": {
+      "machineId": "MC-SAW-01",
+      "machineName": "Sega a nastro 1",
+      "status": "AVAILABLE",
+      "nextStoppageNumber": 2,
+      "stoppages": [
+        {
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "reason": "BREAKDOWN",
+          "description": "Lama rotta durante il taglio",
+          "stoppedAt": "2026-12-28T08:15:00Z",
+          "restoration": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita",
+            "restoredAt": "2026-12-28T10:40:00Z"
+          }
+        }
+      ]
+    },
+    "historySecondOpen": {
+      "machineId": "MC-SAW-01",
+      "machineName": "Sega a nastro 1",
+      "status": "STOPPED",
+      "nextStoppageNumber": null,
+      "stoppages": [
+        {
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "reason": "BREAKDOWN",
+          "description": "Lama rotta durante il taglio",
+          "stoppedAt": "2026-12-28T08:15:00Z",
+          "restoration": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita",
+            "restoredAt": "2026-12-28T10:40:00Z"
+          }
+        },
+        {
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+          "reason": "PLANNED_MAINTENANCE",
+          "description": "Sostituzione programmata dei filtri",
+          "stoppedAt": "2026-12-29T07:00:00Z",
+          "restoration": null
+        }
+      ]
+    },
+    "problems": {
+      "VALIDATION_ERROR": {
+        "type": "about:blank",
+        "title": "Richiesta non valida",
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "errors": [
+          {
+            "field": "description",
+            "message": "Testo obbligatorio"
+          }
+        ]
+      },
+      "MACHINE_NOT_FOUND": {
+        "type": "about:blank",
+        "title": "Macchina sconosciuta",
+        "status": 422,
+        "code": "MACHINE_NOT_FOUND"
+      },
+      "STOPPAGE_CONFLICT": {
+        "type": "about:blank",
+        "title": "Fermo già registrato con un contenuto diverso",
+        "status": 409,
+        "code": "STOPPAGE_CONFLICT"
+      },
+      "RESTORATION_CONFLICT": {
+        "type": "about:blank",
+        "title": "Ripristino già registrato con un contenuto diverso",
+        "status": 409,
+        "code": "RESTORATION_CONFLICT"
+      },
+      "MACHINE_ALREADY_STOPPED": {
+        "type": "about:blank",
+        "title": "La macchina ha già un fermo aperto",
+        "status": 409,
+        "code": "MACHINE_ALREADY_STOPPED"
+      },
+      "MACHINE_NOT_STOPPED": {
+        "type": "about:blank",
+        "title": "La macchina non ha un fermo aperto",
+        "status": 409,
+        "code": "MACHINE_NOT_STOPPED"
+      },
+      "STOPPAGE_NUMBER_UNEXPECTED": {
+        "type": "about:blank",
+        "title": "Numero di fermo inatteso",
+        "status": 409,
+        "code": "STOPPAGE_NUMBER_UNEXPECTED",
+        "expectedStoppageNumber": 2
+      },
+      "UNSUPPORTED_MEDIA_TYPE": {
+        "type": "about:blank",
+        "title": "Tipo di contenuto non supportato",
+        "status": 415,
+        "code": "UNSUPPORTED_MEDIA_TYPE"
+      },
+      "DATABASE_UNAVAILABLE": {
+        "type": "about:blank",
+        "title": "Database temporaneamente non disponibile",
+        "status": 503,
+        "code": "DATABASE_UNAVAILABLE"
+      }
+    }
+  },
+  "permissions": {
+    "criteria": [
+      "AC12-17"
+    ],
+    "routes": [
+      "GET /api/maintenance/machines",
+      "GET /api/maintenance/machines/{machineId}/stoppages",
+      "PUT /api/maintenance/machines/{machineId}/stoppages/{number}",
+      "PUT /api/maintenance/machines/{machineId}/stoppages/{number}/restoration"
+    ],
+    "matrix": [
+      {
+        "caller": "nessun token",
+        "http": 401
+      },
+      {
+        "caller": "token malformato, scaduto o con audience errata",
+        "http": 401
+      },
+      {
+        "caller": "production-demo",
+        "http": 403
+      },
+      {
+        "caller": "quality-demo",
+        "http": 403
+      },
+      {
+        "caller": "viewer-demo",
+        "http": 403
+      },
+      {
+        "caller": "maintenance-demo",
+        "http": "esito di dominio della rotta"
+      }
+    ],
+    "precedence": "401/403 precedono ogni altro esito: chi non ha il ruolo non sa se la risorsa esiste."
+  },
+  "validationCounterexamples": [
+    {
+      "id": "reason-missing",
+      "schema": "StoppageCommand",
+      "reason": "Motivo obbligatorio",
+      "value": {
+        "description": "Lama rotta durante il taglio"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "reason-unknown",
+      "schema": "StoppageCommand",
+      "reason": "Motivo fuori elenco",
+      "value": {
+        "reason": "STRIKE",
+        "description": "Lama rotta durante il taglio"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "description-missing",
+      "schema": "StoppageCommand",
+      "reason": "Descrizione obbligatoria",
+      "value": {
+        "reason": "BREAKDOWN"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "description-empty",
+      "schema": "StoppageCommand",
+      "reason": "Descrizione vuota",
+      "value": {
+        "reason": "BREAKDOWN",
+        "description": ""
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "description-blank",
+      "schema": "StoppageCommand",
+      "reason": "Solo spazi e a capo",
+      "value": {
+        "reason": "BREAKDOWN",
+        "description": " \t\n"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "description-501",
+      "schema": "StoppageCommand",
+      "reason": "Oltre 500 caratteri",
+      "value": {
+        "reason": "BREAKDOWN",
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "description-null",
+      "schema": "StoppageCommand",
+      "reason": "Null non è un testo",
+      "value": {
+        "reason": "BREAKDOWN",
+        "description": null
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "client-instant",
+      "schema": "StoppageCommand",
+      "reason": "L'istante lo assegna il server: nessun fermo futuro",
+      "value": {
+        "reason": "BREAKDOWN",
+        "description": "Lama rotta durante il taglio",
+        "stoppedAt": "2027-01-10T08:00:00Z"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "work-missing",
+      "schema": "RestorationCommand",
+      "reason": "Lavoro svolto obbligatorio",
+      "value": {},
+      "expectedValid": false
+    },
+    {
+      "id": "work-blank",
+      "schema": "RestorationCommand",
+      "reason": "Solo spazi",
+      "value": {
+        "workPerformed": "  "
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "work-501",
+      "schema": "RestorationCommand",
+      "reason": "Oltre 500 caratteri",
+      "value": {
+        "workPerformed": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "restoration-extra-field",
+      "schema": "RestorationCommand",
+      "reason": "Campo sconosciuto",
+      "value": {
+        "workPerformed": "Lama sostituita e prova di taglio eseguita",
+        "restartOperations": true
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "number-zero",
+      "schema": "StoppageNumber",
+      "reason": "I numeri partono da 1",
+      "value": 0,
+      "expectedValid": false
+    },
+    {
+      "id": "number-over-int32",
+      "schema": "StoppageNumber",
+      "reason": "Oltre int32",
+      "value": 2147483648,
+      "expectedValid": false
+    },
+    {
+      "id": "machine-id-lowercase",
+      "schema": "MachineId",
+      "reason": "Confronto esatto in maiuscolo",
+      "value": "mc-saw-01",
+      "expectedValid": false
+    },
+    {
+      "id": "machine-id-trailing-newline",
+      "schema": "MachineId",
+      "reason": "Fine riga in coda",
+      "value": "MC-SAW-01\n",
+      "expectedValid": false
+    },
+    {
+      "id": "stopped-without-open-stoppage",
+      "schema": "MachineStatus",
+      "reason": "STOPPED richiede il fermo aperto",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "STOPPED",
+        "openStoppage": null,
+        "nextStoppageNumber": null
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "stopped-with-next-number",
+      "schema": "MachineStatus",
+      "reason": "Nessun prossimo numero con un fermo aperto",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "STOPPED",
+        "openStoppage": {
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "reason": "BREAKDOWN",
+          "description": "Lama rotta durante il taglio",
+          "stoppedAt": "2026-12-28T08:15:00Z",
+          "restoration": null
+        },
+        "nextStoppageNumber": 2
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "available-without-next-number",
+      "schema": "MachineStatus",
+      "reason": "Una macchina disponibile ha un prossimo numero",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "AVAILABLE",
+        "openStoppage": null,
+        "nextStoppageNumber": null
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "available-with-open-stoppage",
+      "schema": "MachineStatus",
+      "reason": "AVAILABLE esclude un fermo aperto",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "AVAILABLE",
+        "openStoppage": {
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "reason": "BREAKDOWN",
+          "description": "Lama rotta durante il taglio",
+          "stoppedAt": "2026-12-28T08:15:00Z",
+          "restoration": null
+        },
+        "nextStoppageNumber": 2
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "stoppage-without-restoration-field",
+      "schema": "Stoppage",
+      "reason": "restoration è sempre presente, anche null",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "number": 1,
+        "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "reason": "BREAKDOWN",
+        "description": "Lama rotta durante il taglio",
+        "stoppedAt": "2026-12-28T08:15:00Z"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "stoppage-local-time",
+      "schema": "Stoppage",
+      "reason": "Istante senza Z",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "number": 1,
+        "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "reason": "BREAKDOWN",
+        "description": "Lama rotta durante il taglio",
+        "stoppedAt": "2026-12-28T09:15:00+01:00",
+        "restoration": null
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "unexpected-number-without-expected",
+      "schema": "Problem",
+      "reason": "Il numero atteso è obbligatorio con questo codice",
+      "value": {
+        "type": "about:blank",
+        "title": "Numero di fermo inatteso",
+        "status": 409,
+        "code": "STOPPAGE_NUMBER_UNEXPECTED"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "expected-number-with-other-code",
+      "schema": "Problem",
+      "reason": "Il numero atteso accompagna un solo codice",
+      "value": {
+        "type": "about:blank",
+        "title": "Fermo già registrato con un contenuto diverso",
+        "status": 409,
+        "code": "STOPPAGE_CONFLICT",
+        "expectedStoppageNumber": 2
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "problem-with-stack-trace",
+      "schema": "Problem",
+      "reason": "Schema chiuso",
+      "value": {
+        "type": "about:blank",
+        "title": "Database temporaneamente non disponibile",
+        "status": 503,
+        "code": "DATABASE_UNAVAILABLE",
+        "trace": "..."
+      },
+      "expectedValid": false
+    }
+  ],
+  "semanticCounterexamples": [
+    {
+      "id": "history-gap",
+      "schema": "StoppageHistory",
+      "rule": "consecutive-numbers",
+      "reason": "I numeri sono consecutivi da 1",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "STOPPED",
+        "nextStoppageNumber": null,
+        "stoppages": [
+          {
+            "machineId": "MC-SAW-01",
+            "number": 1,
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio",
+            "stoppedAt": "2026-12-28T08:15:00Z",
+            "restoration": {
+              "workPerformed": "Lama sostituita e prova di taglio eseguita",
+              "restoredAt": "2026-12-28T10:40:00Z"
+            }
+          },
+          {
+            "machineId": "MC-SAW-01",
+            "number": 3,
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+            "reason": "PLANNED_MAINTENANCE",
+            "description": "Sostituzione programmata dei filtri",
+            "stoppedAt": "2026-12-29T07:00:00Z",
+            "restoration": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-open-before-last",
+      "schema": "StoppageHistory",
+      "rule": "only-last-open",
+      "reason": "Solo l'ultimo fermo può essere aperto",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "STOPPED",
+        "nextStoppageNumber": null,
+        "stoppages": [
+          {
+            "machineId": "MC-SAW-01",
+            "number": 1,
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio",
+            "stoppedAt": "2026-12-28T08:15:00Z",
+            "restoration": null
+          },
+          {
+            "machineId": "MC-SAW-01",
+            "number": 2,
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+            "reason": "PLANNED_MAINTENANCE",
+            "description": "Sostituzione programmata dei filtri",
+            "stoppedAt": "2026-12-29T07:00:00Z",
+            "restoration": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-status-differs",
+      "schema": "StoppageHistory",
+      "rule": "status-from-last",
+      "reason": "Lo stato deriva dall'ultimo fermo",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "STOPPED",
+        "nextStoppageNumber": null,
+        "stoppages": [
+          {
+            "machineId": "MC-SAW-01",
+            "number": 1,
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio",
+            "stoppedAt": "2026-12-28T08:15:00Z",
+            "restoration": {
+              "workPerformed": "Lama sostituita e prova di taglio eseguita",
+              "restoredAt": "2026-12-28T10:40:00Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-next-number-differs",
+      "schema": "StoppageHistory",
+      "rule": "next-number",
+      "reason": "Il prossimo numero è l'ultimo più uno",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "AVAILABLE",
+        "nextStoppageNumber": 3,
+        "stoppages": [
+          {
+            "machineId": "MC-SAW-01",
+            "number": 1,
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio",
+            "stoppedAt": "2026-12-28T08:15:00Z",
+            "restoration": {
+              "workPerformed": "Lama sostituita e prova di taglio eseguita",
+              "restoredAt": "2026-12-28T10:40:00Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "history-other-machine",
+      "schema": "StoppageHistory",
+      "rule": "same-machine",
+      "reason": "Lo storico contiene fermi della stessa macchina",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "AVAILABLE",
+        "nextStoppageNumber": 2,
+        "stoppages": [
+          {
+            "machineId": "MC-SAW-02",
+            "number": 1,
+            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio",
+            "stoppedAt": "2026-12-28T08:15:00Z",
+            "restoration": {
+              "workPerformed": "Lama sostituita e prova di taglio eseguita",
+              "restoredAt": "2026-12-28T10:40:00Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "restored-before-stopped",
+      "schema": "Stoppage",
+      "rule": "instants",
+      "reason": "Il ripristino non precede il fermo",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "number": 1,
+        "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "reason": "BREAKDOWN",
+        "description": "Lama rotta durante il taglio",
+        "stoppedAt": "2026-12-28T08:15:00Z",
+        "restoration": {
+          "workPerformed": "Lama sostituita e prova di taglio eseguita",
+          "restoredAt": "2026-12-28T08:14:59Z"
+        }
+      }
+    },
+    {
+      "id": "open-stoppage-already-restored",
+      "schema": "MachineStatus",
+      "rule": "open-is-open",
+      "reason": "openStoppage non ha un ripristino",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "status": "STOPPED",
+        "openStoppage": {
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "reason": "BREAKDOWN",
+          "description": "Lama rotta durante il taglio",
+          "stoppedAt": "2026-12-28T08:15:00Z",
+          "restoration": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita",
+            "restoredAt": "2026-12-28T10:40:00Z"
+          }
+        },
+        "nextStoppageNumber": null
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "stoppage-lifecycle",
+      "criteria": [
+        "AC12-01",
+        "AC12-04"
+      ],
+      "shows": "Elenco iniziale, fermo, ripristino, secondo fermo con il numero successivo e storico; i numeri di macchine diverse sono indipendenti",
+      "setup": "Database di Manutenzione vuoto: nessun fermo registrato",
+      "steps": [
+        {
+          "n": 1,
+          "action": "listMachines",
+          "expect": {
+            "http": 200,
+            "machines": [
+              {
+                "machineId": "MC-SAW-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-SAW-02",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-DRL-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-CNC-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-CNC-02",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "getHistory",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "status": "AVAILABLE",
+            "nextStoppageNumber": 1,
+            "stoppages": [],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 3,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 4,
+          "action": "listMachines",
+          "expect": {
+            "http": 200,
+            "machines": [
+              {
+                "machineId": "MC-SAW-01",
+                "status": "STOPPED",
+                "nextStoppageNumber": null
+              },
+              {
+                "machineId": "MC-SAW-02",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-DRL-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-CNC-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-CNC-02",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 5,
+          "action": "recordStoppage",
+          "machineId": "MC-CNC-02",
+          "number": 1,
+          "body": {
+            "reason": "PLANNED_MAINTENANCE",
+            "description": "Sostituzione programmata dei filtri"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 6,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 201,
+            "restored": true,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 7,
+          "action": "listMachines",
+          "expect": {
+            "http": 200,
+            "machines": [
+              {
+                "machineId": "MC-SAW-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 2
+              },
+              {
+                "machineId": "MC-SAW-02",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-DRL-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-CNC-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-CNC-02",
+                "status": "STOPPED",
+                "nextStoppageNumber": null
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 8,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "body": {
+            "reason": "PLANNED_MAINTENANCE",
+            "description": "Sostituzione programmata dei filtri"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 9,
+          "action": "getHistory",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "status": "STOPPED",
+            "nextStoppageNumber": null,
+            "stoppages": [
+              {
+                "number": 1,
+                "restored": true
+              },
+              {
+                "number": 2,
+                "restored": false
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 10,
+          "action": "getHistory",
+          "machineId": "MC-CNC-02",
+          "expect": {
+            "http": 200,
+            "status": "STOPPED",
+            "nextStoppageNumber": null,
+            "stoppages": [
+              {
+                "number": 1,
+                "restored": false
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "stoppage-idempotency-and-conflicts",
+      "criteria": [
+        "AC12-02",
+        "AC12-03"
+      ],
+      "shows": "Ripetizione identica anche dopo il ripristino, contenuto diverso, fermo già aperto, numero inatteso e precedenza fra questi esiti",
+      "setup": "Database di Manutenzione vuoto: nessun fermo registrato",
+      "steps": [
+        {
+          "n": 1,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 409,
+            "code": "STOPPAGE_NUMBER_UNEXPECTED",
+            "expectedStoppageNumber": 1,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 3,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 200,
+            "restored": false,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 4,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "OTHER",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 409,
+            "code": "STOPPAGE_CONFLICT",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 5,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_ALREADY_STOPPED",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 6,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 7,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_ALREADY_STOPPED",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 7,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 201,
+            "restored": true,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 8,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 200,
+            "restored": true,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 9,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "OTHER",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 409,
+            "code": "STOPPAGE_CONFLICT",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 10,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 3,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 409,
+            "code": "STOPPAGE_NUMBER_UNEXPECTED",
+            "expectedStoppageNumber": 2,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 11,
+          "action": "getHistory",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "status": "AVAILABLE",
+            "nextStoppageNumber": 2,
+            "stoppages": [
+              {
+                "number": 1,
+                "restored": true
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "restoration-idempotency-and-conflicts",
+      "criteria": [
+        "AC12-02",
+        "AC12-03"
+      ],
+      "shows": "Ripristino senza fermo, ripetuto, diverso e con un numero inatteso; la ripetizione resta riconosciuta anche con un fermo successivo aperto",
+      "setup": "Database di Manutenzione vuoto: nessun fermo registrato",
+      "steps": [
+        {
+          "n": 1,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_NOT_STOPPED",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 3,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 409,
+            "code": "STOPPAGE_NUMBER_UNEXPECTED",
+            "expectedStoppageNumber": 1,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 4,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 201,
+            "restored": true,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 5,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 200,
+            "restored": true,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 6,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Solo controllo visivo"
+          },
+          "expect": {
+            "http": 409,
+            "code": "RESTORATION_CONFLICT",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 7,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_NOT_STOPPED",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 8,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "body": {
+            "reason": "PLANNED_MAINTENANCE",
+            "description": "Sostituzione programmata dei filtri"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 9,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 200,
+            "restored": true,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 10,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 3,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 409,
+            "code": "STOPPAGE_NUMBER_UNEXPECTED",
+            "expectedStoppageNumber": 2,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 11,
+          "action": "getHistory",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "status": "STOPPED",
+            "nextStoppageNumber": null,
+            "stoppages": [
+              {
+                "number": 1,
+                "restored": true
+              },
+              {
+                "number": 2,
+                "restored": false
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-machine-and-validation",
+      "criteria": [
+        "AC12-03",
+        "AC12-05"
+      ],
+      "shows": "ID sconosciuto, corpo non valido e loro precedenza; nessuna riga creata dai rifiuti",
+      "setup": "Database di Manutenzione vuoto: nessun fermo registrato",
+      "steps": [
+        {
+          "n": 1,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-99",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 422,
+            "code": "MACHINE_NOT_FOUND",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-99",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN"
+          },
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 3,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-99",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 422,
+            "code": "MACHINE_NOT_FOUND",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 4,
+          "action": "getHistory",
+          "machineId": "MC-SAW-99",
+          "expect": {
+            "http": 422,
+            "code": "MACHINE_NOT_FOUND"
+          }
+        },
+        {
+          "n": 5,
+          "action": "getHistory",
+          "machineId": "mc-saw-01",
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR"
+          }
+        },
+        {
+          "n": 6,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "   "
+          },
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 7,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 0,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 8,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {},
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR",
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 9,
+          "action": "listMachines",
+          "expect": {
+            "http": 200,
+            "machines": [
+              {
+                "machineId": "MC-SAW-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-SAW-02",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-DRL-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-CNC-01",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              },
+              {
+                "machineId": "MC-CNC-02",
+                "status": "AVAILABLE",
+                "nextStoppageNumber": 1
+              }
+            ],
+            "outboxRowsAdded": 0
+          }
+        }
+      ]
+    }
+  ],
+  "concurrencyScenarios": [
+    {
+      "id": "same-stoppage-same-content",
+      "criteria": [
+        "AC12-06"
+      ],
+      "setup": "Database di Manutenzione vuoto: nessun fermo registrato",
+      "setupSteps": [],
+      "parallel": [
+        {
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          }
+        },
+        {
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 201
+            },
+            {
+              "http": 200
+            }
+          ],
+          [
+            {
+              "http": 200
+            },
+            {
+              "http": 201
+            }
+          ]
+        ],
+        "invariant": "Un fermo, una riga outbox; nessun 500"
+      }
+    },
+    {
+      "id": "two-different-stoppages",
+      "criteria": [
+        "AC12-06"
+      ],
+      "setup": "Database di Manutenzione vuoto: nessun fermo registrato",
+      "setupSteps": [],
+      "parallel": [
+        {
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          }
+        },
+        {
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "PLANNED_MAINTENANCE",
+            "description": "Sostituzione programmata dei filtri"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 201
+            },
+            {
+              "http": 409,
+              "code": "STOPPAGE_CONFLICT"
+            }
+          ],
+          [
+            {
+              "http": 409,
+              "code": "STOPPAGE_CONFLICT"
+            },
+            {
+              "http": 201
+            }
+          ]
+        ],
+        "invariant": "Un solo fermo aperto, una riga outbox; l'indice univoco parziale è la seconda barriera; nessun 500"
+      }
+    },
+    {
+      "id": "restoration-and-next-stoppage",
+      "criteria": [
+        "AC12-06"
+      ],
+      "setup": "Fermo 1 di MC-SAW-01 aperto",
+      "setupSteps": [
+        {
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          }
+        }
+      ],
+      "parallel": [
+        {
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          }
+        },
+        {
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "body": {
+            "reason": "PLANNED_MAINTENANCE",
+            "description": "Sostituzione programmata dei filtri"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 201
+            },
+            {
+              "http": 201
+            }
+          ],
+          [
+            {
+              "http": 201
+            },
+            {
+              "http": 409,
+              "code": "MACHINE_ALREADY_STOPPED"
+            }
+          ]
+        ],
+        "invariant": "Il ripristino riesce sempre; mai due fermi aperti; una riga outbox per ogni 201"
+      }
+    },
+    {
+      "id": "same-restoration",
+      "criteria": [
+        "AC12-06"
+      ],
+      "setup": "Fermo 1 di MC-SAW-01 aperto",
+      "setupSteps": [
+        {
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          }
+        }
+      ],
+      "parallel": [
+        {
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          }
+        },
+        {
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 201
+            },
+            {
+              "http": 200
+            }
+          ],
+          [
+            {
+              "http": 200
+            },
+            {
+              "http": 201
+            }
+          ]
+        ],
+        "invariant": "Un ripristino, una riga outbox; nessun 500"
+      }
+    }
+  ]
+}

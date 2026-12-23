@@ -1,0 +1,1510 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProtoForge — fermi e ripristini di Manutenzione",
+    "version": "0.1.0",
+    "description": "Contratto di TSK-12 (ADR-0009). Fermi e interventi governati da Manutenzione. Precedenze e vincoli fra campi nel README adiacente; eventi in contracts/events/."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Percorsi relativi al servizio Manutenzione, porta locale 8083."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Manutenzione",
+      "description": "Fermi e ripristini delle macchine (US03)."
+    }
+  ],
+  "paths": {
+    "/api/maintenance/machines": {
+      "get": {
+        "tags": [
+          "Manutenzione"
+        ],
+        "operationId": "listMachines",
+        "x-service": "maintenance",
+        "summary": "Elenca le macchine con stato, fermo aperto e prossimo numero",
+        "description": "Tutte le macchine, nell'ordine dell'anagrafica. Nessun filtro né paginazione; nessuna scrittura.",
+        "security": [
+          {
+            "maintenanceBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "maintenance"
+        ],
+        "responses": {
+          "200": {
+            "description": "Macchine e relativo stato.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Machines"
+                },
+                "examples": {
+                  "machinesInitial": {
+                    "value": {
+                      "machines": [
+                        {
+                          "machineId": "MC-SAW-01",
+                          "machineName": "Sega a nastro 1",
+                          "status": "AVAILABLE",
+                          "openStoppage": null,
+                          "nextStoppageNumber": 1
+                        },
+                        {
+                          "machineId": "MC-SAW-02",
+                          "machineName": "Sega a nastro 2",
+                          "status": "AVAILABLE",
+                          "openStoppage": null,
+                          "nextStoppageNumber": 1
+                        },
+                        {
+                          "machineId": "MC-DRL-01",
+                          "machineName": "Trapano a colonna 1",
+                          "status": "AVAILABLE",
+                          "openStoppage": null,
+                          "nextStoppageNumber": 1
+                        },
+                        {
+                          "machineId": "MC-CNC-01",
+                          "machineName": "Centro di lavoro 1",
+                          "status": "AVAILABLE",
+                          "openStoppage": null,
+                          "nextStoppageNumber": 1
+                        },
+                        {
+                          "machineId": "MC-CNC-02",
+                          "machineName": "Centro di lavoro 2",
+                          "status": "AVAILABLE",
+                          "openStoppage": null,
+                          "nextStoppageNumber": 1
+                        }
+                      ]
+                    }
+                  },
+                  "machinesWithStoppage": {
+                    "value": {
+                      "machines": [
+                        {
+                          "machineId": "MC-SAW-01",
+                          "machineName": "Sega a nastro 1",
+                          "status": "STOPPED",
+                          "openStoppage": {
+                            "machineId": "MC-SAW-01",
+                            "number": 1,
+                            "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                            "reason": "BREAKDOWN",
+                            "description": "Lama rotta durante il taglio",
+                            "stoppedAt": "2026-12-28T08:15:00Z",
+                            "restoration": null
+                          },
+                          "nextStoppageNumber": null
+                        },
+                        {
+                          "machineId": "MC-SAW-02",
+                          "machineName": "Sega a nastro 2",
+                          "status": "AVAILABLE",
+                          "openStoppage": null,
+                          "nextStoppageNumber": 1
+                        },
+                        {
+                          "machineId": "MC-DRL-01",
+                          "machineName": "Trapano a colonna 1",
+                          "status": "AVAILABLE",
+                          "openStoppage": null,
+                          "nextStoppageNumber": 1
+                        },
+                        {
+                          "machineId": "MC-CNC-01",
+                          "machineName": "Centro di lavoro 1",
+                          "status": "AVAILABLE",
+                          "openStoppage": null,
+                          "nextStoppageNumber": 1
+                        },
+                        {
+                          "machineId": "MC-CNC-02",
+                          "machineName": "Centro di lavoro 2",
+                          "status": "AVAILABLE",
+                          "openStoppage": null,
+                          "nextStoppageNumber": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm maintenance. Corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Database di Manutenzione non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/machines/{machineId}/stoppages": {
+      "parameters": [
+        {
+          "name": "machineId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/MachineId"
+          },
+          "description": "ID della macchina. Forma errata: 400. Forma corretta ma ID sconosciuto: 422 MACHINE_NOT_FOUND."
+        }
+      ],
+      "get": {
+        "tags": [
+          "Manutenzione"
+        ],
+        "operationId": "getStoppageHistory",
+        "x-service": "maintenance",
+        "summary": "Legge lo storico dei fermi di una macchina",
+        "description": "Fermi in ordine di numero, compreso quello aperto. Una macchina mai fermata ha uno storico vuoto. Nessuna scrittura.",
+        "security": [
+          {
+            "maintenanceBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "maintenance"
+        ],
+        "responses": {
+          "200": {
+            "description": "Storico della macchina, anche vuoto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoppageHistory"
+                },
+                "examples": {
+                  "historyEmpty": {
+                    "value": {
+                      "machineId": "MC-DRL-01",
+                      "machineName": "Trapano a colonna 1",
+                      "status": "AVAILABLE",
+                      "nextStoppageNumber": 1,
+                      "stoppages": []
+                    }
+                  },
+                  "historyRestored": {
+                    "value": {
+                      "machineId": "MC-SAW-01",
+                      "machineName": "Sega a nastro 1",
+                      "status": "AVAILABLE",
+                      "nextStoppageNumber": 2,
+                      "stoppages": [
+                        {
+                          "machineId": "MC-SAW-01",
+                          "number": 1,
+                          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                          "reason": "BREAKDOWN",
+                          "description": "Lama rotta durante il taglio",
+                          "stoppedAt": "2026-12-28T08:15:00Z",
+                          "restoration": {
+                            "workPerformed": "Lama sostituita e prova di taglio eseguita",
+                            "restoredAt": "2026-12-28T10:40:00Z"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "historySecondOpen": {
+                    "value": {
+                      "machineId": "MC-SAW-01",
+                      "machineName": "Sega a nastro 1",
+                      "status": "STOPPED",
+                      "nextStoppageNumber": null,
+                      "stoppages": [
+                        {
+                          "machineId": "MC-SAW-01",
+                          "number": 1,
+                          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                          "reason": "BREAKDOWN",
+                          "description": "Lama rotta durante il taglio",
+                          "stoppedAt": "2026-12-28T08:15:00Z",
+                          "restoration": {
+                            "workPerformed": "Lama sostituita e prova di taglio eseguita",
+                            "restoredAt": "2026-12-28T10:40:00Z"
+                          }
+                        },
+                        {
+                          "machineId": "MC-SAW-01",
+                          "number": 2,
+                          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+                          "reason": "PLANNED_MAINTENANCE",
+                          "description": "Sostituzione programmata dei filtri",
+                          "stoppedAt": "2026-12-29T07:00:00Z",
+                          "restoration": null
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parametro non valido.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Richiesta non valida",
+                      "status": 400,
+                      "code": "VALIDATION_ERROR",
+                      "errors": [
+                        {
+                          "field": "description",
+                          "message": "Testo obbligatorio"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm maintenance. Corpo non contrattualizzato."
+          },
+          "422": {
+            "description": "Macchina non presente nell'elenco locale.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 422
+                        },
+                        "code": {
+                          "enum": [
+                            "MACHINE_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "MACHINE_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina sconosciuta",
+                      "status": 422,
+                      "code": "MACHINE_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database di Manutenzione non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/machines/{machineId}/stoppages/{number}": {
+      "parameters": [
+        {
+          "name": "machineId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/MachineId"
+          },
+          "description": "ID della macchina. Forma errata: 400. Forma corretta ma ID sconosciuto: 422 MACHINE_NOT_FOUND."
+        },
+        {
+          "name": "number",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/StoppageNumber"
+          },
+          "description": "Numero del fermo, indicato da chi registra e uguale a quello atteso."
+        }
+      ],
+      "put": {
+        "tags": [
+          "Manutenzione"
+        ],
+        "operationId": "recordStoppage",
+        "x-service": "maintenance",
+        "summary": "Registra un fermo",
+        "description": "Il fermo parte subito. Idempotente per contenuto: lo stesso fermo ripetuto dà 200 senza effetto e restituisce la scheda corrente, anche già ripristinata. Ogni nuovo fermo pubblica maintenance.machine-stopped tramite outbox.",
+        "security": [
+          {
+            "maintenanceBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "maintenance"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoppageCommand"
+              },
+              "examples": {
+                "breakdown": {
+                  "value": {
+                    "reason": "BREAKDOWN",
+                    "description": "Lama rotta durante il taglio"
+                  }
+                },
+                "planned": {
+                  "value": {
+                    "reason": "PLANNED_MAINTENANCE",
+                    "description": "Sostituzione programmata dei filtri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fermo identico già registrato: nessun effetto, nessun nuovo evento.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stoppage"
+                },
+                "examples": {
+                  "stoppageOpen": {
+                    "value": {
+                      "machineId": "MC-SAW-01",
+                      "number": 1,
+                      "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                      "reason": "BREAKDOWN",
+                      "description": "Lama rotta durante il taglio",
+                      "stoppedAt": "2026-12-28T08:15:00Z",
+                      "restoration": null
+                    }
+                  },
+                  "stoppageRestored": {
+                    "value": {
+                      "machineId": "MC-SAW-01",
+                      "number": 1,
+                      "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                      "reason": "BREAKDOWN",
+                      "description": "Lama rotta durante il taglio",
+                      "stoppedAt": "2026-12-28T08:15:00Z",
+                      "restoration": {
+                        "workPerformed": "Lama sostituita e prova di taglio eseguita",
+                        "restoredAt": "2026-12-28T10:40:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Fermo registrato dopo il commit locale.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Stoppage"
+                    },
+                    {
+                      "properties": {
+                        "restoration": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "stoppageOpen": {
+                    "value": {
+                      "machineId": "MC-SAW-01",
+                      "number": 1,
+                      "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                      "reason": "BREAKDOWN",
+                      "description": "Lama rotta durante il taglio",
+                      "stoppedAt": "2026-12-28T08:15:00Z",
+                      "restoration": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo o parametri non validi.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Richiesta non valida",
+                      "status": 400,
+                      "code": "VALIDATION_ERROR",
+                      "errors": [
+                        {
+                          "field": "description",
+                          "message": "Testo obbligatorio"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm maintenance. Corpo non contrattualizzato."
+          },
+          "409": {
+            "description": "Lo stato corrente non ammette il fermo.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "STOPPAGE_CONFLICT",
+                            "MACHINE_ALREADY_STOPPED",
+                            "STOPPAGE_NUMBER_UNEXPECTED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "STOPPAGE_CONFLICT": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Fermo già registrato con un contenuto diverso",
+                      "status": 409,
+                      "code": "STOPPAGE_CONFLICT"
+                    }
+                  },
+                  "MACHINE_ALREADY_STOPPED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "La macchina ha già un fermo aperto",
+                      "status": 409,
+                      "code": "MACHINE_ALREADY_STOPPED"
+                    }
+                  },
+                  "STOPPAGE_NUMBER_UNEXPECTED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Numero di fermo inatteso",
+                      "status": 409,
+                      "code": "STOPPAGE_NUMBER_UNEXPECTED",
+                      "expectedStoppageNumber": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "UNSUPPORTED_MEDIA_TYPE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Tipo di contenuto non supportato",
+                      "status": 415,
+                      "code": "UNSUPPORTED_MEDIA_TYPE"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Macchina non presente nell'elenco locale.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 422
+                        },
+                        "code": {
+                          "enum": [
+                            "MACHINE_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "MACHINE_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina sconosciuta",
+                      "status": 422,
+                      "code": "MACHINE_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database di Manutenzione non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenance/machines/{machineId}/stoppages/{number}/restoration": {
+      "parameters": [
+        {
+          "name": "machineId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/MachineId"
+          },
+          "description": "ID della macchina. Forma errata: 400. Forma corretta ma ID sconosciuto: 422 MACHINE_NOT_FOUND."
+        },
+        {
+          "name": "number",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/StoppageNumber"
+          },
+          "description": "Numero del fermo, indicato da chi registra e uguale a quello atteso."
+        }
+      ],
+      "put": {
+        "tags": [
+          "Manutenzione"
+        ],
+        "operationId": "recordRestoration",
+        "x-service": "maintenance",
+        "summary": "Registra il ripristino",
+        "description": "Chiude il fermo aperto. Idempotente per contenuto. Ogni nuovo ripristino pubblica maintenance.machine-restored tramite outbox; nessuna lavorazione riparte.",
+        "security": [
+          {
+            "maintenanceBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "maintenance"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestorationCommand"
+              },
+              "examples": {
+                "restoration": {
+                  "value": {
+                    "workPerformed": "Lama sostituita e prova di taglio eseguita"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ripristino identico già registrato: nessun effetto, nessun nuovo evento.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Stoppage"
+                    },
+                    {
+                      "properties": {
+                        "restoration": {
+                          "$ref": "#/components/schemas/Restoration"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "stoppageRestored": {
+                    "value": {
+                      "machineId": "MC-SAW-01",
+                      "number": 1,
+                      "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                      "reason": "BREAKDOWN",
+                      "description": "Lama rotta durante il taglio",
+                      "stoppedAt": "2026-12-28T08:15:00Z",
+                      "restoration": {
+                        "workPerformed": "Lama sostituita e prova di taglio eseguita",
+                        "restoredAt": "2026-12-28T10:40:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Ripristino registrato dopo il commit locale.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Stoppage"
+                    },
+                    {
+                      "properties": {
+                        "restoration": {
+                          "$ref": "#/components/schemas/Restoration"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "stoppageRestored": {
+                    "value": {
+                      "machineId": "MC-SAW-01",
+                      "number": 1,
+                      "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                      "reason": "BREAKDOWN",
+                      "description": "Lama rotta durante il taglio",
+                      "stoppedAt": "2026-12-28T08:15:00Z",
+                      "restoration": {
+                        "workPerformed": "Lama sostituita e prova di taglio eseguita",
+                        "restoredAt": "2026-12-28T10:40:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo o parametri non validi.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Richiesta non valida",
+                      "status": 400,
+                      "code": "VALIDATION_ERROR",
+                      "errors": [
+                        {
+                          "field": "description",
+                          "message": "Testo obbligatorio"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm maintenance. Corpo non contrattualizzato."
+          },
+          "409": {
+            "description": "Lo stato corrente non ammette il ripristino.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "RESTORATION_CONFLICT",
+                            "MACHINE_NOT_STOPPED",
+                            "STOPPAGE_NUMBER_UNEXPECTED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "RESTORATION_CONFLICT": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Ripristino già registrato con un contenuto diverso",
+                      "status": 409,
+                      "code": "RESTORATION_CONFLICT"
+                    }
+                  },
+                  "MACHINE_NOT_STOPPED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "La macchina non ha un fermo aperto",
+                      "status": 409,
+                      "code": "MACHINE_NOT_STOPPED"
+                    }
+                  },
+                  "STOPPAGE_NUMBER_UNEXPECTED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Numero di fermo inatteso",
+                      "status": 409,
+                      "code": "STOPPAGE_NUMBER_UNEXPECTED",
+                      "expectedStoppageNumber": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type diverso da application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 415
+                        },
+                        "code": {
+                          "enum": [
+                            "UNSUPPORTED_MEDIA_TYPE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "UNSUPPORTED_MEDIA_TYPE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Tipo di contenuto non supportato",
+                      "status": 415,
+                      "code": "UNSUPPORTED_MEDIA_TYPE"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Macchina non presente nell'elenco locale.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 422
+                        },
+                        "code": {
+                          "enum": [
+                            "MACHINE_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "MACHINE_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Macchina sconosciuta",
+                      "status": 422,
+                      "code": "MACHINE_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database di Manutenzione non disponibile o attesa di lock esaurita, con rollback. Ripetere lo stesso comando è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "maintenanceBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience protoforge-maintenance; ruolo realm maintenance, verificato alle rotte e ai metodi applicativi."
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?![\\s\\S])",
+        "minLength": 36,
+        "maxLength": 36
+      },
+      "UtcInstant": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z(?![\\s\\S])",
+        "description": "Istante UTC con suffisso Z, assegnato dal servizio."
+      },
+      "MachineId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])",
+        "description": "Identificativo della macchina nell'anagrafica di Produzione. Confronto esatto, nessuna normalizzazione."
+      },
+      "StoppageNumber": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Numero progressivo del fermo per quella macchina, da 1."
+      },
+      "StoppageReason": {
+        "type": "string",
+        "enum": [
+          "BREAKDOWN",
+          "PLANNED_MAINTENANCE",
+          "OTHER"
+        ],
+        "description": "Guasto, manutenzione programmata, altro."
+      },
+      "Description": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "[^ \\t\\r\\n]",
+        "description": "Descrizione del fermo. Testo libero, da 1 a 500 caratteri Unicode, non composto di soli spazi, tabulazioni o a capo; non inserire dati personali. Resta in Manutenzione: non entra negli eventi."
+      },
+      "WorkPerformed": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "[^ \\t\\r\\n]",
+        "description": "Lavoro svolto. Testo libero, da 1 a 500 caratteri Unicode, non composto di soli spazi, tabulazioni o a capo; non inserire dati personali. Resta in Manutenzione: non entra negli eventi."
+      },
+      "StoppageCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/StoppageReason"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          }
+        },
+        "required": [
+          "reason",
+          "description"
+        ]
+      },
+      "RestorationCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workPerformed": {
+            "$ref": "#/components/schemas/WorkPerformed"
+          }
+        },
+        "required": [
+          "workPerformed"
+        ]
+      },
+      "Restoration": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workPerformed": {
+            "$ref": "#/components/schemas/WorkPerformed"
+          },
+          "restoredAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          }
+        },
+        "required": [
+          "workPerformed",
+          "restoredAt"
+        ]
+      },
+      "Stoppage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineId": {
+            "$ref": "#/components/schemas/MachineId"
+          },
+          "number": {
+            "$ref": "#/components/schemas/StoppageNumber"
+          },
+          "stoppageId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/StoppageReason"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          },
+          "stoppedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "restoration": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Restoration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "machineId",
+          "number",
+          "stoppageId",
+          "reason",
+          "description",
+          "stoppedAt",
+          "restoration"
+        ],
+        "description": "Scheda unica di fermo e intervento; restoration è null finché il fermo è aperto."
+      },
+      "MachineStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineId": {
+            "$ref": "#/components/schemas/MachineId"
+          },
+          "machineName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "STOPPED"
+            ],
+            "description": "STOPPED se la macchina ha un fermo aperto."
+          },
+          "openStoppage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Stoppage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextStoppageNumber": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StoppageNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Numero da usare per il prossimo fermo; null finché un fermo è aperto."
+          }
+        },
+        "required": [
+          "machineId",
+          "machineName",
+          "status",
+          "openStoppage",
+          "nextStoppageNumber"
+        ],
+        "if": {
+          "properties": {
+            "status": {
+              "const": "STOPPED"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "then": {
+          "properties": {
+            "nextStoppageNumber": {
+              "type": "null"
+            },
+            "openStoppage": {
+              "$ref": "#/components/schemas/Stoppage"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "nextStoppageNumber": {
+              "$ref": "#/components/schemas/StoppageNumber"
+            },
+            "openStoppage": {
+              "type": "null"
+            }
+          }
+        }
+      },
+      "Machines": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/MachineStatus"
+            }
+          }
+        },
+        "required": [
+          "machines"
+        ]
+      },
+      "StoppageHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineId": {
+            "$ref": "#/components/schemas/MachineId"
+          },
+          "machineName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "STOPPED"
+            ],
+            "description": "STOPPED se la macchina ha un fermo aperto."
+          },
+          "nextStoppageNumber": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StoppageNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Numero da usare per il prossimo fermo; null finché un fermo è aperto."
+          },
+          "stoppages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Stoppage"
+            }
+          }
+        },
+        "required": [
+          "machineId",
+          "machineName",
+          "status",
+          "nextStoppageNumber",
+          "stoppages"
+        ],
+        "if": {
+          "properties": {
+            "status": {
+              "const": "STOPPED"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "then": {
+          "properties": {
+            "nextStoppageNumber": {
+              "type": "null"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "nextStoppageNumber": {
+              "$ref": "#/components/schemas/StoppageNumber"
+            }
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "MACHINE_NOT_FOUND",
+              "STOPPAGE_CONFLICT",
+              "RESTORATION_CONFLICT",
+              "MACHINE_ALREADY_STOPPED",
+              "MACHINE_NOT_STOPPED",
+              "STOPPAGE_NUMBER_UNEXPECTED",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "DATABASE_UNAVAILABLE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          },
+          "expectedStoppageNumber": {
+            "$ref": "#/components/schemas/StoppageNumber",
+            "description": "Numero atteso: quello del prossimo fermo, oppure del fermo aperto per un ripristino."
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "if": {
+          "properties": {
+            "code": {
+              "const": "STOPPAGE_NUMBER_UNEXPECTED"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        "then": {
+          "required": [
+            "expectedStoppageNumber"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "expectedStoppageNumber"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
