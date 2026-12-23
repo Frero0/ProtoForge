@@ -1,0 +1,398 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProtoForge — macchine ferme e lavorazioni coinvolte",
+    "version": "0.1.0",
+    "description": "Contratto di TSK-12 (ADR-0009). Lettura di Produzione, dalla proiezione dei fermi di Manutenzione. Regole nel README adiacente."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Percorsi relativi al servizio Produzione."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Macchine ferme",
+      "description": "Impatto dei fermi sul piano (US03)."
+    }
+  ],
+  "paths": {
+    "/api/production/machine-stoppages": {
+      "get": {
+        "tags": [
+          "Macchine ferme"
+        ],
+        "operationId": "listMachineStoppages",
+        "x-service": "production",
+        "summary": "Elenca le macchine ferme con la lavorazione coinvolta e le alternative",
+        "description": "Una voce per macchina ferma, dalla più vecchia. Solo i fermi già ricevuti da Produzione. Nessun parametro, filtro o paginazione; nessuna scrittura.",
+        "security": [
+          {
+            "productionBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "production"
+        ],
+        "responses": {
+          "200": {
+            "description": "Macchine ferme, anche nessuna.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineStoppages"
+                },
+                "examples": {
+                  "noStoppages": {
+                    "value": {
+                      "machineStoppages": []
+                    }
+                  },
+                  "stoppedWithAlternatives": {
+                    "value": {
+                      "machineStoppages": [
+                        {
+                          "machineId": "MC-SAW-01",
+                          "machineName": "Sega a nastro 1",
+                          "reason": "BREAKDOWN",
+                          "stoppedAt": "2026-12-28T08:15:00Z",
+                          "affectedOperation": {
+                            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                            "workOrderCode": "PF-026",
+                            "sequence": 1,
+                            "operationCode": "CUT",
+                            "operationVersion": 1,
+                            "operatorId": "OP-02",
+                            "alternativeMachines": [
+                              {
+                                "machineId": "MC-SAW-02",
+                                "machineName": "Sega a nastro 2"
+                              },
+                              {
+                                "machineId": "MC-CNC-01",
+                                "machineName": "Centro di lavoro 1"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "stoppedWithoutAlternatives": {
+                    "value": {
+                      "machineStoppages": [
+                        {
+                          "machineId": "MC-CNC-02",
+                          "machineName": "Centro di lavoro 2",
+                          "reason": "PLANNED_MAINTENANCE",
+                          "stoppedAt": "2026-12-28T07:00:00Z",
+                          "affectedOperation": null
+                        },
+                        {
+                          "machineId": "MC-CNC-01",
+                          "machineName": "Centro di lavoro 1",
+                          "reason": "BREAKDOWN",
+                          "stoppedAt": "2026-12-28T09:30:00Z",
+                          "affectedOperation": {
+                            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+                            "workOrderCode": "PF-DEMO-005",
+                            "sequence": 1,
+                            "operationCode": "MILL",
+                            "operationVersion": 1,
+                            "operatorId": "OP-04",
+                            "alternativeMachines": []
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm production. Corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Database di Produzione non disponibile. Ripetere la lettura è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "productionBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience protoforge-production; ruolo realm production, verificato alle rotte e ai metodi applicativi."
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?![\\s\\S])",
+        "minLength": 36,
+        "maxLength": 36
+      },
+      "UtcInstant": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z(?![\\s\\S])",
+        "description": "Istante UTC con suffisso Z, assegnato dal servizio."
+      },
+      "MachineId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])",
+        "description": "Identificativo della macchina nell'anagrafica di Produzione. Confronto esatto, nessuna normalizzazione."
+      },
+      "OperatorId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])",
+        "description": "Identificativo dell'operatore nell'anagrafica di Produzione."
+      },
+      "WorkOrderCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])",
+        "description": "Codice della commessa (TSK-03), univoco e immutabile."
+      },
+      "OperationCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "Codice di lavorazione come nello snapshot della commessa (TSK-03)."
+      },
+      "OperationSequence": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      "StoppageReason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z][A-Z0-9_]{0,31}(?![\\s\\S])",
+        "description": "Motivo ricevuto da Manutenzione, mostrato senza interpretarlo: oggi BREAKDOWN, PLANNED_MAINTENANCE oppure OTHER."
+      },
+      "AlternativeMachine": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineId": {
+            "$ref": "#/components/schemas/MachineId"
+          },
+          "machineName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "machineId",
+          "machineName"
+        ]
+      },
+      "AffectedOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "$ref": "#/components/schemas/WorkOrderCode"
+          },
+          "sequence": {
+            "$ref": "#/components/schemas/OperationSequence"
+          },
+          "operationCode": {
+            "$ref": "#/components/schemas/OperationCode"
+          },
+          "operationVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854775807,
+            "description": "Versione della lavorazione nel piano, utilizzabile in If-Match."
+          },
+          "operatorId": {
+            "$ref": "#/components/schemas/OperatorId"
+          },
+          "alternativeMachines": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/AlternativeMachine"
+            },
+            "description": "Macchine compatibili, disponibili e libere. Vuoto: si attende il ripristino o la liberazione di una macchina."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "sequence",
+          "operationCode",
+          "operationVersion",
+          "operatorId",
+          "alternativeMachines"
+        ],
+        "description": "Lavorazione ASSIGNED sulla macchina ferma, da ripianificare."
+      },
+      "MachineStoppage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineId": {
+            "$ref": "#/components/schemas/MachineId"
+          },
+          "machineName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "reason": {
+            "$ref": "#/components/schemas/StoppageReason"
+          },
+          "stoppedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "affectedOperation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AffectedOperation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "machineId",
+          "machineName",
+          "reason",
+          "stoppedAt",
+          "affectedOperation"
+        ]
+      },
+      "MachineStoppages": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineStoppages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MachineStoppage"
+            }
+          }
+        },
+        "required": [
+          "machineStoppages"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "DATABASE_UNAVAILABLE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ]
+      }
+    }
+  }
+}
