@@ -27,9 +27,9 @@ Riferimenti: [US03, AC03-01…07](../requirements/US03.md) e AC02-04 di [US02](.
 Base verificata con fetch: origin/main `41b8dd0c89cdb95e7d3b495accd86695023dfb74`. Worktree separato; clone principale e suoi file non tracciati non toccati.
 
 - [x] ADR-0009 e scheda con il piano della preparazione.
-- [ ] Contratti REST di Manutenzione e delle macchine ferme.
-- [ ] Contratto degli eventi: AsyncAPI, README e dataset.
-- [ ] Pianificazione: README con le modifiche previste.
+- [x] Contratti REST di Manutenzione e delle macchine ferme.
+- [x] Contratto degli eventi: AsyncAPI, README e dataset.
+- [x] Pianificazione: README con le modifiche previste.
 - [ ] Criteri, piano a tappe e operazioni manuali.
 - [ ] Registro, stato, indice, sequenza, roadmap, US03, architettura e glossario.
 - [ ] Verifiche e PR.

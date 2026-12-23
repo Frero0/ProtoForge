@@ -1,0 +1,2017 @@
+{
+  "purpose": "Dataset di accettazione di TSK-12 per gli eventi di Manutenzione (ADR-0009): esempi, controesempi e scenari. Dati inventati, non seed operativo.",
+  "status": "accepted",
+  "sources": {
+    "workPlanning": "contracts/work-planning/work-planning-demo-data.json",
+    "maintenance": "contracts/maintenance/maintenance-demo-data.json",
+    "machineStoppages": "contracts/machine-stoppages/machine-stoppages-demo-data.json"
+  },
+  "aliases": {
+    "PF026": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20
+    }
+  },
+  "examples": {
+    "sawStopped": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+      "eventType": "maintenance.machine-stopped",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-28T08:15:00Z",
+      "producer": "maintenance",
+      "aggregateType": "machine",
+      "aggregateId": "MC-SAW-01",
+      "aggregateVersion": 1,
+      "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+      "payload": {
+        "machineId": "MC-SAW-01",
+        "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "stoppageNumber": 1,
+        "reason": "BREAKDOWN",
+        "stoppedAt": "2026-12-28T08:15:00Z"
+      }
+    },
+    "sawRestored": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+      "eventType": "maintenance.machine-restored",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-28T10:40:00Z",
+      "producer": "maintenance",
+      "aggregateType": "machine",
+      "aggregateId": "MC-SAW-01",
+      "aggregateVersion": 2,
+      "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+      "payload": {
+        "machineId": "MC-SAW-01",
+        "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "stoppageNumber": 1,
+        "restoredAt": "2026-12-28T10:40:00Z"
+      }
+    },
+    "sawStoppedAgain": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5070103",
+      "eventType": "maintenance.machine-stopped",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-29T07:00:00Z",
+      "producer": "maintenance",
+      "aggregateType": "machine",
+      "aggregateId": "MC-SAW-01",
+      "aggregateVersion": 3,
+      "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+      "payload": {
+        "machineId": "MC-SAW-01",
+        "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+        "stoppageNumber": 2,
+        "reason": "PLANNED_MAINTENANCE",
+        "stoppedAt": "2026-12-29T07:00:00Z"
+      }
+    },
+    "cncStopped": {
+      "eventId": "e0e10650-4da9-4c06-9647-f41fd5070201",
+      "eventType": "maintenance.machine-stopped",
+      "eventVersion": 1,
+      "occurredAt": "2026-12-28T07:00:00Z",
+      "producer": "maintenance",
+      "aggregateType": "machine",
+      "aggregateId": "MC-CNC-02",
+      "aggregateVersion": 1,
+      "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070201",
+      "payload": {
+        "machineId": "MC-CNC-02",
+        "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070201",
+        "stoppageNumber": 1,
+        "reason": "PLANNED_MAINTENANCE",
+        "stoppedAt": "2026-12-28T07:00:00Z"
+      }
+    }
+  },
+  "validationCounterexamples": [
+    {
+      "id": "missing-event-id",
+      "schema": "MachineStoppedEvent",
+      "reason": "Senza eventId non si riconoscono i duplicati",
+      "value": {
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "event-version-unknown",
+      "schema": "MachineStoppedEvent",
+      "reason": "Versione non definita da questo contratto",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 2,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "producer-other",
+      "schema": "MachineStoppedEvent",
+      "reason": "Il produttore è Manutenzione",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "production",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "aggregate-type-other",
+      "schema": "MachineRestoredEvent",
+      "reason": "L'aggregato è la macchina",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+        "eventType": "maintenance.machine-restored",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T10:40:00Z",
+        "producer": "maintenance",
+        "aggregateType": "stoppage",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 2,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "restoredAt": "2026-12-28T10:40:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "restored-type-on-stop",
+      "schema": "MachineStoppedEvent",
+      "reason": "Il tipo identifica lo schema",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-restored",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "description-published",
+      "schema": "MachineStoppedEvent",
+      "reason": "I testi liberi restano in Manutenzione",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z",
+          "description": "Lama rotta"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "work-published",
+      "schema": "MachineRestoredEvent",
+      "reason": "I testi liberi restano in Manutenzione",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+        "eventType": "maintenance.machine-restored",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T10:40:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 2,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "restoredAt": "2026-12-28T10:40:00Z",
+          "workPerformed": "Lama sostituita"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "reason-missing",
+      "schema": "MachineStoppedEvent",
+      "reason": "Motivo obbligatorio nel fermo",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "reason-lowercase",
+      "schema": "MachineStoppedEvent",
+      "reason": "Forma del motivo",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "breakdown",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "reason-on-restoration",
+      "schema": "MachineRestoredEvent",
+      "reason": "Il ripristino non porta il motivo",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+        "eventType": "maintenance.machine-restored",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T10:40:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 2,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "restoredAt": "2026-12-28T10:40:00Z",
+          "reason": "BREAKDOWN"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "number-zero",
+      "schema": "MachineStoppedEvent",
+      "reason": "I numeri partono da 1",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 0,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "aggregate-version-zero",
+      "schema": "MachineStoppedEvent",
+      "reason": "La prima versione è 1",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 0,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "machine-id-lowercase",
+      "schema": "MachineStoppedEvent",
+      "reason": "Confronto esatto in maiuscolo",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "mc-saw-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "stoppage-id-uppercase",
+      "schema": "MachineRestoredEvent",
+      "reason": "UUID in forma canonica minuscola",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+        "eventType": "maintenance.machine-restored",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T10:40:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 2,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5A0B0650-4DA9-4C06-9647-F41FD5070101",
+          "stoppageNumber": 1,
+          "restoredAt": "2026-12-28T10:40:00Z"
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "local-time",
+      "schema": "MachineRestoredEvent",
+      "reason": "Istante senza Z",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+        "eventType": "maintenance.machine-restored",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T10:40:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 2,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "restoredAt": "2026-12-28T11:40:00+01:00"
+        }
+      },
+      "expectedValid": false
+    }
+  ],
+  "semanticCounterexamples": [
+    {
+      "id": "stop-version-even",
+      "schema": "MachineStoppedEvent",
+      "rule": "version-from-number",
+      "reason": "Il fermo n ha versione 2n-1",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 2,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      }
+    },
+    {
+      "id": "restoration-version-odd",
+      "schema": "MachineRestoredEvent",
+      "rule": "version-from-number",
+      "reason": "Il ripristino n ha versione 2n",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+        "eventType": "maintenance.machine-restored",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T10:40:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "restoredAt": "2026-12-28T10:40:00Z"
+        }
+      }
+    },
+    {
+      "id": "version-of-other-number",
+      "schema": "MachineStoppedEvent",
+      "rule": "version-from-number",
+      "reason": "La versione corrisponde al numero nel payload",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070103",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-29T07:00:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 3,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+          "stoppageNumber": 1,
+          "reason": "PLANNED_MAINTENANCE",
+          "stoppedAt": "2026-12-29T07:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "aggregate-id-other-machine",
+      "schema": "MachineStoppedEvent",
+      "rule": "aggregate-id",
+      "reason": "aggregateId coincide con machineId",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-02",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      }
+    },
+    {
+      "id": "correlation-other-stoppage",
+      "schema": "MachineRestoredEvent",
+      "rule": "correlation",
+      "reason": "correlationId è l'ID del fermo",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+        "eventType": "maintenance.machine-restored",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T10:40:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 2,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "restoredAt": "2026-12-28T10:40:00Z"
+        }
+      }
+    },
+    {
+      "id": "occurred-at-differs",
+      "schema": "MachineStoppedEvent",
+      "rule": "occurred-at",
+      "reason": "occurredAt coincide con stoppedAt",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:01Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      }
+    },
+    {
+      "id": "restored-at-differs",
+      "schema": "MachineRestoredEvent",
+      "rule": "occurred-at",
+      "reason": "occurredAt coincide con restoredAt",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+        "eventType": "maintenance.machine-restored",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T10:40:01Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-01",
+        "aggregateVersion": 2,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-01",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "restoredAt": "2026-12-28T10:40:00Z"
+        }
+      }
+    },
+    {
+      "id": "unknown-machine",
+      "schema": "MachineStoppedEvent",
+      "rule": "known-machine",
+      "reason": "La macchina appartiene all'anagrafica",
+      "value": {
+        "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+        "eventType": "maintenance.machine-stopped",
+        "eventVersion": 1,
+        "occurredAt": "2026-12-28T08:15:00Z",
+        "producer": "maintenance",
+        "aggregateType": "machine",
+        "aggregateId": "MC-SAW-99",
+        "aggregateVersion": 1,
+        "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+        "payload": {
+          "machineId": "MC-SAW-99",
+          "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z"
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "stoppage-replanning-restoration",
+      "criteria": [
+        "AC12-01",
+        "AC12-07",
+        "AC12-09",
+        "AC12-10",
+        "AC12-11",
+        "AC12-12",
+        "AC12-13"
+      ],
+      "shows": "US03 dal guasto alla decisione: fermo, lavorazione coinvolta, riassegnazione decisa dalla persona, ripristino senza riavvii",
+      "setup": "PF026 creata con riserva RESERVED, lavorazioni non assegnate; nessun fermo registrato; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 3,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": {
+              "order": "PF026",
+              "sequence": 1
+            }
+          }
+        },
+        {
+          "n": 4,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-stopped"
+            ]
+          }
+        },
+        {
+          "n": 5,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 6,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "STOPPED",
+            "currentAssignment": {
+              "order": "PF026",
+              "sequence": 1
+            }
+          }
+        },
+        {
+          "n": 7,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-SAW-01",
+                "affectedOperation": {
+                  "order": "PF026",
+                  "sequence": 1,
+                  "operationVersion": 1,
+                  "operatorId": "OP-02",
+                  "alternativeMachines": [
+                    "MC-SAW-02",
+                    "MC-CNC-01"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 8,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_STOPPED"
+          }
+        },
+        {
+          "n": 9,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 2
+          }
+        },
+        {
+          "n": 10,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-SAW-01",
+                "affectedOperation": null
+              }
+            ]
+          }
+        },
+        {
+          "n": 11,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 201,
+            "restored": true,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 12,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-restored"
+            ]
+          }
+        },
+        {
+          "n": 13,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 14,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 15,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": []
+          }
+        },
+        {
+          "n": 16,
+          "action": "getOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 2
+          }
+        },
+        {
+          "n": 17,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "duplicate-machine-events",
+      "criteria": [
+        "AC12-02",
+        "AC12-08"
+      ],
+      "shows": "Ripetizione del comando senza nuovo evento; relay fermato dopo la conferma; duplicati a mano con lo stesso eventId e con uno nuovo",
+      "setup": "PF026 creata con riserva RESERVED, lavorazioni non assegnate; nessun fermo registrato; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 200,
+            "restored": false,
+            "outboxRowsAdded": 0
+          }
+        },
+        {
+          "n": 3,
+          "action": "relay",
+          "service": "maintenance",
+          "fault": "stop-after-confirm",
+          "expect": {
+            "published": [
+              "maintenance.machine-stopped"
+            ],
+            "unpublishedRows": 1
+          }
+        },
+        {
+          "n": 4,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-stopped"
+            ],
+            "unpublishedRows": 0
+          }
+        },
+        {
+          "n": 5,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED",
+              "DUPLICATE"
+            ]
+          }
+        },
+        {
+          "n": 6,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-stopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 7,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "DUPLICATE"
+            ]
+          }
+        },
+        {
+          "n": 8,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-stopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5070901"
+          },
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 9,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "ALREADY_APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 10,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 201,
+            "restored": true,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 11,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-restored"
+            ]
+          }
+        },
+        {
+          "n": 12,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 13,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-restored",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 14,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "DUPLICATE"
+            ]
+          }
+        },
+        {
+          "n": 15,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-restored",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5070902"
+          },
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 16,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "ALREADY_APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 17,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 18,
+          "action": "getDlq",
+          "queue": "production.maintenance-events.dlq",
+          "expect": {
+            "messages": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "out-of-order-machine-events",
+      "criteria": [
+        "AC12-08"
+      ],
+      "shows": "Ripristino arrivato senza il suo fermo, fermo vecchio arrivato dopo, versione intermedia mancante: la macchina non torna a uno stato superato",
+      "setup": "PF026 creata con riserva RESERVED, lavorazioni non assegnate; nessun fermo registrato; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 201,
+            "restored": true,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 3,
+          "action": "publishFirst",
+          "eventType": "maintenance.machine-restored",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "expect": {
+            "published": [
+              "maintenance.machine-restored"
+            ]
+          }
+        },
+        {
+          "n": 4,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 5,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 6,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-stopped"
+            ],
+            "unpublishedRows": 0
+          }
+        },
+        {
+          "n": 7,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "SUPERSEDED"
+            ]
+          }
+        },
+        {
+          "n": 8,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 9,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": []
+          }
+        },
+        {
+          "n": 10,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "body": {
+            "reason": "PLANNED_MAINTENANCE",
+            "description": "Sostituzione programmata dei filtri"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 11,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-stopped"
+            ]
+          }
+        },
+        {
+          "n": 12,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 13,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-restored",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5070903"
+          },
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 14,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "SUPERSEDED"
+            ]
+          }
+        },
+        {
+          "n": 15,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "STOPPED",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 16,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 2,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 201,
+            "restored": true,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 17,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 3,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 18,
+          "action": "publishFirst",
+          "eventType": "maintenance.machine-stopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 3,
+          "expect": {
+            "published": [
+              "maintenance.machine-stopped"
+            ]
+          }
+        },
+        {
+          "n": 19,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 20,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "STOPPED",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 21,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-restored"
+            ],
+            "unpublishedRows": 0
+          }
+        },
+        {
+          "n": 22,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "SUPERSEDED"
+            ]
+          }
+        },
+        {
+          "n": 23,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "STOPPED",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 24,
+          "action": "getDlq",
+          "queue": "production.maintenance-events.dlq",
+          "expect": {
+            "messages": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "unprocessable-machine-events",
+      "criteria": [
+        "AC12-08"
+      ],
+      "shows": "Versione sconosciuta, corpo malformato e fatti incoerenti in DLQ al primo tentativo, senza fermare i messaggi successivi; campo in più tollerato",
+      "setup": "PF026 creata con riserva RESERVED, lavorazioni non assegnate; nessun fermo registrato; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-stopped"
+            ]
+          }
+        },
+        {
+          "n": 3,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 4,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-stopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5070904",
+            "eventVersion": 2
+          },
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 5,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "UNSUPPORTED_VERSION",
+            "attempts": 1
+          }
+        },
+        {
+          "n": 6,
+          "action": "publishRaw",
+          "routingKey": "maintenance.machine-stopped",
+          "body": "{\"eventId\":",
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 7,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "MALFORMED",
+            "attempts": 1
+          }
+        },
+        {
+          "n": 8,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-stopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5070905",
+            "aggregateId": "MC-SAW-99",
+            "payload.machineId": "MC-SAW-99"
+          },
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 9,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "INCONSISTENT_FACT",
+            "attempts": 1
+          }
+        },
+        {
+          "n": 10,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-stopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5070906",
+            "aggregateVersion": 4
+          },
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 11,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "INCONSISTENT_FACT",
+            "attempts": 1
+          }
+        },
+        {
+          "n": 12,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-stopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5070907",
+            "payload.reason": "OTHER"
+          },
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 13,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "INCONSISTENT_FACT",
+            "attempts": 1
+          }
+        },
+        {
+          "n": 14,
+          "action": "publishCopy",
+          "eventType": "maintenance.machine-stopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "change": {
+            "eventId": "e0e10650-4da9-4c06-9647-f41fd5070908",
+            "payload.shift": "A"
+          },
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 15,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "ALREADY_APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 16,
+          "action": "publishRaw",
+          "routingKey": "maintenance.unknown",
+          "body": "{}",
+          "expect": {
+            "routedTo": [],
+            "returned": true
+          }
+        },
+        {
+          "n": 17,
+          "action": "getDlq",
+          "queue": "production.maintenance-events.dlq",
+          "expect": {
+            "messages": 5
+          }
+        },
+        {
+          "n": 18,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "STOPPED",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 19,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 201,
+            "restored": true,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 20,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-restored"
+            ]
+          }
+        },
+        {
+          "n": 21,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 22,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "broker-down-at-stoppage",
+      "criteria": [
+        "AC12-07"
+      ],
+      "shows": "Fermo registrato con il broker fermo; nel frattempo un'assegnazione accettata risulta coinvolta appena l'evento arriva",
+      "setup": "PF026 creata con riserva RESERVED, lavorazioni non assegnate; nessun fermo registrato; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "stopBroker"
+        },
+        {
+          "n": 2,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 3,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [],
+            "unpublishedRows": 1
+          }
+        },
+        {
+          "n": 4,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 5,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 6,
+          "action": "startBroker"
+        },
+        {
+          "n": 7,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-stopped"
+            ],
+            "unpublishedRows": 0
+          }
+        },
+        {
+          "n": 8,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 9,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-SAW-01",
+                "affectedOperation": {
+                  "order": "PF026",
+                  "sequence": 1,
+                  "operationVersion": 1,
+                  "operatorId": "OP-02",
+                  "alternativeMachines": [
+                    "MC-SAW-02",
+                    "MC-CNC-01"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 10,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_STOPPED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "production-database-down",
+      "criteria": [
+        "AC12-08"
+      ],
+      "shows": "Ripresa entro 3 tentativi; guasto più lungo, DLQ e recupero a mano",
+      "setup": "PF026 creata con riserva RESERVED, lavorazioni non assegnate; nessun fermo registrato; broker, outbox e inbox vuoti",
+      "steps": [
+        {
+          "n": 1,
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          },
+          "expect": {
+            "http": 201,
+            "restored": false,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-stopped"
+            ]
+          }
+        },
+        {
+          "n": 3,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ],
+            "attempts": 3
+          },
+          "failedAttempts": 2
+        },
+        {
+          "n": 4,
+          "action": "recordRestoration",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "workPerformed": "Lama sostituita e prova di taglio eseguita"
+          },
+          "expect": {
+            "http": 201,
+            "restored": true,
+            "outboxRowsAdded": 1
+          }
+        },
+        {
+          "n": 5,
+          "action": "relay",
+          "service": "maintenance",
+          "expect": {
+            "published": [
+              "maintenance.machine-restored"
+            ]
+          }
+        },
+        {
+          "n": 6,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "DEAD_LETTERED"
+            ],
+            "reason": "RETRIES_EXHAUSTED",
+            "attempts": 3
+          },
+          "failedAttempts": 3
+        },
+        {
+          "n": 7,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "STOPPED",
+            "currentAssignment": null
+          }
+        },
+        {
+          "n": 8,
+          "action": "getDlq",
+          "queue": "production.maintenance-events.dlq",
+          "expect": {
+            "messages": 1
+          }
+        },
+        {
+          "n": 9,
+          "action": "republishFromDlq",
+          "queue": "production.maintenance-events.dlq",
+          "expect": {
+            "routedTo": [
+              "production.maintenance-events"
+            ]
+          }
+        },
+        {
+          "n": 10,
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "expect": {
+            "results": [
+              "APPLIED"
+            ]
+          }
+        },
+        {
+          "n": 11,
+          "action": "getDlq",
+          "queue": "production.maintenance-events.dlq",
+          "expect": {
+            "messages": 0
+          }
+        },
+        {
+          "n": 12,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": null
+          }
+        }
+      ]
+    }
+  ],
+  "concurrencyScenarios": [
+    {
+      "id": "maintenance-relay-race",
+      "criteria": [
+        "AC12-06"
+      ],
+      "setup": "Due righe outbox non pubblicate in Manutenzione; due relay con transazioni aperte insieme",
+      "parallel": [
+        {
+          "action": "relay",
+          "service": "maintenance"
+        },
+        {
+          "action": "relay",
+          "service": "maintenance"
+        }
+      ],
+      "expect": {
+        "invariant": "FOR UPDATE SKIP LOCKED: ogni riga è presa da un solo relay e pubblicata una volta; nessun ordine garantito fra i due"
+      }
+    },
+    {
+      "id": "same-machine-event-two-consumers",
+      "criteria": [
+        "AC12-14"
+      ],
+      "setup": "Lo stesso evento sawStopped consegnato insieme a due consumatori di Produzione, riga della proiezione assente",
+      "before": [],
+      "parallel": [
+        {
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "event": "sawStopped"
+        },
+        {
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "event": "sawStopped"
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            "APPLIED",
+            "DUPLICATE"
+          ],
+          [
+            "DUPLICATE",
+            "APPLIED"
+          ]
+        ],
+        "availability": "STOPPED",
+        "invariant": "Una riga inbox, una riga della proiezione, due ACK, nessun messaggio in DLQ"
+      }
+    },
+    {
+      "id": "stoppage-and-restoration-two-consumers",
+      "criteria": [
+        "AC12-14"
+      ],
+      "setup": "sawStopped e sawRestored consegnati insieme a due consumatori di Produzione, riga della proiezione assente",
+      "before": [],
+      "parallel": [
+        {
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "event": "sawStopped"
+        },
+        {
+          "action": "consume",
+          "queue": "production.maintenance-events",
+          "event": "sawRestored"
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            "APPLIED",
+            "APPLIED"
+          ],
+          [
+            "SUPERSEDED",
+            "APPLIED"
+          ]
+        ],
+        "availability": "AVAILABLE",
+        "invariant": "Vince la versione 2 in entrambi gli ordini; nessun messaggio in DLQ"
+      }
+    },
+    {
+      "id": "stoppage-rollback",
+      "criteria": [
+        "AC12-02"
+      ],
+      "setup": "Scrittura dell'outbox fatta fallire nella transazione del fermo",
+      "parallel": [
+        {
+          "action": "recordStoppage",
+          "machineId": "MC-SAW-01",
+          "number": 1,
+          "body": {
+            "reason": "BREAKDOWN",
+            "description": "Lama rotta durante il taglio"
+          }
+        }
+      ],
+      "expect": {
+        "invariant": "503, nessun fermo e nessuna riga outbox: la macchina è ancora disponibile"
+      }
+    }
+  ]
+}

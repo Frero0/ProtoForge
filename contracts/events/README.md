@@ -1,18 +1,18 @@
 ---
 stato: concordato
-aggiornato: 2026-12-19
+aggiornato: 2026-12-23
 ---
-# Eventi fra Produzione e Qualità: contratto concordato per TSK-10
+# Eventi fra i servizi: contratto di TSK-10 e TSK-12
 
-Un evento è un messaggio che racconta un fatto già avvenuto e salvato. Questo contratto descrive i tre eventi con cui Produzione e Qualità si informano a vicenda, la topologia di RabbitMQ che li trasporta e le regole di chi li riceve.
+Un evento è un messaggio che racconta un fatto già avvenuto e salvato. Questo contratto descrive i tre eventi con cui Produzione e Qualità si informano a vicenda, i due con cui Manutenzione informa Produzione, la topologia di RabbitMQ che li trasporta e le regole di chi li riceve. Le sezioni fino a [Evoluzione](#evoluzione) descrivono lo scambio fra Produzione e Qualità e le regole comuni; ciò che è proprio di Manutenzione è negli [eventi di Manutenzione](#eventi-di-manutenzione).
 
-È concordato nell'[accordo del team del 19 dicembre 2026](../../docs/adr/0008-qualita-eventi-proposta.md#accordo-del-team-del-19-dicembre-2026) registrato nell'ADR-0008 Accettata, che conserva motivazioni e alternative. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-10](../../docs/tasks/TSK-10-qualita-eventi.md).
+Lo scambio fra Produzione e Qualità è concordato nell'[accordo del team del 19 dicembre 2026](../../docs/adr/0008-qualita-eventi-proposta.md#accordo-del-team-del-19-dicembre-2026) registrato nell'ADR-0008 Accettata, che conserva motivazioni e alternative. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-10](../../docs/tasks/TSK-10-qualita-eventi.md). Gli eventi di Manutenzione sono decisi nell'[ADR-0009](../../docs/adr/0009-manutenzione-fermi-proposta.md), con criteri nella [scheda TSK-12](../../docs/tasks/TSK-12-manutenzione-fermi.md).
 
 - [AsyncAPI 3.0](events-v1.asyncapi.json): canali, operazioni, JSON Schema degli eventi e, in `x-topology`, la topologia.
-- [Dataset](events-demo-data.json): esempi, controesempi e scenari.
-- Le API che originano o mostrano questi fatti: [pianificazione](../work-planning/README.md), [Qualità](../quality/README.md), [esiti e rilavorazione](../rework/README.md).
+- [Dataset di TSK-10](events-demo-data.json) e [dataset di TSK-12](machine-events-demo-data.json): esempi, controesempi e scenari.
+- Le API che originano o mostrano questi fatti: [pianificazione](../work-planning/README.md), [Qualità](../quality/README.md), [esiti e rilavorazione](../rework/README.md), [Manutenzione](../maintenance/README.md).
 
-## I tre eventi
+## I tre eventi fra Produzione e Qualità
 
 | Evento | Pubblica | Riceve | Quando | Effetto |
 | --- | --- | --- | --- | --- |
@@ -30,10 +30,10 @@ Ripetere un comando già registrato non genera un nuovo evento.
 | `eventType` | Nome dell'evento, uguale alla chiave di instradamento |
 | `eventVersion` | Versione del formato, intero; ora 1. Non compare nella chiave |
 | `occurredAt` | Istante UTC del fatto, non dell'invio |
-| `producer` | `production` oppure `quality` |
+| `producer` | `production`, `quality` oppure `maintenance` |
 | `aggregateType`, `aggregateId` | L'oggetto a cui il fatto si riferisce |
 | `aggregateVersion` | Versione di quell'oggetto: riconosce un evento superato |
-| `correlationId` | Lega gli eventi dello stesso flusso; qui è l'ID della commessa |
+| `correlationId` | Lega gli eventi dello stesso flusso: l'ID della commessa, oppure l'ID del fermo per Manutenzione |
 
 | Evento | `aggregateType` | `aggregateId` | `aggregateVersion` |
 | --- | --- | --- | --- |
@@ -134,3 +134,114 @@ Gli identificativi degli esempi sono illustrativi, non dati da caricare. `publis
 `concurrencyScenarios` descrive le prove da fare su PostgreSQL reale: due relay insieme, lo stesso evento a due consumatori, rollback del completamento se l'outbox non si scrive.
 
 La preparazione verifica forma, esempi, controesempi e coerenza degli scenari con le regole. Non dimostra il comportamento di RabbitMQ, dei servizi o delle librerie.
+
+## Eventi di Manutenzione
+
+| Evento | Pubblica | Riceve | Quando | Effetto |
+| --- | --- | --- | --- | --- |
+| `maintenance.machine-stopped` | Manutenzione | Produzione | A ogni fermo registrato | La macchina non accetta assegnazioni e completamenti; la sua lavorazione risulta [coinvolta](../machine-stoppages/README.md#lavorazione-coinvolta) |
+| `maintenance.machine-restored` | Manutenzione | Produzione | A ogni ripristino registrato | La macchina torna disponibile; nessuna lavorazione riparte |
+
+| Campo | Fermo numero n | Ripristino del fermo numero n |
+| --- | --- | --- |
+| `aggregateType`, `aggregateId` | `machine`, ID della macchina | Uguale |
+| `aggregateVersion` | 2n−1 | 2n |
+| `correlationId` | ID del fermo | Uguale |
+| Contenuto | `machineId`, `stoppageId`, `stoppageNumber`, `reason`, `stoppedAt` | `machineId`, `stoppageId`, `stoppageNumber`, `restoredAt` |
+
+La versione segue così l'ordine dei fatti: primo fermo 1, suo ripristino 2, secondo fermo 3. Descrizione e lavoro svolto restano in Manutenzione. `reason` ha una forma fissa e non un elenco chiuso, come il codice difetto: un motivo nuovo non richiede una nuova `eventVersion`.
+
+Manutenzione pubblica con la stessa [outbox](#chi-pubblica-outbox) e non riceve eventi, quindi non ha un'inbox. Produzione li riceve dalla coda `production.maintenance-events`, separata da quella di Qualità, con un proprio consumatore.
+
+### Che cosa cambia nei controlli
+
+L'[ordine dei controlli](#chi-riceve-ordine-dei-controlli), i ritentativi e la DLQ sono gli stessi. Cambia il riferimento dei punti 4–6: non l'inbox, che cerca l'ultima versione per tipo di evento e aggregato, ma la **versione salvata nella proiezione della macchina**, comune ai due tipi. Con l'inbox un vecchio fermo non troverebbe il ripristino successivo e fermerebbe di nuovo la macchina.
+
+| # | Controllo, dopo formato, versione del formato ed `eventId` | Risultato |
+| --- | --- | --- |
+| 4 | `aggregateVersion` minore di quella della proiezione | SUPERSEDED |
+| 5 | `aggregateVersion` uguale, stesso tipo e stesso contenuto | ALREADY_APPLIED |
+| 6 | Macchina sconosciuta; versione incoerente con `stoppageNumber`; versione uguale con contenuto diverso; ripristino con `stoppageId` diverso dal fermo già applicato con lo stesso numero; altri [vincoli](#vincoli-degli-eventi-di-manutenzione) violati | DEAD_LETTERED, INCONSISTENT_FACT |
+| 7 | Altrimenti, anche se manca una versione intermedia | APPLIED: la proiezione prende il nuovo stato e la nuova versione |
+
+Un ripristino arrivato senza il suo fermo è quindi applicato, e il fermo che arriva dopo è SUPERSEDED. Una macchina senza riga nella proiezione è alla versione 0, disponibile. La riga si crea e si blocca come descritto nell'[ADR-0009 §9](../../docs/adr/0009-manutenzione-fermi-proposta.md#9-gara-fra-evento-e-comandi), dopo aver controllato che la macchina sia nell'anagrafica.
+
+«Tipo sconosciuto» del punto 1 si intende per la coda: un evento di Qualità in `production.maintenance-events` è MALFORMED.
+
+### Vincoli degli eventi di Manutenzione
+
+- `aggregateId` coincide con `machineId`, che è nell'anagrafica di Produzione;
+- `aggregateVersion` è 2n−1 per il fermo e 2n per il ripristino, con n uguale a `stoppageNumber`;
+- `correlationId` coincide con `stoppageId`; `occurredAt` con `stoppedAt` o `restoredAt`.
+
+### Modifiche previste a `x-topology`
+
+L'AsyncAPI contiene già canali, messaggi, schemi ed esempi dei due eventi. `x-topology` descrive invece il broker effettivo ed è confrontata dalla CI con le definizioni di RabbitMQ: cambia nella [prima tappa dell'esecuzione](../../docs/tasks/TSK-12-manutenzione-fermi.md#piano-dellincaricato), insieme a loro. Fino ad allora la topologia in uso è quella [descritta sopra](#topologia).
+
+Il frammento seguente elenca le aggiunte. In `usersChanged` cambia un solo valore: il permesso di lettura di `production-service`.
+
+```json
+{
+  "queues": [
+    {
+      "name": "production.maintenance-events",
+      "durable": true,
+      "autoDelete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-delivery-limit": 5,
+        "x-overflow": "reject-publish",
+        "x-dead-letter-exchange": "protoforge.dlx",
+        "x-dead-letter-routing-key": "production.maintenance-events",
+        "x-dead-letter-strategy": "at-least-once"
+      }
+    },
+    {
+      "name": "production.maintenance-events.dlq",
+      "durable": true,
+      "autoDelete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    }
+  ],
+  "bindings": [
+    { "source": "protoforge.events", "destination": "production.maintenance-events", "routingKey": "maintenance.machine-stopped" },
+    { "source": "protoforge.events", "destination": "production.maintenance-events", "routingKey": "maintenance.machine-restored" },
+    { "source": "protoforge.dlx", "destination": "production.maintenance-events.dlq", "routingKey": "production.maintenance-events" }
+  ],
+  "users": [
+    {
+      "name": "maintenance-service",
+      "tags": [],
+      "permissions": { "configure": "^$", "write": "^protoforge\\.events$", "read": "^$" },
+      "topicPermissions": [
+        { "exchange": "protoforge.events", "write": "^maintenance\\.(machine-stopped|machine-restored)$", "read": "^$" }
+      ]
+    }
+  ],
+  "usersChanged": [
+    { "name": "production-service", "permissions": { "read": "^production\\.(quality-events|maintenance-events)$" } }
+  ]
+}
+```
+
+Nella stessa tappa l'AsyncAPI riceve le operazioni che dicono chi pubblica e chi riceve: `publishMachineStopped` e `publishMachineRestored` di Manutenzione, `consumeMaintenanceEvents` di Produzione, con le stesse proprietà di quelle esistenti. Cambiano insieme:
+
+- `infra/rabbitmq/definitions.json`, rigenerato con `tools/development/rabbitmq-definitions.py`;
+- lo stesso script, che riceve la credenziale dimostrativa di `maintenance-service`;
+- `infra/.env.example`, con le variabili di quell'utente;
+- `BrokerTopologyTest` di Qualità, che conosce gli utenti e prova i permessi negati.
+
+### Dataset e scenari di TSK-12
+
+Il [dataset](machine-events-demo-data.json) è separato da quello di TSK-10, perché i test di Qualità e il runner di TSK-10 eseguono tutto il contenuto del proprio.
+
+| Scenario | Cosa dimostra |
+| --- | --- |
+| stoppage-replanning-restoration | US03: fermo, lavorazione coinvolta, riassegnazione decisa dalla persona, ripristino senza riavvii |
+| duplicate-machine-events | Comando ripetuto senza nuovo evento; relay fermato dopo la conferma; duplicati a mano |
+| out-of-order-machine-events | Ripristino senza il suo fermo, fermo vecchio arrivato dopo, versione intermedia mancante |
+| unprocessable-machine-events | Versione sconosciuta, corpo malformato e fatti incoerenti in DLQ; i messaggi successivi proseguono |
+| broker-down-at-stoppage | Fermo riuscito con il broker fermo; assegnazione accettata nel frattempo e poi coinvolta |
+| production-database-down | Ripresa entro 3 tentativi; guasto più lungo, DLQ e recupero a mano |
+
+`publishFirst` indica che un evento parte prima di altri ancora in outbox, come può accadere con più relay o dopo un ritentativo. `concurrencyScenarios` descrive relay concorrenti, lo stesso evento a due consumatori, fermo e ripristino consegnati insieme e rollback del fermo se l'outbox non si scrive. I limiti della [preparazione](#dataset-e-scenari) sono gli stessi. I file Pact dei due eventi saranno in `contracts/events/pacts/`, come gli altri.

@@ -187,6 +187,78 @@
           "bindingVersion": "0.3.0"
         }
       }
+    },
+    "machineStopped": {
+      "address": "maintenance.machine-stopped",
+      "title": "maintenance.machine-stopped",
+      "description": "Chiave di instradamento di un fermo.",
+      "messages": {
+        "machineStopped": {
+          "$ref": "#/components/messages/machineStopped"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "routingKey",
+          "exchange": {
+            "name": "protoforge.events",
+            "type": "topic",
+            "durable": true,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "machineRestored": {
+      "address": "maintenance.machine-restored",
+      "title": "maintenance.machine-restored",
+      "description": "Chiave di instradamento di un ripristino.",
+      "messages": {
+        "machineRestored": {
+          "$ref": "#/components/messages/machineRestored"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "routingKey",
+          "exchange": {
+            "name": "protoforge.events",
+            "type": "topic",
+            "durable": true,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "productionMaintenanceEvents": {
+      "address": "production.maintenance-events",
+      "title": "production.maintenance-events",
+      "description": "Coda di Produzione per gli eventi di Manutenzione; entra in x-topology con l'esecuzione di TSK-12.",
+      "messages": {
+        "machineStopped": {
+          "$ref": "#/components/messages/machineStopped"
+        },
+        "machineRestored": {
+          "$ref": "#/components/messages/machineRestored"
+        }
+      },
+      "bindings": {
+        "amqp": {
+          "is": "queue",
+          "queue": {
+            "name": "production.maintenance-events",
+            "durable": true,
+            "exclusive": false,
+            "autoDelete": false,
+            "vhost": "/"
+          },
+          "bindingVersion": "0.3.0"
+        }
+      }
     }
   },
   "operations": {
@@ -501,6 +573,129 @@
                 "inspectionNumber": 2,
                 "outcome": "ACCEPTED",
                 "inspectedAt": "2026-12-17T15:00:00Z"
+              }
+            }
+          }
+        ]
+      },
+      "machineStopped": {
+        "name": "maintenance.machine-stopped",
+        "title": "Macchina fermata",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlationId"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/MachineStoppedEvent"
+        },
+        "bindings": {
+          "amqp": {
+            "contentEncoding": "UTF-8",
+            "messageType": "maintenance.machine-stopped",
+            "bindingVersion": "0.3.0"
+          }
+        },
+        "examples": [
+          {
+            "name": "sawStopped",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5070101",
+              "eventType": "maintenance.machine-stopped",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-28T08:15:00Z",
+              "producer": "maintenance",
+              "aggregateType": "machine",
+              "aggregateId": "MC-SAW-01",
+              "aggregateVersion": 1,
+              "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+              "payload": {
+                "machineId": "MC-SAW-01",
+                "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                "stoppageNumber": 1,
+                "reason": "BREAKDOWN",
+                "stoppedAt": "2026-12-28T08:15:00Z"
+              }
+            }
+          },
+          {
+            "name": "sawStoppedAgain",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5070103",
+              "eventType": "maintenance.machine-stopped",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-29T07:00:00Z",
+              "producer": "maintenance",
+              "aggregateType": "machine",
+              "aggregateId": "MC-SAW-01",
+              "aggregateVersion": 3,
+              "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+              "payload": {
+                "machineId": "MC-SAW-01",
+                "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070102",
+                "stoppageNumber": 2,
+                "reason": "PLANNED_MAINTENANCE",
+                "stoppedAt": "2026-12-29T07:00:00Z"
+              }
+            }
+          },
+          {
+            "name": "cncStopped",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5070201",
+              "eventType": "maintenance.machine-stopped",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-28T07:00:00Z",
+              "producer": "maintenance",
+              "aggregateType": "machine",
+              "aggregateId": "MC-CNC-02",
+              "aggregateVersion": 1,
+              "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070201",
+              "payload": {
+                "machineId": "MC-CNC-02",
+                "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070201",
+                "stoppageNumber": 1,
+                "reason": "PLANNED_MAINTENANCE",
+                "stoppedAt": "2026-12-28T07:00:00Z"
+              }
+            }
+          }
+        ]
+      },
+      "machineRestored": {
+        "name": "maintenance.machine-restored",
+        "title": "Macchina ripristinata",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlationId"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/MachineRestoredEvent"
+        },
+        "bindings": {
+          "amqp": {
+            "contentEncoding": "UTF-8",
+            "messageType": "maintenance.machine-restored",
+            "bindingVersion": "0.3.0"
+          }
+        },
+        "examples": [
+          {
+            "name": "sawRestored",
+            "payload": {
+              "eventId": "e0e10650-4da9-4c06-9647-f41fd5070102",
+              "eventType": "maintenance.machine-restored",
+              "eventVersion": 1,
+              "occurredAt": "2026-12-28T10:40:00Z",
+              "producer": "maintenance",
+              "aggregateType": "machine",
+              "aggregateId": "MC-SAW-01",
+              "aggregateVersion": 2,
+              "correlationId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+              "payload": {
+                "machineId": "MC-SAW-01",
+                "stoppageId": "5a0b0650-4da9-4c06-9647-f41fd5070101",
+                "stoppageNumber": 1,
+                "restoredAt": "2026-12-28T10:40:00Z"
               }
             }
           }
@@ -1122,6 +1317,188 @@
           "consumer"
         ],
         "description": "Forma di x-topology, da cui l'esecuzione ricava il file di definizioni importato da RabbitMQ."
+      },
+      "StoppageNumber": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Numero del fermo per quella macchina, assegnato da Manutenzione."
+      },
+      "StoppageReason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z][A-Z0-9_]{0,31}(?![\\s\\S])",
+        "description": "Motivo del fermo: oggi BREAKDOWN, PLANNED_MAINTENANCE oppure OTHER. Nell'evento è una stringa con forma fissa, non un elenco: un motivo nuovo non richiede una nuova eventVersion."
+      },
+      "MachineStoppedPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "stoppageId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "stoppageNumber": {
+            "$ref": "#/components/schemas/StoppageNumber"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/StoppageReason"
+          },
+          "stoppedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          }
+        },
+        "required": [
+          "machineId",
+          "stoppageId",
+          "stoppageNumber",
+          "reason",
+          "stoppedAt"
+        ],
+        "description": "Fermo registrato. La descrizione resta in Manutenzione."
+      },
+      "MachineRestoredPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "machineId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "stoppageId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "stoppageNumber": {
+            "$ref": "#/components/schemas/StoppageNumber"
+          },
+          "restoredAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          }
+        },
+        "required": [
+          "machineId",
+          "stoppageId",
+          "stoppageNumber",
+          "restoredAt"
+        ],
+        "description": "Ripristino registrato. Il lavoro svolto resta in Manutenzione."
+      },
+      "MachineStoppedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "eventType": {
+            "type": "string",
+            "const": "maintenance.machine-stopped"
+          },
+          "eventVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "producer": {
+            "type": "string",
+            "const": "maintenance"
+          },
+          "aggregateType": {
+            "type": "string",
+            "const": "machine"
+          },
+          "aggregateId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "aggregateVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854775807,
+            "description": "2n-1 per il fermo numero n."
+          },
+          "correlationId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/MachineStoppedPayload"
+          }
+        },
+        "required": [
+          "eventId",
+          "eventType",
+          "eventVersion",
+          "occurredAt",
+          "producer",
+          "aggregateType",
+          "aggregateId",
+          "aggregateVersion",
+          "correlationId",
+          "payload"
+        ],
+        "description": "Manutenzione ha registrato un fermo."
+      },
+      "MachineRestoredEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "eventType": {
+            "type": "string",
+            "const": "maintenance.machine-restored"
+          },
+          "eventVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "producer": {
+            "type": "string",
+            "const": "maintenance"
+          },
+          "aggregateType": {
+            "type": "string",
+            "const": "machine"
+          },
+          "aggregateId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "aggregateVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854775807,
+            "description": "2n per il ripristino del fermo numero n."
+          },
+          "correlationId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/MachineRestoredPayload"
+          }
+        },
+        "required": [
+          "eventId",
+          "eventType",
+          "eventVersion",
+          "occurredAt",
+          "producer",
+          "aggregateType",
+          "aggregateId",
+          "aggregateVersion",
+          "correlationId",
+          "payload"
+        ],
+        "description": "Manutenzione ha registrato un ripristino: nessuna lavorazione riparte."
       }
     }
   },
