@@ -109,7 +109,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Fatta: [prove](#produzione-comandi-e-lettura--23-dicembre-2026) |
 | 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Fatta: [prove](#contratti-e-guasti--23-dicembre-2026) |
 | 7. Controllo di versione | `If-Match` su assegnazione e completamento, scenario e gara dedicati | Fatta: [prove](#controllo-di-versione--23-dicembre-2026) |
-| 8. Prova guidata e consegna | Prova Linux, evidenze, PR | In corso: [verifiche finali](#verifiche-finali--23-dicembre-2026), poi prova guidata |
+| 8. Prova guidata e consegna | Prova Linux, evidenze, PR | In corso: [verifiche finali](#verifiche-finali--23-dicembre-2026) e [criteri](#criteri-ed-esiti--23-dicembre-2026) fatti; manca la prova guidata |
 
 ### Prima tappa: parti confrontate dalla CI
 
@@ -277,4 +277,79 @@ Newman è stato installato fuori dal repository e non sostituisce la prova grafi
 
 ### Verifiche finali — 23 dicembre 2026
 
-Prossimo punto: ripetere almeno 10 volte le classi con gare, broker o tempi; `verify` dei quattro servizi e controlli del frontend sull'ultimo codice; poi descrizione della PR.
+Eseguite su Linux con Temurin 25.0.4.1 e Node 26.15.0, controllando la memoria disponibile prima di ogni build. Il codice applicativo è quello del commit `f372f6d`; dopo cambia soltanto il runner `machine-events-distributed.py`, per il difetto descritto sotto.
+
+**Classi con gare, broker o tempi, ripetute 10 volte.** Ogni esecuzione usa una JVM, un PostgreSQL e, dove serve, un RabbitMQ nuovi.
+
+| Servizio | Classe | Prove | Esecuzioni riuscite |
+| --- | --- | --- | --- |
+| Manutenzione | `EventPublicationTests` | 6 | 10 su 10 |
+| Manutenzione | `StoppageApiTests` | 23 | 10 su 10 |
+| Produzione | `EventPublicationTests` | 9 | 10 su 10 |
+| Produzione | `MachineConsumptionTests` | 7 | 10 su 10 |
+| Produzione | `MachineStoppageTests` | 19 | 10 su 10 |
+| Produzione | `OutcomeConsumptionTests` | 6 | 10 su 10 |
+| Produzione | `ReworkTests` | 11 | 10 su 10 |
+| Produzione | `WorkPlanningTests` | 21 | 10 su 10 |
+| Produzione | `WorkPlanDatabaseTests` | 7 | 10 su 10 |
+| Produzione | `ProductionApplicationTests` | 26 | 10 su 10 |
+
+**Verifica completa.**
+
+| Prova | Esito |
+| --- | --- |
+| `./mvnw -B verify`, un servizio alla volta | Magazzino 4, Manutenzione 32, Qualità 40, Produzione 136 prove; nessuna fallita o saltata, JAR creati |
+| Frontend | lint, typecheck, 752 test e build riusciti |
+| `rabbitmq-definitions.py --check` | Topologia uguale a `x-topology`: 6 code, 8 binding, 4 utenti |
+| `machine-events-distributed.py` | Un fallimento, poi corretto: vedere sotto. Dopo la correzione 5 esecuzioni complete su 5: i sei scenari, SIGKILL fra commit e pubblicazione, riavvio di tutto con due messaggi in attesa |
+| `work-planning-distributed.py`, `quality-events-distributed.py` | Rieseguiti perché la tappa 7 ha cambiato assegnazione e completamento: tutti i controlli superati, una esecuzione ciascuno |
+| Documenti | Collegamenti e ancore risolti; `git diff --check` pulito |
+
+**Fallimento della CI su `046785e`.** Nel [run 51357941129](https://github.com/Frero0/ProtoForge/actions/runs/51357941129) il job `maintenance` è fallito in `EventPublicationTests`. Il test pubblica tre eventi in un solo giro del relay e li aspettava in coda nell'ordine di scrittura. Il relay però li invia su più canali e RabbitMQ non garantisce l'ordine fra canali diversi: in quel run il secondo fermo, versione 3, è arrivato prima del ripristino, versione 2. L'errore era nel test e non nel servizio, perché il [contratto](../../contracts/events/README.md#che-cosa-cambia-nei-controlli) affida l'ordine alla versione. Dal commit `5462add` il test ordina i messaggi per `aggregateVersion`; i run successivi sono verdi.
+
+**Fallimento del runner `machine-events-distributed.py`.** Nella riesecuzione finale lo scenario duplicate-machine-events si è fermato al passo 3, dove Manutenzione viene arrestata dopo la conferma del broker e prima di segnare l'evento come pubblicato. Per fermarla in quel punto il runner rallenta la marcatura con un trigger, ma lo creava dopo aver reso l'evento pubblicabile. Il relay lavora ogni 500 ms: se il suo giro cadeva fra i due comandi, l'evento era già segnato e l'arresto non aveva più nulla da interrompere. Il log di quel run lo conferma.
+
+Ora il trigger viene creato prima; le attese sono le stesse. Con una pausa di un secondo inserita fra i due comandi l'ordine precedente fallisce e quello corretto riesce. Manutenzione non è cambiata.
+
+**GitGuardian.** Il check esterno è rosso: segnala nel test `Broker.java` di Manutenzione la credenziale dimostrativa pubblica del broker locale, `broker-admin-local`, già in `infra/.env.example`. È la stessa segnalazione della [PR #36](https://github.com/Frero0/ProtoForge/pull/36): non protegge nulla e non è un segreto. Il check non è richiesto per integrare; la segnalazione va chiusa come falso positivo da chi amministra il collegamento. Codice e storia non cambiano per questo.
+
+### Criteri ed esiti — 23 dicembre 2026
+
+«Distribuito» indica `machine-events-distributed.py`. Le classi sono nei test del servizio indicato: M per Manutenzione, P per Produzione, Q per Qualità. «Collection» indica quella di TSK-12 eseguita da terminale nella tappa 6, con le richieste sul controllo di versione aggiunte nella tappa 7.
+
+| Criterio | Che cosa lo prova | Esito |
+| --- | --- | --- |
+| AC12-01 | M `StoppageApiTests`: stoppage-lifecycle, istanti del server e ripristino mai precedente al fermo; Distribuito: stoppage-replanning-restoration | Riuscito |
+| AC12-02 | M `StoppageApiTests`: i due scenari di idempotenza, rollback con outbox non scrivibile; M `EventPublicationTests`; Distribuito: duplicate-machine-events | Riuscito |
+| AC12-03 | M `StoppageApiTests`: scenari di idempotenza e conflitti, validazione e precedenza con più errori insieme | Riuscito |
+| AC12-04 | M `StoppageApiTests`: stoppage-lifecycle, database identico dopo le letture; collection 10, 17, 47 e 48 | Riuscito |
+| AC12-05 | M `StoppageApiTests`: unknown-machine-and-validation, controesempi del dataset compresi i quattro di N1, nessuna riga creata; collection 78–85 | Riuscito |
+| AC12-06 | M `StoppageApiTests`: le quattro gare nei due ordini, con riga assente e presente, e prova dei vincoli del database; M `EventPublicationTests`: due relay | Riuscito |
+| AC12-07 | M `EventPublicationTests`: broker fermo, arresto dopo la conferma, messaggio restituito; Distribuito: broker-down-at-stoppage e SIGKILL fra commit e pubblicazione | Riuscito |
+| AC12-08 | P `MachineConsumptionTests`; Distribuito: duplicate-machine-events, out-of-order-machine-events, unprocessable-machine-events, production-database-down | Riuscito |
+| AC12-09 | P `MachineStoppageTests`: stopped-machine-replanning; Distribuito; collection 18 e 24 | Riuscito |
+| AC12-10 | P `MachineStoppageTests`: stopped-machine-replanning e restoration-without-replanning; collection 20 e 42 | Riuscito |
+| AC12-11 | P `MachineStoppageTests`: stopped-machine-replanning; P `MachineConsumptionTests`: piano e completamenti identici dopo gli eventi; collection 19 e 21 | Riuscito |
+| AC12-12 | P `MachineStoppageTests`: stopped-machine-replanning e no-alternatives; collection 19, 22 e 23 | Riuscito |
+| AC12-13 | P `MachineStoppageTests`: restoration-without-replanning; Distribuito; collection 34, 35 e 45 | Riuscito |
+| AC12-14 | P `MachineStoppageTests`: gare fermo/assegnazione e fermo/completamento; P `MachineConsumptionTests`: due consumatori; nei due ordini, con riga assente e presente | Riuscito |
+| AC12-15 | P `MachineStoppageTests`: version-check, 23 forme non valide, gara fra due decisioni; P `WorkPlanningTests` senza intestazione; collection 50–55 | Riuscito |
+| AC12-16 | P `MachineEventConsumerPactTest`, M `EventProducerPactTest` e `PactSensitivityTest`; il file versionato è confrontato con quello rigenerato a ogni `verify`, anche in CI | Riuscito |
+| AC12-17 | M `StoppageApiTests` e P `MachineStoppageTests`, con decoder JWT reale: matrici, anche su macchine inesistenti; collection 60–77 con i quattro utenti | Riuscito |
+| AC12-18 | Q `BrokerTopologyTest`: topologia importata e tentativi negati per i tre servizi; `rabbitmq-definitions.py --check` e `--live` | Riuscito |
+| AC12-19 | `verify` dei quattro servizi, test del frontend, runner e collection di TSK-09 con il fermo vero, runner di TSK-10 e TSK-04, prove rapide di TSK-03 | Riuscito |
+| AC12-20 | [Prove su broker](#broker-già-popolato-e-prima-tappa--23-dicembre-2026) e [stack già popolati](#infrastruttura-e-accesso--23-dicembre-2026), provisioning ripetuto; P `WorkPlanDatabaseTests`: migrazione V5 su dati di TSK-10 | Riuscito |
+| AC12-21 | Build, test e JAR sono riusciti in locale e in CI. Manca la [prova guidata](#operazioni-manuali-previste) su Linux | **Aperto** |
+
+**Che cosa non dimostrano.** Le gare forzano sovrapposizioni e ordini scelti, non un carico prolungato. Newman non sostituisce Postman. Nulla è stato provato su Windows. Le schermate non usano ancora fermi e `If-Match`: arrivano con TSK-13.
+
+### Scelte dell'esecuzione
+
+Scelte dell'autore, oltre a quelle dell'[ADR-0009](../adr/0009-manutenzione-fermi-proposta.md#scelte-dautore):
+
+- I quattro casi di N1 stanno nei `semanticCounterexamples`, perché gli schemi li accettano. Il surrogato isolato è `\udc00`: con la prima metà di una coppia `jq` non legge più il dataset.
+- In Produzione la macchina si cerca nell'anagrafica prima del confronto delle versioni, mentre la tabella del contratto la elenca fra i fatti incoerenti, dopo. L'esito è lo stesso, perché una macchina sconosciuta non ha una proiezione, e non nascono righe per macchine inesistenti.
+- I due consumatori di Produzione condividono ritentativi e DLQ in una sola classe, `MessageProcessing`; le code e gli ascoltatori restano separati.
+- La gara di TSK-09 fra due assegnazioni della stessa macchina prepara la riga della proiezione. Il caso senza riga è provato a parte.
+
+Nessuna decisione dell'ADR-0009 è cambiata.
