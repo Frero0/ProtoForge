@@ -461,8 +461,8 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | --- | --- | --- |
 | `frontend` | Node da `frontend/.node-version`, poi npm 12.2.3; installazione pulita e quattro controlli; alla fine verifica che manifest, lockfile e albero di `frontend/` non siano cambiati | `npm ci --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
-| `quality` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
-| `ci` | Gira sempre dopo gli altri quattro e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
+| `quality`, `maintenance` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
+| `ci` | Gira sempre dopo gli altri cinque e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
 
 `ci` è l’unico check da richiedere per integrare in `main`. Sulle PR un nuovo push annulla il run precedente della stessa PR; sui push a `main` ogni run resta indipendente. Le cache conservano soltanto i download npm e, per ciascun servizio, le dipendenze Maven e la distribuzione del Wrapper: chiavi dal lockfile, dal POM e da `maven-wrapper.properties`. `node_modules`, JDK e immagini Docker non vengono messi in cache.
 
@@ -474,7 +474,7 @@ I comandi sono quelli già documentati sopra e funzionano allo stesso modo sui d
 
 ### Leggere un run rosso
 
-Nella PR, la sezione dei check mostra `CI / ci` e i quattro job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
+Nella PR, la sezione dei check mostra `CI / ci` e gli altri cinque job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
 - Nel job `frontend`, il passo rosso indica il controllo: errori ESLint con file e riga, errori TypeScript, test Vitest falliti con il nome del caso, build, oppure «Lockfile e albero invariati» se un comando ha modificato file versionati.
 - Nei job dei servizi, «Versioni di Java, Maven e Docker» fallisce se la JDK o Maven non corrispondono; in «Maven verify» cercare `Tests run:` e le righe `FAILURE`/`ERROR` di Surefire, con il nome della classe e del test. Se Docker non è disponibile i test di persistenza falliscono, non vengono saltati.
 - Un job annullato o saltato rende comunque rosso `ci`: rilanciare il run dalla pagina Actions se l’annullamento non era voluto.

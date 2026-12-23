@@ -104,7 +104,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | --- | --- | --- |
 | 1. Parti confrontate dalla CI | Le tre parti rinviate da questa preparazione, con il codice che le legge: vedere [sotto](#prima-tappa-parti-confrontate-dalla-ci) | Fatta: [prove](#broker-già-popolato-e-prima-tappa--23-dicembre-2026) |
 | 2. Infrastruttura e accesso | Database e utente di Manutenzione anche su volume popolato, utente del broker, provisioning di ruolo, utente e audience | Fatta: [prove](#infrastruttura-e-accesso--23-dicembre-2026) |
-| 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci`; [rilievo N1](#rilievo-n1-della-preparazione) | Da fare |
+| 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci`; [rilievo N1](#rilievo-n1-della-preparazione) | Fatta: [prove](#servizio-manutenzione--23-dicembre-2026) |
 | 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Da fare |
 | 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Da fare |
 | 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Da fare |
@@ -210,3 +210,15 @@ Provati su Linux con un progetto Compose temporaneo, su porte diverse da quelle 
 | Token | Un token di esempio di `maintenance-demo`, generato da Keycloak per i due client, contiene ruolo `maintenance` e audience `protoforge-maintenance` |
 | Separazione dei database | `maintenance_app` non si connette a `production` e `quality`, `production_app` non si connette a `maintenance`; nessun privilegio amministrativo |
 | Volume nuovo | `40-maintenance.sh` eseguito all'inizializzazione e poi ripetuto a mano |
+
+### Servizio Manutenzione — 23 dicembre 2026
+
+`./mvnw -B verify` in `backend/services/maintenance` su Linux: 29 prove, nessuna fallita o saltata, con PostgreSQL 18.7 e RabbitMQ 4.4.2 reali.
+
+| Prova | Esito |
+| --- | --- |
+| Scenari del dataset | I quattro scenari via HTTP, con risposte convalidate sull'OpenAPI e sulle regole aggiuntive; ogni rifiuto e ogni ripetizione lascia il database identico |
+| Gare | Le quattro del dataset, ciascuna nei due ordini, con la riga della macchina assente e presente. La prima transazione si ferma prima della propria scrittura; prosegue solo quando PostgreSQL segnala che la seconda la sta aspettando |
+| Sensibilità delle gare | Senza `FOR UPDATE` tutte e quattro danno un esito diverso; senza la riga creata prima, due primi fermi non si vedono. I vincoli del database impediscono comunque due fermi aperti o due numeri uguali |
+| Relay | Due relay contemporanei non prendono la stessa riga; senza `SKIP LOCKED` pubblicano due volte lo stesso evento |
+| N1 | I quattro casi del dataset ricevono 400. Il surrogato isolato è la seconda metà di una coppia (`\udc00`), perché `jq` non legge un file che contiene la prima; la prima metà e la coppia invertita sono provate direttamente dal test. 500 emoji sono accettate, 501 no |
