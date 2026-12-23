@@ -155,4 +155,18 @@ Base verificata con fetch: origin/main `41b8dd0c89cdb95e7d3b495accd86695023dfb74
 - [x] Pianificazione: README con le modifiche previste.
 - [x] Criteri, piano a tappe e operazioni manuali.
 - [x] Registro, stato, indice, sequenza, roadmap, US03, architettura e glossario.
-- [ ] Verifiche e PR.
+- [x] Verifiche; esito della CI e revisione nella PR.
+
+**Verifiche eseguite su Linux**, con script esterni alla repository:
+
+- Due OpenAPI 3.1 valide con `openapi-spec-validator` 0.9.0; AsyncAPI 3.0.0 valida con `@asyncapi/parser` 3.6.6, che segnala soltanto l'esistenza di una versione più recente della specifica.
+- 72 esempi conformi agli schemi, 47 controesempi rifiutati, 20 incoerenze fra campi rilevate.
+- 14 scenari, 199 passi, rieseguiti da un simulatore delle regole; 567 valori attesi alterati uno alla volta, tutti rilevati.
+- 9 gare simulate nei due ordini; i tre eventi di una macchina, in tutti i 6 ordini di arrivo, danno lo stesso stato finale. Il confronto per tipo di evento, provato come controesempio, ferma di nuovo la macchina.
+- Topologia prevista conforme al proprio schema, con instradamento e permessi coerenti: 6 code, 8 binding, 4 utenti. `rabbitmq-definitions.py --check` verde su quella attuale.
+- ID e nomi delle macchine, codici, `sequence` e commesse coerenti con i dataset esistenti. Le tre parti rinviate sono identiche a main; le altre modifiche all'AsyncAPI sono soltanto aggiunte.
+- 9 pattern con lo stesso risultato in Python ed ECMAScript su 33 stringhe.
+- `./mvnw -B verify`: 106 test in Produzione e 40 in Qualità, nessuno fallito o saltato, con Temurin 25.0.4.1; la CI usa 25.0.5.1. `npm test` nel frontend: 751 test riusciti con Node 26.15.0.
+- Collegamenti e ancore risolti; `git diff --check` pulito.
+
+**Non dimostrano** il comportamento di Manutenzione, che non esiste ancora: lock, deadlock, outbox, provisioning e permessi del broker si provano in esecuzione. Il simulatore esegue le gare in sequenza, non con transazioni sovrapposte. I test di Magazzino non sono stati eseguiti in locale.

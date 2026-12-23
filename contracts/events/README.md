@@ -224,7 +224,7 @@ Il frammento seguente elenca le aggiunte. In `usersChanged` cambia un solo valor
 }
 ```
 
-Nella stessa tappa l'AsyncAPI riceve le operazioni che dicono chi pubblica e chi riceve: `publishMachineStopped` e `publishMachineRestored` di Manutenzione, `consumeMaintenanceEvents` di Produzione, con le stesse proprietà di quelle esistenti. Cambiano insieme:
+Nella stessa tappa l'AsyncAPI riceve le operazioni che dicono chi pubblica e chi riceve: `publishMachineStopped` e `publishMachineRestored` di Manutenzione, `consumeMaintenanceEvents` di Produzione, con le stesse proprietà di quelle esistenti. Titolo e descrizione di `info`, che nominano solo TSK-10, comprendono anche Manutenzione. Cambiano insieme:
 
 - `infra/rabbitmq/definitions.json`, rigenerato con `tools/development/rabbitmq-definitions.py`;
 - lo stesso script, che riceve la credenziale dimostrativa di `maintenance-service`;
