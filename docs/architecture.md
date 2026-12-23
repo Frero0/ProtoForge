@@ -2,7 +2,7 @@
 
 ## Perimetro
 
-Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design da realizzare; sono presenti il bootstrap tecnico e il primo incremento persistente di Produzione; il resto del verticale rimane da realizzare.
+Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design del verticale. Sono realizzati Produzione, Magazzino, Qualità, gli eventi fra Produzione e Qualità e il frontend di US02; restano da realizzare Manutenzione, i provider di accesso esterni, l'ingresso Nginx e il deploy completo.
 
 L'organizzazione tecnica accettata del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
 
@@ -23,9 +23,9 @@ Progettazione e Commerciale sono rappresentati da dati simulati per specifiche a
 
 REST viene usato per richieste che richiedono una risposta immediata. Nel flusso US02, Produzione richiede a Magazzino una riserva dei materiali: la sola lettura della disponibilità non impedisce prenotazioni concorrenti. Un conflitto nella riserva è rappresentato da una risposta HTTP `409`.
 
-RabbitMQ distribuisce fatti di dominio attraverso l'exchange topic previsto `protoforge.events`.
+RabbitMQ distribuisce fatti di dominio attraverso l'exchange topic `protoforge.events`. I primi tre eventi della tabella sono realizzati con [TSK-10](tasks/TSK-10-qualita-eventi.md); quelli di Manutenzione sono previsti con TSK-12.
 
-| Evento previsto | Produttore | Consumatore nel prototipo |
+| Evento | Produttore | Consumatore nel prototipo |
 | --- | --- | --- |
 | `production.operation-completed` | Produzione | Qualità |
 | `quality.inspection-recorded` | Qualità | Produzione |
@@ -53,7 +53,7 @@ Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre 
 
 Produzione è in `backend/services/production/`. Il bootstrap espone GET `/health` pubblico e GET `/api/production/diagnostics` con ruolo realm `production`; le altre richieste vengono negate. Spring Security verifica il JWT con chiavi dell'emittente, tempi e audience configurata, poi converte esplicitamente `realm_access.roles` in autorità. TSK-02 non introduce dati o API di dominio; l’incremento seguente è descritto sotto.
 
-`infra/compose.yaml` avvia Keycloak dimostrativo e il PostgreSQL di Produzione, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva le prove completate su Linux e Windows. Il deploy completo descritto sotto rimane da realizzare.
+`infra/compose.yaml` avvia Keycloak dimostrativo, PostgreSQL con i database distinti di Produzione, Magazzino e Qualità, e RabbitMQ, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva le prove completate su Linux e Windows. Il deploy completo descritto sotto rimane da realizzare.
 
 ## Prima commessa persistente
 
@@ -65,14 +65,14 @@ PostgreSQL 18.7 conserva il database di Produzione su volume. Il ruolo applicati
 
 ## Avvio e decisioni da dettagliare
 
-Docker Compose dovrà avviare frontend, Nginx come ingresso alle API, quattro servizi di dominio, PostgreSQL con quattro database/utenti distinti, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
+Oggi Compose avvia solo l'infrastruttura locale; servizi e frontend si avviano dai comandi della [guida](development.md). Nel deploy completo dovrà avviare frontend, Nginx come ingresso alle API, quattro servizi di dominio, PostgreSQL con quattro database/utenti distinti, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
 
-Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Per la prima commessa sono accettati [ADR-0004](adr/0004-persistenza-prima-commessa-proposta.md) e [contratto](../contracts/production/README.md), applicati e verificati in TSK-03. Framework frontend e contratti successivi verranno decisi nei task pertinenti. Gli addizionali gRPC/Kubernetes e i plus outbox/SAGA restano successivi al nucleo; A03 è ancora da selezionare.
+Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Per la prima commessa sono accettati [ADR-0004](adr/0004-persistenza-prima-commessa-proposta.md) e [contratto](../contracts/production/README.md), applicati e verificati in TSK-03. La base del frontend è decisa in [ADR-0006](adr/0006-base-frontend-proposta.md); i contratti di riserva, pianificazione, eventi, Qualità e rilavorazione sono in `contracts/`, quelli di Manutenzione si decidono nel task pertinente. L'outbox è realizzata con TSK-10. Gli addizionali gRPC/Kubernetes e la SAGA restano successivi al nucleo; A03 è ancora da selezionare.
 
 ## Struttura futura e confini aperti
 
-La struttura accettata usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. È presente Produzione; le altre directory applicative verranno introdotte nei task pertinenti.
+La struttura accettata usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. Sono presenti production, inventory, quality e `frontend/`; maintenance verrà introdotta con TSK-12.
 Gli strati api, application, domain e infrastructure e la proprietà distinta dei dati PostgreSQL sono confermati in ADR-0002; i parametri aperti sono indicati separatamente.
 
-Le questioni di riserva/rilascio, proprietà dei dati delle macchine, verifica dei singoli pezzi e ritardi delle proiezioni sono esplicitate in [US02](requirements/US02.md) e [US03](requirements/US03.md).
-I nomi degli eventi riportati sopra sono quelli della PR2; schema, versione e contratto definitivo vanno fissati nel task che introduce lo scambio.
+Le questioni di riserva/rilascio, proprietà dei dati delle macchine, verifica dei singoli pezzi e ritardi delle proiezioni sono decise per US02 negli ADR richiamati in [US02](requirements/US02.md#questioni-tecniche-aperte); quelle dei fermi restano in [US03](requirements/US03.md).
+Per gli eventi di Manutenzione i nomi riportati sopra sono quelli della PR2; schema, versione e contratto definitivo vanno fissati nel task che introduce lo scambio.
