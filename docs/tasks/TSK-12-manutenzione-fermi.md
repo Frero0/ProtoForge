@@ -248,3 +248,18 @@ Provati su Linux con un progetto Compose temporaneo, su porte diverse da quelle 
 | Lettura delle macchine ferme | Una sola fotografia anche se fra le due query arrivano ripristino e completamento; 401 e 403 secondo la matrice |
 
 La gara fra due assegnazioni della stessa macchina di TSK-09 ora prepara la riga della proiezione: altrimenti la seconda transazione attende la prima sulla riga nuova, e il caso è provato a parte.
+
+### Contratti e guasti — 23 dicembre 2026
+
+Eseguito su Linux; runner e stack usano solo container e volumi temporanei.
+
+| Prova | Esito |
+| --- | --- |
+| Pact | `production-maintenance.json` generato da Produzione e verificato da Manutenzione sui messaggi salvati nella propria outbox. Togliere o rinominare uno dei 29 campi richiesti, o cambiare `eventVersion`, fa fallire la verifica; un campo aggiunto no |
+| `machine-events-distributed.py` | I sei scenari del dataset con processi reali; SIGKILL dopo il commit con il broker fermo; riavvio di JVM, PostgreSQL e RabbitMQ con due messaggi in attesa: nessun evento perso, nessun doppio effetto |
+| `work-planning-distributed.py` | I cinque scenari di TSK-09 con MC-CNC-02 fermata da Manutenzione, invece della disponibilità simulata |
+| `quality-events-distributed.py`, `material-reservations-distributed.py` | Senza modifiche, tutti i controlli superati |
+| Collection, con Newman e i quattro utenti di Keycloak | TSK-12: 73 richieste e 124 asserzioni, compresa la rilettura dopo il riavvio. TSK-09, con il fermo vero: 55 e 115. Nessun errore |
+| `production-smoke.py`, `work-orders-smoke.py` | Superati, rilettura dopo il riavvio compresa |
+
+Newman è stato installato fuori dal repository e non sostituisce la prova grafica in Postman.

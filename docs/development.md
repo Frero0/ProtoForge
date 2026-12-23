@@ -517,7 +517,7 @@ TSK-08 è integrata con PR #28; stato, decorrenza della chiusura ed evidenze dis
 
 ## Pianificazione delle lavorazioni — TSK-09
 
-TSK-09 aggiunge a Produzione l'anagrafica di macchine e operatori, il piano delle lavorazioni di una commessa, l'assegnazione e il completamento ([scheda](tasks/TSK-09-pianificazione-lavorazioni.md), [contratto](../contracts/work-planning/README.md)). La migrazione Flyway V3 crea solo tabelle vuote: anagrafica e disponibilità delle macchine sono simulate e lette dal dataset `contracts/work-planning/work-planning-demo-data.json`, che la build copia nel JAR (`demo/work-planning-demo-data.json`) senza copie in `src/main/resources`. Le rotte richiedono il ruolo `production`; Magazzino non viene mai chiamato dalla pianificazione.
+TSK-09 aggiunge a Produzione l'anagrafica di macchine e operatori, il piano delle lavorazioni di una commessa, l'assegnazione e il completamento ([scheda](tasks/TSK-09-pianificazione-lavorazioni.md), [contratto](../contracts/work-planning/README.md)). La migrazione Flyway V3 crea solo tabelle vuote: l'anagrafica è simulata e letta dal dataset `contracts/work-planning/work-planning-demo-data.json`, che la build copia nel JAR (`demo/work-planning-demo-data.json`) senza copie in `src/main/resources`. Da TSK-12 la disponibilità delle macchine non è più simulata: arriva dagli eventi di [Manutenzione](#manutenzione-fermi-e-ripristini--tsk-12). Le rotte richiedono il ruolo `production`; Magazzino non viene mai chiamato dalla pianificazione.
 
 ### Build e test
 
@@ -537,7 +537,7 @@ Docker è necessario: i test usano un PostgreSQL 18.7 reale (Testcontainers). `W
 python3 tools/testing/work-planning-distributed.py
 ```
 
-Richiede i due JAR costruiti e gli stessi pacchetti Python del runner TSK-04, di cui riusa l'impianto: PostgreSQL temporaneo, due JVM, emittente JWT isolato. Esegue i cinque scenari del dataset con Magazzino reale e controlla le giacenze, la gara fra assegnazione e rilascio, il riavvio di JVM e PostgreSQL e l'hash del dataset nel JAR rispetto alla fonte. Non usa né modifica volumi Compose.
+Richiede i JAR di Produzione, Magazzino e Manutenzione e gli stessi pacchetti Python del runner TSK-04, di cui riusa l'impianto: PostgreSQL e RabbitMQ temporanei, tre JVM, emittente JWT isolato. Esegue i cinque scenari del dataset con Magazzino reale, fermando MC-CNC-02 con un comando di Manutenzione, e controlla le giacenze, la gara fra assegnazione e rilascio, il riavvio di JVM e PostgreSQL e l'hash del dataset nel JAR rispetto alla fonte. Non usa né modifica volumi Compose.
 
 ### Stack per la prova Postman, senza cancellare volumi
 
@@ -564,7 +564,9 @@ docker compose -p protoforge-tsk09 -f infra/compose.yaml up -d --wait --wait-tim
 python3 tools/development/run-service.py production
 ```
 
-Alla fine `docker compose -p protoforge-tsk09 -f infra/compose.yaml stop` conserva container e volume. Procedura grafica nel [README Postman](../tools/postman/README.md#pianificazione-delle-lavorazioni--tsk-09). Questa sequenza è stata provata su Linux con un progetto usa e getta e con la collection eseguita da terminale (Newman 6.2.3 installato temporaneamente fuori dal repository): 51 richieste e 112 asserzioni senza errori, compresa la rilettura dopo il riavvio di Produzione e PostgreSQL. Non sostituisce la prova grafica.
+Da TSK-12 la collection ferma MC-CNC-02 con un comando vero: allo stack servono anche `provision-maintenance.py` e il servizio Manutenzione, come descritto nella [sezione TSK-12](#manutenzione-fermi-e-ripristini--tsk-12).
+
+Alla fine `docker compose -p protoforge-tsk09 -f infra/compose.yaml stop` conserva container e volume. Procedura grafica nel [README Postman](../tools/postman/README.md#pianificazione-delle-lavorazioni--tsk-09). In TSK-09 la sequenza è stata provata su Linux con un progetto usa e getta e con la collection di allora eseguita da terminale (Newman 6.2.3 installato temporaneamente fuori dal repository): 51 richieste e 112 asserzioni senza errori, compresa la rilettura dopo il riavvio di Produzione e PostgreSQL. Non sostituisce la prova grafica.
 
 ## Qualità ed eventi — TSK-10
 
@@ -754,6 +756,27 @@ Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk11 -f infra/c
 
 TSK-12 aggiunge il servizio Manutenzione (`backend/services/maintenance`, porta 8083), con cui il personale di Manutenzione registra fermi e ripristini delle macchine ([scheda](tasks/TSK-12-manutenzione-fermi.md), [ADR-0009](adr/0009-manutenzione-fermi-proposta.md), contratti di [Manutenzione](../contracts/maintenance/README.md), [eventi](../contracts/events/README.md#eventi-di-manutenzione) e [macchine ferme](../contracts/machine-stoppages/README.md)). Produzione lo viene a sapere con un evento su RabbitMQ e aggiorna la propria copia dello stato delle macchine.
 
+### Build e test
+
+```bash
+python3 tools/development/rabbitmq-definitions.py --check
+cd backend/services/maintenance
+./mvnw -B verify
+cd ../production
+./mvnw -B verify
+cd ../../..
+```
+
+Docker è necessario: i test usano PostgreSQL 18.7 e RabbitMQ 4.4.2 reali. In Manutenzione `StoppageApiTests` esegue via HTTP scenari, permessi, controesempi e gare del contratto; `EventPublicationTests` prova la pubblicazione degli eventi. In Produzione `MachineConsumptionTests` prova la ricezione, `MachineStoppageTests` i comandi del piano con le macchine ferme e le gare fra evento e comando. I due eventi hanno un file Pact, `contracts/events/pacts/production-maintenance.json`, con la stessa procedura di [TSK-10](#qualità-ed-eventi--tsk-10): `MachineEventConsumerPactTest` lo genera in Produzione ed `EventProducerPactTest` lo verifica in Manutenzione.
+
+### Prova distribuita
+
+```bash
+python3 tools/testing/machine-events-distributed.py
+```
+
+Richiede i JAR di Produzione e Manutenzione e i pacchetti Python `cryptography` e `jsonschema`. Avvia due JVM, un PostgreSQL e un RabbitMQ temporanei su porte libere ed esegue i sei scenari di `contracts/events/machine-events-demo-data.json`: fermo e ripianificazione, duplicati, eventi fuori ordine, messaggi non elaborabili, broker fermo, database di Produzione non raggiungibile. Poi termina Manutenzione con SIGKILL fra la registrazione e la pubblicazione e riavvia tutto con due messaggi in attesa. Magazzino e Qualità non partono: la riserva dei materiali è scritta nel database temporaneo. Dura circa un minuto e mezzo e non usa volumi Compose.
+
 ### Stack locale, senza cancellare volumi
 
 Un progetto Compose dedicato crea volumi nuovi. Se un altro stack occupa le porte, fermarlo prima con `stop`, che conserva container e volumi.
@@ -778,3 +801,60 @@ python3 tools/development/rabbitmq-definitions.py --live http://127.0.0.1:15672
 ```
 
 Il primo comando ricrea il container di PostgreSQL, che riceve lo script e le variabili nuove, sullo stesso volume. Il riavvio di RabbitMQ è necessario: il broker importa le definizioni soltanto all'avvio e `up` da solo non lo riavvia, perché cambia il contenuto del file e non la configurazione del container. L'ultimo comando conferma che coda, utente e permessi nuovi ci sono.
+
+### Avvio dei servizi
+
+Le giacenze demo si caricano una volta sola, su Magazzino vuoto. Quando il log riporta `Started InventoryApplication` attendere qualche secondo, poi Ctrl+C:
+
+```bash
+python3 tools/development/run-service.py inventory --seed
+```
+
+I servizi non si chiamano fra loro per i fermi, quindi non devono essere accesi tutti insieme. **Avvio scaglionato**, per un PC con poca memoria: un servizio per volta, controllando prima la memoria disponibile (`free -m` su Linux), e al massimo due accesi.
+
+1. Per creare le commesse e riservare i materiali servono Magazzino e Produzione, in due terminali:
+
+   ```bash
+   python3 tools/development/run-service.py inventory
+   python3 tools/development/run-service.py production
+   ```
+
+2. Finite le riserve, Ctrl+C su Magazzino e nello stesso terminale:
+
+   ```bash
+   python3 tools/development/run-service.py maintenance
+   ```
+
+Se Produzione è spenta mentre si registra un fermo, l'evento resta nella coda `production.maintenance-events` e viene applicato al riavvio. Se è spento RabbitMQ, il fermo riesce comunque e l'evento parte alla ripresa del broker. Qualità non serve.
+
+Porte e credenziali dimostrative sono in `infra/.env.example`. Le variabili del processo Java aggiunte da TSK-12:
+
+| Variabile | Valore predefinito |
+| --- | --- |
+| MAINTENANCE_ADDRESS / MAINTENANCE_PORT | 127.0.0.1 / 8083 |
+| MAINTENANCE_DB_URL / MAINTENANCE_DB_USER / MAINTENANCE_DB_PASSWORD | Database `maintenance` sulla porta 5433 |
+| MAINTENANCE_BROKER_USER / MAINTENANCE_BROKER_PASSWORD | `maintenance-service` |
+| MAINTENANCE_RELAY_ENABLED | `true`; con `false` gli eventi restano nella tabella `outbox_events` |
+
+`RABBITMQ_HOST`, `RABBITMQ_PORT` e `KEYCLOAK_ISSUER` valgono come per gli altri servizi.
+
+### Postman, riavvio e arresto
+
+Procedura grafica nel [README Postman](../tools/postman/README.md#manutenzione-fermi-e-ripristini--tsk-12). Per la cartella di persistenza, Ctrl+C sui servizi accesi, quindi:
+
+```bash
+docker compose -p protoforge-tsk12 -f infra/compose.yaml stop postgres rabbitmq
+docker compose -p protoforge-tsk12 -f infra/compose.yaml up -d --wait --wait-timeout 90 postgres rabbitmq
+python3 tools/development/run-service.py production
+python3 tools/development/run-service.py maintenance
+```
+
+Gli ultimi due comandi in terminali separati. Alla fine `docker compose -p protoforge-tsk12 -f infra/compose.yaml stop` conserva container e volumi.
+
+Per provare a mano duplicati e messaggi non elaborabili vale la procedura dell'[interfaccia di gestione](#interfaccia-di-gestione-di-rabbitmq), con questi nomi: routing key `maintenance.machine-stopped` e `maintenance.machine-restored`, coda `production.maintenance-events`, DLQ `production.maintenance-events.dlq`, esiti nel log di Produzione. Il corpo di un evento già pubblicato si legge così:
+
+```bash
+docker compose -p protoforge-tsk12 -f infra/compose.yaml exec -T postgres psql -U postgres_admin -d maintenance -At -c "SELECT body FROM outbox_events ORDER BY id DESC LIMIT 1"
+```
+
+I comandi di questa sezione sono stati provati su Linux con un progetto Compose usa e getta e porte diverse, e le collection da terminale con Newman installato fuori dal repository. Il nome `protoforge-tsk12` è riservato alla prova guidata, non ancora eseguita.

@@ -1,0 +1,3047 @@
+{
+  "info": {
+    "name": "ProtoForge - Manutenzione, fermi e ripristini",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "TSK-12: fermi e ripristini, lavorazione coinvolta e ripianificazione in Produzione, errori, permessi e rilettura dopo il riavvio. Token solo locali; vedere README.md."
+  },
+  "item": [
+    {
+      "name": "Manutenzione - commesse e assegnazioni",
+      "item": [
+        {
+          "name": "01 - Nuova commessa da 20 (codice libero)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{orderCode}}\", \"quantity\": 20, \"specificationId\": \"SPEC-DEMO-026\", \"specificationRevision\": 1, \"quoteId\": \"QUOTE-DEMO-026\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "pm.environment.set(\"orderCode\", \"PF-T12-\" + pm.variables.replaceIn(\"{{$randomUUID}}\").slice(0, 8).toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"orderId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Riserva materiali della prima commessa",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "pm.request.headers.upsert({key: \"Idempotency-Key\", value: pm.variables.replaceIn(\"{{$randomUUID}}\")});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Disponibilità sufficiente\", () => pm.expect(pm.response.code, \"Giacenza insufficiente: le riserve usate da un piano non si rilasciano; vedere README\").to.eql(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Nuova commessa da 5 (codice libero)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"{{secondOrderCode}}\", \"quantity\": 5, \"specificationId\": \"SPEC-DEMO-005\", \"specificationRevision\": 2, \"quoteId\": \"QUOTE-DEMO-005\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "pm.environment.set(\"secondOrderCode\", \"PF-T12-\" + pm.variables.replaceIn(\"{{$randomUUID}}\").slice(0, 8).toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"secondOrderId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Riserva materiali della seconda commessa",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/material-reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }",
+                  "pm.request.headers.upsert({key: \"Idempotency-Key\", value: pm.variables.replaceIn(\"{{$randomUUID}}\")});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Disponibilità sufficiente\", () => pm.expect(pm.response.code, \"Giacenza insufficiente: le riserve usate da un piano non si rilasciano; vedere README\").to.eql(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - CUT a MC-SAW-01",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/1/assignment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"machineId\": \"MC-SAW-01\", \"operatorId\": \"OP-02\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stato ASSIGNED, versione 1\", () => pm.expect((({status, version}) => [status, version])(pm.response.json())).to.eql([\"ASSIGNED\", 1]));",
+                  "pm.test(\"1 voce di storico\", () => pm.expect(pm.response.json().assignments.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - MILL a MC-CNC-01",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/work-plan/operations/1/assignment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"machineId\": \"MC-CNC-01\", \"operatorId\": \"OP-04\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stato ASSIGNED, versione 1\", () => pm.expect((({status, version}) => [status, version])(pm.response.json())).to.eql([\"ASSIGNED\", 1]));",
+                  "pm.test(\"1 voce di storico\", () => pm.expect(pm.response.json().assignments.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manutenzione - fermo e ripianificazione",
+      "item": [
+        {
+          "name": "10 - Macchine in Manutenzione",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"5 macchine\", () => pm.expect(pm.response.json().machines.length).to.eql(5));",
+                  "pm.test(\"MC-SAW-01 e MC-CNC-01 disponibili\", () => pm.expect([\"MC-SAW-01\", \"MC-CNC-01\"].map(id => pm.response.json().machines.find(m => m.machineId === id).status)).to.eql([\"AVAILABLE\", \"AVAILABLE\"]));",
+                  "pm.environment.set(\"sawNumber\", String(pm.response.json().machines.find(m => m.machineId === \"MC-SAW-01\").nextStoppageNumber));",
+                  "pm.environment.set(\"sawUnexpected\", String(pm.response.json().machines.find(m => m.machineId === \"MC-SAW-01\").nextStoppageNumber + 1));",
+                  "pm.environment.set(\"cncNumber\", String(pm.response.json().machines.find(m => m.machineId === \"MC-CNC-01\").nextStoppageNumber));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 - Ripristino senza fermo",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawNumber}}/restoration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workPerformed\": \"Lama sostituita e prova di taglio eseguita\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem MACHINE_NOT_STOPPED\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"MACHINE_NOT_STOPPED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 - Numero inatteso",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawUnexpected}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem STOPPAGE_NUMBER_UNEXPECTED\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"STOPPAGE_NUMBER_UNEXPECTED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 - Fermo di MC-SAW-01 (AC03-01)",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawNumber}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Motivo e descrizione\", () => pm.expect([pm.response.json().reason, pm.response.json().description]).to.eql([\"BREAKDOWN\", \"Lama rotta durante il taglio\"]));",
+                  "pm.test(\"Inizio registrato dal server\", () => pm.expect(pm.response.json().stoppedAt).to.match(/Z$/));",
+                  "pm.test(\"Fermo aperto\", () => pm.expect(pm.response.json().restoration).to.eql(null));",
+                  "pm.environment.set(\"stoppage\", JSON.stringify(pm.response.json()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 - Stesso fermo ripetuto",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawNumber}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stesso fermo\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"stoppage\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 - Stesso numero, contenuto diverso",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawNumber}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"OTHER\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem STOPPAGE_CONFLICT\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"STOPPAGE_CONFLICT\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 - Secondo fermo con il primo aperto",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawUnexpected}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem MACHINE_ALREADY_STOPPED\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"MACHINE_ALREADY_STOPPED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 - Elenco con il fermo aperto",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"MC-SAW-01 ferma\", () => pm.expect(pm.response.json().machines.find(m => m.machineId === \"MC-SAW-01\").status).to.eql(\"STOPPED\"));",
+                  "pm.test(\"Fermo aperto\", () => pm.expect(pm.response.json().machines.find(m => m.machineId === \"MC-SAW-01\").openStoppage).to.eql(JSON.parse(pm.environment.get(\"stoppage\"))));",
+                  "pm.test(\"Nessun prossimo numero\", () => pm.expect(pm.response.json().machines.find(m => m.machineId === \"MC-SAW-01\").nextStoppageNumber).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 - Produzione riceve il fermo (AC03-02)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/resources",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const left = Number(pm.environment.get(\"attemptsLeft\") || 20);",
+                  "const ready = () => { try { return pm.response.code === 200 && pm.response.json().machines.find(m => m.id === \"MC-SAW-01\").availability === \"STOPPED\"; } catch (e) { return false; } };",
+                  "if (!ready() && left > 1) { pm.environment.set(\"attemptsLeft\", String(left - 1)); pm.execution.setNextRequest(pm.info.requestName); setTimeout(() => {}, 500); return; }",
+                  "pm.environment.unset(\"attemptsLeft\");",
+                  "pm.test(\"MC-SAW-01 ferma entro 10 secondi\", () => pm.expect(ready()).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 - Lavorazione coinvolta e alternative",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/machine-stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"CUT coinvolta, versione 1\", () => pm.expect((({workOrderId, sequence, operationVersion}) => [workOrderId, sequence, operationVersion])(pm.response.json().machineStoppages.find(s => s.machineId === \"MC-SAW-01\").affectedOperation)).to.eql([pm.environment.get(\"orderId\"), 1, 1]));",
+                  "pm.test(\"MC-SAW-02 fra le alternative\", () => pm.expect(pm.response.json().machineStoppages.find(s => s.machineId === \"MC-SAW-01\").affectedOperation.alternativeMachines.map(m => m.machineId)).to.include(\"MC-SAW-02\"));",
+                  "pm.test(\"Nessuna descrizione del guasto\", () => pm.expect(pm.response.text()).not.to.include(\"Lama rotta\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 - Completamento su macchina ferma",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/1/completion",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem MACHINE_STOPPED\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"MACHINE_STOPPED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 - Il piano non cambia da solo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"CUT ancora su MC-SAW-01, versione 1\", () => pm.expect(((o) => [o.status, o.version, o.assignments.at(-1).machineId])(pm.response.json().operations[0])).to.eql([\"ASSIGNED\", 1, \"MC-SAW-01\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 - Riassegnazione a MC-SAW-02 (AC03-03)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/1/assignment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"machineId\": \"MC-SAW-02\", \"operatorId\": \"OP-02\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stato ASSIGNED, versione 2\", () => pm.expect((({status, version}) => [status, version])(pm.response.json())).to.eql([\"ASSIGNED\", 2]));",
+                  "pm.test(\"2 voci di storico\", () => pm.expect(pm.response.json().assignments.length).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 - Nessuna lavorazione coinvolta",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/machine-stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"MC-SAW-01 ferma e libera\", () => pm.expect(pm.response.json().machineStoppages.find(s => s.machineId === \"MC-SAW-01\").affectedOperation).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24 - Riassegnare alla macchina ferma",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/1/assignment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"machineId\": \"MC-SAW-01\", \"operatorId\": \"OP-02\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem MACHINE_STOPPED\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"MACHINE_STOPPED\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manutenzione - ripristino",
+      "item": [
+        {
+          "name": "30 - Ripristino di MC-SAW-01 (AC03-04)",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawNumber}}/restoration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workPerformed\": \"Lama sostituita e prova di taglio eseguita\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Lavoro svolto\", () => pm.expect(pm.response.json().restoration.workPerformed).to.eql(\"Lama sostituita e prova di taglio eseguita\"));",
+                  "pm.test(\"Fine registrata dal server\", () => pm.expect(pm.response.json().restoration.restoredAt).to.match(/Z$/));",
+                  "pm.environment.set(\"stoppage\", JSON.stringify(pm.response.json()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31 - Stesso ripristino ripetuto",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawNumber}}/restoration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workPerformed\": \"Lama sostituita e prova di taglio eseguita\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stesso ripristino\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"stoppage\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "32 - Stesso numero, lavoro diverso",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawNumber}}/restoration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workPerformed\": \"Solo controllo visivo\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem RESTORATION_CONFLICT\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"RESTORATION_CONFLICT\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "33 - Fermo ripetuto dopo il ripristino",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawNumber}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Fermo già ripristinato, invariato\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"stoppage\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "34 - Produzione riceve il ripristino",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/resources",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const left = Number(pm.environment.get(\"attemptsLeft\") || 20);",
+                  "const ready = () => { try { return pm.response.code === 200 && pm.response.json().machines.find(m => m.id === \"MC-SAW-01\").availability === \"AVAILABLE\"; } catch (e) { return false; } };",
+                  "if (!ready() && left > 1) { pm.environment.set(\"attemptsLeft\", String(left - 1)); pm.execution.setNextRequest(pm.info.requestName); setTimeout(() => {}, 500); return; }",
+                  "pm.environment.unset(\"attemptsLeft\");",
+                  "pm.test(\"MC-SAW-01 disponibile entro 10 secondi\", () => pm.expect(ready()).to.eql(true));",
+                  "pm.test(\"Libera: nessuna ripartenza automatica (AC03-05)\", () => pm.expect(pm.response.json().machines.find(m => m.id === \"MC-SAW-01\").currentAssignment).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35 - CUT resta dove è stata riassegnata",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"MC-SAW-02, versione 2\", () => pm.expect(((o) => [o.status, o.version, o.assignments.at(-1).machineId])(pm.response.json().operations[0])).to.eql([\"ASSIGNED\", 2, \"MC-SAW-02\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "36 - Completamento di CUT",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/1/completion",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Completata\", () => pm.expect(pm.response.json().status).to.eql(\"COMPLETED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manutenzione - fermo e ripristino senza ripianificare",
+      "item": [
+        {
+          "name": "40 - Fermo di MC-CNC-01",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-CNC-01/stoppages/{{cncNumber}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"PLANNED_MAINTENANCE\", \"description\": \"Sostituzione programmata dei filtri\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "41 - Produzione riceve il fermo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/machine-stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const left = Number(pm.environment.get(\"attemptsLeft\") || 20);",
+                  "const ready = () => { try { return pm.response.code === 200 && !!pm.response.json().machineStoppages.find(s => s.machineId === \"MC-CNC-01\"); } catch (e) { return false; } };",
+                  "if (!ready() && left > 1) { pm.environment.set(\"attemptsLeft\", String(left - 1)); pm.execution.setNextRequest(pm.info.requestName); setTimeout(() => {}, 500); return; }",
+                  "pm.environment.unset(\"attemptsLeft\");",
+                  "pm.test(\"MC-CNC-01 ferma entro 10 secondi\", () => pm.expect(ready()).to.eql(true));",
+                  "pm.test(\"MILL coinvolta\", () => pm.expect(pm.response.json().machineStoppages.find(s => s.machineId === \"MC-CNC-01\").affectedOperation.workOrderId).to.eql(pm.environment.get(\"secondOrderId\")));",
+                  "pm.test(\"MC-CNC-02 fra le alternative\", () => pm.expect(pm.response.json().machineStoppages.find(s => s.machineId === \"MC-CNC-01\").affectedOperation.alternativeMachines.map(m => m.machineId)).to.include(\"MC-CNC-02\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "42 - Completamento rifiutato",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/work-plan/operations/1/completion",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem MACHINE_STOPPED\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"MACHINE_STOPPED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "43 - Ripristino di MC-CNC-01",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-CNC-01/stoppages/{{cncNumber}}/restoration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workPerformed\": \"Filtri sostituiti e verifica a vuoto eseguita\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "44 - Produzione riceve il ripristino",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/resources",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const left = Number(pm.environment.get(\"attemptsLeft\") || 20);",
+                  "const ready = () => { try { return pm.response.code === 200 && pm.response.json().machines.find(m => m.id === \"MC-CNC-01\").availability === \"AVAILABLE\"; } catch (e) { return false; } };",
+                  "if (!ready() && left > 1) { pm.environment.set(\"attemptsLeft\", String(left - 1)); pm.execution.setNextRequest(pm.info.requestName); setTimeout(() => {}, 500); return; }",
+                  "pm.environment.unset(\"attemptsLeft\");",
+                  "pm.test(\"MC-CNC-01 disponibile entro 10 secondi\", () => pm.expect(ready()).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "45 - Assegnazione di nuovo valida",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/work-plan",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"MILL su MC-CNC-01, ancora versione 1\", () => pm.expect(((o) => [o.status, o.version, o.assignments.at(-1).machineId])(pm.response.json().operations[0])).to.eql([\"ASSIGNED\", 1, \"MC-CNC-01\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "46 - Completamento di MILL",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{secondOrderId}}/work-plan/operations/1/completion",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Completata\", () => pm.expect(pm.response.json().status).to.eql(\"COMPLETED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "47 - Storico di MC-SAW-01",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Numeri consecutivi da 1\", () => pm.expect(pm.response.json().stoppages.map(s => s.number)).to.eql(pm.response.json().stoppages.map((s, i) => i + 1)));",
+                  "pm.test(\"Ultimo fermo ripristinato\", () => pm.expect(pm.response.json().stoppages.at(-1)).to.eql(JSON.parse(pm.environment.get(\"stoppage\"))));",
+                  "pm.environment.set(\"historySnapshot\", JSON.stringify(pm.response.json()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "48 - Stato finale delle macchine",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"machinesSnapshot\", JSON.stringify(pm.response.json()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "49 - Macchine ferme in Produzione",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/machine-stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"stoppagesSnapshot\", JSON.stringify(pm.response.json()));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Manutenzione - errori e permessi",
+      "item": [
+        {
+          "name": "60 - Manutenzione senza token",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "61 - Manutenzione con token malformato",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token-malformato-dimostrativo",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "62 - production-demo: elenco delle macchine",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "63 - production-demo: storico di macchina inesistente",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "64 - production-demo: fermo",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "65 - production-demo: ripristino",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages/1/restoration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workPerformed\": \"Lama sostituita e prova di taglio eseguita\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "66 - quality-demo: elenco delle macchine",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "67 - quality-demo: storico di macchina inesistente",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "68 - quality-demo: fermo",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "69 - quality-demo: ripristino",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages/1/restoration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workPerformed\": \"Lama sostituita e prova di taglio eseguita\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "70 - viewer-demo: elenco delle macchine",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "71 - viewer-demo: storico di macchina inesistente",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "72 - viewer-demo: fermo",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "73 - viewer-demo: ripristino",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages/1/restoration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workPerformed\": \"Lama sostituita e prova di taglio eseguita\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "74 - Macchine ferme senza token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/machine-stoppages",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "75 - maintenance-demo: macchine ferme",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/machine-stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "76 - quality-demo: macchine ferme",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/machine-stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "77 - viewer-demo: macchine ferme",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/machine-stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "78 - Storico di macchina sconosciuta",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problem MACHINE_NOT_FOUND\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"MACHINE_NOT_FOUND\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "79 - Fermo di macchina sconosciuta",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-99/stoppages/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problem MACHINE_NOT_FOUND\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"MACHINE_NOT_FOUND\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "80 - ID in minuscolo",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/mc-saw-01/stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "81 - Fermo numero zero",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/0",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "82 - Descrizione di soli spazi",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"   \"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "83 - Descrizione con carattere NUL",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama\\u0000rotta\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "84 - Lavoro svolto con surrogato isolato",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/1/restoration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"workPerformed\": \"Lama \\udc00 sostituita\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "85 - Campo sconosciuto",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\", \"stoppedAt\": \"2026-01-01T00:00:00Z\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "86 - Content-Type errato",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Persistenza - eseguire dopo il riavvio",
+      "item": [
+        {
+          "name": "87 - Macchine dopo il riavvio",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Uguali a quelle della 48\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"machinesSnapshot\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "88 - Storico dopo il riavvio",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Uguale a quello della 47\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"historySnapshot\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "89 - Macchine ferme dopo il riavvio",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/machine-stoppages",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Uguali a quelle della 49\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"stoppagesSnapshot\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "90 - Fermo ripetuto dopo il riavvio",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-SAW-01/stoppages/{{sawNumber}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"BREAKDOWN\", \"description\": \"Lama rotta durante il taglio\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stesso fermo, già ripristinato\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"stoppage\"))));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
