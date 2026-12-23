@@ -57,7 +57,7 @@ public class WorkPlanning {
     @Transactional
     public Operation complete(UUID orderId, int sequence) {
         var plan = locked(orderId);
-        var outcome = plan.complete(sequence, UUID.randomUUID(), now());
+        var outcome = plan.complete(sequence, UUID.randomUUID(), context(), now());
         // ADR-0008: the fact and its event are saved together; a repetition without effect has no event.
         if (outcome.changed()) {
             store.save(orderId, outcome.operation());
@@ -83,11 +83,13 @@ public class WorkPlanning {
         else store.create(plan, changed);
     }
 
+    // ADR-0009 §9: the order first, then one machine, then the rows of the plan. The rules ask for the availability only
+    // after the machine is known to the registry.
     private Context context() {
         return new Context() {
             public Optional<Machine> machine(String id) { return catalog.machines().stream().filter(m -> m.id().equals(id)).findFirst(); }
             public Optional<Operator> operator(String id) { return catalog.operators().stream().filter(o -> o.id().equals(id)).findFirst(); }
-            public Availability availability(String machineId) { return WorkPlanning.availability(states.known().get(machineId)); }
+            public Availability availability(String machineId) { return WorkPlanning.availability(states.lockForCommand(machineId)); }
             public Optional<Holder> machineHolder(String machineId) { return store.machineHolder(machineId); }
             public Optional<Holder> operatorHolder(String operatorId) { return store.operatorHolder(operatorId); }
         };

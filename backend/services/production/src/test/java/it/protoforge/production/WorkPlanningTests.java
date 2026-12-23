@@ -235,6 +235,7 @@ class WorkPlanningTests {
         return List.of(jdbc.queryForList("SELECT * FROM work_plan_operations ORDER BY 1,2"),
                 jdbc.queryForList("SELECT * FROM work_plan_assignments ORDER BY 1,2,3"),
                 jdbc.queryForList("SELECT * FROM work_plan_completions ORDER BY 2,3"),
+                jdbc.queryForList("SELECT * FROM machine_states ORDER BY 1"),
                 jdbc.queryForList("SELECT id, status, state FROM material_attempts ORDER BY 1"));
     }
     private int rows(JsonNode order) {
@@ -471,6 +472,8 @@ class WorkPlanningTests {
                 isolate();
                 var a = pf026(); var b = pfDemo005();
                 reserved(a.get("id").asString()); reserved(b.get("id").asString());
+                // With the rows of the machines both transactions share the lock and meet; without them the second would wait for the first.
+                jdbc.execute("INSERT INTO machine_states (machine_id, version) VALUES ('MC-CNC-01',0),('MC-SAW-01',0)");
                 var barrier = new CyclicBarrier(2);
                 barrierAfterChecks(barrier);
                 var results = race(() -> assign(a, 1, race[0], race[1]), () -> assign(b, 1, race[2], race[3]));

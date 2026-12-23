@@ -18,6 +18,8 @@ public interface PlanStore {
     Optional<Holder> operatorHolder(String operatorId);
     Map<String, Holder> machineHolders();
     Map<String, Holder> operatorHolders();
+    /** The assigned operation of each machine that has one. */
+    Map<String, AssignedOperation> assignedOperations();
     /** Creates every row of the plan; the changed operation is saved with its new state. */
     void create(Plan plan, Operation changed);
     /** Saves a new assignment or a completion; a busy resource becomes a MACHINE_BUSY/OPERATOR_BUSY rejection. */

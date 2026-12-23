@@ -35,6 +35,8 @@ public final class Planning {
     }
     /** The operation currently holding a machine or an operator. */
     public record Holder(UUID workOrderId, String workOrderCode, int sequence) {}
+    /** The assigned operation of a machine, with what a person needs to plan it again. */
+    public record AssignedOperation(Holder holder, String operationCode, long version, String operatorId) {}
     public record Assignment(String machineId, String operatorId, Instant assignedAt, long operationVersion) {}
     public record Completion(UUID completionId, Instant completedAt, long operationVersion, String machineId, String operatorId) {}
 
@@ -47,7 +49,7 @@ public final class Planning {
         public Assignment current() { return assignments.isEmpty() ? null : assignments.getLast(); }
     }
 
-    /** What the rules need from outside the plan, read under the order lock. */
+    /** What the rules need from outside the plan, read under the order lock. The availability also locks the machine. */
     public interface Context {
         Optional<Machine> machine(String id);
         Optional<Operator> operator(String id);
@@ -102,12 +104,13 @@ public final class Planning {
         }
 
         /** Idempotent by state: a completed operation returns its saved completion. */
-        public Outcome complete(int sequence, UUID completionId, Instant now) {
+        public Outcome complete(int sequence, UUID completionId, Context context, Instant now) {
             var op = operation(sequence);
             if (op.status() == Status.COMPLETED) return new Outcome(op, false);
             if (op.status() == Status.UNASSIGNED) throw new Rejected(Reason.OPERATION_NOT_ASSIGNED);
-            long version = op.version() + 1;
             var current = op.current();
+            if (context.availability(current.machineId()) == Availability.STOPPED) throw new Rejected(Reason.MACHINE_STOPPED);
+            long version = op.version() + 1;
             var completion = new Completion(completionId, now, version, current.machineId(), current.operatorId());
             return new Outcome(new Operation(op.sequence(), op.code(), op.description(), Status.COMPLETED, version,
                     op.assignments(), completion), true);

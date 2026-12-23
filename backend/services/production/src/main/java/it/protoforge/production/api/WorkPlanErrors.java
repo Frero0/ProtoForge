@@ -11,8 +11,8 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** Closed Problem with the stable codes and titles of the planning contract. */
-@RestControllerAdvice(assignableTypes = WorkPlanController.class)
+/** Closed Problem with the stable codes and titles of the planning contract; the stopped machines use only the last one. */
+@RestControllerAdvice(assignableTypes = {WorkPlanController.class, MachineStoppageController.class})
 @org.springframework.core.annotation.Order(0)
 public class WorkPlanErrors {
     static final class Invalid extends RuntimeException {

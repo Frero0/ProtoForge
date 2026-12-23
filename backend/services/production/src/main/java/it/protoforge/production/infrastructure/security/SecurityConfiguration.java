@@ -32,7 +32,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/production/work-orders/*/material-reservations", "/api/production/work-orders/*/material-reservations/*/reconcile").hasRole("production")
                         .requestMatchers(HttpMethod.GET, "/api/production/work-orders/*/material-reservations/*").hasRole("production")
                         .requestMatchers(HttpMethod.PUT, "/api/production/work-orders/*/material-reservations/*/release").hasRole("production")
-                        .requestMatchers(HttpMethod.GET, "/api/production/resources", "/api/production/work-orders/*/work-plan").hasRole("production")
+                        .requestMatchers(HttpMethod.GET, "/api/production/resources", "/api/production/machine-stoppages", "/api/production/work-orders/*/work-plan").hasRole("production")
                         .requestMatchers(HttpMethod.PUT, "/api/production/work-orders/*/work-plan/operations/*/assignment").hasRole("production")
                         .requestMatchers(HttpMethod.POST, "/api/production/work-orders/*/work-plan/operations/*/completion").hasRole("production")
                         .requestMatchers(HttpMethod.GET, "/api/production/work-orders/*/quality").hasRole("production")

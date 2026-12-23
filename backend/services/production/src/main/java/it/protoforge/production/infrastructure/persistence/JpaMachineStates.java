@@ -20,6 +20,8 @@ public class JpaMachineStates implements MachineStates {
                 .map(MachineStateEntity::toDomain).collect(Collectors.toMap(State::machineId, s -> s));
     }
 
+    // FOR KEY SHARE would not be enough: it does not conflict with an UPDATE of the other columns.
+    @Override public State lockForCommand(String machineId) { return lock(machineId, "FOR SHARE"); }
     @Override public State lockForEvent(String machineId) { return lock(machineId, "FOR UPDATE"); }
 
     @Override public void save(State state) { em.find(MachineStateEntity.class, state.machineId()).apply(state); em.flush(); }

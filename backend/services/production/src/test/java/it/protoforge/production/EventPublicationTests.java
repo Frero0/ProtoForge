@@ -105,7 +105,9 @@ class EventPublicationTests {
 
         assertThat(relay.relay(20)).isEqualTo(2);
         assertThat(unpublished()).isZero();
-        var messages = Broker.drain(QUEUE);
+        // The broker does not guarantee the order of the messages of one batch: the operation does.
+        var messages = new ArrayList<>(Broker.drain(QUEUE));
+        messages.sort(Comparator.comparing(m -> mapper.readTree(m.getBody()).get("aggregateId").asString()));
         assertThat(messages).hasSize(2);
         for (int i = 0; i < 2; i++) {
             var operation = i == 0 ? cut : drill;

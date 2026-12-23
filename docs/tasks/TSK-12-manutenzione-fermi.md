@@ -106,7 +106,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | 2. Infrastruttura e accesso | Database e utente di Manutenzione anche su volume popolato, utente del broker, provisioning di ruolo, utente e audience | Fatta: [prove](#infrastruttura-e-accesso--23-dicembre-2026) |
 | 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci`; [rilievo N1](#rilievo-n1-della-preparazione) | Fatta: [prove](#servizio-manutenzione--23-dicembre-2026) |
 | 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Fatta: [prove](#produzione-eventi-e-proiezione--23-dicembre-2026) |
-| 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Da fare |
+| 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Fatta: [prove](#produzione-comandi-e-lettura--23-dicembre-2026) |
 | 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Da fare |
 | 7. Controllo di versione | `If-Match` su assegnazione e completamento, scenario e gara dedicati | Da fare |
 | 8. Prova guidata e consegna | Prova Linux, evidenze, PR | Da fare |
@@ -235,3 +235,16 @@ Provati su Linux con un progetto Compose temporaneo, su porte diverse da quelle 
 | Nessun effetto sul piano | Dopo fermo e ripristino tutte le tabelle, tranne proiezione e inbox, sono identiche, con una lavorazione assegnata alla macchina |
 | Due consumatori insieme | Stesso evento, stesso fatto, fermo e ripristino nei due ordini, con riga assente e presente. Senza `FOR UPDATE` il fermo vecchio sovrascrive il ripristino |
 | Code separate | Un evento di Manutenzione bloccato non ritarda quelli di Qualità |
+
+### Produzione, comandi e lettura — 23 dicembre 2026
+
+`./mvnw -B verify` in `backend/services/production` su Linux: 130 prove, nessuna fallita o saltata.
+
+| Prova | Esito |
+| --- | --- |
+| Scenari del dataset | stopped-machine-replanning, restoration-without-replanning e no-alternatives via HTTP; gli eventi non cambiano piano, storico, completamenti o riserve; letture e rifiuti lasciano il database identico, riga della macchina compresa |
+| Gare fermo/assegnazione e fermo/completamento | Nei due ordini, con riga assente e presente: chi arriva secondo attende. Prima il fermo: 409 MACHINE_STOPPED e nessun evento. Prima il comando: 200, e l'assegnazione risulta subito coinvolta |
+| Sensibilità | Senza `FOR SHARE` nessuno attende e il comando riesce durante il fermo; con il lock ma senza creare la riga, il primo fermo della macchina non viene visto |
+| Lettura delle macchine ferme | Una sola fotografia anche se fra le due query arrivano ripristino e completamento; 401 e 403 secondo la matrice |
+
+La gara fra due assegnazioni della stessa macchina di TSK-09 ora prepara la riga della proiezione: altrimenti la seconda transazione attende la prima sulla riga nuova, e il caso è provato a parte.
