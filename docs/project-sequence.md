@@ -1,6 +1,6 @@
 ---
 stato: piano-operativo
-aggiornato: 2026-12-22
+aggiornato: 2026-12-23
 ---
 # Come costruiremo ProtoForge
 
@@ -163,9 +163,9 @@ Con due API di dominio disponibili portiamo il primo percorso nel browser e rend
 
 **TSK-09** prepara pianificazione, assegnazione e completamento delle lavorazioni in Produzione, con decisioni esplicite su operatori, macchine e relativi dati: sono nell'[ADR-0007](adr/0007-pianificazione-lavorazioni-proposta.md) e nella [scheda](tasks/TSK-09-pianificazione-lavorazioni.md). **TSK-10** introduce il servizio Qualità e gli scambi concordati: il completamento di una lavorazione produce un evento che Qualità riceve tramite RabbitMQ. Messaggi, stati e transizioni sono definiti prima di collegare i servizi, nell'[ADR-0008](adr/0008-qualita-eventi-proposta.md) e nella [scheda](tasks/TSK-10-qualita-eventi.md). Ogni servizio conserva i propri dati e deve gestire messaggi ripetuti e fallimenti.
 
-**TSK-11** realizza le viste delle lavorazioni da controllare e degli esiti e permette le azioni previste per il ruolo pertinente. Il responsabile della produzione mantiene la decisione sulla rilavorazione. Più controlli sullo stesso pezzo non creano nuovi manufatti: l'identità va conservata anche nelle schermate. Mostra anche il nuovo rifiuto del rilascio della riserva introdotto da TSK-09. Pagine, lettura periodica e trattamento degli esiti incerti sono nella [scheda](tasks/TSK-11-schermate-lavorazioni-qualita.md).
+**TSK-11** realizza le viste delle lavorazioni da controllare e degli esiti e permette le azioni previste per il ruolo pertinente. Il responsabile della produzione mantiene la decisione sulla rilavorazione. Più controlli sullo stesso pezzo non creano nuovi manufatti: l'identità va conservata anche nelle schermate. Mostra anche il nuovo rifiuto del rilascio della riserva introdotto da TSK-09. Pagine, lettura periodica e trattamento degli esiti incerti sono nella [scheda](tasks/TSK-11-schermate-lavorazioni-qualita.md). TSK-11 è Conclusa e completa la fase 6, secondo la [registrazione di chiusura](tasks/TSK-11-schermate-lavorazioni-qualita.md#chiusura-documentale--23-dicembre-2026).
 
-**Responsabilità previste.** Federico è autore di TSK-09, TSK-10 e TSK-11; Davide è revisore di TSK-09 e TSK-10. Per TSK-11 i ruoli erano invertiti: lo scambio è concordato da Federico e Davide il 22 dicembre 2026, e la revisione segue la [procedura](tasks/README.md#revisione-indipendente). Sostituisce l'indicazione «TSK-11 (Davide)» dell'[ADR-0008 §7](adr/0008-qualita-eventi-proposta.md#7-accesso), che resta come testo dell'accordo del 19 dicembre. Il contratto degli eventi non viene scritto in parallelo da entrambi. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato.
+**Responsabilità.** Federico è autore e Davide revisore di TSK-09, TSK-10 e TSK-11. Per TSK-11 i ruoli erano invertiti: lo scambio è concordato da Federico e Davide il 22 dicembre 2026, e la revisione ha seguito la [procedura](tasks/README.md#revisione-indipendente). Sostituisce l'indicazione «TSK-11 (Davide)» dell'[ADR-0008 §7](adr/0008-qualita-eventi-proposta.md#7-accesso), che resta come testo dell'accordo del 19 dicembre. Il contratto degli eventi non viene scritto in parallelo da entrambi. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato.
 
 Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; TSK-11 li aggiorna con una lettura periodica, senza notifiche push o WebSocket, e non rappresenta come immediatamente conclusa un'operazione asincrona.
 
@@ -177,7 +177,7 @@ Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; 
 
 **Obiettivo:** realizzare US03: il guasto ferma la macchina, la persona decide come ripartire. **Esito:** fermo e lavori coinvolti visibili; nessun riavvio automatico.
 
-**TSK-12**: Manutenzione registra il fermo e comunica a Produzione il cambiamento. La macchina non deve ricevere nuove assegnazioni incompatibili; i lavori interessati diventano visibili per la ripianificazione. Il ripristino permette nuove decisioni del responsabile, senza avviare automaticamente le lavorazioni.
+**TSK-12**: Manutenzione registra il fermo e comunica a Produzione il cambiamento. La macchina non deve ricevere nuove assegnazioni incompatibili; i lavori interessati diventano visibili per la ripianificazione. Il ripristino permette nuove decisioni del responsabile, senza avviare automaticamente le lavorazioni. È il prossimo passo dopo la fase 6 ed è da preparare: ruoli e ambito non sono ancora decisi.
 
 **TSK-13**: le schermate mostrano lo stato della macchina, il motivo del fermo e i lavori coinvolti secondo il contratto. Offrono segnalazione, ripristino e decisioni consentite al ruolo effettivo. Dopo un evento, la vista deve distinguere fra informazione ricevuta, intervento ancora necessario ed esito finale.
 

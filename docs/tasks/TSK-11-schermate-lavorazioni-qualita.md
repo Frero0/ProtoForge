@@ -1,6 +1,6 @@
 ---
-stato_documento: in esecuzione
-aggiornato: 2026-12-22
+stato_documento: conclusa
+aggiornato: 2026-12-23
 ---
 # TSK-11 — Schermate di lavorazioni, verifiche e rilavorazione
 
@@ -304,16 +304,16 @@ Test isolati di AC11-06, con trasporto simulato che applica le regole del contra
 
 Controlli di partenza su Linux, Node 26.15.0 e npm 12.2.3, prima di scrivere codice: `lint` con il solo avviso noto in `RequireSession.tsx`, `typecheck` e `build` riusciti, `test` con 360 prove riuscite in 13 file. SHA-256 di `frontend/package-lock.json`: `0711c8dcb1c2d40783348c39eef75b50e46b038ddfdad023d4189be6002401c3`.
 
-Ogni tappa termina con commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
+Ogni tappa termina con commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto. Le tappe sono tutte concluse; prove per persona e sistema nella [chiusura](#chiusura-documentale--23-dicembre-2026).
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Base | Client per servizio, proxy, ruoli, rotte e rientro | AC11-02, AC11-03 | Conclusa: parti isolate provate |
-| 2. Lettura periodica e sessione | Intervallo, pause, attese, stop, scadenza | AC11-07, AC11-08 | Conclusa: parti isolate provate |
-| 3. Lavorazioni | Piano, risorse, assegnazione, completamento, esito incerto, 409 della riserva | AC11-04, AC11-05, AC11-06, AC11-12 | Conclusa: parti isolate provate |
-| 4. Qualità | Lotti, lotto, pezzo e verifica | AC11-06, AC11-09, AC11-10 | Conclusa: parti isolate provate |
-| 5. Esiti e rilavorazione | Conteggi, storico, decisione, completamento, commessa chiudibile | AC11-06, AC11-11 | Conclusa: parti isolate provate |
-| 6. Consegna | Test completi, guida, prova grafica | AC11-01, AC11-13, AC11-14, AC11-15 | In revisione: test e guida pronti, [prova grafica Linux parziale](#prova-grafica-linux-parziale--22-dicembre-2026); mancano le prove elencate lì e la revisione indipendente |
+| 1. Base | Client per servizio, proxy, ruoli, rotte e rientro | AC11-02, AC11-03 | Conclusa |
+| 2. Lettura periodica e sessione | Intervallo, pause, attese, stop, scadenza | AC11-07, AC11-08 | Conclusa |
+| 3. Lavorazioni | Piano, risorse, assegnazione, completamento, esito incerto, 409 della riserva | AC11-04, AC11-05, AC11-06, AC11-12 | Conclusa |
+| 4. Qualità | Lotti, lotto, pezzo e verifica | AC11-06, AC11-09, AC11-10 | Conclusa |
+| 5. Esiti e rilavorazione | Conteggi, storico, decisione, completamento, commessa chiudibile | AC11-06, AC11-11 | Conclusa |
+| 6. Consegna | Test completi, guida, prova grafica | AC11-01, AC11-13, AC11-14, AC11-15 | Conclusa: prove grafiche completate secondo la decisione su AC11-15, revisione di Davide e integrazione nella [chiusura](#chiusura-documentale--23-dicembre-2026) |
 
 ## Operazioni manuali previste
 
@@ -368,9 +368,85 @@ Limiti già noti della prova grafica:
 
 ## Evidenze e passaggio di consegne
 
+### Chiusura documentale — 23 dicembre 2026
+
+Responsabile e autore di TSK-11 **Federico**, revisore dell'applicativo **Davide**. Il branch `docs/tsk-11-chiusura` parte da origin/main `7d1beb51b3aa638fe36dae1f225e1a39ecb2d7db`, verificato con fetch, in un worktree separato dal clone principale. La chiusura modifica solo documenti. Gli esiti sotto provengono dalle sezioni precedenti e dai commenti e dalla review collegati: nessuna prova è stata ripetuta per questa registrazione.
+
+| Integrazione verificata | Valore |
+| --- | --- |
+| Merge (squash) su main | `7d1beb51b3aa638fe36dae1f225e1a39ecb2d7db`, dalla [PR #39](https://github.com/Frero0/ProtoForge/pull/39) |
+| Genitore unico | `1b247db160805e33b818e9cb8e8e4640118b03f6` |
+| Albero | `42effec2ab433c60791048c640267fa300fb0a98`, identico a quello dell'head approvato `380a1118940fd15f3975d2bb009a6fcf3fadd7e9` |
+| CI su main | [run 51337476936](https://github.com/Frero0/ProtoForge/actions/runs/51337476936) da push, verde: frontend, inventory, production, quality e ci |
+
+Il contenuto integrato coincide con quello revisionato. TSK-11 è **Conclusa nella presente registrazione**; prima dell'integrazione di questa PR documentale la registrazione è proposta; con l'integrazione diventa corrente, senza PR di stato successive.
+
+**Revisione di Davide.** Il [commento del 22 dicembre](https://github.com/Frero0/ProtoForge/pull/39#issuecomment-7962906214) registra la revisione del codice e le prove Windows, senza approvazione, perché il percorso su PF-026 era incompleto. La [review del 23 dicembre](https://github.com/Frero0/ProtoForge/pull/39#pullrequestreview-6478752744) è **APPROVED** sull'head `380a1118940fd15f3975d2bb009a6fcf3fadd7e9`, senza rilievi bloccanti.
+
+#### Prove e loro attribuzione
+
+Le prove Linux iniziali sono su `16e2a5d`. Da lì all'head approvato cambiano solo quattro documenti: il codice provato è lo stesso.
+
+| Prova | Persona, sistema e browser | Head | Esito |
+| --- | --- | --- | --- |
+| `lint`, `typecheck`, `test` e `build` | Federico, Linux, Node 26.15.0, 22 dicembre | Consegna `16e2a5d` | Riusciti; 751 prove in 29 file. Dettaglio in [Esecuzione, parti isolate](#esecuzione-parti-isolate--22-dicembre-2026) |
+| Gli stessi comandi, dopo `npm ci` | Davide, Windows 11, Node 26.15.0, 22 dicembre | `380a111` | Riusciti; 751 prove in 29 file |
+| CI della PR | GitHub Actions, Ubuntu | `380a111` | [Run 51097680757](https://github.com/Frero0/ProtoForge/actions/runs/51097680757) verde |
+| Passi 1–3 e parte del 4 | Federico, Linux, Firefox 161.0, 22 dicembre | `16e2a5d` | Riusciti, salvo `viewer-demo`. Dettaglio nella [prova parziale](#prova-grafica-linux-parziale--22-dicembre-2026) |
+| Resto del passo 4 e passo 6 su PF-026 | Federico, Linux (Ubuntu 26.04.1 LTS), Firefox 161.0, 23 dicembre | `380a111` | [Riusciti](https://github.com/Frero0/ProtoForge/pull/39#issuecomment-7991341363), salvo Annulla ed Esc, non provati |
+| Parte del passo 4 (conferma, completamento, macchina ferma) e passi 5–12 | Davide, Windows 11 Home build 26300, Chrome 158, 22 dicembre | `380a111` | [Riusciti](https://github.com/Frero0/ProtoForge/pull/39#issuecomment-7962906214), salvo il respingimento di P020 su PF-026 nel passo 6 |
+
+La CI non avvia lo stack né un browser. Su Windows i tre JAR sono stati costruiti saltando i test di backend, che la CI esegue.
+
+**Decisione di Federico su AC11-15**, del 23 dicembre 2026: il criterio si considera soddisfatto con la prova Linux dei passi 1–4 e 6 e con la prova Windows di Davide dei passi 5 e 7–12. Gli altri passi non sono stati ripetuti su Linux.
+
+**Che cosa manca su Linux.** I passi 5 e 7–12; l'accesso di `viewer-demo`; Annulla ed Esc nella conferma; la comparsa del lotto con la sola lettura periodica. Queste prove esistono solo su Windows.
+
+#### Esito dei criteri
+
+«Test isolati» indica le prove eseguite da entrambi sul proprio sistema; il contenuto è in [Esecuzione, parti isolate](#esecuzione-parti-isolate--22-dicembre-2026). «Non provato» indica che la prova non esiste su quel sistema; «non dichiarato» che la fonte non ne parla.
+
+| ID | Esito | Test isolati | Linux — Federico | Windows — Davide |
+| --- | --- | --- | --- | --- |
+| AC11-01 | Verificato su Linux | Nessuno: solo browser | Percorso completo su PF-026: 20 pezzi, 21 verifiche, una rilavorazione di P020, commessa chiudibile. Lotto visto al rientro nella sessione, non per sola lettura periodica | Percorso su PF-026 incompleto: P020 accettato alla prima verifica. Lotto comparso da solo |
+| AC11-02 | Verificato | Ruoli, anche entrambi o nessuno; percorsi di rientro; ID malformati; 403 | Due utenti, menu, rientro, F5, collegamenti diretti, ID malformati, 403 nei due sensi. `viewer-demo` non provato | `viewer-demo`: 403 su Diagnostica e Qualità, sessione conservata. Resto non dichiarato |
+| AC11-03 | Verificato | Percorsi dell'altro servizio rifiutati, regole del proxy, messaggi per servizio | I due prefissi raggiungono i servizi. Servizi fermati: non provato | Qualità, Produzione e PostgreSQL fermati uno alla volta, messaggi distinti |
+| AC11-04 | Verificato | Stati, storico, gruppi, ogni riga della tabella dei messaggi | Gruppi e sei rifiuti: riserva mancante, macchina e operatore occupati, macchina incompatibile, operatore non qualificato, macchina ferma | Macchina ferma. Altri rifiuti non dichiarati |
+| AC11-05 | Verificato | Invio singolo, risposte ritardate, conferma e annullamento | Assegnazione, riassegnazione, una sola `PUT` al doppio clic; contenuto della conferma e completamento, unico nel database. Annulla ed Esc non provati | Contenuto della conferma, Annulla ed Esc senza invii, una sola `POST` |
+| AC11-06 | Verificato | Cinque comandi per tre situazioni, rilettura fallita, S1–S4. Risposta persa dopo la registrazione: solo qui | Non provato | Comando mai arrivato e Ripeti su verifica e decisione di rilavorazione. Altri tre comandi non provati nel browser |
+| AC11-07 | Verificato | Ogni riga della decisione 3, risposte superate, smontaggio | Non provato: pannello Network non usato | Intervallo, scheda nascosta e ritorno, stop su lotto accettato e commessa chiudibile; lotto comparso da solo dopo il riavvio di RabbitMQ. Attese di 10, 20 e 30 secondi non dichiarate |
+| AC11-08 | Verificato | Sospensione prima della scadenza, dati visibili, rientro, 401 reale | In parte: una scadenza durante le verifiche, poi rientro e primo pezzo mai verificato. Avviso e modulo compilato non dichiarati | Dati e modulo conservati, letture ferme, rientro sulla stessa pagina con modulo vuoto |
+| AC11-09 | Verificato dai test | Identità, quantità massima, verifiche non consecutive, pezzo verificato da altri | Prova nel browser non prevista | Prova nel browser non prevista |
+| AC11-10 | Verificato | 201 e 200, codice difetto, note, ogni 409 | Accettazione, respingimento con codice difetto e riverifica. Conflitti non provati | Accettazione, respingimento e riverifica. Conflitti non dichiarati |
+| AC11-11 | Verificato | Decisione, completamento, stesso ID, OUTCOME_NOT_AVAILABLE, «chiudibile» solo da `closable` | Una rilavorazione di P020 e commessa chiudibile. Due respingimenti: non provato | Stesso pezzo di B respinto due volte, rilavorato due volte e accettato alla terza verifica; cinque pezzi, commessa chiudibile |
+| AC11-12 | Verificato | Rifiuto certo, collegamento, regressioni di TSK-08 | Non provato | Rilascio rifiutato, riserva confermata, collegamento alle lavorazioni, nessun esito incerto |
+| AC11-13 | Verificato dai test | Esempi e controesempi da `contracts/`, regressioni verdi | Prova nel browser non prevista | Prova nel browser non prevista |
+| AC11-14 | Verificato | Focus di conferme ed errori; con confronto della base: perimetro, manifest e lockfile invariati, nessun nuovo avviso ESLint | Tastiera, 320 px, console e memoria persistente: non provato | Sola tastiera, focus, cinque pagine a 320 px, console senza errori inattesi, nessun token in localStorage o sessionStorage |
+| AC11-15 | Soddisfatto secondo la decisione di Federico | Quattro comandi riusciti sui due sistemi, `ci` verde sull'head e su main | Passi 1–4 e 6 | Passi 5 e 7–12; review APPROVED sull'head esatto |
+
+#### Deviazioni dal piano
+
+- **P020 su Windows.** Davide ha accettato PF-026-P020 per errore alla prima verifica. L'accettazione è definitiva e i dati non sono stati modificati: il percorso è stato recuperato su Linux il 23 dicembre.
+- **Comando mai arrivato, Windows.** La decisione su C-P002 era stata registrata prima dell'arresto accidentale di Produzione, quindi non provava il caso. La prova è stata ripetuta su C-P003: zero decisioni prima di Ripeti, una sola dopo.
+- **Memoria del PC, Linux.** Durante la prima prova il PC ha esaurito la memoria ed è stato riavviato. Volumi e utenti si sono conservati.
+- **Lotto su Linux.** La sessione di Qualità era scaduta quando il lotto si è aperto: è comparso al rientro.
+- **Prima prova su Linux.** CUT assegnata prima del passo 3 e primo operatore di MILL diverso dal previsto, poi corretto: dettaglio nella [prova parziale](#prova-grafica-linux-parziale--22-dicembre-2026).
+
+#### Limiti e seguiti
+
+- **Margine alla scadenza del token.** La lettura periodica si ferma 10 secondi prima della scadenza, quanto il tempo massimo di una lettura. La pagina del pezzo ne fa due in sequenza, ciascuna fino a 10 secondi: nel caso peggiore la seconda finisce circa 10 secondi dopo la scadenza, entro i 60 secondi di tolleranza dei servizi. È un'osservazione non bloccante di Davide, senza guasti riprodotti sullo stack: si riprende quando si lavora sulla sessione.
+- **Nessun controllo di versione nel servizio** per assegnazione e completamento: l'intervento di un'altra persona si segnala dopo, non si impedisce. Senza un task assegnato; motivo nella [decisione 5](#5-esito-incerto).
+- **Risposta persa dopo la registrazione:** provata solo nei test isolati.
+- **Chiusura della commessa e consumo dei materiali:** senza un task assegnato. «Commessa chiudibile» è un avviso, non un comando.
+- **Stack Linux `protoforge-tsk11`:** fermo, con i volumi conservati. PF-026 è chiudibile; la lavorazione MILL di PF-T11-B è assegnata e non completata; PF-T11-C non è stata creata. Provisioning e seed non vanno ripetuti.
+
+Questa chiusura completa la fase 6 della [sequenza](../project-sequence.md#6--lavorazioni-e-qualità). Non prepara né avvia TSK-12: ruoli e ambito sono ancora da decidere.
+
 ### Prova grafica Linux, parziale — 22 dicembre 2026
 
-**La prova è iniziata e non è completa.** Sono riusciti i passi 1, 2 e 3 e una parte del 4; il completamento delle lavorazioni e i passi da 5 a 12 non sono stati eseguiti. Nessun difetto del frontend trovato nella parte provata.
+Questa sezione conserva la prova del 22 dicembre. Le prove successive, su Linux e su Windows, sono nella [chiusura](#chiusura-documentale--23-dicembre-2026).
+
+**Alla fine di quella giornata la prova non era completa.** Erano riusciti i passi 1, 2 e 3 e una parte del 4; il completamento delle lavorazioni e i passi da 5 a 12 non erano stati eseguiti. Nessun difetto del frontend trovato nella parte provata.
 
 - **Head provato:** `16e2a5d5a7c093c62cdeb9fac2304bcf5f1e44f5`, `ci` verde. I commit successivi della prova cambiano solo documenti.
 - **Browser:** Firefox su Linux; versione 161.0 rilevata da terminale. Due finestre, normale con `production-demo` e privata con `quality-demo`.
@@ -390,7 +466,7 @@ La prima colonna riporta solo ciò che Federico ha visto e confermato, la second
 
 **Ambiente.** Prima della creazione delle commesse il PC ha esaurito la memoria ed è stato riavviato. Volumi e utenti si sono conservati: sono bastati `up -d` e il riavvio dei servizi, senza ripetere provisioning e seed. I passi dal collegamento diretto in poi sono stati eseguiti dopo il riavvio.
 
-**Da eseguire.**
+**Da eseguire al 22 dicembre.** Elenco superato: il passo 6 e il resto del 4 sono stati poi eseguiti su Linux, salvo Annulla ed Esc; gli altri solo su Windows, secondo la [decisione su AC11-15](#prove-e-loro-attribuzione).
 
 | Passo | Che cosa manca | Criteri |
 | --- | --- | --- |
@@ -404,13 +480,13 @@ La prima colonna riporta solo ciò che Federico ha visto e confermato, la second
 | 10 | Intervallo, scheda nascosta e ritorno, stop su lotto accettato e commessa chiudibile | AC11-07 |
 | 12 | Sola tastiera, focus delle conferme, 320 px, console, localStorage e sessionStorage | AC11-14 |
 
-**Come riprendere.** Lo stack Linux è fermo con `stop` e conserva i volumi: A ha CUT assegnata a MC-SAW-02 e OP-02, B ha MILL assegnata a MC-CNC-01 e OP-05, C non è stata creata e restano liberi 10 AL, 5 ST e 6,25 kg AUX. Su un altro PC questi dati non ci sono: si parte da uno stack nuovo e si creano A, B e C secondo il [piano](#commesse-disponibili).
+**Come riprendere, al 22 dicembre.** Lo stack Linux era fermo con `stop` e conservava i volumi: A aveva CUT assegnata a MC-SAW-02 e OP-02, B aveva MILL assegnata a MC-CNC-01 e OP-05, C non era stata creata e restavano liberi 10 AL, 5 ST e 6,25 kg AUX. Lo stato attuale è in [Limiti e seguiti](#limiti-e-seguiti). Su un altro PC questi dati non ci sono: si parte da uno stack nuovo e si creano A, B e C secondo il [piano](#commesse-disponibili).
 
-**Questione aperta.** Federico propone che le prove mancanti si svolgano durante la revisione, da parte di Davide; il suo accordo non è registrato. AC11-15 chiede una prova grafica **Linux**: se le prove mancanti vengono svolte su Windows si registrano come tali, e Federico decide prima del merge se completare anche quelle su Linux.
+**Questione aperta il 22 dicembre, poi risolta.** Federico proponeva che le prove mancanti si svolgessero durante la revisione, da parte di Davide. AC11-15 chiede una prova grafica **Linux**: quelle svolte su Windows andavano registrate come tali, e a Federico spettava decidere prima del merge se completarle anche su Linux. Davide le ha svolte su Windows; Federico ha ripetuto su Linux il passo 6 e ha deciso su AC11-15 il 23 dicembre, come riportato nella [chiusura](#prove-e-loro-attribuzione).
 
 ### Esecuzione, parti isolate — 22 dicembre 2026
 
-Linux, Node 26.15.0 e npm 12.2.3. Le tappe da 1 a 5 e la parte senza browser della tappa 6 sono realizzate. Questi controlli non hanno avviato lo stack né usato il browser. La colonna «Browser» riporta la successiva [prova parziale](#prova-grafica-linux-parziale--22-dicembre-2026): i criteri con parti mancanti restano aperti, anche dove i test sono verdi.
+Linux, Node 26.15.0 e npm 12.2.3. Le tappe da 1 a 5 e la parte senza browser della tappa 6 sono realizzate. Questi controlli non hanno avviato lo stack né usato il browser. La colonna «Browser» riporta la successiva [prova parziale](#prova-grafica-linux-parziale--22-dicembre-2026) e l'ultima ciò che mancava il 22 dicembre: l'esito finale di ogni criterio è nella [chiusura](#esito-dei-criteri).
 
 | Controllo | Partenza | Ora |
 | --- | --- | --- |
@@ -419,7 +495,7 @@ Linux, Node 26.15.0 e npm 12.2.3. Le tappe da 1 a 5 e la parte senza browser del
 | `test` | 360 prove in 13 file | 751 prove in 29 file, tutte riuscite |
 | SHA-256 di `package-lock.json` | `0711c8dc…2401c3` | Identico |
 
-| Criterio | Verificato dai test isolati | Browser, Linux | Manca |
+| Criterio | Verificato dai test isolati | Browser, Linux, 22 dicembre | Mancava il 22 dicembre |
 | --- | --- | --- | --- |
 | AC11-01 | — | Solo l'inizio: commessa, riserva, assegnazione di CUT | Percorso US02 dal completamento di CUT in poi, con due finestre |
 | AC11-02 | Menu e intestazione per ruolo, percorsi di rientro ammessi, ID malformati senza login né chiamate, 403 con sessione conservata | Due utenti, rientro, F5, collegamenti diretti, ID malformati, 403 nei due sensi | `viewer-demo` |
@@ -463,7 +539,7 @@ Linux, Node 26.15.0 e npm 12.2.3. Le tappe da 1 a 5 e la parte senza browser del
 - Gli elenchi dei pezzi mostrano 20 elementi per pagina.
 - L'ultima verifica registrata accompagna il passaggio al pezzo successivo e il ritorno al lotto.
 
-**Lasciati invariati.** Il login con Keycloak spento si comporta come prima. Il README principale descrive ancora le schermate come attività da svolgere: è fuori dai percorsi modificabili e si aggiorna con la chiusura.
+**Lasciati invariati.** Il login con Keycloak spento si comporta come prima. Il README principale descriveva ancora le schermate come attività da svolgere: era fuori dai percorsi modificabili ed è aggiornato con la chiusura.
 
 ### Preparazione documentale — 22 dicembre 2026
 
