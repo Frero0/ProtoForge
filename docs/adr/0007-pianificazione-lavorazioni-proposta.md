@@ -1,6 +1,6 @@
 ---
 stato: accettata
-aggiornato: 2026-12-19
+aggiornato: 2026-12-23
 ---
 # ADR-0007 — Pianificazione e completamento delle lavorazioni
 
@@ -49,6 +49,8 @@ Produzione possiede un'anagrafica **simulata** di macchine e operatori, versiona
 
 Una macchina è compatibile con i codici di lavorazione che dichiara (CUT, DRILL, MILL nel dataset); un operatore è qualificato per i codici che dichiara. Un'assegnazione incompatibile, non qualificata o su macchina ferma è rifiutata con un codice che ne spiega il motivo (AC02-04). In TSK-09 la macchina ferma del dataset resta tale fino a TSK-12: la fermata è simulata e passa da una porta applicativa, che TSK-12 sostituirà con la proiezione degli eventi di Manutenzione senza cambiare l'API di assegnazione.
 
+Rinvio: fermi reali, effetto su una lavorazione assegnata e controllo di versione facoltativo sono decisi in [ADR-0009](0009-manutenzione-fermi-proposta.md).
+
 ### 3. Granularità, stati e sequenza
 
 Una lavorazione è una riga della specifica salvata nella commessa, eseguita sull'intera quantità. Ha tre stati: UNASSIGNED, ASSIGNED, COMPLETED. Finché non è completata si può riassegnare, conservando lo storico delle assegnazioni. È assegnabile soltanto la prima lavorazione non completata della commessa: lo snapshot ordinato di TSK-03 diventa la sequenza di lavoro.
@@ -72,6 +74,8 @@ Il piano delle lavorazioni è una risorsa distinta, collegata alla commessa per 
 ### 7. Completamento
 
 Il completamento è registrato dalla persona con ruolo `production`: nessun nuovo ruolo, realm invariato. È idempotente per stato: ripeterlo su una lavorazione completata restituisce lo stesso completamento senza nuovo effetto. Salva un identificativo, la versione della lavorazione e l'istante UTC, insieme a macchina e operatore. TSK-09 non pubblica eventi né introduce RabbitMQ; la coerenza fra salvataggio e pubblicazione, compresa l'outbox, è decisa in TSK-10.
+
+Rinvio: il completamento su macchina ferma è deciso in [ADR-0009 §7](0009-manutenzione-fermi-proposta.md#7-completamento-su-macchina-ferma).
 
 ### 8. Identità dei pezzi
 

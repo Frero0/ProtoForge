@@ -52,7 +52,7 @@ Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attivi
 | TSK-09 | Pianificazione e completamento delle lavorazioni | Backend | JPA | Commessa TSK-03 e riserva TSK-04; anagrafica, regole e contratto in [ADR-0007](adr/0007-pianificazione-lavorazioni-proposta.md) e [contratto](../contracts/work-planning/README.md) |
 | TSK-10 | Servizio Qualità ed eventi di completamento ed esito | Backend | RabbitMQ e interfaccia di gestione, DLQ, idempotenza, test di contratto degli eventi, H2 | TSK-09; decisioni in [ADR-0008](adr/0008-qualita-eventi-proposta.md); contratti di [eventi](../contracts/events/README.md), [Qualità](../contracts/quality/README.md) e [rilavorazione](../contracts/rework/README.md) |
 | TSK-11 | Schermate di lavorazioni, verifiche e rilavorazione | Frontend | React | Base React; contratti di TSK-09/10; decisioni e criteri nella [scheda](tasks/TSK-11-schermate-lavorazioni-qualita.md) |
-| TSK-12 | Servizio Manutenzione, fermi e ripristini | Backend | RabbitMQ | Contratti US03; anagrafica delle macchine di Produzione, riferita per ID (ADR-0007) |
+| TSK-12 | Servizio Manutenzione, fermi e ripristini | Backend | RabbitMQ | Contratti US03; anagrafica delle macchine di Produzione, riferita per ID (ADR-0007); decisioni e criteri nella [scheda](tasks/TSK-12-manutenzione-fermi.md) |
 | TSK-13 | Schermate di stato macchine e ripianificazione | Frontend | React | TSK-05; contratti di TSK-12 |
 | TSK-14 | Login Google/GitHub tramite Keycloak, rinnovo e uscita | Frontend | OAuth2/OIDC | Accesso locale TSK-05; configurazione dei provider |
 | TSK-15 | Ingresso Nginx e stack completo in Compose production | Piattaforma | Nginx, Docker Compose, immagini versionate dalla pipeline | Quattro servizi, frontend e provider integrabili |
@@ -177,9 +177,11 @@ Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; 
 
 **Obiettivo:** realizzare US03: il guasto ferma la macchina, la persona decide come ripartire. **Esito:** fermo e lavori coinvolti visibili; nessun riavvio automatico.
 
-**TSK-12**: Manutenzione registra il fermo e comunica a Produzione il cambiamento. La macchina non deve ricevere nuove assegnazioni incompatibili; i lavori interessati diventano visibili per la ripianificazione. Il ripristino permette nuove decisioni del responsabile, senza avviare automaticamente le lavorazioni. È il prossimo passo dopo la fase 6 ed è da preparare: ruoli e ambito non sono ancora decisi.
+**TSK-12**: Manutenzione registra il fermo e comunica a Produzione il cambiamento. La macchina non deve ricevere nuove assegnazioni incompatibili; i lavori interessati diventano visibili per la ripianificazione. Il ripristino permette nuove decisioni del responsabile, senza avviare automaticamente le lavorazioni. Le decisioni sono nell'[ADR-0009](adr/0009-manutenzione-fermi-proposta.md); criteri e piano nella [scheda](tasks/TSK-12-manutenzione-fermi.md).
 
-**TSK-13**: le schermate mostrano lo stato della macchina, il motivo del fermo e i lavori coinvolti secondo il contratto. Offrono segnalazione, ripristino e decisioni consentite al ruolo effettivo. Dopo un evento, la vista deve distinguere fra informazione ricevuta, intervento ancora necessario ed esito finale.
+**TSK-13**: le schermate mostrano lo stato della macchina, il motivo del fermo e i lavori coinvolti secondo il contratto. Offrono segnalazione, ripristino e decisioni consentite al ruolo effettivo. Dopo un evento, la vista deve distinguere fra informazione ricevuta, intervento ancora necessario ed esito finale. Usano anche il controllo di versione che TSK-12 aggiunge ad assegnazione e completamento.
+
+**Responsabilità.** Per TSK-12 Federico è autore e Davide revisore. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato; TSK-13 non è ancora assegnato.
 
 **Risultato:** entrambi sanno seguire il percorso dal guasto alla decisione umana e spiegare i casi di eventi duplicati o vecchi. Le prove attraversano API, messaggi, persistenza e schermate coinvolte.
 

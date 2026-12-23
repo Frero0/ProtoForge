@@ -23,7 +23,7 @@ Progettazione e Commerciale sono rappresentati da dati simulati per specifiche a
 
 REST viene usato per richieste che richiedono una risposta immediata. Nel flusso US02, Produzione richiede a Magazzino una riserva dei materiali: la sola lettura della disponibilità non impedisce prenotazioni concorrenti. Un conflitto nella riserva è rappresentato da una risposta HTTP `409`.
 
-RabbitMQ distribuisce fatti di dominio attraverso l'exchange topic `protoforge.events`. I primi tre eventi della tabella sono realizzati con [TSK-10](tasks/TSK-10-qualita-eventi.md); quelli di Manutenzione sono previsti con TSK-12.
+RabbitMQ distribuisce fatti di dominio attraverso l'exchange topic `protoforge.events`. I primi tre eventi della tabella sono realizzati con [TSK-10](tasks/TSK-10-qualita-eventi.md); quelli di Manutenzione sono definiti nell'[ADR-0009](adr/0009-manutenzione-fermi-proposta.md) e si realizzano con [TSK-12](tasks/TSK-12-manutenzione-fermi.md).
 
 | Evento | Produttore | Consumatore nel prototipo |
 | --- | --- | --- |
@@ -33,13 +33,13 @@ RabbitMQ distribuisce fatti di dominio attraverso l'exchange topic `protoforge.e
 | `maintenance.machine-stopped` | Manutenzione | Produzione |
 | `maintenance.machine-restored` | Manutenzione | Produzione |
 
-I contratti degli eventi devono esplicitare identificativo evento, identificativo e versione dell'aggregato, istante, correlazione e dati necessari al consumatore. Il design prevede deduplicazione mediante `eventId`, gestione delle versioni, ACK dopo il commit locale, retry limitati e gestione dei messaggi non elaborabili mediante DLQ e `protoforge.dlx`. La coerenza fra commit locale e pubblicazione è affidata all'outbox descritta nell'[ADR-0008](adr/0008-qualita-eventi-proposta.md); gli scambi fra Produzione e Qualità sono nel [contratto degli eventi](../contracts/events/README.md).
+I contratti degli eventi devono esplicitare identificativo evento, identificativo e versione dell'aggregato, istante, correlazione e dati necessari al consumatore. Il design prevede deduplicazione mediante `eventId`, gestione delle versioni, ACK dopo il commit locale, retry limitati e gestione dei messaggi non elaborabili mediante DLQ e `protoforge.dlx`. La coerenza fra commit locale e pubblicazione è affidata all'outbox descritta nell'[ADR-0008](adr/0008-qualita-eventi-proposta.md); gli scambi sono nel [contratto degli eventi](../contracts/events/README.md).
 
 ## Regole da preservare
 
 - La commessa si chiude quando tutti i pezzi richiesti risultano conformi.
 - Qualità registra l'esito; il responsabile di Produzione decide la rilavorazione.
-- Un fermo impedisce nuove assegnazioni alla macchina e segnala il lavoro da ripianificare.
+- Un fermo impedisce nuove assegnazioni e completamenti sulla macchina e segnala il lavoro da ripianificare.
 - Il ripristino rende disponibili nuove scelte di pianificazione; non avvia automaticamente i lavori.
 - Un evento duplicato non deve ripetere gli effetti sul dominio.
 
@@ -67,12 +67,11 @@ PostgreSQL 18.7 conserva il database di Produzione su volume. Il ruolo applicati
 
 Oggi Compose avvia solo l'infrastruttura locale; servizi e frontend si avviano dai comandi della [guida](development.md). Nel deploy completo dovrà avviare frontend, Nginx come ingresso alle API, quattro servizi di dominio, PostgreSQL con quattro database/utenti distinti, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
 
-Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Per la prima commessa sono accettati [ADR-0004](adr/0004-persistenza-prima-commessa-proposta.md) e [contratto](../contracts/production/README.md), applicati e verificati in TSK-03. La base del frontend è decisa in [ADR-0006](adr/0006-base-frontend-proposta.md); i contratti di riserva, pianificazione, eventi, Qualità e rilavorazione sono in `contracts/`, quelli di Manutenzione si decidono nel task pertinente. L'outbox è realizzata con TSK-10. Gli addizionali gRPC/Kubernetes e la SAGA restano successivi al nucleo; A03 è ancora da selezionare.
+Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Per la prima commessa sono accettati [ADR-0004](adr/0004-persistenza-prima-commessa-proposta.md) e [contratto](../contracts/production/README.md), applicati e verificati in TSK-03. La base del frontend è decisa in [ADR-0006](adr/0006-base-frontend-proposta.md); i contratti di riserva, pianificazione, eventi, Qualità, rilavorazione, Manutenzione e macchine ferme sono in `contracts/`. L'outbox è realizzata con TSK-10. Gli addizionali gRPC/Kubernetes e la SAGA restano successivi al nucleo; A03 è ancora da selezionare.
 
 ## Struttura futura e confini aperti
 
 La struttura accettata usa backend/services/production, inventory, quality e maintenance, con applicazioni autonome. Frontend, infrastruttura, contratti e verifiche complete hanno aree dedicate. Sono presenti production, inventory, quality e `frontend/`; maintenance verrà introdotta con TSK-12.
 Gli strati api, application, domain e infrastructure e la proprietà distinta dei dati PostgreSQL sono confermati in ADR-0002; i parametri aperti sono indicati separatamente.
 
-Le questioni di riserva/rilascio, proprietà dei dati delle macchine, verifica dei singoli pezzi e ritardi delle proiezioni sono decise per US02 negli ADR richiamati in [US02](requirements/US02.md#questioni-tecniche-aperte); quelle dei fermi restano in [US03](requirements/US03.md).
-Per gli eventi di Manutenzione i nomi riportati sopra sono quelli della PR2; schema, versione e contratto definitivo vanno fissati nel task che introduce lo scambio.
+Le questioni di riserva/rilascio, proprietà dei dati delle macchine, verifica dei singoli pezzi e ritardi delle proiezioni sono decise per US02 negli ADR richiamati in [US02](requirements/US02.md#questioni-tecniche-aperte); quelle dei fermi negli ADR richiamati in [US03](requirements/US03.md#questioni-tecniche-decise).
