@@ -1,5 +1,5 @@
 ---
-stato_documento: pronta-dopo-integrazione
+stato_documento: in-corso
 aggiornato: 2026-12-23
 ---
 # TSK-12 — Servizio Manutenzione, fermi e ripristini
@@ -20,7 +20,7 @@ Termini usati qui:
 
 Riferimenti: [US03, AC03-01…07](../requirements/US03.md) e AC02-04 di [US02](../requirements/US02.md); [ADR-0009 Accettata](../adr/0009-manutenzione-fermi-proposta.md) per le decisioni di questo task; ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md), [0007](../adr/0007-pianificazione-lavorazioni-proposta.md) e [0008](../adr/0008-qualita-eventi-proposta.md). Contratti: [Manutenzione](../../contracts/maintenance/README.md), [macchine ferme](../../contracts/machine-stoppages/README.md), [eventi](../../contracts/events/README.md#eventi-di-manutenzione), [pianificazione](../../contracts/work-planning/README.md#modifiche-previste-con-tsk-12).
 
-Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). TSK-12 è **Pronta** dall'integrazione della PR di preparazione, senza PR di stato successive; prima di allora è proposta. Pronta non significa avviata: l'esecuzione richiede una presa in carico.
+Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la [PR #41](https://github.com/Frero0/ProtoForge/pull/41) nel commit `4ce3ee463a6ce162c797ad8e91a41cc5da743278`. Federico ha preso in carico l'esecuzione il 23 dicembre 2026: TSK-12 è **In corso**.
 
 ## Ambito
 
@@ -63,7 +63,7 @@ Le decisioni sono accettate da Federico il 23 dicembre 2026 nell'[ADR-0009](../a
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
 | Preparazione documentale | `docs/tsk-12-preparazione`, da origin/main `41b8dd0c89cdb95e7d3b495accd86695023dfb74`, verificato con fetch il 23 dicembre 2026 | PR verso main; Pronta decorre dall'integrazione |
-| Esecuzione applicativa | `feat/tsk-12-manutenzione`, da origin/main aggiornato dopo l'integrazione della preparazione; SHA da registrare alla presa in carico | PR verso main con `ci` verde e branch aggiornato |
+| Esecuzione applicativa | `feat/tsk-12-manutenzione`, da origin/main `4ce3ee463a6ce162c797ad8e91a41cc5da743278`, verificato con fetch il 23 dicembre 2026 | PR verso main con `ci` verde e branch aggiornato |
 | Chiusura documentale | `docs/tsk-12-chiusura`, da origin/main dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
 
 Worktree separati dal clone principale. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e non modifica il branch dell'autore.
@@ -104,7 +104,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | --- | --- | --- |
 | 1. Parti confrontate dalla CI | Le tre parti rinviate da questa preparazione, con il codice che le legge: vedere [sotto](#prima-tappa-parti-confrontate-dalla-ci) | Da fare |
 | 2. Infrastruttura e accesso | Database e utente di Manutenzione anche su volume popolato, utente del broker, provisioning di ruolo, utente e audience | Da fare |
-| 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci` | Da fare |
+| 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci`; [rilievo N1](#rilievo-n1-della-preparazione) | Da fare |
 | 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Da fare |
 | 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Da fare |
 | 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Da fare |
@@ -124,6 +124,15 @@ Tre parti dei contratti sono confrontate dalla CI con codice o infrastruttura. C
 Nelle prime tre tappe la proiezione non esiste ancora: l'adattatore dichiara disponibili tutte le macchine e i test che richiedono MC-CNC-02 ferma usano un'implementazione di prova della porta. Dalla quarta usano un fermo vero. La prima tappa mette `If-Match` e 412 nel contratto perché il frontend ne confronta i codici; il comportamento arriva con la settima, nella stessa PR.
 
 **Da provare subito:** l'importazione delle definizioni su un broker già avviato in passato aggiorna il permesso di lettura di `production-service`? Se non lo fa, serve un passo documentato che conservi code e messaggi.
+
+### Rilievo N1 della preparazione
+
+Nella revisione della [PR #41](https://github.com/Frero0/ProtoForge/pull/41) Davide ha rilevato che gli schemi di `description` e `workPerformed` accettano il carattere NUL e i surrogati isolati, cioè metà di una coppia Unicode, mentre il [contratto](../../contracts/maintenance/README.md#testi) richiede 400. Nella terza tappa:
+
+- il dataset di Manutenzione riceve quattro casi: NUL e surrogato isolato, in `description` e in `workPerformed`;
+- le prove dell'API li inviano e attendono 400;
+- il README del contratto dice che serve un controllo oltre allo schema;
+- le emoji valide restano accettate e contano come un carattere.
 
 ## Operazioni manuali previste
 
