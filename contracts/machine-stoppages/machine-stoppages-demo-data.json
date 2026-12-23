@@ -1,0 +1,1313 @@
+{
+  "purpose": "Dataset di accettazione di TSK-12 per le macchine ferme viste da Produzione e per le regole del piano che ne dipendono (ADR-0009). Dati inventati, non seed operativo.",
+  "status": "accepted",
+  "sources": {
+    "workPlanning": "contracts/work-planning/work-planning-demo-data.json",
+    "workOrders": "contracts/production/work-orders-demo-data.json",
+    "events": "contracts/events/machine-events-demo-data.json"
+  },
+  "aliases": {
+    "PF026": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20
+    },
+    "PFD005": {
+      "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+      "workOrderCode": "PF-DEMO-005",
+      "quantity": 5
+    }
+  },
+  "examples": {
+    "noStoppages": {
+      "machineStoppages": []
+    },
+    "stoppedWithAlternatives": {
+      "machineStoppages": [
+        {
+          "machineId": "MC-SAW-01",
+          "machineName": "Sega a nastro 1",
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T08:15:00Z",
+          "affectedOperation": {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "sequence": 1,
+            "operationCode": "CUT",
+            "operationVersion": 1,
+            "operatorId": "OP-02",
+            "alternativeMachines": [
+              {
+                "machineId": "MC-SAW-02",
+                "machineName": "Sega a nastro 2"
+              },
+              {
+                "machineId": "MC-CNC-01",
+                "machineName": "Centro di lavoro 1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "stoppedWithoutAlternatives": {
+      "machineStoppages": [
+        {
+          "machineId": "MC-CNC-02",
+          "machineName": "Centro di lavoro 2",
+          "reason": "PLANNED_MAINTENANCE",
+          "stoppedAt": "2026-12-28T07:00:00Z",
+          "affectedOperation": null
+        },
+        {
+          "machineId": "MC-CNC-01",
+          "machineName": "Centro di lavoro 1",
+          "reason": "BREAKDOWN",
+          "stoppedAt": "2026-12-28T09:30:00Z",
+          "affectedOperation": {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "sequence": 1,
+            "operationCode": "MILL",
+            "operationVersion": 1,
+            "operatorId": "OP-04",
+            "alternativeMachines": []
+          }
+        }
+      ]
+    },
+    "problems": {
+      "DATABASE_UNAVAILABLE": {
+        "type": "about:blank",
+        "title": "Database temporaneamente non disponibile",
+        "status": 503,
+        "code": "DATABASE_UNAVAILABLE"
+      }
+    }
+  },
+  "permissions": {
+    "criteria": [
+      "AC12-17"
+    ],
+    "routes": [
+      "GET /api/production/machine-stoppages"
+    ],
+    "matrix": [
+      {
+        "caller": "nessun token",
+        "http": 401
+      },
+      {
+        "caller": "token malformato, scaduto o con audience errata",
+        "http": 401
+      },
+      {
+        "caller": "maintenance-demo",
+        "http": 403
+      },
+      {
+        "caller": "quality-demo",
+        "http": 403
+      },
+      {
+        "caller": "viewer-demo",
+        "http": 403
+      },
+      {
+        "caller": "production-demo",
+        "http": "esito di dominio della rotta"
+      }
+    ],
+    "precedence": "401/403 precedono ogni altro esito: chi non ha il ruolo non sa se la risorsa esiste."
+  },
+  "validationCounterexamples": [
+    {
+      "id": "affected-operation-missing",
+      "schema": "MachineStoppage",
+      "reason": "affectedOperation è sempre presente, anche null",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "reason": "BREAKDOWN",
+        "stoppedAt": "2026-12-28T08:15:00Z"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "alternatives-null",
+      "schema": "AffectedOperation",
+      "reason": "Nessuna alternativa è un elenco vuoto",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "sequence": 1,
+        "operationCode": "CUT",
+        "operationVersion": 1,
+        "operatorId": "OP-02",
+        "alternativeMachines": null
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "version-zero",
+      "schema": "AffectedOperation",
+      "reason": "Una lavorazione assegnata ha versione almeno 1",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "sequence": 1,
+        "operationCode": "CUT",
+        "operationVersion": 0,
+        "operatorId": "OP-02",
+        "alternativeMachines": [
+          {
+            "machineId": "MC-SAW-02",
+            "machineName": "Sega a nastro 2"
+          },
+          {
+            "machineId": "MC-CNC-01",
+            "machineName": "Centro di lavoro 1"
+          }
+        ]
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "duplicate-alternative",
+      "schema": "AffectedOperation",
+      "reason": "Alternative distinte",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "sequence": 1,
+        "operationCode": "CUT",
+        "operationVersion": 1,
+        "operatorId": "OP-02",
+        "alternativeMachines": [
+          {
+            "machineId": "MC-SAW-02",
+            "machineName": "Sega a nastro 2"
+          },
+          {
+            "machineId": "MC-SAW-02",
+            "machineName": "Sega a nastro 2"
+          }
+        ]
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "description-exposed",
+      "schema": "MachineStoppage",
+      "reason": "I testi liberi restano in Manutenzione",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "reason": "BREAKDOWN",
+        "stoppedAt": "2026-12-28T08:15:00Z",
+        "affectedOperation": null,
+        "description": "Lama rotta"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "reason-lowercase",
+      "schema": "MachineStoppage",
+      "reason": "Forma del motivo",
+      "value": {
+        "machineId": "MC-SAW-01",
+        "machineName": "Sega a nastro 1",
+        "reason": "breakdown",
+        "stoppedAt": "2026-12-28T08:15:00Z",
+        "affectedOperation": null
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "bare-array",
+      "schema": "MachineStoppages",
+      "reason": "La risposta è un oggetto",
+      "value": [],
+      "expectedValid": false
+    }
+  ],
+  "semanticCounterexamples": [
+    {
+      "id": "stopped-machine-as-alternative",
+      "schema": "MachineStoppages",
+      "rule": "alternative-available",
+      "reason": "Una macchina ferma non è un’alternativa",
+      "value": {
+        "machineStoppages": [
+          {
+            "machineId": "MC-SAW-02",
+            "machineName": "Sega a nastro 2",
+            "reason": "OTHER",
+            "stoppedAt": "2026-12-28T07:00:00Z",
+            "affectedOperation": null
+          },
+          {
+            "machineId": "MC-SAW-01",
+            "machineName": "Sega a nastro 1",
+            "reason": "BREAKDOWN",
+            "stoppedAt": "2026-12-28T08:15:00Z",
+            "affectedOperation": {
+              "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+              "workOrderCode": "PF-026",
+              "sequence": 1,
+              "operationCode": "CUT",
+              "operationVersion": 1,
+              "operatorId": "OP-02",
+              "alternativeMachines": [
+                {
+                  "machineId": "MC-SAW-02",
+                  "machineName": "Sega a nastro 2"
+                },
+                {
+                  "machineId": "MC-CNC-01",
+                  "machineName": "Centro di lavoro 1"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "incompatible-alternative",
+      "schema": "MachineStoppages",
+      "rule": "alternative-compatible",
+      "reason": "MC-DRL-01 non esegue CUT",
+      "value": {
+        "machineStoppages": [
+          {
+            "machineId": "MC-SAW-01",
+            "machineName": "Sega a nastro 1",
+            "reason": "BREAKDOWN",
+            "stoppedAt": "2026-12-28T08:15:00Z",
+            "affectedOperation": {
+              "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+              "workOrderCode": "PF-026",
+              "sequence": 1,
+              "operationCode": "CUT",
+              "operationVersion": 1,
+              "operatorId": "OP-02",
+              "alternativeMachines": [
+                {
+                  "machineId": "MC-DRL-01",
+                  "machineName": "Trapano a colonna 1"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong-order",
+      "schema": "MachineStoppages",
+      "rule": "oldest-first",
+      "reason": "Prima il fermo più vecchio",
+      "value": {
+        "machineStoppages": [
+          {
+            "machineId": "MC-CNC-01",
+            "machineName": "Centro di lavoro 1",
+            "reason": "BREAKDOWN",
+            "stoppedAt": "2026-12-28T09:30:00Z",
+            "affectedOperation": {
+              "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+              "workOrderCode": "PF-DEMO-005",
+              "sequence": 1,
+              "operationCode": "MILL",
+              "operationVersion": 1,
+              "operatorId": "OP-04",
+              "alternativeMachines": []
+            }
+          },
+          {
+            "machineId": "MC-CNC-02",
+            "machineName": "Centro di lavoro 2",
+            "reason": "PLANNED_MAINTENANCE",
+            "stoppedAt": "2026-12-28T07:00:00Z",
+            "affectedOperation": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "machine-twice",
+      "schema": "MachineStoppages",
+      "rule": "one-entry-per-machine",
+      "reason": "Una voce per macchina",
+      "value": {
+        "machineStoppages": [
+          {
+            "machineId": "MC-SAW-02",
+            "machineName": "Sega a nastro 2",
+            "reason": "OTHER",
+            "stoppedAt": "2026-12-28T07:00:00Z",
+            "affectedOperation": null
+          },
+          {
+            "machineId": "MC-SAW-02",
+            "machineName": "Sega a nastro 2",
+            "reason": "OTHER",
+            "stoppedAt": "2026-12-28T07:00:00Z",
+            "affectedOperation": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "name-differs",
+      "schema": "MachineStoppages",
+      "rule": "registry-name",
+      "reason": "Il nome è quello dell'anagrafica",
+      "value": {
+        "machineStoppages": [
+          {
+            "machineId": "MC-SAW-02",
+            "machineName": "Sega",
+            "reason": "OTHER",
+            "stoppedAt": "2026-12-28T07:00:00Z",
+            "affectedOperation": null
+          }
+        ]
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "stopped-machine-replanning",
+      "criteria": [
+        "AC12-09",
+        "AC12-10",
+        "AC12-11",
+        "AC12-12"
+      ],
+      "shows": "Lavorazione coinvolta con alternative, completamento e nuove assegnazioni rifiutati, ripetizione della stessa coppia, riassegnazione decisa dalla persona",
+      "setup": "PF026 e PFD005 create con riserva RESERVED, lavorazioni non assegnate; nessun evento di Manutenzione ricevuto",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": []
+          }
+        },
+        {
+          "n": 2,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 3,
+          "action": "machineStopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "expect": {
+            "result": "APPLIED"
+          }
+        },
+        {
+          "n": 4,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "STOPPED",
+            "currentAssignment": {
+              "order": "PF026",
+              "sequence": 1
+            }
+          }
+        },
+        {
+          "n": 5,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-SAW-01",
+                "affectedOperation": {
+                  "order": "PF026",
+                  "sequence": 1,
+                  "operationVersion": 1,
+                  "operatorId": "OP-02",
+                  "alternativeMachines": [
+                    "MC-SAW-02",
+                    "MC-CNC-01"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 6,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_STOPPED"
+          }
+        },
+        {
+          "n": 7,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 8,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-SAW-01",
+                "affectedOperation": {
+                  "order": "PF026",
+                  "sequence": 1,
+                  "operationVersion": 1,
+                  "operatorId": "OP-02",
+                  "alternativeMachines": [
+                    "MC-SAW-02",
+                    "MC-CNC-01"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 9,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-01"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_STOPPED"
+          }
+        },
+        {
+          "n": 10,
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-04"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 11,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-SAW-01",
+                "affectedOperation": {
+                  "order": "PF026",
+                  "sequence": 1,
+                  "operationVersion": 1,
+                  "operatorId": "OP-02",
+                  "alternativeMachines": [
+                    "MC-SAW-02"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 12,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 2
+          }
+        },
+        {
+          "n": 13,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-SAW-01",
+                "affectedOperation": null
+              }
+            ]
+          }
+        },
+        {
+          "n": 14,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 3
+          }
+        },
+        {
+          "n": 15,
+          "action": "machineRestored",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "expect": {
+            "result": "APPLIED"
+          }
+        },
+        {
+          "n": 16,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": []
+          }
+        },
+        {
+          "n": 17,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "restoration-without-replanning",
+      "criteria": [
+        "AC12-10",
+        "AC12-13"
+      ],
+      "shows": "Senza una decisione l'assegnazione torna valida al ripristino, con la stessa versione, e il completamento lo registra la persona",
+      "setup": "PF026 e PFD005 create con riserva RESERVED, lavorazioni non assegnate; nessun evento di Manutenzione ricevuto",
+      "steps": [
+        {
+          "n": 1,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "machineStopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "expect": {
+            "result": "APPLIED"
+          }
+        },
+        {
+          "n": 3,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_STOPPED"
+          }
+        },
+        {
+          "n": 4,
+          "action": "machineRestored",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "expect": {
+            "result": "APPLIED"
+          }
+        },
+        {
+          "n": 5,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": []
+          }
+        },
+        {
+          "n": 6,
+          "action": "getMachine",
+          "machineId": "MC-SAW-01",
+          "expect": {
+            "http": 200,
+            "availability": "AVAILABLE",
+            "currentAssignment": {
+              "order": "PF026",
+              "sequence": 1
+            }
+          }
+        },
+        {
+          "n": 7,
+          "action": "getOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 8,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 2
+          }
+        },
+        {
+          "n": 9,
+          "action": "machineStopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 2,
+          "reason": "OTHER",
+          "expect": {
+            "result": "APPLIED"
+          }
+        },
+        {
+          "n": 10,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 2
+          }
+        },
+        {
+          "n": 11,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-SAW-01",
+                "affectedOperation": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-alternatives",
+      "criteria": [
+        "AC12-12"
+      ],
+      "shows": "Due macchine ferme in ordine di inizio, una senza lavorazione; nessuna alternativa: risorse e riserva restano impegnate",
+      "setup": "PF026 e PFD005 create con riserva RESERVED, lavorazioni non assegnate; nessun evento di Manutenzione ricevuto",
+      "steps": [
+        {
+          "n": 1,
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-04"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "machineStopped",
+          "machineId": "MC-CNC-02",
+          "stoppageNumber": 1,
+          "reason": "PLANNED_MAINTENANCE",
+          "expect": {
+            "result": "APPLIED"
+          }
+        },
+        {
+          "n": 3,
+          "action": "machineStopped",
+          "machineId": "MC-CNC-01",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "expect": {
+            "result": "APPLIED"
+          }
+        },
+        {
+          "n": 4,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-CNC-02",
+                "affectedOperation": null
+              },
+              {
+                "machineId": "MC-CNC-01",
+                "affectedOperation": {
+                  "order": "PFD005",
+                  "sequence": 1,
+                  "operationVersion": 1,
+                  "operatorId": "OP-04",
+                  "alternativeMachines": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 5,
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-02",
+            "operatorId": "OP-04"
+          },
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_STOPPED"
+          }
+        },
+        {
+          "n": 6,
+          "action": "releaseReservation",
+          "order": "PFD005",
+          "expect": {
+            "http": 409,
+            "code": "RESERVATION_IN_USE"
+          }
+        },
+        {
+          "n": 7,
+          "action": "getMachine",
+          "machineId": "MC-CNC-01",
+          "expect": {
+            "http": 200,
+            "availability": "STOPPED",
+            "currentAssignment": {
+              "order": "PFD005",
+              "sequence": 1
+            }
+          }
+        },
+        {
+          "n": 8,
+          "action": "machineRestored",
+          "machineId": "MC-CNC-02",
+          "stoppageNumber": 1,
+          "expect": {
+            "result": "APPLIED"
+          }
+        },
+        {
+          "n": 9,
+          "action": "getMachineStoppages",
+          "expect": {
+            "http": 200,
+            "machineStoppages": [
+              {
+                "machineId": "MC-CNC-01",
+                "affectedOperation": {
+                  "order": "PFD005",
+                  "sequence": 1,
+                  "operationVersion": 1,
+                  "operatorId": "OP-04",
+                  "alternativeMachines": [
+                    "MC-CNC-02"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 10,
+          "action": "assign",
+          "order": "PFD005",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-CNC-02",
+            "operatorId": "OP-04"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "version-check",
+      "criteria": [
+        "AC12-15"
+      ],
+      "shows": "If-Match facoltativo su assegnazione e completamento: posizione rispetto a ripetizioni, MACHINE_STOPPED e altri esiti",
+      "setup": "PF026 e PFD005 create con riserva RESERVED, lavorazioni non assegnate; nessun evento di Manutenzione ricevuto",
+      "steps": [
+        {
+          "n": 1,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"1\"",
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 412,
+            "code": "OPERATION_CHANGED"
+          }
+        },
+        {
+          "n": 2,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"0\"",
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 3,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"0\"",
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        },
+        {
+          "n": 4,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"0\"",
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 412,
+            "code": "OPERATION_CHANGED"
+          }
+        },
+        {
+          "n": 5,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "W/\"1\"",
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR"
+          }
+        },
+        {
+          "n": 6,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "*",
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR"
+          }
+        },
+        {
+          "n": 7,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "1",
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR"
+          }
+        },
+        {
+          "n": 8,
+          "action": "machineStopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN",
+          "expect": {
+            "result": "APPLIED"
+          }
+        },
+        {
+          "n": 9,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"7\"",
+          "expect": {
+            "http": 412,
+            "code": "OPERATION_CHANGED"
+          }
+        },
+        {
+          "n": 10,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"1\"",
+          "expect": {
+            "http": 409,
+            "code": "MACHINE_STOPPED"
+          }
+        },
+        {
+          "n": 11,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"1\"",
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 2
+          }
+        },
+        {
+          "n": 12,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"2\"",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 3
+          }
+        },
+        {
+          "n": 13,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"2\"",
+          "expect": {
+            "http": 200,
+            "status": "COMPLETED",
+            "version": 3
+          }
+        },
+        {
+          "n": 14,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"2\"",
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          },
+          "expect": {
+            "http": 409,
+            "code": "OPERATION_ALREADY_COMPLETED"
+          }
+        },
+        {
+          "n": 15,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 2,
+          "ifMatch": "\"1\"",
+          "expect": {
+            "http": 412,
+            "code": "OPERATION_CHANGED"
+          }
+        },
+        {
+          "n": 16,
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 2,
+          "ifMatch": "\"0\"",
+          "expect": {
+            "http": 409,
+            "code": "OPERATION_NOT_ASSIGNED"
+          }
+        },
+        {
+          "n": 17,
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 2,
+          "body": {
+            "machineId": "MC-DRL-01",
+            "operatorId": "OP-01"
+          },
+          "expect": {
+            "http": 200,
+            "status": "ASSIGNED",
+            "version": 1
+          }
+        }
+      ]
+    }
+  ],
+  "concurrencyScenarios": [
+    {
+      "id": "stoppage-and-assignment",
+      "criteria": [
+        "AC12-14"
+      ],
+      "setup": "PF026 e PFD005 create con riserva RESERVED, lavorazioni non assegnate; nessun evento di Manutenzione ricevuto. Da provare con la riga della proiezione assente e poi già presente",
+      "setupSteps": [],
+      "parallel": [
+        {
+          "action": "machineStopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN"
+        },
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "result": "APPLIED"
+            },
+            {
+              "http": 409,
+              "code": "MACHINE_STOPPED"
+            }
+          ],
+          [
+            {
+              "result": "APPLIED"
+            },
+            {
+              "http": 200
+            }
+          ]
+        ],
+        "invariant": "Se l'assegnazione riesce, la lavorazione compare subito fra quelle coinvolte; nessun deadlock, nessun 500"
+      }
+    },
+    {
+      "id": "stoppage-and-completion",
+      "criteria": [
+        "AC12-14"
+      ],
+      "setup": "PF026 e PFD005 create con riserva RESERVED, lavorazioni non assegnate; nessun evento di Manutenzione ricevuto; CUT di PF026 assegnata a MC-SAW-01",
+      "setupSteps": [
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          }
+        }
+      ],
+      "parallel": [
+        {
+          "action": "machineStopped",
+          "machineId": "MC-SAW-01",
+          "stoppageNumber": 1,
+          "reason": "BREAKDOWN"
+        },
+        {
+          "action": "completeOperation",
+          "order": "PF026",
+          "sequence": 1
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "result": "APPLIED"
+            },
+            {
+              "http": 409,
+              "code": "MACHINE_STOPPED"
+            }
+          ],
+          [
+            {
+              "result": "APPLIED"
+            },
+            {
+              "http": 200
+            }
+          ]
+        ],
+        "invariant": "Un completamento solo se precede il fermo in Produzione; con 409 nessuna riga outbox; nessun 500"
+      }
+    },
+    {
+      "id": "same-version-two-decisions",
+      "criteria": [
+        "AC12-15"
+      ],
+      "setup": "PF026 e PFD005 create con riserva RESERVED, lavorazioni non assegnate; nessun evento di Manutenzione ricevuto; CUT di PF026 assegnata a MC-SAW-01, versione 1",
+      "setupSteps": [
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "body": {
+            "machineId": "MC-SAW-01",
+            "operatorId": "OP-02"
+          }
+        }
+      ],
+      "parallel": [
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"1\"",
+          "body": {
+            "machineId": "MC-SAW-02",
+            "operatorId": "OP-02"
+          }
+        },
+        {
+          "action": "assign",
+          "order": "PF026",
+          "sequence": 1,
+          "ifMatch": "\"1\"",
+          "body": {
+            "machineId": "MC-CNC-01",
+            "operatorId": "OP-02"
+          }
+        }
+      ],
+      "expect": {
+        "oneOf": [
+          [
+            {
+              "http": 200
+            },
+            {
+              "http": 412,
+              "code": "OPERATION_CHANGED"
+            }
+          ],
+          [
+            {
+              "http": 412,
+              "code": "OPERATION_CHANGED"
+            },
+            {
+              "http": 200
+            }
+          ]
+        ],
+        "invariant": "Una sola decisione entra nello storico: la seconda persona sa che la lavorazione è cambiata"
+      }
+    }
+  ]
+}

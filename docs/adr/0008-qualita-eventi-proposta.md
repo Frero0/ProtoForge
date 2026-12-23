@@ -1,6 +1,6 @@
 ---
 stato: accettata
-aggiornato: 2026-12-22
+aggiornato: 2026-12-23
 ---
 # ADR-0008 — Servizio Qualità ed eventi di completamento ed esito
 
@@ -96,6 +96,8 @@ La finestra chiusa è la seconda riga. Restano due effetti, che il consumatore d
 Il consumatore registra l'`eventId` in una tabella **inbox** nella stessa transazione degli effetti. Un evento ripetuto trova il proprio identificativo e non ha effetto (AC02-09). Come seconda barriera ci sono vincoli univoci naturali: `completionId`, ID del pezzo, numero di verifica del pezzo.
 
 L'ACK, cioè la conferma a RabbitMQ che il messaggio si può eliminare, parte soltanto dopo il commit locale. Un errore viene ritentato fino a 3 tentativi con attesa crescente, poi il messaggio è rifiutato verso la DLQ. Un evento con `aggregateVersion` superata viene ignorato e registrato nell'inbox.
+
+Rinvio: coda, utente e confronto delle versioni per gli eventi di Manutenzione sono in [ADR-0009 §4](0009-manutenzione-fermi-proposta.md#4-eventi).
 
 ### 5. Servizio Qualità
 

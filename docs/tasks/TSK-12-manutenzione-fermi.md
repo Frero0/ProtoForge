@@ -1,0 +1,174 @@
+---
+stato_documento: pronta-dopo-integrazione
+aggiornato: 2026-12-23
+---
+# TSK-12 — Servizio Manutenzione, fermi e ripristini
+
+## Risultato e riferimenti
+
+Nella fase 7 «Fermi e ripristini» della [sequenza](../project-sequence.md#7--fermi-e-ripristini), TSK-12 segue le schermate di US02 e precede quelle di TSK-13. Introduce Manutenzione, il quarto servizio di dominio, e sostituisce la fermata finta di TSK-09 con fermi registrati da una persona.
+
+Al termine si potrà seguire [US03](../requirements/US03.md) tramite API. Il personale di Manutenzione ferma una macchina e ne descrive il motivo; Produzione lo viene a sapere, rifiuta nuove assegnazioni e mostra la lavorazione coinvolta con le macchine alternative; il responsabile della produzione riassegna oppure attende. Al ripristino la macchina torna utilizzabile e nulla riparte da solo. Messaggi ripetuti o vecchi non cambiano nulla.
+
+Termini usati qui:
+
+- **Evento:** messaggio che racconta un fatto già salvato. RabbitMQ, il **broker**, lo conserva in una coda finché il destinatario non lo elabora.
+- **Outbox:** tabella in cui il servizio salva l'evento insieme al fatto, per pubblicarlo dopo. **Inbox:** tabella degli eventi già elaborati, che riconosce i duplicati.
+- **DLQ:** coda dei messaggi che non è stato possibile elaborare.
+- **Proiezione:** copia locale di dati altrui, aggiornata dagli eventi. Qui è lo stato delle macchine visto da Produzione.
+- **Gara:** due operazioni contemporanee sullo stesso dato, di cui va definito l'esito in entrambi gli ordini.
+
+Riferimenti: [US03, AC03-01…07](../requirements/US03.md) e AC02-04 di [US02](../requirements/US02.md); [ADR-0009 Accettata](../adr/0009-manutenzione-fermi-proposta.md) per le decisioni di questo task; ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md), [0007](../adr/0007-pianificazione-lavorazioni-proposta.md) e [0008](../adr/0008-qualita-eventi-proposta.md). Contratti: [Manutenzione](../../contracts/maintenance/README.md), [macchine ferme](../../contracts/machine-stoppages/README.md), [eventi](../../contracts/events/README.md#eventi-di-manutenzione), [pianificazione](../../contracts/work-planning/README.md#modifiche-previste-con-tsk-12).
+
+Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). TSK-12 è **Pronta** dall'integrazione della PR di preparazione, senza PR di stato successive; prima di allora è proposta. Pronta non significa avviata: l'esecuzione richiede una presa in carico.
+
+## Ambito
+
+L'esecuzione applicativa, dopo l'integrazione della preparazione, comprende:
+
+- **Servizio Manutenzione** in `backend/services/maintenance/`, con la struttura degli altri servizi: fermi, ripristini, outbox e relay, quattro rotte, job di CI.
+- **Produzione:** consumatore degli eventi di Manutenzione, proiezione delle macchine, disponibilità reale, rifiuto del completamento su macchina ferma, lettura delle macchine ferme, `If-Match` facoltativo, nuova migrazione.
+- **Infrastruttura locale:** coda, DLQ, utente e permessi di RabbitMQ; database e utente PostgreSQL di Manutenzione, anche su un volume già popolato.
+- **Accesso:** script di provisioning per ruolo `maintenance`, utente `maintenance-demo` e audience `protoforge-maintenance` sui client Postman e frontend.
+- **Frontend:** soltanto il codice OPERATION_CHANGED, il suo messaggio e il test.
+- **Verifiche:** test automatici, file Pact, runner con processi reali, collection Postman e [guida di sviluppo](../development.md) con i comandi provati.
+
+## Esclusioni
+
+La preparazione modifica soltanto documenti e contratti: nessun codice, migrazione, infrastruttura, realm o frontend.
+
+L'esecuzione esclude:
+
+- schermate delle macchine e della ripianificazione, e uso di `If-Match` nel browser (TSK-13), con il relativo inoltro di `/api/maintenance` nel server di sviluppo del frontend;
+- annullamento di un'assegnazione, calendari, fermi futuri, ricambi e costi;
+- correzione o cancellazione di una scheda registrata;
+- tecnologie di altre fasi: resilienza (TSK-21), Kafka e Redis (TSK-22), saga e 2PC (TSK-23).
+
+Magazzino e Qualità non cambiano, salvo il test di Qualità che controlla la topologia comune del broker.
+
+## Dipendenze e decisioni
+
+TSK-09, TSK-10 e TSK-11 sono Concluse: assegnazione, completamento, eventi e client del frontend sono disponibili.
+
+Le decisioni sono accettate da Federico il 23 dicembre 2026 nell'[ADR-0009](../adr/0009-manutenzione-fermi-proposta.md), con motivi, alternative scartate, limiti e [scelte d'autore](../adr/0009-manutenzione-fermi-proposta.md#scelte-dautore).
+
+**Punti da guardare nella revisione:**
+
+1. Una riga della proiezione che ancora non esiste va resa bloccabile prima di controllarla: vedere l'[ADR-0009 §9](../adr/0009-manutenzione-fermi-proposta.md#9-gara-fra-evento-e-comandi).
+2. L'ordine degli eventi si controlla sulla proiezione e non sull'inbox, che distingue per tipo.
+3. I tre `operations` degli eventi di Manutenzione entrano nell'AsyncAPI con l'esecuzione, insieme a `x-topology`.
+
+## Branch
+
+| Uso | Branch e base | Destinazione |
+| --- | --- | --- |
+| Preparazione documentale | `docs/tsk-12-preparazione`, da origin/main `41b8dd0c89cdb95e7d3b495accd86695023dfb74`, verificato con fetch il 23 dicembre 2026 | PR verso main; Pronta decorre dall'integrazione |
+| Esecuzione applicativa | `feat/tsk-12-manutenzione`, da origin/main aggiornato dopo l'integrazione della preparazione; SHA da registrare alla presa in carico | PR verso main con `ci` verde e branch aggiornato |
+| Chiusura documentale | `docs/tsk-12-chiusura`, da origin/main dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
+
+Worktree separati dal clone principale. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e non modifica il branch dell'autore.
+
+## Criteri di accettazione
+
+Gli scenari sono nei dataset di [Manutenzione](../../contracts/maintenance/maintenance-demo-data.json) (M), delle [macchine ferme](../../contracts/machine-stoppages/machine-stoppages-demo-data.json) (F) e degli [eventi di Manutenzione](../../contracts/events/machine-events-demo-data.json) (E). «PostgreSQL reale» e «RabbitMQ reale» indicano Testcontainers con migrazioni e definizioni effettive.
+
+| ID | US03 | Risultato osservabile | Verifica prevista |
+| --- | --- | --- | --- |
+| AC12-01 | AC03-01 | Il fermo conserva macchina, motivo, descrizione e inizio; il ripristino lavoro svolto e fine; istanti del server | M stoppage-lifecycle; E stoppage-replanning-restoration con i due servizi e RabbitMQ reale |
+| AC12-02 | AC03-06 | Stessa registrazione ripetuta: 200 senza effetto né nuovo evento, anche dopo il ripristino. Fatto ed evento insieme o nessuno dei due | M stoppage-idempotency-and-conflicts e restoration-idempotency-and-conflicts; E duplicate-machine-events e gara stoppage-rollback; righe outbox contate |
+| AC12-03 | AC03-01 | Contenuto diverso, numero inatteso, fermo già aperto e ripristino senza fermo ricevono il codice previsto, secondo la precedenza | Gli stessi scenari M; combinazioni di più errori insieme |
+| AC12-04 | AC03-01 | Elenco delle macchine con stato, fermo aperto e prossimo numero; storico in ordine; nessuna scrittura | M stoppage-lifecycle; database invariato dopo le letture |
+| AC12-05 | — | Macchina sconosciuta 404 nelle tre rotte che la contengono; corpo o parametri non validi 400; nessuna riga creata | M unknown-machine-and-validation; `validationCounterexamples` |
+| AC12-06 | AC03-06 | Due fermi, fermo e ripristino, due ripristini insieme: mai due fermi aperti, un evento per ogni 201, nessun 500. Una riga outbox è presa da un solo relay | `concurrencyScenarios` di M e gara maintenance-relay-race di E su PostgreSQL reale, senza vincitore prefissato |
+| AC12-07 | AC03-02 | Con il broker fermo il fermo riesce e l'evento parte alla ripresa; un arresto dopo il commit non perde l'evento | E broker-down-at-stoppage; runner con arresto del processo |
+| AC12-08 | AC03-06, AC03-07 | Duplicati ed eventi vecchi senza effetto; un ripristino senza il suo fermo è applicato; ciò che non si può elaborare va in DLQ senza fermare gli altri messaggi | E duplicate-machine-events, out-of-order-machine-events, unprocessable-machine-events, production-database-down |
+| AC12-09 | AC03-02 | Ricevuto il fermo, la macchina è STOPPED nell'anagrafica e rifiuta nuove assegnazioni con 409; senza eventi è disponibile | F stopped-machine-replanning; E stoppage-replanning-restoration |
+| AC12-10 | AC03-02 | Completamento su macchina ferma 409 senza evento; ripetizione su COMPLETED 200 | F stopped-machine-replanning e restoration-without-replanning; righe outbox contate |
+| AC12-11 | AC03-02 | La lavorazione coinvolta compare nella lettura, resta assegnata e tiene impegnati macchina e operatore; ripetere la stessa coppia non la toglie | F stopped-machine-replanning; piano invariato dopo l'evento |
+| AC12-12 | AC03-03 | Le alternative sono compatibili, disponibili e libere; la riassegnazione entra nello storico; senza alternative si attende e la riserva resta impegnata | F stopped-machine-replanning e no-alternatives |
+| AC12-13 | AC03-04, AC03-05 | Dopo il ripristino la macchina è assegnabile e l'assegnazione rimasta torna valida; nessuna versione, assegnazione o completamento cambia da solo | F restoration-without-replanning; E stoppage-replanning-restoration |
+| AC12-14 | AC03-02, AC03-07 | Fermo contro assegnazione e completamento, e due consumatori insieme, anche con riga della proiezione assente: solo gli esiti previsti, nessun deadlock, nessun 500 | Gare stoppage-and-assignment e stoppage-and-completion di F; gare di consumo di E, su PostgreSQL reale e nei due ordini |
+| AC12-15 | AC03-03 | Senza `If-Match` nulla cambia; versione diversa 412, forma non valida 400, nelle posizioni previste; con la stessa versione vince una sola decisione | F version-check e gara same-version-two-decisions; test di TSK-09 invariati |
+| AC12-16 | — | Pact: Produzione dichiara i campi che usa nei due eventi, Manutenzione dimostra di produrli; una modifica incompatibile fa fallire il test | File in `contracts/events/pacts/` uguali a quelli rigenerati in CI; prova con un campo rimosso |
+| AC12-17 | — | 401/403 secondo le matrici, anche su macchine inesistenti; Problem chiuso | Decoder JWT reale; `permissions` di M e F; Postman con i quattro utenti |
+| AC12-18 | — | Topologia uguale a `x-topology`; `maintenance-service` pubblica solo i due eventi, non legge e non configura; `production-service` legge le proprie due code | `rabbitmq-definitions.py --check`; API di gestione; tentativi negati |
+| AC12-19 | AC03-02 | MC-CNC-02 è disponibile finché non si registra un fermo; le prove di TSK-09 usano un fermo vero; contratti e test di TSK-03, TSK-04, TSK-09, TSK-10 e TSK-11 verdi | Regressioni di servizi, frontend, runner e collection |
+| AC12-20 | — | Database, definizioni del broker e provisioning si applicano a uno stack già popolato e si possono ripetere | Script eseguiti due volte su volumi esistenti; migrazione di Produzione su dati popolati |
+| AC12-21 | AC03-01…07 | Consegna riproducibile: build, test e JAR, `ci` verde, collection ed environment puliti, prova guidata registrata | Prova Linux descritta sotto; altri sistemi solo se eseguiti e con chi li ha provati |
+
+## Piano dell'incaricato
+
+Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabella. L'incaricato può adattare il piano, salvo i vincoli della prima e dell'ultima tappa.
+
+| Tappa | Contenuto | Stato |
+| --- | --- | --- |
+| 1. Parti confrontate dalla CI | Le tre parti rinviate da questa preparazione, con il codice che le legge: vedere [sotto](#prima-tappa-parti-confrontate-dalla-ci) | Da fare |
+| 2. Infrastruttura e accesso | Database e utente di Manutenzione anche su volume popolato, utente del broker, provisioning di ruolo, utente e audience | Da fare |
+| 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci` | Da fare |
+| 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Da fare |
+| 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Da fare |
+| 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Da fare |
+| 7. Controllo di versione | `If-Match` su assegnazione e completamento, scenario e gara dedicati | Da fare |
+| 8. Prova guidata e consegna | Prova Linux, evidenze, PR | Da fare |
+
+### Prima tappa: parti confrontate dalla CI
+
+Tre parti dei contratti sono confrontate dalla CI con codice o infrastruttura. Cambiarle da sole renderebbe rossi i test, quindi questa preparazione le lascia identiche a main e ne descrive le modifiche.
+
+| Parte | Modifiche esatte | Che cosa cambia insieme |
+| --- | --- | --- |
+| `x-topology` in `events-v1.asyncapi.json`, con i tre `operations` | [Eventi](../../contracts/events/README.md#modifiche-previste-a-x-topology) | Definizioni di RabbitMQ, script che le genera, `infra/.env.example`, `BrokerTopologyTest` di Qualità |
+| `work-planning-v1.openapi.json` | [Pianificazione](../../contracts/work-planning/README.md#modifiche-a-openapi-e-dataset) | Codice, messaggio e test di OPERATION_CHANGED nel frontend |
+| `work-planning-demo-data.json` | [Pianificazione](../../contracts/work-planning/README.md#modifiche-a-openapi-e-dataset) | Adattatore Java della disponibilità, `WorkPlanningTests`, dati di prova del frontend, runner e collection di TSK-09 |
+
+Nelle prime tre tappe la proiezione non esiste ancora: l'adattatore dichiara disponibili tutte le macchine e i test che richiedono MC-CNC-02 ferma usano un'implementazione di prova della porta. Dalla quarta usano un fermo vero. La prima tappa mette `If-Match` e 412 nel contratto perché il frontend ne confronta i codici; il comportamento arriva con la settima, nella stessa PR.
+
+**Da provare subito:** l'importazione delle definizioni su un broker già avviato in passato aggiorna il permesso di lettura di `production-service`? Se non lo fa, serve un passo documentato che conservi code e messaggi.
+
+## Operazioni manuali previste
+
+**Linux, Federico.** Nello stack Compose `protoforge-tsk12`, separato da quello abituale. I servizi Java si avviano **uno per volta**, controllando la memoria disponibile prima di ogni avvio, con **al massimo due accesi insieme**. Qualità resta spenta.
+
+Commesse, fermi, ripristini e completamenti sono definitivi: non si correggono e non si annullano. In ogni passo si provano per primi, confermando il valore prima dell'invio; ripetizioni ed errori vengono dopo.
+
+1. Senza servizi Java accesi, preparare lo stack: database, definizioni del broker, provisioning eseguito due volte.
+2. Avviare Magazzino, poi Produzione. Creare PF-026 e PF-DEMO-005 e riservarne i materiali. Assegnare CUT di PF-026 a MC-SAW-01 e MILL di PF-DEMO-005 a MC-CNC-01.
+3. Spegnere Magazzino e avviare Manutenzione. Registrare il fermo di MC-SAW-01; poi elenco delle macchine, ripetizione identica, contenuto diverso e numero inatteso.
+4. In Produzione: macchina ferma, lavorazione coinvolta e alternative; completamento rifiutato; riassegnazione di CUT a MC-SAW-02.
+5. Fermare RabbitMQ, ripristinare MC-SAW-01 e riavviare RabbitMQ: l'evento arriva, la macchina torna disponibile e nessuna lavorazione riparte.
+6. Nell'interfaccia di RabbitMQ pubblicare a mano un duplicato del ripristino, il vecchio fermo con un nuovo `eventId` e un messaggio malformato: i primi due senza effetto, il terzo in DLQ.
+7. Spegnere Produzione e registrare il fermo di MC-CNC-01: il messaggio attende in `production.maintenance-events`. Riaccendere Produzione: l'evento atteso in coda arriva e MILL risulta coinvolta, con MC-CNC-02 come alternativa.
+8. Ripristinare MC-CNC-01: l'assegnazione di MILL torna valida con la stessa versione. Completarla: ora è accettato.
+9. In Postman, permessi con `maintenance-demo`, `production-demo`, `quality-demo` e `viewer-demo`.
+
+**Revisione.** Segue la [revisione indipendente](README.md#revisione-indipendente). Le prove su un sistema non disponibile si dichiarano non eseguite.
+
+Una collection eseguita in sequenza non dimostra concorrenza, arresti o finestra dell'outbox: servono test automatici e runner. Un test saltato perché manca Docker non soddisfa un criterio.
+
+## Evidenze e passaggio di consegne
+
+### Preparazione documentale — 23 dicembre 2026
+
+Base verificata con fetch: origin/main `41b8dd0c89cdb95e7d3b495accd86695023dfb74`. Worktree separato; clone principale e suoi file non tracciati non toccati.
+
+- [x] ADR-0009 e scheda con il piano della preparazione.
+- [x] Contratti REST di Manutenzione e delle macchine ferme.
+- [x] Contratto degli eventi: AsyncAPI, README e dataset.
+- [x] Pianificazione: README con le modifiche previste.
+- [x] Criteri, piano a tappe e operazioni manuali.
+- [x] Registro, stato, indice, sequenza, roadmap, US03, architettura e glossario.
+- [x] Verifiche; esito della CI e revisione nella PR.
+
+**Verifiche eseguite su Linux**, con script esterni alla repository:
+
+- Due OpenAPI 3.1 valide con `openapi-spec-validator` 0.9.0; AsyncAPI 3.0.0 valida con `@asyncapi/parser` 3.6.6, che segnala soltanto l'esistenza di una versione più recente della specifica.
+- 72 esempi conformi agli schemi, 47 controesempi rifiutati, 20 incoerenze fra campi rilevate.
+- 14 scenari, 199 passi, rieseguiti da un simulatore delle regole; 567 valori attesi alterati uno alla volta, tutti rilevati.
+- 9 gare simulate nei due ordini; i tre eventi di una macchina, in tutti i 6 ordini di arrivo, danno lo stesso stato finale. Il confronto per tipo di evento, provato come controesempio, ferma di nuovo la macchina.
+- Topologia prevista conforme al proprio schema, con instradamento e permessi coerenti: 6 code, 8 binding, 4 utenti. `rabbitmq-definitions.py --check` verde su quella attuale.
+- ID e nomi delle macchine, codici, `sequence` e commesse coerenti con i dataset esistenti. Le tre parti rinviate sono identiche a main; le altre modifiche all'AsyncAPI sono soltanto aggiunte.
+- 9 pattern con lo stesso risultato in Python ed ECMAScript su 33 stringhe.
+- `./mvnw -B verify`: 106 test in Produzione e 40 in Qualità, nessuno fallito o saltato, con Temurin 25.0.4.1; la CI usa 25.0.5.1. `npm test` nel frontend: 751 test riusciti con Node 26.15.0. Eseguiti sul commit `370814f` e non ripetuti in locale: le modifiche successive riguardano documenti e il contratto di Manutenzione, che nessun test esistente legge. La CI li esegue su ogni head.
+- Collegamenti e ancore risolti; `git diff --check` pulito.
+
+**Non dimostrano** il comportamento di Manutenzione, che non esiste ancora: lock, deadlock, outbox, provisioning e permessi del broker si provano in esecuzione. Il simulatore esegue le gare in sequenza, non con transazioni sovrapposte. I test di Magazzino non sono stati eseguiti in locale.

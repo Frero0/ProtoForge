@@ -1,12 +1,14 @@
 ---
 stato: concordato
-aggiornato: 2026-12-19
+aggiornato: 2026-12-23
 ---
 # Pianificazione delle lavorazioni: contratto concordato per TSK-09
 
-Questo contratto descrive come il responsabile della produzione organizza le lavorazioni di una commessa. Per ogni lavorazione sceglie una macchina e un operatore compatibili e disponibili; quando il lavoro è finito ne registra il completamento. Produzione governa il piano; Magazzino resta proprietario delle riserve, Qualità e Manutenzione entreranno con TSK-10 e TSK-12.
+Questo contratto descrive come il responsabile della produzione organizza le lavorazioni di una commessa. Per ogni lavorazione sceglie una macchina e un operatore compatibili e disponibili; quando il lavoro è finito ne registra il completamento. Produzione governa il piano; Magazzino resta proprietario delle riserve, Qualità riceve i completamenti da TSK-10, Manutenzione governa i fermi da TSK-12.
 
 È concordato nell'[accordo del team del 15 dicembre 2026](../../docs/adr/0007-pianificazione-lavorazioni-proposta.md#accordo-del-team-del-15-dicembre-2026) registrato nell'ADR-0007 Accettata. L'API è disponibile in Produzione da TSK-09, integrata con la [PR #33](https://github.com/Frero0/ProtoForge/pull/33). L'ADR conserva motivazioni e alternative; questo README e l'OpenAPI sono l'autorità di campi, esiti e regole. Assegnazione e stato sono nel [registro](../../docs/tasks/BOARD.md), criteri e verifiche nella [scheda TSK-09](../../docs/tasks/TSK-09-pianificazione-lavorazioni.md).
+
+Con [TSK-12](../../docs/tasks/TSK-12-manutenzione-fermi.md) i fermi diventano reali. Le regole nuove, accettate nell'[ADR-0009](../../docs/adr/0009-manutenzione-fermi-proposta.md), sono raccolte nelle [modifiche previste](#modifiche-previste-con-tsk-12) e valgono dalla sua esecuzione; il resto del documento descrive il comportamento di TSK-09.
 
 - [OpenAPI 3.1](work-planning-v1.openapi.json): rotte, schemi, codici HTTP ed esempi.
 - [Dataset](work-planning-demo-data.json): anagrafica simulata di macchine e operatori, esempi, scenari di accettazione e controesempi.
@@ -32,7 +34,7 @@ Le lavorazioni si svolgono in ordine: è assegnabile soltanto la **prima lavoraz
 | Assegnazione | PUT `/api/production/work-orders/{orderId}/work-plan/operations/{sequence}/assignment` con `{machineId, operatorId}` | 200 lavorazione ASSIGNED, anche ripetuta |
 | Completamento | POST `/api/production/work-orders/{orderId}/work-plan/operations/{sequence}/completion` con `{}` | 200 lavorazione COMPLETED, anche ripetuta |
 
-`sequence` è il numero della lavorazione nello snapshot della commessa. Non esistono elenchi di commesse o di piani, filtri, cancellazioni o annullamenti di un'assegnazione. Le risposte arrivano dopo il commit locale. Nessuna operazione chiama Magazzino o pubblica eventi.
+`sequence` è il numero della lavorazione nello snapshot della commessa. Non esistono elenchi di commesse o di piani, filtri, cancellazioni o annullamenti di un'assegnazione. Le risposte arrivano dopo il commit locale. Nessuna operazione chiama Magazzino.
 
 ## Anagrafica simulata e disponibilità
 
@@ -58,7 +60,7 @@ Macchine e operatori sono dati inventati posseduti da Produzione, come specifich
 
 Ogni codice ha almeno due macchine compatibili e due operatori qualificati; MILL ha una sola macchina disponibile perché MC-CNC-02 è ferma. Il confronto dei codici è esatto, senza conversioni. Gli operatori sono figure di reparto, non account: nessun legame con l'utente Keycloak che usa l'API.
 
-La fermata è **simulata**: in TSK-09 MC-CNC-02 resta STOPPED per tutto il tempo. Le regole leggono la disponibilità da una porta applicativa, implementata ora dall'adattatore del dataset. TSK-12 la sostituirà con la proiezione dei fermi di Manutenzione, che riferisce le stesse macchine per ID: l'API di assegnazione, il codice MACHINE_STOPPED e il campo `availability` non cambiano.
+La fermata è **simulata**: in TSK-09 MC-CNC-02 resta STOPPED per tutto il tempo. Le regole leggono la disponibilità da una porta applicativa, implementata ora dall'adattatore del dataset. TSK-12 la sostituisce con la [proiezione dei fermi](#disponibilità-reale) di Manutenzione, che riferisce le stesse macchine per ID: il codice MACHINE_STOPPED e il campo `availability` non cambiano.
 
 Il JSON è dataset di accettazione, non seed. Durante l'esecuzione il POM di Produzione lo confeziona nel JAR dalla stessa fonte `contracts/work-planning/`, come il dataset della commessa; nessuna copia parallela in `src/main/resources`. Le migrazioni non caricano anagrafiche né creano piani.
 
@@ -91,7 +93,7 @@ POST registra che la lavorazione assegnata è stata eseguita sull'intera quantit
 
 Il comando è **idempotente per stato**: su una lavorazione COMPLETED restituisce 200 con lo stesso identico completamento, senza nuova scrittura. Due completamenti concorrenti producono un solo completamento salvato. Una lavorazione UNASSIGNED dà 409 OPERATION_NOT_ASSIGNED. Non si accettano completamenti parziali né corpi diversi da `{}`.
 
-Il completamento non controlla di nuovo riserva o disponibilità: la riserva non può essere rilasciata mentre la lavorazione è assegnata, e in TSK-09 una macchina assegnata non può fermarsi. L'effetto di un fermo successivo su una lavorazione già assegnata è deciso in TSK-12. Il completamento non pubblica eventi: identificativo, versione e istante sono i dati che TSK-10 userà per l'evento e per la decisione sull'outbox.
+Il completamento non controlla di nuovo riserva o disponibilità: la riserva non può essere rilasciata mentre la lavorazione è assegnata, e in TSK-09 una macchina assegnata non può fermarsi. Con i fermi reali il completamento controlla anche la macchina: vedere le [modifiche previste](#completamento-su-macchina-ferma). Da TSK-10 ogni nuovo completamento pubblica un [evento](../events/README.md); la ripetizione no.
 
 ## Rilascio della riserva bloccato dal piano
 
@@ -132,6 +134,78 @@ Ordine per il PUT di assegnazione; vince il primo controllo che fallisce:
 Per il POST di completamento i passi 1–3 sono identici; poi, sotto lock: COMPLETED → 200 con il completamento salvato; UNASSIGNED → 409 OPERATION_NOT_ASSIGNED; ASSIGNED → completamento. Per GET del piano: 401/403, UUID (400), commessa (404). Un chiamante senza permesso non riceve dettagli sull'esistenza della commessa.
 
 Nel rilascio di Produzione il nuovo controllo si colloca dopo autenticazione, validazione e associazione commessa/tentativo (404) e prima delle transizioni esistenti; il dettaglio è nel [contratto delle riserve](../material-reservations/README.md#decisioni-errori-e-precedenze).
+
+## Modifiche previste con TSK-12
+
+Queste regole valgono dall'esecuzione di TSK-12. L'OpenAPI e il dataset sono confrontati dalla CI con il codice di Produzione e del frontend: cambiano nella [prima tappa](../../docs/tasks/TSK-12-manutenzione-fermi.md#piano-dellincaricato), insieme a quel codice, con le [modifiche elencate](#modifiche-a-openapi-e-dataset) sotto.
+
+### Disponibilità reale
+
+La disponibilità di una macchina è quella della proiezione che Produzione aggiorna con gli [eventi di Manutenzione](../events/README.md#eventi-di-manutenzione). Nessun evento ricevuto significa AVAILABLE: anche MC-CNC-02 è disponibile finché qualcuno non registra un fermo. `availability` in GET `/api/production/resources` mostra questo valore; piano e anagrafica non ricevono campi nuovi. Le macchine ferme con le lavorazioni coinvolte hanno una [lettura propria](../machine-stoppages/README.md).
+
+Una macchina ferma può avere `currentAssignment` valorizzato: il fermo non toglie l'assegnazione, e macchina e operatore restano impegnati.
+
+Ripetere la stessa coppia su una macchina ferma resta 200 senza effetto. Non è una conferma: la lavorazione resta da ripianificare.
+
+### Completamento su macchina ferma
+
+Completare una lavorazione ASSIGNED su una macchina ferma riceve 409 MACHINE_STOPPED, senza scritture né eventi. Se la lavorazione è già COMPLETED la ripetizione resta 200 con lo stesso completamento, qualunque sia lo stato della macchina. Un lavoro finito prima del guasto si registra dopo il ripristino.
+
+### Controllo di versione facoltativo
+
+Assegnazione e completamento accettano `If-Match: "<versione>"`, dove la versione è il campo `version` della lavorazione letta dal client. Serve a non decidere su una lavorazione che nel frattempo è cambiata.
+
+- Senza intestazione nulla cambia rispetto a TSK-09.
+- La forma è un solo intero fra virgolette doppie, senza zeri iniziali, da `"0"` a `"9223372036854775807"`. `*`, elenchi, valori deboli come `W/"1"`, valori senza virgolette e intestazioni ripetute ricevono 400 VALIDATION_ERROR.
+- Versione diversa da quella corrente: 412 OPERATION_CHANGED, senza effetto. Il corpo è il Problem chiuso degli altri errori; il client rilegge il piano.
+- Una lavorazione mai assegnata ha versione 0, anche se il piano non è ancora salvato.
+- Le risposte non aggiungono `ETag`: la versione è nel corpo.
+
+### Precedenze con TSK-12
+
+I passi dell'[assegnazione](#esiti-e-precedenza-dei-controlli) restano nello stesso ordine, con due aggiunte:
+
+- al passo 2, forma di `If-Match` non valida: 400;
+- fra il passo 5 e il passo 6, versione diversa: 412 OPERATION_CHANGED.
+
+Al passo 10 la macchina viene letta dalla proiezione con un lock in lettura, preso dopo quello della commessa. Creazione della riga assente, ordine dei lock e assenza di deadlock sono nell'[ADR-0009 §9](../../docs/adr/0009-manutenzione-fermi-proposta.md#9-gara-fra-evento-e-comandi).
+
+Per il completamento, dopo i passi 1–3 e sotto il lock della commessa, vince il primo che decide:
+
+1. COMPLETED: 200 con il completamento salvato.
+2. Versione diversa da `If-Match`: 412 OPERATION_CHANGED.
+3. UNASSIGNED: 409 OPERATION_NOT_ASSIGNED.
+4. Macchina assegnata ferma: 409 MACHINE_STOPPED.
+5. Altrimenti si registra il completamento.
+
+### Modifiche a OpenAPI e dataset
+
+In `work-planning-v1.openapi.json`:
+
+| Punto | Modifica |
+| --- | --- |
+| PUT dell'assegnazione e POST del completamento | Parametro di intestazione `If-Match`, facoltativo, stringa con pattern `^"(0\|[1-9][0-9]{0,18})"(?![\s\S])`; risposta 412 con Problem OPERATION_CHANGED |
+| POST del completamento, 409 | Codice MACHINE_STOPPED accanto a OPERATION_NOT_ASSIGNED, con esempio |
+| `Problem.code` | Nuovo valore OPERATION_CHANGED |
+| `Machine.availability` | Descrizione: disponibilità dalla proiezione dei fermi, non più simulata |
+| Esempio `initial` di GET `/api/production/resources` | MC-CNC-02 diventa AVAILABLE; `withAssignment` resta con MC-CNC-02 ferma, per un fermo registrato |
+| Descrizioni di `info` e del completamento | Aggiornate a TSK-10 e TSK-12 |
+
+In `work-planning-demo-data.json`:
+
+| Punto | Modifica |
+| --- | --- |
+| `machines` | Il campo `simulatedAvailability` esce dalle cinque macchine |
+| `examples.resourcesInitial` | MC-CNC-02 diventa AVAILABLE; `resourcesWithAssignment` resta invariato |
+| `examples.problems` | Nuovo OPERATION_CHANGED: `type` `about:blank`, `title` «Lavorazione cambiata», `status` 412 |
+| Scenario incompatible-and-stopped-resources | Nel `setup` un fermo vero di MC-CNC-02: `recordStoppage`, numero 1, motivo PLANNED_MAINTENANCE, ricevuto da Produzione prima del passo 1 |
+| `purpose` | Senza il riferimento alla disponibilità simulata |
+
+Le regole nuove hanno scenari e gare nel [dataset delle macchine ferme](../machine-stoppages/README.md#scenari); qui non si ripetono. Cambiano insieme ai due file:
+
+- **Produzione:** l'adattatore `SimulatedMachineAvailability`, che legge il campo rimosso; il codice OPERATION_CHANGED in dominio ed errori; `WorkPlanningTests`, che confronta l'anagrafica iniziale ed esegue gli scenari.
+- **Frontend:** OPERATION_CHANGED con 412 nell'elenco dei codici di `problems.ts`, il messaggio in `problemText.ts` e il relativo test; `plant.ts` prende le macchine da `resourcesWithAssignment`, così le prove su MC-CNC-02 ferma restano valide. Nessuna schermata cambia.
+- **Prove:** il runner `work-planning-distributed.py` e la collection Postman di TSK-09 registrano prima il fermo di MC-CNC-02.
 
 ## Vincoli che gli schemi non esprimono
 
