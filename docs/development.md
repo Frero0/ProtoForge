@@ -749,3 +749,32 @@ Aprire `http://localhost:5173` in **due finestre**: una normale con `production-
 Dopo un riavvio del PC bastano di nuovo `up` e i quattro terminali: provisioning e `--seed` non si ripetono, perché container e volumi si conservano.
 
 Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk11 -f infra/compose.yaml stop`, che conserva container e volumi.
+
+## Manutenzione, fermi e ripristini — TSK-12
+
+TSK-12 aggiunge il servizio Manutenzione (`backend/services/maintenance`, porta 8083), con cui il personale di Manutenzione registra fermi e ripristini delle macchine ([scheda](tasks/TSK-12-manutenzione-fermi.md), [ADR-0009](adr/0009-manutenzione-fermi-proposta.md), contratti di [Manutenzione](../contracts/maintenance/README.md), [eventi](../contracts/events/README.md#eventi-di-manutenzione) e [macchine ferme](../contracts/machine-stoppages/README.md)). Produzione lo viene a sapere con un evento su RabbitMQ e aggiorna la propria copia dello stato delle macchine.
+
+### Stack locale, senza cancellare volumi
+
+Un progetto Compose dedicato crea volumi nuovi. Se un altro stack occupa le porte, fermarlo prima con `stop`, che conserva container e volumi.
+
+```bash
+docker compose -p protoforge-tsk12 -f infra/compose.yaml up -d --wait --wait-timeout 180
+python3 tools/development/provision-inventory.py --project protoforge-tsk12
+python3 tools/development/provision-quality.py --project protoforge-tsk12
+python3 tools/development/provision-maintenance.py --project protoforge-tsk12
+```
+
+`provision-maintenance.py` crea database e utente di Manutenzione, ruolo `maintenance`, utente `maintenance-demo` (password `demo-local-only`) e audience `protoforge-maintenance` sui client Postman e frontend. Si può ripetere: ciò che esiste già viene controllato, non sostituito.
+
+**Stack creato prima di TSK-12.** Aggiornati i file dal repository, si conservano dati, code e messaggi così, sostituendo il nome del progetto:
+
+```bash
+docker compose -p protoforge-tsk12 -f infra/compose.yaml up -d --wait --wait-timeout 180
+docker compose -p protoforge-tsk12 -f infra/compose.yaml restart rabbitmq
+docker compose -p protoforge-tsk12 -f infra/compose.yaml up -d --wait --wait-timeout 90
+python3 tools/development/provision-maintenance.py --project protoforge-tsk12
+python3 tools/development/rabbitmq-definitions.py --live http://127.0.0.1:15672
+```
+
+Il primo comando ricrea il container di PostgreSQL, che riceve lo script e le variabili nuove, sullo stesso volume. Il riavvio di RabbitMQ è necessario: il broker importa le definizioni soltanto all'avvio e `up` da solo non lo riavvia, perché cambia il contenuto del file e non la configurazione del container. L'ultimo comando conferma che coda, utente e permessi nuovi ci sono.

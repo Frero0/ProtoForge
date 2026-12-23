@@ -103,7 +103,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | Tappa | Contenuto | Stato |
 | --- | --- | --- |
 | 1. Parti confrontate dalla CI | Le tre parti rinviate da questa preparazione, con il codice che le legge: vedere [sotto](#prima-tappa-parti-confrontate-dalla-ci) | Fatta: [prove](#broker-già-popolato-e-prima-tappa--23-dicembre-2026) |
-| 2. Infrastruttura e accesso | Database e utente di Manutenzione anche su volume popolato, utente del broker, provisioning di ruolo, utente e audience | Da fare |
+| 2. Infrastruttura e accesso | Database e utente di Manutenzione anche su volume popolato, utente del broker, provisioning di ruolo, utente e audience | Fatta: [prove](#infrastruttura-e-accesso--23-dicembre-2026) |
 | 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci`; [rilievo N1](#rilievo-n1-della-preparazione) | Da fare |
 | 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Da fare |
 | 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Da fare |
@@ -194,6 +194,19 @@ Svolte su Linux con Temurin 25.0.4.1 e Docker, prima del codice applicativo. Con
 | File delle definizioni sostituito e container solo riavviato | Stessi messaggi in ogni coda. `production-service` legge entrambe le proprie code; la DLQ resta vietata |
 | Container ricreato sullo stesso volume, poi riavviato ancora | Stesso risultato; `rabbitmq-definitions.py --live` trova la topologia uguale a `x-topology`: 6 code, 8 binding, 4 utenti |
 
-RabbitMQ importa il file a ogni avvio e sovrascrive i permessi degli utenti elencati. Serve quindi un riavvio del container: finché resta acceso usa le definizioni precedenti. Il comando è nella [guida](../development.md).
+RabbitMQ importa il file a ogni avvio e sovrascrive i permessi degli utenti elencati. Serve quindi un riavvio del container: finché resta acceso usa le definizioni precedenti. Il comando è nella [guida](../development.md#manutenzione-fermi-e-ripristini--tsk-12).
 
 **Prima tappa.** `x-topology`, `operations` e `info` dell'AsyncAPI, OpenAPI e dataset di work-planning sono cambiati insieme a definizioni, script, Produzione e frontend. L'adattatore della disponibilità dichiara disponibili tutte le macchine; i test che chiedono una macchina ferma sostituiscono la porta. Verifiche: 40 test in Qualità, dove `BrokerTopologyTest` prova anche `maintenance-service`, e 106 in Produzione; nel frontend lint, typecheck, 752 test e build.
+
+### Infrastruttura e accesso — 23 dicembre 2026
+
+Provati su Linux con un progetto Compose temporaneo, su porte diverse da quelle abituali, rimosso alla fine con i propri volumi.
+
+| Prova | Esito |
+| --- | --- |
+| Stack già popolato | Avviato con il Compose di main, con Qualità, una riga di controllo in Produzione e un messaggio in coda; poi file di questo branch nella stessa cartella. Riga e messaggio conservati, database `maintenance` di `maintenance_app` creato |
+| Solo `up -d` | PostgreSQL ricreato; RabbitMQ resta acceso con le definizioni precedenti. Dopo `restart rabbitmq` la topologia è uguale al contratto |
+| Provisioning ripetuto | Prima esecuzione: database, ruolo, utente e audience sui due client creati. Seconda: tutto già presente |
+| Token | Un token di esempio di `maintenance-demo`, generato da Keycloak per i due client, contiene ruolo `maintenance` e audience `protoforge-maintenance` |
+| Separazione dei database | `maintenance_app` non si connette a `production` e `quality`, `production_app` non si connette a `maintenance`; nessun privilegio amministrativo |
+| Volume nuovo | `40-maintenance.sh` eseguito all'inizializzazione e poi ripetuto a mano |
