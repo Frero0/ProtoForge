@@ -81,13 +81,18 @@ public final class Planning {
                     .orElseThrow(() -> new Rejected(Reason.OPERATION_NOT_FOUND));
         }
 
-        /** Checks in the precedence order of the contract; the first failing check wins. */
         public Outcome assign(int sequence, String machineId, String operatorId, Context context, Instant now) {
+            return assign(sequence, null, machineId, operatorId, context, now);
+        }
+
+        /** Checks in the precedence order of the contract; the first failing check wins. A null expected version means no check. */
+        public Outcome assign(int sequence, Long expectedVersion, String machineId, String operatorId, Context context, Instant now) {
             var op = operation(sequence);
             if (op.status() == Status.COMPLETED) throw new Rejected(Reason.OPERATION_ALREADY_COMPLETED);
             var current = op.current();
             if (op.status() == Status.ASSIGNED && current.machineId().equals(machineId)
                     && current.operatorId().equals(operatorId)) return new Outcome(op, false);
+            unchangedSince(expectedVersion, op);
             if (!materialsReserved) throw new Rejected(Reason.MATERIALS_NOT_RESERVED);
             if (!Integer.valueOf(sequence).equals(nextSequence())) throw new Rejected(Reason.OPERATION_OUT_OF_SEQUENCE);
             var machine = context.machine(machineId).orElseThrow(() -> new Rejected(Reason.MACHINE_NOT_FOUND));
@@ -103,10 +108,15 @@ public final class Planning {
             return new Outcome(new Operation(op.sequence(), op.code(), op.description(), Status.ASSIGNED, version, history, null), true);
         }
 
-        /** Idempotent by state: a completed operation returns its saved completion. */
         public Outcome complete(int sequence, UUID completionId, Context context, Instant now) {
+            return complete(sequence, null, completionId, context, now);
+        }
+
+        /** Idempotent by state: a completed operation returns its saved completion. */
+        public Outcome complete(int sequence, Long expectedVersion, UUID completionId, Context context, Instant now) {
             var op = operation(sequence);
             if (op.status() == Status.COMPLETED) return new Outcome(op, false);
+            unchangedSince(expectedVersion, op);
             if (op.status() == Status.UNASSIGNED) throw new Rejected(Reason.OPERATION_NOT_ASSIGNED);
             var current = op.current();
             if (context.availability(current.machineId()) == Availability.STOPPED) throw new Rejected(Reason.MACHINE_STOPPED);
@@ -114,6 +124,10 @@ public final class Planning {
             var completion = new Completion(completionId, now, version, current.machineId(), current.operatorId());
             return new Outcome(new Operation(op.sequence(), op.code(), op.description(), Status.COMPLETED, version,
                     op.assignments(), completion), true);
+        }
+
+        private static void unchangedSince(Long expectedVersion, Operation op) {
+            if (expectedVersion != null && expectedVersion != op.version()) throw new Rejected(Reason.OPERATION_CHANGED);
         }
 
         private boolean holds(Holder holder, int sequence) {

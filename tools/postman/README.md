@@ -165,7 +165,7 @@ Gare fra richieste e fra consumatori, arresto fra commit e pubblicazione, tentat
 
 | File | Contenuto |
 | --- | --- |
-| `maintenance.postman_collection.json` | **ProtoForge - Manutenzione, fermi e ripristini**: fermo, ripetizioni e rifiuti, lavorazione coinvolta e alternative in Produzione, riassegnazione, ripristino, errori e permessi, rilettura dopo il riavvio |
+| `maintenance.postman_collection.json` | **ProtoForge - Manutenzione, fermi e ripristini**: fermo, ripetizioni e rifiuti, lavorazione coinvolta e alternative in Produzione, riassegnazione, ripristino, controllo di versione, errori e permessi, rilettura dopo il riavvio |
 | `maintenance-local.postman_environment.json` | Ambiente **ProtoForge locale TSK-12 (demo)**: URL di Produzione (8080) e Manutenzione (8083), issuer; token, ID, numeri dei fermi e snapshot vuoti |
 
 Prerequisiti: stack, provisioning e JAR avviati come nella [guida di sviluppo](../../docs/development.md#manutenzione-fermi-e-ripristini--tsk-12). Magazzino serve solo per la prima cartella: poi si può spegnere e avviare Manutenzione. Servono `productionToken` (`production-demo`), `maintenanceToken` (`maintenance-demo`), `qualityToken` (`quality-demo`) e `viewerToken` (`viewer-demo`), ottenuti come per TSK-04 con password `demo-local-only` e copiati solo nel valore locale/sensibile. Un token ottenuto prima di `provision-maintenance.py` non contiene l'audience di Manutenzione: richiederne uno nuovo.
@@ -182,8 +182,9 @@ Prerequisiti: stack, provisioning e JAR avviati come nella [guida di sviluppo](.
 2. Cartella **Manutenzione - fermo e ripianificazione**: 10 elenco delle macchine; 11–12 ripristino senza fermo e numero inatteso; 13 fermo di MC-SAW-01; 14–16 ripetizione identica, contenuto diverso e secondo fermo; 17 elenco con il fermo aperto; 18–19 il fermo arriva in Produzione, con la lavorazione coinvolta e le alternative; 20–21 completamento rifiutato e piano invariato; 22–24 riassegnazione a MC-SAW-02, nessuna lavorazione coinvolta, rifiuto della macchina ferma.
 3. Cartella **Manutenzione - ripristino**: 30–33 ripristino, ripetizioni e contenuto diverso; 34–36 macchina di nuovo disponibile e libera, CUT rimasta su MC-SAW-02 e completata.
 4. Cartella **Manutenzione - fermo e ripristino senza ripianificare**: 40–42 fermo di MC-CNC-01, MILL coinvolta e non completabile; 43–46 ripristino, stessa assegnazione con la stessa versione, completamento; 47–49 storico e stato finale, salvati per il confronto dopo il riavvio.
-5. Cartella **Manutenzione - errori e permessi**: 401 senza token e con token malformato, 403 con gli altri tre utenti anche su macchine inesistenti, 404, 400 (compresi NUL e surrogato isolato nei testi) e 415.
-6. Riavviare servizi, PostgreSQL e RabbitMQ come indicato nella guida, ottenere nuovi token ed eseguire **Persistenza - eseguire dopo il riavvio**: macchine, storico e fermi uguali a quelli salvati in 47–49.
+5. Cartella **Produzione - decisioni sulla versione letta**: DRILL della prima commessa con `If-Match`: 50 versione corrente; 51 e 53 versione superata, 412 `OPERATION_CHANGED`; 52 stessa coppia ripetuta; 54 forma non valida; 55 completamento. Senza intestazione vale il comportamento delle altre cartelle.
+6. Cartella **Manutenzione - errori e permessi**: 401 senza token e con token malformato, 403 con gli altri tre utenti anche su macchine inesistenti, 404, 400 (compresi NUL e surrogato isolato nei testi) e 415.
+7. Riavviare servizi, PostgreSQL e RabbitMQ come indicato nella guida, ottenere nuovi token ed eseguire **Persistenza - eseguire dopo il riavvio**: macchine, storico e fermi uguali a quelli salvati in 47–49.
 
 ### Cosa non dimostra la GUI
 

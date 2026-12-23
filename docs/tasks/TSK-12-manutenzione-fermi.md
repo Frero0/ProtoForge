@@ -107,7 +107,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | 3. Servizio Manutenzione | Fermi, ripristini, letture, sicurezza, outbox e relay, gare, job di CI `maintenance` dentro `ci`; [rilievo N1](#rilievo-n1-della-preparazione) | Fatta: [prove](#servizio-manutenzione--23-dicembre-2026) |
 | 4. Produzione, eventi e proiezione | Migrazione, coda nuova, inbox, versione per macchina, disponibilità reale al posto dell'adattatore | Fatta: [prove](#produzione-eventi-e-proiezione--23-dicembre-2026) |
 | 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Fatta: [prove](#produzione-comandi-e-lettura--23-dicembre-2026) |
-| 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Da fare |
+| 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Fatta: [prove](#contratti-e-guasti--23-dicembre-2026) |
 | 7. Controllo di versione | `If-Match` su assegnazione e completamento, scenario e gara dedicati | Da fare |
 | 8. Prova guidata e consegna | Prova Linux, evidenze, PR | Da fare |
 

@@ -1759,6 +1759,325 @@
       ]
     },
     {
+      "name": "Produzione - decisioni sulla versione letta",
+      "item": [
+        {
+          "name": "50 - DRILL con la versione letta",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/2/assignment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "\"0\""
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"machineId\": \"MC-DRL-01\", \"operatorId\": \"OP-03\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stato ASSIGNED, versione 1\", () => pm.expect((({status, version}) => [status, version])(pm.response.json())).to.eql([\"ASSIGNED\", 1]));",
+                  "pm.test(\"1 voce di storico\", () => pm.expect(pm.response.json().assignments.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "51 - Decisione su una versione superata",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/2/assignment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "\"0\""
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"machineId\": \"MC-CNC-01\", \"operatorId\": \"OP-04\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 412\", () => pm.response.to.have.status(412));",
+                  "pm.test(\"Problem OPERATION_CHANGED\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"OPERATION_CHANGED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "52 - Stessa coppia ripetuta con la versione di prima",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/2/assignment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "\"0\""
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"machineId\": \"MC-DRL-01\", \"operatorId\": \"OP-03\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stato ASSIGNED, versione 1\", () => pm.expect((({status, version}) => [status, version])(pm.response.json())).to.eql([\"ASSIGNED\", 1]));",
+                  "pm.test(\"1 voce di storico\", () => pm.expect(pm.response.json().assignments.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "53 - Completamento con una versione superata",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/2/completion",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "\"0\""
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 412\", () => pm.response.to.have.status(412));",
+                  "pm.test(\"Problem OPERATION_CHANGED\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"OPERATION_CHANGED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "54 - If-Match con asterisco",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/2/completion",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "55 - Completamento con la versione corrente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}/work-plan/operations/2/completion",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "\"1\""
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Completata\", () => pm.expect(pm.response.json().status).to.eql(\"COMPLETED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Manutenzione - errori e permessi",
       "item": [
         {

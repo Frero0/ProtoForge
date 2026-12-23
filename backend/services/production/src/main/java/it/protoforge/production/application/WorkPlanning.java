@@ -48,16 +48,25 @@ public class WorkPlanning {
 
     @Transactional
     public Operation assign(UUID orderId, int sequence, String machineId, String operatorId) {
+        return assign(orderId, sequence, null, machineId, operatorId);
+    }
+
+    /** The expected version is the one the client has read, null when it asks for no check; it is compared under the order lock. */
+    @Transactional
+    public Operation assign(UUID orderId, int sequence, Long expectedVersion, String machineId, String operatorId) {
         var plan = locked(orderId);
-        var outcome = plan.assign(sequence, machineId, operatorId, context(), now());
+        var outcome = plan.assign(sequence, expectedVersion, machineId, operatorId, context(), now());
         if (outcome.changed()) persist(plan, outcome.operation());
         return outcome.operation();
     }
 
     @Transactional
-    public Operation complete(UUID orderId, int sequence) {
+    public Operation complete(UUID orderId, int sequence) { return complete(orderId, sequence, null); }
+
+    @Transactional
+    public Operation complete(UUID orderId, int sequence, Long expectedVersion) {
         var plan = locked(orderId);
-        var outcome = plan.complete(sequence, UUID.randomUUID(), context(), now());
+        var outcome = plan.complete(sequence, expectedVersion, UUID.randomUUID(), context(), now());
         // ADR-0008: the fact and its event are saved together; a repetition without effect has no event.
         if (outcome.changed()) {
             store.save(orderId, outcome.operation());

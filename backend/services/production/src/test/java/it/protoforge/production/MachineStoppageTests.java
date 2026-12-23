@@ -181,7 +181,7 @@ class MachineStoppageTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"stopped-machine-replanning", "restoration-without-replanning", "no-alternatives"})
+    @ValueSource(strings = {"stopped-machine-replanning", "restoration-without-replanning", "no-alternatives", "version-check"})
     void scenario(String id) throws Exception {
         var scenario = DATA.get("scenarios").valueStream().filter(s -> s.get("id").asString().equals(id)).findFirst().orElseThrow();
         for (var step : scenario.get("steps")) {
@@ -321,6 +321,71 @@ class MachineStoppageTests {
                     .as(rowPresent ? "riga presente" : "riga assente").isEqualTo(rowPresent ? new Overlap<>("409 MACHINE_BUSY", "200", false) : new Overlap<>("200", "409 MACHINE_BUSY", true));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM work_plan_operations WHERE status='ASSIGNED'", Integer.class)).isEqualTo(1);
         }
+    }
+
+    // ---------------------------------------------------------------- optional version check
+
+    private static final String TO_SAW_02 = "{\"machineId\":\"MC-SAW-02\",\"operatorId\":\"OP-02\"}", TO_CNC_01 = "{\"machineId\":\"MC-CNC-01\",\"operatorId\":\"OP-02\"}";
+
+    private Overlap<String> sameVersion(boolean firstToSaw) throws Exception {
+        clean(); StatementPause.disarm();
+        assertThat(assign("PF026", 1, SAW, "OP-02").status()).isEqualTo(200);
+        return sameVersionRace(firstToSaw ? TO_SAW_02 : TO_CNC_01, firstToSaw ? TO_CNC_01 : TO_SAW_02);
+    }
+    private Overlap<String> sameVersionRace(String first, String second) throws Exception {
+        String path = operation("PF026", 1) + "/assignment"; var version = Map.of("If-Match", "\"1\"");
+        return Overlap.of("insert into work_plan_assignments", () -> send("PUT", path, first, version).outcome(), () -> send("PUT", path, second, version).outcome());
+    }
+
+    @Test
+    void onlyOneOfTwoDecisionsOnTheSameVersionIsRecorded() throws Exception {
+        for (boolean firstToSaw : new boolean[] {true, false}) {
+            assertThat(sameVersion(firstToSaw)).isEqualTo(new Overlap<>("200", "412 OPERATION_CHANGED", true));
+            assertThat(jdbc.queryForList("SELECT machine_id FROM work_plan_assignments ORDER BY operation_version", String.class)).containsExactly(SAW, firstToSaw ? "MC-SAW-02" : "MC-CNC-01");
+        }
+    }
+
+    /** The comparison alone is not enough: without the lock of the order both decide on version 1. */
+    @Test
+    void withoutTheOrderLockBothDecisionsPassTheVersionCheck() throws Exception {
+        assertThat(assign("PF026", 1, SAW, "OP-02").status()).isEqualTo(200);
+        StatementPause.rewrite(sql -> sql.replaceAll("(?i) for (no key )?update( of \\w+)?", ""));
+        var race = sameVersionRace(TO_SAW_02, TO_CNC_01);
+        assertThat(race).isNotEqualTo(new Overlap<>("200", "412 OPERATION_CHANGED", true));
+        assertThat(List.of(race.first(), race.second())).doesNotContain("412 OPERATION_CHANGED");
+    }
+
+    @Test
+    void onlyOneQuotedVersionIsAccepted() throws Exception {
+        assertThat(assign("PF026", 1, SAW, "OP-02").status()).isEqualTo(200);
+        var before = dump(true);
+        var invalid = new ArrayList<List<String>>();
+        for (String v : List.of("*", "1", "W/\"1\"", "w/\"1\"", "\"1\", \"2\"", "\"1\",\"1\"", "\"01\"", "\"-1\"", "\"+1\"", "\" 1\"", "\"1.0\"", "\"\"", "\"1", "1\"", "'1'", "\"abc\"", "",
+                "\"9223372036854775808\"", "\"9999999999999999999\"", "\"10000000000000000000\"")) invalid.add(List.of(v));
+        invalid.add(List.of("\"1\"", "\"1\"")); invalid.add(List.of("\"1\"", "\"2\"")); invalid.add(List.of("\"1\"", ""));
+        for (var values : invalid) {
+            assertThat(withVersions("PUT", operation("PF026", 1) + "/assignment", TO_SAW_02, values)).as("" + values).isEqualTo("400 VALIDATION_ERROR");
+            assertThat(withVersions("POST", operation("PF026", 1) + "/completion", "{}", values)).as("" + values).isEqualTo("400 VALIDATION_ERROR");
+            // The form comes before every outcome of the domain, the unknown order included.
+            assertThat(withVersions("POST", ORDERS + "/" + UUID.randomUUID() + "/work-plan/operations/1/completion", "{}", values)).as("" + values).isEqualTo("400 VALIDATION_ERROR");
+        }
+        assertThat(withVersions("PUT", operation("PF026", 1) + "/assignment", TO_SAW_02, List.of("\"9223372036854775807\""))).isEqualTo("412 OPERATION_CHANGED");
+        assertThat(withVersions("PUT", operation("PF026", 3) + "/assignment", TO_SAW_02, List.of("\"7\""))).isEqualTo("404 OPERATION_NOT_FOUND");
+        // An operation without rows has version 0: 412 comes before the checks on materials and resources.
+        assertThat(withVersions("PUT", operation("PFD005", 1) + "/assignment", "{\"machineId\":\"MC-XXX-99\",\"operatorId\":\"OP-04\"}", List.of("\"3\""))).isEqualTo("412 OPERATION_CHANGED");
+        assertThat(withVersions("PUT", operation("PFD005", 1) + "/assignment", "{\"machineId\":\"MC-XXX-99\",\"operatorId\":\"OP-04\"}", List.of("\"0\""))).isEqualTo("422 MACHINE_NOT_FOUND");
+        assertThat(dump(true)).isEqualTo(before);
+    }
+    /** Sent as they are, one header line for each value, and no ETag in the answer. */
+    private String withVersions(String method, String path, String body, List<String> values) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).timeout(Duration.ofSeconds(15)).method(method, HttpRequest.BodyPublishers.ofString(body))
+                .header("Authorization", "Bearer " + Tokens.withRole("production")).header("Content-Type", "application/json");
+        values.forEach(v -> request.header("If-Match", v));
+        var r = CLIENT.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(r.headers().firstValue("ETag")).isEmpty();
+        var response = new Response(r.statusCode(), Events.MAPPER.readTree(r.body()), r.headers().firstValue("Content-Type").orElse(""));
+        conforms(method, path, response);
+        return response.outcome();
     }
 
     @Test
