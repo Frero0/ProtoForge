@@ -157,9 +157,10 @@ class Scenario:
         if self.steps[index + 1].get('failedAttempts'): production_database(r, False)
         if step.get('fault') == 'stop-after-confirm':
             # The broker has confirmed and the transaction that marks the row is still open: the process dies there.
-            r.due()
+            # The trigger comes before the row is due: the relay, every 500 ms, could otherwise mark it in between.
             r.sql('maintenance', "CREATE FUNCTION test_mark() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(1.5); RETURN NEW; END $$; "
                   'CREATE TRIGGER test_mark BEFORE UPDATE OF published_at ON outbox_events FOR EACH ROW WHEN (NEW.published_at IS NOT NULL) EXECUTE FUNCTION test_mark();')
+            r.due()
             sleeping = "SELECT count(*) FROM pg_stat_activity WHERE datname='maintenance' AND wait_event='PgSleep'"
             until('relay fermo dopo la conferma', lambda: r.sql('postgres', sleeping).stdout.strip() != '0')
             r.stop('maintenance', crash=True)
