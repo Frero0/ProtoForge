@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, createApiClient, errorMessage, production, quality, type ApiErrorKind, type ApiService } from './client';
+import { ApiError, createApiClient, errorMessage, maintenance, production, quality, type ApiErrorKind, type ApiService } from './client';
 import { createWorkOrder } from './workOrders';
 import { demo } from '../test/productionFixtures';
 function fixture(service: ApiService, response = new Response('{}', { status: 200 })) {
@@ -8,13 +8,14 @@ function fixture(service: ApiService, response = new Response('{}', { status: 20
   return { transport, unauthorized, api: createApiClient({ origin: 'http://localhost:5173', token: () => 'test-only-token', unauthorized, transport, service }) };
 }
 describe('un client per servizio', () => {
-  it.each([[production, '/api/production/resources'], [quality, '/api/quality/lots']])('$name chiama il proprio percorso', async (service, path) => {
+  it.each([[production, '/api/production/resources'], [quality, '/api/quality/lots'], [maintenance, '/api/maintenance/machines']])('$name chiama il proprio percorso', async (service, path) => {
     const { api, transport } = fixture(service); await api.get(path);
     expect(transport).toHaveBeenCalledWith(`http://localhost:5173${path}`, expect.objectContaining({
       headers: { Accept: 'application/json', Authorization: 'Bearer test-only-token' }, redirect: 'error', credentials: 'omit' }));
   });
   it.each([[production, '/api/quality/lots'], [quality, '/api/production/resources'], [quality, '/api/quality'], [quality, '/api/quality-other/a'],
-    [quality, '/api/quality/../production/resources'], [quality, '/api/quality/%2e%2e/a'], [quality, 'https://external.invalid/api/quality/lots']])(
+    [quality, '/api/quality/../production/resources'], [quality, '/api/quality/%2e%2e/a'], [quality, 'https://external.invalid/api/quality/lots'], [production, '/api/maintenance/machines'], [quality, '/api/maintenance/machines'], [maintenance, '/api/production/machine-stoppages'],
+    [maintenance, '/api/quality/lots'], [maintenance, '/api/maintenance'], [maintenance, '/api/maintenance-other/a'], [maintenance, '/api/maintenance/../production/resources'], [maintenance, '/api/maintenance/%2e%2e/a']])(
     '$name rifiuta %s prima dell’invio, in lettura e in scrittura', async (service, path) => {
       const { api, transport } = fixture(service);
       for (const call of [api.get(path), api.put(path, {}), api.post(path, {})]) await expect(call).rejects.toThrow('Destinazione API non ammessa');
@@ -48,6 +49,7 @@ describe('messaggi con il nome del servizio', () => {
   it.each(kinds)('%s nomina soltanto il servizio giusto', kind => {
     expect(errorMessage(new ApiError(kind), 'Qualità')).toContain('Qualità'); expect(errorMessage(new ApiError(kind), 'Qualità')).not.toContain('Produzione');
     expect(errorMessage(new ApiError(kind), 'Produzione')).toContain('Produzione');
+    expect(errorMessage(new ApiError(kind), 'Manutenzione')).toContain('Manutenzione'); expect(errorMessage(new ApiError(kind), 'Manutenzione')).not.toMatch(/Produzione|Qualità/);
   });
   it('proxy, rete, tempo scaduto, 5xx e risposta non valida hanno testi diversi', () => {
     const texts = [new ApiError('proxy'), new ApiError('network'), new ApiError('network', undefined, { timedOut: true }), new ApiError('server'), new ApiError('invalid')]

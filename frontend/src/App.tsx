@@ -7,6 +7,9 @@ import { WorkOrderOutcomes } from './pages/WorkOrderOutcomes';
 import { OpenLots } from './pages/OpenLots';
 import { QualityLot } from './pages/QualityLot';
 import { PieceInspection } from './pages/PieceInspection';
+import { Machines } from './pages/Machines';
+import { MachinePage } from './pages/MachinePage';
+import { StoppedMachines } from './pages/StoppedMachines';
 import { Component, type ReactNode } from 'react';
 import { Link, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
@@ -33,6 +36,9 @@ export function App() {
     <Route path="/qualita" element={<RequireSession><OpenLots /></RequireSession>} />
     <Route path="/qualita/commesse/:orderId" element={<QualityLot />} />
     <Route path="/qualita/commesse/:orderId/pezzi/:pieceId" element={<PieceInspection />} />
+    <Route path="/manutenzione" element={<RequireSession><Machines /></RequireSession>} />
+    <Route path="/manutenzione/macchine/:machineId" element={<MachinePage />} />
+    <Route path="/macchine-ferme" element={<RequireSession><StoppedMachines /></RequireSession>} />
     <Route path="*" element={<section><h1>Pagina non trovata</h1><p>Il collegamento richiesto non è disponibile.</p><Link to="/">Torna all’inizio</Link></section>} />
   </Routes></Layout></ErrorBoundary>;
 }

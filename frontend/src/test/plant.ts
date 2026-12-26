@@ -1,18 +1,23 @@
 import planningSource from '../../../contracts/work-planning/work-planning-demo-data.json?raw';
 import qualitySource from '../../../contracts/quality/quality-inspections-demo-data.json?raw';
 import reworkSource from '../../../contracts/rework/rework-demo-data.json?raw';
+import maintenanceSource from '../../../contracts/maintenance/maintenance-demo-data.json?raw';
+import stoppagesSource from '../../../contracts/machine-stoppages/machine-stoppages-demo-data.json?raw';
+import type { Stoppage } from '../maintenance/model';
 import type { Machine, Operator, Pair, WorkOperation } from '../workPlanning/model';
 type Example = Record<string, unknown>;
 interface Counterexample { id: string; schema?: string; value: unknown }
 export interface Step { n: number; action: string; order?: string; sequence?: number; pieceId?: string; inspectionNumber?: number; outcome?: string;
-  defectCode?: string; body?: Example; expect?: Example & { http?: number; code?: string; status?: string; version?: number } }
-interface Dataset { examples: Example & { problems: Record<string, { status: number; code: string }> }; scenarios: { id: string; steps: Step[] }[];
+  machineId?: string; number?: number; reason?: string; ifMatch?: string; defectCode?: string; body?: Example; expect?: Example & { http?: number; code?: string; status?: string; version?: number } }
+export interface Dataset { examples: Example & { problems: Record<string, { status: number; code: string }> }; scenarios: { id: string; setup?: unknown; steps: Step[] }[];
   validationCounterexamples: Counterexample[]; semanticCounterexamples: Counterexample[] }
 // Fonti uniche nei contratti: nessuna copia nel frontend.
 export const planning = JSON.parse(planningSource) as Dataset & { machines: Machine[]; operators: Operator[];
   pieceIdentityExamples: { workOrderCode: string; quantity: number; first: string; last: string }[] };
 export const qualityData = JSON.parse(qualitySource) as Dataset;
 export const reworkData = JSON.parse(reworkSource) as Dataset;
+export const maintenanceData = JSON.parse(maintenanceSource) as Dataset;
+export const stoppagesData = JSON.parse(stoppagesSource) as Dataset;
 export const steps = (data: Dataset, id: string) => data.scenarios.find(scenario => scenario.id === id)!.steps;
 export const PF026 = planning.examples.pf026OrderId as string;
 export const PFD005 = planning.examples.pfDemo005OrderId as string;
@@ -21,17 +26,26 @@ interface Inspection { inspectionNumber: number; inspectionId: string; outcome: 
 interface Rework { reworkId: string; inspectionNumber: number; status: string; requestedAt: string; completedAt?: string }
 interface Order { id: string; code: string; quantity: number; reserved: boolean; operations: WorkOperation[]; openedAt?: string;
   pieces: Map<number, { inspections: Inspection[]; reworked: boolean }>; outcomes: Map<number, { last: Inspection; reworks: Rework[] }> }
-export interface Call { method: string; path: string; body: unknown }
+/** `ifMatch` compare solo se l'intestazione è stata inviata. */
+export interface Call { method: string; path: string; body: unknown; ifMatch?: string }
 type Rule = { method: string; fragment: string; act: (call: Call, handle: () => Response, signal?: AbortSignal | null) => Response | Promise<Response> };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status,
   headers: { 'Content-Type': status >= 400 ? 'application/problem+json' : 'application/json' } });
+// Regole dei contratti riscritte qui: il trasporto non deve ereditare un errore del codice in prova.
+const versionHeader = /^"(0|[1-9][0-9]{0,18})"$/;
+const machineIdForm = /^[A-Z0-9][A-Z0-9-]{0,31}$/;
+const storable = (value: unknown) => typeof value === 'string' && [...value].length >= 1 && [...value].length <= 500 && /[^ \t\r\n]/.test(value)
+  && [...value].every(character => { const point = character.codePointAt(0)!; return point !== 0 && (point < 0xd800 || point > 0xdfff); });
+const onlyFields = (body: Example, fields: string[]) => Object.keys(body).length === fields.length && fields.every(field => field in body);
 /**
- * Trasporto simulato che applica le regole dei tre contratti; i test lo confrontano con gli scenari dei dataset.
+ * Trasporto simulato che applica le regole dei cinque contratti; i test lo confrontano con gli scenari dei dataset.
  * Con `delivery` falsa gli eventi fra i servizi restano in viaggio fino a `deliver()`.
  */
 export class Plant {
   readonly orders = new Map<string, Order>(); readonly calls: Call[] = [];
   delivery = true; private travelling: (() => void)[] = []; private rules: Rule[] = []; private tick = 0;
+  /** Schede di Manutenzione e, separata, la copia di Produzione: cambia solo quando arriva l'evento. */
+  private readonly stoppages = new Map<string, Stoppage[]>(); private readonly stopped = new Map<string, { reason: string; stoppedAt: string }>();
   constructor() {
     this.add(PF026, 'PF-026', 20, ['CUT', 'DRILL']); this.add(PFD005, 'PF-DEMO-005', 5, ['MILL']);
   }
@@ -43,6 +57,8 @@ export class Plant {
   private uuid() { return `00000000-0000-4000-8000-${String(++this.tick).padStart(12, '0')}`; }
   private now() { return new Date(Date.UTC(2026, 11, 22, 8, 0, ++this.tick)).toISOString().replace('.000Z', 'Z'); }
   private event(action: () => void) { if (this.delivery) action(); else this.travelling.push(action); }
+  /** Eventi registrati e non ancora arrivati. */
+  get inTransit() { return this.travelling.length; }
   deliver() { this.travelling.splice(0).forEach(action => action()); }
   pieceId(order: Order, n: number) { return `${order.code}-P${String(n).padStart(Math.max(3, String(order.quantity).length), '0')}`; }
   private pieceNumber(order: Order, id: string) { const n = Number(id.slice(id.lastIndexOf('-P') + 2)); return n >= 1 && n <= order.quantity && this.pieceId(order, n) === id ? n : undefined; }
@@ -68,22 +84,28 @@ export class Plant {
   count(method: string, fragment = '') { return this.calls.filter(call => call.method === method && call.path.includes(fragment)).length; }
   commands() { return this.calls.filter(call => call.method !== 'GET'); }
   transport = async (url: string | URL | Request, options?: RequestInit): Promise<Response> => {
-    const call: Call = { method: options?.method ?? 'GET', path: new URL(String(url)).pathname, body: options?.body ? JSON.parse(String(options.body)) : undefined };
+    const ifMatch = new Headers(options?.headers).get('If-Match');
+    const call: Call = { method: options?.method ?? 'GET', path: new URL(String(url)).pathname, body: options?.body ? JSON.parse(String(options.body)) : undefined,
+      ...(ifMatch === null ? {} : { ifMatch }) };
     this.calls.push(call);
     const index = this.rules.findIndex(rule => rule.method === call.method && call.path.includes(rule.fragment));
     const handle = () => this.handle(call);
     return index < 0 ? handle() : this.rules.splice(index, 1)[0].act(call, handle, options?.signal);
   };
   private refuse(code: string, data: Dataset, extra: object = {}) { return json({ ...data.examples.problems[code], ...extra }, data.examples.problems[code].status); }
-  private handle({ method, path, body }: Call): Response {
+  private handle({ method, path, body, ifMatch }: Call): Response {
+    if (path.startsWith('/api/maintenance/')) return this.maintenance(method, path, body as Example);
     if (path === '/api/production/resources') return json(this.resources());
+    if (path === '/api/production/machine-stoppages') return json(this.machineStoppages());
     if (path === '/api/quality/lots') return json(this.lots());
     const [, service, orderId, rest] = /^\/api\/(production|quality)\/work-orders\/([^/]+)\/(.+)$/.exec(path) ?? [];
     const order = this.orders.get(orderId);
     if (service === 'quality') return this.quality(order, method, rest, body as Example);
+    // La forma dell'intestazione si controlla con corpo e parametri, prima di cercare la commessa.
+    if (ifMatch !== undefined && !versionHeader.test(ifMatch)) return this.refuse('VALIDATION_ERROR', planning);
     if (!order) return this.refuse('ORDER_NOT_FOUND', planning);
     const operation = /^work-plan\/operations\/(\d+)\/(assignment|completion)$/.exec(rest);
-    if (operation) return operation[2] === 'assignment' ? this.assign(orderId, Number(operation[1]), body as Pair) : this.complete(orderId, Number(operation[1]));
+    if (operation) return operation[2] === 'assignment' ? this.assign(orderId, Number(operation[1]), body as Pair, ifMatch) : this.complete(orderId, Number(operation[1]), ifMatch);
     if (rest === 'work-plan') return json(this.plan(order));
     if (rest === 'quality') return json(this.outcomes(order));
     const rework = /^pieces\/([^/]+)\/reworks\/(\d+)(\/completion)?$/.exec(rest);
@@ -101,18 +123,20 @@ export class Plant {
     return null;
   }
   resources() {
-    // Le prove usano MC-CNC-02 ferma, come dopo un fermo registrato.
-    const { machines } = planning.examples.resourcesWithAssignment as { machines: Machine[] };
-    const examples = { ...planning.examples.resourcesInitial as { operators: Operator[] }, machines };
-    return { machines: examples.machines.map(item => ({ ...item, currentAssignment: this.holder('machineId', item.id) })),
+    // Tutte disponibili finché non arriva un fermo.
+    const examples = planning.examples.resourcesInitial as { machines: Machine[]; operators: Operator[] };
+    return { machines: examples.machines.map(item => ({ ...item, availability: this.stopped.has(item.id) ? 'STOPPED' as const : 'AVAILABLE' as const, currentAssignment: this.holder('machineId', item.id) })),
       operators: examples.operators.map(item => ({ ...item, currentAssignment: this.holder('operatorId', item.id) })) };
   }
-  assign(orderId: string, sequence: number, pair: Pair): Response {
+  /** 412 dopo le ripetizioni riconosciute e prima di ogni altro controllo sullo stato. */
+  private changed(operation: WorkOperation, ifMatch?: string) { return ifMatch !== undefined && ifMatch !== `"${operation.version}"`; }
+  assign(orderId: string, sequence: number, pair: Pair, ifMatch?: string): Response {
     const order = this.order(orderId); const operation = order.operations.find(item => item.sequence === sequence); const refuse = (code: string) => this.refuse(code, planning);
     if (!operation) return refuse('OPERATION_NOT_FOUND');
     if (operation.status === 'COMPLETED') return refuse('OPERATION_ALREADY_COMPLETED');
     const last = operation.assignments.at(-1);
     if (last?.machineId === pair.machineId && last.operatorId === pair.operatorId) return json(operation);
+    if (this.changed(operation, ifMatch)) return refuse('OPERATION_CHANGED');
     if (!order.reserved) return refuse('MATERIALS_NOT_RESERVED');
     if (this.plan(order).nextSequence !== sequence) return refuse('OPERATION_OUT_OF_SEQUENCE');
     const { machines, operators } = this.resources();
@@ -127,17 +151,80 @@ export class Plant {
     return json(this.replace(order, { ...operation, status: 'ASSIGNED', version, assignments: [...operation.assignments,
       { machineId: pair.machineId, operatorId: pair.operatorId, assignedAt: this.now(), operationVersion: version }] }));
   }
-  complete(orderId: string, sequence: number): Response {
+  complete(orderId: string, sequence: number, ifMatch?: string): Response {
     const order = this.order(orderId); const operation = order.operations.find(item => item.sequence === sequence);
     if (!operation) return this.refuse('OPERATION_NOT_FOUND', planning);
     if (operation.status === 'COMPLETED') return json(operation);
+    if (this.changed(operation, ifMatch)) return this.refuse('OPERATION_CHANGED', planning);
     if (operation.status === 'UNASSIGNED') return this.refuse('OPERATION_NOT_ASSIGNED', planning);
-    const { machineId, operatorId } = operation.assignments.at(-1)!; const version = operation.version + 1;
+    const { machineId, operatorId } = operation.assignments.at(-1)!; if (this.stopped.has(machineId)) return this.refuse('MACHINE_STOPPED', planning);
+    const version = operation.version + 1;
     const done = this.replace(order, { ...operation, status: 'COMPLETED', version, completion: { completionId: this.uuid(), completedAt: this.now(), operationVersion: version, machineId, operatorId } });
     if (this.plan(order).nextSequence === null) this.event(() => { order.openedAt = this.now(); });
     return json(done);
   }
   private replace(order: Order, operation: WorkOperation) { order.operations = order.operations.map(item => item.sequence === operation.sequence ? operation : item); return operation; }
+  /** La riserva resta impegnata dalla prima assegnazione in poi. */
+  release(orderId: string): Response {
+    const order = this.order(orderId);
+    if (order.operations.some(item => item.status !== 'UNASSIGNED')) return json({ type: 'about:blank', title: 'Riserva impegnata', status: 409, code: 'RESERVATION_IN_USE' }, 409);
+    order.reserved = false; return json({ status: 'RELEASED' });
+  }
+  /** Macchine ferme note a Produzione, dalla più vecchia; le alternative sono compatibili, disponibili e libere. */
+  machineStoppages() {
+    const { machines } = this.resources(); const named = (machine: Machine) => ({ machineId: machine.id, machineName: machine.name });
+    return { machineStoppages: machines.filter(machine => this.stopped.has(machine.id)).map(machine => {
+      const { reason, stoppedAt } = this.stopped.get(machine.id)!; const held = machine.currentAssignment;
+      if (!held) return { ...named(machine), reason, stoppedAt, affectedOperation: null };
+      const operation = this.order(held.workOrderId).operations.find(item => item.sequence === held.sequence)!;
+      return { ...named(machine), reason, stoppedAt, affectedOperation: { ...held, operationCode: operation.code, operationVersion: operation.version, operatorId: operation.assignments.at(-1)!.operatorId,
+        alternativeMachines: machines.filter(item => item.operationCodes.includes(operation.code) && item.availability === 'AVAILABLE' && !item.currentAssignment).map(named) } };
+    }).sort((a, b) => a.stoppedAt.localeCompare(b.stoppedAt) || a.machineId.localeCompare(b.machineId)) };
+  }
+  /** Arrivo dei due eventi di Manutenzione in Produzione. */
+  machineStopped(machineId: string, reason: string, stoppedAt = this.now()) { this.stopped.set(machineId, { reason, stoppedAt }); }
+  machineRestored(machineId: string) { this.stopped.delete(machineId); }
+
+  private known(machineId: string) { return planning.machines.find(machine => machine.id === machineId); }
+  private records(machineId: string) { return this.stoppages.get(machineId) ?? []; }
+  private openStoppage(machineId: string) { return this.records(machineId).find(item => !item.restoration) ?? null; }
+  history(machineId: string) {
+    const stoppages = this.records(machineId); const open = this.openStoppage(machineId);
+    return { machineId, machineName: this.known(machineId)!.name, status: open ? 'STOPPED' : 'AVAILABLE', nextStoppageNumber: open ? null : stoppages.length + 1, stoppages };
+  }
+  machines() {
+    return { machines: planning.machines.map(({ id }) => { const { machineId, machineName, status, nextStoppageNumber } = this.history(id); return { machineId, machineName, status, openStoppage: this.openStoppage(id), nextStoppageNumber }; }) };
+  }
+  private maintenance(method: string, path: string, body: Example): Response {
+    const refuse = (code: string) => this.refuse(code, maintenanceData);
+    if (path === '/api/maintenance/machines') return json(this.machines());
+    const [, machineId, number, restoration] = /^\/api\/maintenance\/machines\/([^/]+)\/stoppages(?:\/(\d+)(\/restoration)?)?$/.exec(path)!;
+    const valid = machineIdForm.test(machineId) && (method === 'GET' || (Number(number) >= 1 && Number(number) <= 2147483647 && (restoration ? onlyFields(body, ['workPerformed']) && storable(body.workPerformed)
+      : onlyFields(body, ['reason', 'description']) && ['BREAKDOWN', 'PLANNED_MAINTENANCE', 'OTHER'].includes(String(body.reason)) && storable(body.description))));
+    if (!valid) return refuse('VALIDATION_ERROR');
+    if (!this.known(machineId)) return refuse('MACHINE_NOT_FOUND');
+    if (method === 'GET') return json(this.history(machineId));
+    return restoration ? this.restore(machineId, body, Number(number)) : this.stop(machineId, body, Number(number));
+  }
+  /** Registra un fermo come la PUT; senza numero usa il prossimo. */
+  stop(machineId: string, body = maintenanceData.examples.stoppageCommand as Example, number = this.records(machineId).length + 1): Response {
+    const refuse = (code: string, extra?: object) => this.refuse(code, maintenanceData, extra); const records = this.records(machineId); const saved = records[number - 1];
+    if (saved) return saved.reason === body.reason && saved.description === body.description ? json(saved) : refuse('STOPPAGE_CONFLICT');
+    if (this.openStoppage(machineId)) return refuse('MACHINE_ALREADY_STOPPED');
+    if (number !== records.length + 1) return refuse('STOPPAGE_NUMBER_UNEXPECTED', { expectedStoppageNumber: records.length + 1 });
+    const stoppage = { machineId, number, stoppageId: this.uuid(), ...body as { reason: Stoppage['reason']; description: string }, stoppedAt: this.now(), restoration: null };
+    this.stoppages.set(machineId, [...records, stoppage]); this.event(() => this.machineStopped(machineId, stoppage.reason, stoppage.stoppedAt));
+    return json(stoppage, 201);
+  }
+  restore(machineId: string, body = maintenanceData.examples.restorationCommand as Example, number = this.records(machineId).length): Response {
+    const refuse = (code: string, extra?: object) => this.refuse(code, maintenanceData, extra); const records = this.records(machineId); const saved = records[number - 1]; const open = this.openStoppage(machineId);
+    if (saved?.restoration) return saved.restoration.workPerformed === body.workPerformed ? json(saved) : refuse('RESTORATION_CONFLICT');
+    if (!open) return refuse('MACHINE_NOT_STOPPED');
+    if (number !== open.number) return refuse('STOPPAGE_NUMBER_UNEXPECTED', { expectedStoppageNumber: open.number });
+    const restored = { ...open, restoration: { workPerformed: String(body.workPerformed), restoredAt: this.now() } };
+    this.stoppages.set(machineId, records.map(item => item === open ? restored : item)); this.event(() => this.machineRestored(machineId));
+    return json(restored, 201);
+  }
   /** Porta la commessa al lotto aperto senza passare dalle pagine. */
   openLot(orderId: string) { const order = this.order(orderId);
     for (const operation of order.operations) { operation.status = 'COMPLETED'; operation.version = 2;

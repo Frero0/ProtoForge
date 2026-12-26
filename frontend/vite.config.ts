@@ -27,6 +27,7 @@ export default defineConfig({
     proxy: {
       '^/api/production/': service('http://127.0.0.1:8080', 'PRODUCTION_UNAVAILABLE'),
       '^/api/quality/': service('http://127.0.0.1:8082', 'QUALITY_UNAVAILABLE'),
+      '^/api/maintenance/': service('http://127.0.0.1:8083', 'MAINTENANCE_UNAVAILABLE'),
     },
   },
   test: { environment: 'jsdom', setupFiles: './src/test/setup.ts', restoreMocks: true,

@@ -37,7 +37,7 @@ describe('risposte del piano e delle risorse', () => {
   });
 });
 describe('gruppi di macchine e operatori', () => {
-  const plant = new Plant(); plant.assign(PFD005, 1, { machineId: 'MC-CNC-01', operatorId: 'OP-05' });
+  const plant = new Plant(); plant.stop('MC-CNC-02'); plant.assign(PFD005, 1, { machineId: 'MC-CNC-01', operatorId: 'OP-05' });
   const { machines, operators } = plant.resources() as WorkResources; const work = { orderId: PF026, sequence: 1, code: 'CUT' };
   it('per CUT divide le macchine con il motivo e non ne nasconde nessuna', () => {
     expect(machines.map(item => machineChoice(item, work)).map(({ id, group, reason }) => [id, group, reason])).toEqual([

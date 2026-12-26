@@ -12,7 +12,7 @@ export interface ReaderOptions<T> {
   changed: (state: ReaderState<T>) => void;
 }
 export class Superseded extends Error { constructor() { super('Lettura superata'); this.name = 'Superseded'; } }
-const definitive = ['ORDER_NOT_FOUND', 'PIECE_NOT_FOUND', 'VALIDATION_ERROR'];
+const definitive = ['ORDER_NOT_FOUND', 'PIECE_NOT_FOUND', 'MACHINE_NOT_FOUND', 'VALIDATION_ERROR'];
 export function reactionTo(error: unknown): Reaction {
   if (!(error instanceof ApiError)) return 'retry';
   if (error.kind === 'unauthorized' || error.kind === 'forbidden') return 'stop';
@@ -21,7 +21,7 @@ export function reactionTo(error: unknown): Reaction {
   return definitive.includes(error.code ?? '') ? 'stop' : 'retry';
 }
 /**
- * Unico meccanismo di lettura delle pagine di lavorazioni, esiti e Qualità.
+ * Unico meccanismo di lettura delle pagine di lavorazioni, esiti, Qualità, Manutenzione e macchine ferme.
  * Una lettura alla volta; quelle avviate dalla pagina si fermano prima che il token scada,
  * quelle chieste dalla persona partono comunque. Un comando trattiene la lettura: ciò che è
  * partito prima del comando non può sovrascrivere lo stato successivo.

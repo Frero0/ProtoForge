@@ -18,7 +18,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('piano e risorse', () => {
   it('mostra stati, prossima lavorazione, storico e risorse nei tre gruppi, senza lettura periodica né comandi al montaggio', async () => {
-    plant.assign(PF026, 1, A); plant.assign(PF026, 1, B); await open();
+    plant.stop('MC-CNC-02'); plant.assign(PF026, 1, A); plant.assign(PF026, 1, B); await open();
     expect(screen.getByRole('heading', { name: 'CUT · Assegnata · prossima' })).toBeInTheDocument(); expect(screen.getByRole('heading', { name: 'DRILL · Da assegnare' })).toBeInTheDocument();
     expect(within(item('CUT')).getByText(/^MC-SAW-01 e OP-01 · .* · versione 1$/)).toBeInTheDocument(); expect(within(item('CUT')).getByText(/^MC-SAW-02 e OP-02 · .* · versione 2$/)).toBeInTheDocument();
     const unsuitable = screen.getByRole('group', { name: 'Macchina: Non compatibili' });
@@ -37,7 +37,7 @@ describe('piano e risorse', () => {
   it.each([['macchina incompatibile', PF026, { machineId: 'MC-DRL-01', operatorId: 'OP-02' }, 'La macchina non può eseguire questa lavorazione.'],
     ['operatore non qualificato', PF026, { machineId: 'MC-SAW-01', operatorId: 'OP-04' }, 'L’operatore non è qualificato per questa lavorazione.'],
     ['macchina ferma', PFD005, { machineId: 'MC-CNC-02', operatorId: 'OP-04' }, 'La macchina è ferma.']])('rifiuto reale: %s', async (_name, id, pair, message) => {
-      await open(id); await assign(pair, id === PF026 ? 'CUT' : 'MILL'); expect(screen.getByRole('alert')).toHaveTextContent(message); expect(plant.count('PUT')).toBe(1);
+      plant.stop('MC-CNC-02'); await open(id); await assign(pair, id === PF026 ? 'CUT' : 'MILL'); expect(screen.getByRole('alert')).toHaveTextContent(message); expect(plant.count('PUT')).toBe(1);
       expect(plant.order(id).operations[0].status).toBe('UNASSIGNED');
     });
   it('macchina e operatore occupati altrove danno due rifiuti distinti', async () => {

@@ -1,8 +1,9 @@
 export type ApiErrorKind = 'network' | 'unauthorized' | 'forbidden' | 'client' | 'server' | 'proxy' | 'invalid';
-export type ServiceName = 'Produzione' | 'Qualità';
+export type ServiceName = 'Produzione' | 'Qualità' | 'Manutenzione';
 export interface ApiService { name: ServiceName; prefix: string }
 export const production: ApiService = { name: 'Produzione', prefix: '/api/production/' };
 export const quality: ApiService = { name: 'Qualità', prefix: '/api/quality/' };
+export const maintenance: ApiService = { name: 'Manutenzione', prefix: '/api/maintenance/' };
 export interface ApiErrorDetails { code?: string; timedOut?: boolean; problemStatus?: number; outcomeUnconfirmed?: boolean;
   requestId?: string; blockingRequestId?: string; decision?: unknown; problem?: unknown }
 export class ApiError extends Error {

@@ -1,6 +1,8 @@
 import { ApiError, errorMessage, type ServiceName } from './client';
 import type { Problem } from './problems';
 export interface ProblemText { message: string; action?: string }
+/** Ciò che il solo codice non dice: quale comando è stato rifiutato e per quale numero. */
+export interface ProblemContext { completion?: boolean; number?: number }
 const texts: Record<string, ProblemText> = {
   UNSUPPORTED_MEDIA_TYPE: { message: 'Il servizio non ha accettato il formato della richiesta.', action: 'Non c’è nulla da correggere nel modulo: è un difetto da segnalare.' },
   ORDER_NOT_FOUND: { message: 'Commessa non trovata.', action: 'Cerca un’altra commessa.' },
@@ -17,7 +19,7 @@ const texts: Record<string, ProblemText> = {
   MACHINE_STOPPED: { message: 'La macchina è ferma.', action: 'Scegli un’altra macchina.' },
   MACHINE_BUSY: { message: 'La macchina è impegnata in un’altra lavorazione.', action: 'Scegline un’altra o attendi che si liberi.' },
   OPERATOR_BUSY: { message: 'L’operatore è impegnato in un’altra lavorazione.', action: 'Scegline un altro o attendi che si liberi.' },
-  OPERATION_CHANGED: { message: 'La lavorazione è cambiata da quando l’hai letta: nulla è stato registrato.', action: 'Rileggi il piano e decidi di nuovo.' },
+  OPERATION_CHANGED: { message: 'La lavorazione è cambiata da quando l’hai letta: questo invio non ha registrato nulla.', action: 'Controlla il piano riletto e decidi di nuovo.' },
   LOT_NOT_FOUND: { message: 'Il lotto non è ancora aperto. Può dipendere da lavorazioni da completare, da un’informazione in viaggio o da una commessa inesistente: Qualità non distingue i tre casi.',
     action: 'Attendi: la pagina continua a controllare.' },
   LOT_NOT_OPEN: { message: 'Il lotto non è ancora aperto: la verifica non è stata registrata.', action: 'Attendi l’apertura, poi registra di nuovo.' },
@@ -26,13 +28,25 @@ const texts: Record<string, ProblemText> = {
   REWORK_NOT_COMPLETED: { message: 'Il pezzo è respinto: si riverifica dopo la rilavorazione.', action: 'Attendi Produzione.' },
   OUTCOME_NOT_AVAILABLE: { message: 'L’esito di questa verifica non è ancora arrivato in Produzione.', action: 'Attendi qualche istante e riprova.' },
   PIECE_NOT_REJECTED: { message: 'Il pezzo non è respinto: non c’è nulla da rilavorare.', action: 'Aggiorna gli esiti.' },
+  MACHINE_ALREADY_STOPPED: { message: 'La macchina ha già un fermo aperto: il tuo non è stato registrato.', action: 'Leggi il fermo aperto.' },
+  MACHINE_NOT_STOPPED: { message: 'La macchina non ha un fermo aperto: non c’è nulla da ripristinare.', action: 'Leggi lo storico della macchina.' },
   REWORK_NOT_REQUESTED: { message: 'Per questa verifica non è stata decisa una rilavorazione.', action: 'Decidi prima la rilavorazione.' },
 };
-export function problemText(error: unknown, service: ServiceName): ProblemText {
+function conflict(what: string, number: number | undefined): ProblemText {
+  return { message: `${what}${number === undefined ? '' : ` numero ${number}`} è già registrato con un contenuto diverso. Non si può correggere.`, action: 'Leggi lo storico della macchina.' };
+}
+export function problemText(error: unknown, service: ServiceName, { completion, number }: ProblemContext = {}): ProblemText {
   if (!(error instanceof ApiError)) return { message: 'La pagina ha incontrato un problema inatteso.' };
   const problem = error.problem as Problem | undefined;
   if (error.code === 'DATABASE_UNAVAILABLE') return { message: `Il database di ${service} non è disponibile.` };
   if (error.code === 'VALIDATION_ERROR') return { message: ['Richiesta non valida.', ...(problem?.errors ?? []).map(item => `${item.field}: ${item.message}.`)].join(' '), action: 'Correggi i dati.' };
   if (error.code === 'INSPECTION_NUMBER_UNEXPECTED') return { message: `Il pezzo è cambiato: ora è attesa la verifica numero ${problem?.expectedInspectionNumber}.`, action: 'Rileggi il pezzo e decidi di nuovo.' };
+  if (error.code === 'STOPPAGE_NUMBER_UNEXPECTED') return { message: `La situazione della macchina è cambiata: ora è atteso il numero ${problem?.expectedStoppageNumber}.`, action: 'Leggi lo storico e decidi di nuovo.' };
+  if (error.code === 'STOPPAGE_CONFLICT') return conflict('Il fermo', number);
+  if (error.code === 'RESTORATION_CONFLICT') return conflict('Il ripristino del fermo', number);
+  // In Manutenzione la macchina è nel percorso (404), nella pianificazione è una scelta del modulo (422).
+  if (error.code === 'MACHINE_NOT_FOUND' && error.status === 404) return { message: 'Questa macchina non esiste.', action: 'Torna all’elenco delle macchine.' };
+  if (error.code === 'MACHINE_STOPPED' && completion) return { message: 'La macchina assegnata è ferma: il completamento non è stato registrato.',
+    action: 'Riassegna la lavorazione a un’altra macchina oppure attendi il ripristino. Un lavoro finito prima del guasto si registra dopo il ripristino.' };
   return texts[error.code ?? ''] ?? { message: errorMessage(error, service) };
 }

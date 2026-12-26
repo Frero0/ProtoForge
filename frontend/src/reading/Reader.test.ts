@@ -52,7 +52,7 @@ describe('lettura periodica: una riga della decisione 3 per caso', () => {
       read.mockRejectedValue(error); await pass(5000); calls++; await pass(10000); expect(read).toHaveBeenCalledTimes(calls + 1);
     });
   it.each([['401', new ApiError('unauthorized', 401)], ['403', new ApiError('forbidden', 403)], ['ID non valido', problem('VALIDATION_ERROR', 400)],
-    ['commessa inesistente', problem('ORDER_NOT_FOUND')], ['pezzo inesistente', problem('PIECE_NOT_FOUND')]])('si ferma per %s', async (_name, error) => {
+    ['commessa inesistente', problem('ORDER_NOT_FOUND')], ['pezzo inesistente', problem('PIECE_NOT_FOUND')], ['macchina inesistente', problem('MACHINE_NOT_FOUND')]])('si ferma per %s', async (_name, error) => {
       read.mockRejectedValue(error); start(); await pass(120000); visibility(true); visibility(false); await pass(120000);
       expect(read).toHaveBeenCalledTimes(1); expect(state.error).toBe(error);
     });

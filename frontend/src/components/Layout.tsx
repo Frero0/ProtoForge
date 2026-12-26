@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router';
 import { useSession } from '../auth/SessionContext';
 import { displayIdentity, menuFor } from '../auth/oidc';
+import { maintenancePath, stoppedMachinesPath } from '../routing';
 import styles from './Layout.module.css';
 import type { ReactNode } from 'react';
 export function Layout({ children }: { children: ReactNode }) {
@@ -12,7 +13,8 @@ export function Layout({ children }: { children: ReactNode }) {
     <header className={styles.header}>
       <NavLink className={styles.brand} to="/">ProtoForge<span>Laboratorio di produzione</span></NavLink>
       <nav aria-label="Navigazione principale"><NavLink to="/" end>Inizio</NavLink>
-        {menu.production && <NavLink to="/commesse">Commesse</NavLink>}{menu.quality && <NavLink to="/qualita">Qualità</NavLink>}
+        {menu.production && <><NavLink to="/commesse">Commesse</NavLink><NavLink to={stoppedMachinesPath}>Macchine ferme</NavLink></>}
+        {menu.quality && <NavLink to="/qualita">Qualità</NavLink>}{menu.maintenance && <NavLink to={maintenancePath}>Manutenzione</NavLink>}
         {menu.production && <NavLink to="/diagnostica">Diagnostica</NavLink>}</nav>
       {identity && <div className={styles.account}><span>{identity.name}<small>{identity.role}</small></span>
         <button className={styles.secondary} disabled={session.status === 'redirecting'} onClick={() => void session.logout()}>Esci</button></div>}
