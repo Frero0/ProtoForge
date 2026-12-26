@@ -14,9 +14,7 @@ Il piano segue il [verbale](meetings/2026-11-27-verbale.md), gli [ADR accettati]
 
 [Apri lo schema a piena dimensione](assets/protoforge-phases.svg).
 
-**Si legge dall'alto in basso.** Ogni riquadro grande è una fase, numerata da 1 a 10 nella colonna di sinistra insieme al suo obiettivo e all'esito da verificare. Dentro la fase ogni task occupa una riga propria: una sola freccia collega i task, da TSK-01 alla dimostrazione TSK-20. Fino a TSK-15 la freccia è l'ordine di lavoro.
-
-**Nella fase 9 la freccia non è più l'ordine di lavoro.** Lo schema mostra ancora TSK-16, 17, 18, 19, 21, 22 e 23, l'ordine precedente al 26 dicembre 2026. Dello schema valgono fasi, corsie e tecnologie; per la successione vale l'[ordine di esecuzione](#ordine-di-esecuzione). Gli identificativi non vengono rinumerati.
+**Si legge dall'alto in basso.** Ogni riquadro grande è una fase, numerata da 1 a 10 nella colonna di sinistra insieme al suo obiettivo e all'esito da verificare. Dentro la fase ogni task occupa una riga propria: una sola freccia collega i task, da TSK-01 alla dimostrazione TSK-20. La freccia è l'ordine di lavoro in tutto lo schema. I numeri dei task invece non indicano l'ordine e non vengono rinumerati: la successione, con i motivi, è nell'[ordine di esecuzione](#ordine-di-esecuzione).
 
 **La colonna indica dove si lavora.** Backend comprende i servizi Spring e i loro dati; Frontend la webapp usata nel browser; Piattaforma gli ambienti, l'integrazione continua, l'infrastruttura e il deploy. Quando la freccia piega da una colonna all'altra il lavoro passa, per esempio, dall'API alla schermata che la usa. Non sviluppiamo tutto il backend e poi tutto il frontend: ogni interfaccia segue da vicino l'API che le serve.
 
@@ -220,7 +218,7 @@ Colleghiamo i percorsi delle due storie in una webapp coerente: navigazione, log
 
 ## 9 · Addizionali
 
-**Nello schema: fase 9. TSK-16, TSK-18, TSK-21, TSK-22 e TSK-23 nella corsia Backend; TSK-17 e TSK-19 in Piattaforma.** L'ordine di lavoro non è quello della freccia: vale l'[ordine di esecuzione](#ordine-di-esecuzione), seguito qui sotto.
+**Nello schema: fase 9. TSK-16, TSK-18, TSK-21, TSK-22 e TSK-23 nella corsia Backend; TSK-17 e TSK-19 in Piattaforma.** I task sono descritti nell'[ordine di esecuzione](#ordine-di-esecuzione).
 
 **Obiettivo:** le tre estensioni delle linee guida richieste per puntare al voto pieno, poi le tecnologie del corso non ancora usate nelle fasi precedenti. **Esito:** un'evidenza dimostrabile e spiegabile per ciascun task.
 

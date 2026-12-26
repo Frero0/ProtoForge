@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="4898" viewBox="0 0 940 4898" role="img" aria-labelledby="map-title map-desc" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
 <title id="map-title">ProtoForge: fasi e task del progetto, dall'avvio alla dimostrazione</title>
-<desc id="map-desc">Dieci fasi lette dall'alto in basso, ciascuna con obiettivo ed esito. Ogni task occupa una riga nella corsia Backend, Frontend o Piattaforma, con le tecnologie principali; una sola freccia collega i task in ordine fino alla dimostrazione TSK-20; TSK-21–TSK-23, aggiunti dopo, si svolgono nella fase 9 prima di TSK-20. Le sezioni con lo stesso numero sono spiegate in project-sequence.md.</desc>
+<desc id="map-desc">Dieci fasi lette dall'alto in basso, ciascuna con obiettivo ed esito. Ogni task occupa una riga nella corsia Backend, Frontend o Piattaforma, con le tecnologie principali; una sola freccia collega i task nell'ordine di lavoro fino alla dimostrazione TSK-20; i numeri non indicano l'ordine e nella fase 9 si procede con TSK-16, 18, 17, 21, 19, 23 e 22. Le sezioni con lo stesso numero sono spiegate in project-sequence.md.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
 <rect width="940" height="4898" fill="#fbfcfe"/>
 <text x="20.0" y="38.0" font-size="11.5" font-weight="700" fill="#64748b" text-anchor="start" letter-spacing="1.1">PROTOFORGE · PERCORSO DEL PROGETTO · TAASS 2026/27</text>
@@ -220,11 +220,11 @@
 <path d="M561.0,2950.5 V3031.5" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M561.0,3145.5 V3150.5 Q561.0,3160.5 571.0,3160.5 H790.3 Q800.3,3160.5 800.3,3170.5 V3175.5" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M800.3,3289.5 V3319.8 Q800.3,3329.8 790.3,3329.8 H331.7 Q321.7,3329.8 321.7,3339.8 V3370.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-<path d="M321.7,3484.0 V3489.0 Q321.7,3499.0 331.7,3499.0 H790.3 Q800.3,3499.0 800.3,3509.0 V3514.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-<path d="M800.3,3628.0 V3633.0 Q800.3,3643.0 790.3,3643.0 H331.7 Q321.7,3643.0 321.7,3653.0 V3658.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-<path d="M321.7,3772.0 V3777.0 Q321.7,3787.0 331.7,3787.0 H790.3 Q800.3,3787.0 800.3,3797.0 V3802.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-<path d="M800.3,3916.0 V3921.0 Q800.3,3931.0 790.3,3931.0 H331.7 Q321.7,3931.0 321.7,3941.0 V3946.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
-<path d="M321.7,4060.0 V4090.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M321.7,3484.0 V3514.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M321.7,3628.0 V3633.0 Q321.7,3643.0 331.7,3643.0 H790.3 Q800.3,3643.0 800.3,3653.0 V3658.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M800.3,3772.0 V3777.0 Q800.3,3787.0 790.3,3787.0 H331.7 Q321.7,3787.0 321.7,3797.0 V3802.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M321.7,3916.0 V3921.0 Q321.7,3931.0 331.7,3931.0 H790.3 Q800.3,3931.0 800.3,3941.0 V3946.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M800.3,4060.0 V4065.0 Q800.3,4075.0 790.3,4075.0 H331.7 Q321.7,4075.0 321.7,4085.0 V4090.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M321.7,4204.0 V4234.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M321.7,4348.0 V4476.5" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
 <path d="M220.0,325.5 H646.7 L662.7,341.5 V385.5 H220.0 z" fill="#fffbea" stroke="#d6b656" stroke-width="1.3"/>
@@ -389,69 +389,69 @@
 <text class="boxtext chip" x="241.5" y="3469.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3372.0,224.0,112">gRPC</text>
 <rect class="chipbg" x="266.3" y="3457.0" width="61.2" height="18" rx="9" fill="#d6e4f7"/>
 <text class="boxtext chip" x="296.9" y="3469.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3372.0,224.0,112">Protobuf</text>
-<rect x="688.3" y="3516.0" width="224.0" height="112" rx="10" fill="#f1ecfb" stroke="#6d4bc2" stroke-width="1.8"/>
-<text class="boxtext" x="701.3" y="3536.0" font-size="11" font-weight="800" fill="#53389a" text-anchor="start" letter-spacing="1" data-box="688.3,3516.0,224.0,112">TSK-17</text>
-<text class="boxtext" x="701.3" y="3556.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="688.3,3516.0,224.0,112">Kubernetes e Minikube</text>
-<text class="boxtext" x="701.3" y="3575.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3516.0,224.0,112">Manifest, rete, persistenza</text>
-<text class="boxtext" x="701.3" y="3591.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3516.0,224.0,112">e ingresso nel cluster</text>
-<rect class="chipbg" x="701.3" y="3601.0" width="61.2" height="18" rx="9" fill="#e2d8f7"/>
-<text class="boxtext chip" x="731.9" y="3613.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3516.0,224.0,112">Minikube</text>
-<rect class="chipbg" x="768.5" y="3601.0" width="55.3" height="18" rx="9" fill="#e2d8f7"/>
-<text class="boxtext chip" x="796.2" y="3613.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3516.0,224.0,112">kubectl</text>
-<rect class="chipbg" x="829.8" y="3601.0" width="61.2" height="18" rx="9" fill="#e2d8f7"/>
-<text class="boxtext chip" x="860.4" y="3613.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3516.0,224.0,112">Headlamp</text>
-<rect x="209.7" y="3660.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
-<text class="boxtext" x="222.7" y="3680.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,3660.0,224.0,112">TSK-18</text>
-<text class="boxtext" x="222.7" y="3700.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,3660.0,224.0,112">Servizio di terze parti</text>
-<text class="boxtext" x="222.7" y="3719.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3660.0,224.0,112">Esterno o self-hosted,</text>
-<text class="boxtext" x="222.7" y="3735.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3660.0,224.0,112">con un uso utile</text>
-<rect class="chipbg" x="222.7" y="3745.0" width="36.0" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="240.7" y="3757.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3660.0,224.0,112">A03</text>
-<rect class="chipbg" x="264.7" y="3745.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="304.1" y="3757.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3660.0,224.0,112">API esterna</text>
-<rect x="688.3" y="3804.0" width="224.0" height="112" rx="10" fill="#f1ecfb" stroke="#6d4bc2" stroke-width="1.8"/>
-<text class="boxtext" x="701.3" y="3824.0" font-size="11" font-weight="800" fill="#53389a" text-anchor="start" letter-spacing="1" data-box="688.3,3804.0,224.0,112">TSK-19</text>
-<text class="boxtext" x="701.3" y="3844.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="688.3,3804.0,224.0,112">Osservabilità</text>
-<text class="boxtext" x="701.3" y="3863.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3804.0,224.0,112">Log, metriche e tracce</text>
-<text class="boxtext" x="701.3" y="3879.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3804.0,224.0,112">su un caso concreto</text>
-<rect class="chipbg" x="701.3" y="3889.0" width="90.7" height="18" rx="9" fill="#e2d8f7"/>
-<text class="boxtext chip" x="746.7" y="3901.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3804.0,224.0,112">OpenTelemetry</text>
-<rect x="209.7" y="3948.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
-<text class="boxtext" x="222.7" y="3968.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,3948.0,224.0,112">TSK-21</text>
-<text class="boxtext" x="222.7" y="3988.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,3948.0,224.0,112">Resilienza fra servizi</text>
-<text class="boxtext" x="222.7" y="4007.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3948.0,224.0,112">Timeout, retry, bulkhead,</text>
-<text class="boxtext" x="222.7" y="4023.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3948.0,224.0,112">circuit breaker, fallback</text>
-<rect class="chipbg" x="222.7" y="4033.0" width="84.8" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="265.1" y="4045.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3948.0,224.0,112">Resilience4j</text>
-<rect class="chipbg" x="313.5" y="4033.0" width="61.2" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="344.1" y="4045.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3948.0,224.0,112">WireMock</text>
+<rect x="209.7" y="3516.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
+<text class="boxtext" x="222.7" y="3536.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,3516.0,224.0,112">TSK-18</text>
+<text class="boxtext" x="222.7" y="3556.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,3516.0,224.0,112">Servizio di terze parti</text>
+<text class="boxtext" x="222.7" y="3575.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3516.0,224.0,112">Esterno o self-hosted,</text>
+<text class="boxtext" x="222.7" y="3591.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3516.0,224.0,112">con un uso utile</text>
+<rect class="chipbg" x="222.7" y="3601.0" width="36.0" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="240.7" y="3613.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3516.0,224.0,112">A03</text>
+<rect class="chipbg" x="264.7" y="3601.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="304.1" y="3613.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3516.0,224.0,112">API esterna</text>
+<rect x="688.3" y="3660.0" width="224.0" height="112" rx="10" fill="#f1ecfb" stroke="#6d4bc2" stroke-width="1.8"/>
+<text class="boxtext" x="701.3" y="3680.0" font-size="11" font-weight="800" fill="#53389a" text-anchor="start" letter-spacing="1" data-box="688.3,3660.0,224.0,112">TSK-17</text>
+<text class="boxtext" x="701.3" y="3700.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="688.3,3660.0,224.0,112">Kubernetes e Minikube</text>
+<text class="boxtext" x="701.3" y="3719.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3660.0,224.0,112">Manifest, rete, persistenza</text>
+<text class="boxtext" x="701.3" y="3735.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3660.0,224.0,112">e ingresso; infine Istio</text>
+<rect class="chipbg" x="701.3" y="3745.0" width="61.2" height="18" rx="9" fill="#e2d8f7"/>
+<text class="boxtext chip" x="731.9" y="3757.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3660.0,224.0,112">Minikube</text>
+<rect class="chipbg" x="768.5" y="3745.0" width="55.3" height="18" rx="9" fill="#e2d8f7"/>
+<text class="boxtext chip" x="796.2" y="3757.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3660.0,224.0,112">kubectl</text>
+<rect class="chipbg" x="829.8" y="3745.0" width="61.2" height="18" rx="9" fill="#e2d8f7"/>
+<text class="boxtext chip" x="860.4" y="3757.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3660.0,224.0,112">Headlamp</text>
+<rect x="209.7" y="3804.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
+<text class="boxtext" x="222.7" y="3824.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,3804.0,224.0,112">TSK-21</text>
+<text class="boxtext" x="222.7" y="3844.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,3804.0,224.0,112">Resilienza fra servizi</text>
+<text class="boxtext" x="222.7" y="3863.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3804.0,224.0,112">Timeout, retry, bulkhead,</text>
+<text class="boxtext" x="222.7" y="3879.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3804.0,224.0,112">circuit breaker, fallback</text>
+<rect class="chipbg" x="222.7" y="3889.0" width="84.8" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="265.1" y="3901.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3804.0,224.0,112">Resilience4j</text>
+<rect class="chipbg" x="313.5" y="3889.0" width="61.2" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="344.1" y="3901.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3804.0,224.0,112">WireMock</text>
+<rect x="688.3" y="3948.0" width="224.0" height="112" rx="10" fill="#f1ecfb" stroke="#6d4bc2" stroke-width="1.8"/>
+<text class="boxtext" x="701.3" y="3968.0" font-size="11" font-weight="800" fill="#53389a" text-anchor="start" letter-spacing="1" data-box="688.3,3948.0,224.0,112">TSK-19</text>
+<text class="boxtext" x="701.3" y="3988.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="688.3,3948.0,224.0,112">Osservabilità</text>
+<text class="boxtext" x="701.3" y="4007.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3948.0,224.0,112">Log, metriche e tracce</text>
+<text class="boxtext" x="701.3" y="4023.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="688.3,3948.0,224.0,112">su un caso concreto</text>
+<rect class="chipbg" x="701.3" y="4033.0" width="90.7" height="18" rx="9" fill="#e2d8f7"/>
+<text class="boxtext chip" x="746.7" y="4045.0" font-size="10.5" font-weight="700" fill="#53389a" text-anchor="middle" data-box="688.3,3948.0,224.0,112">OpenTelemetry</text>
 <rect x="209.7" y="4092.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
-<text class="boxtext" x="222.7" y="4112.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,4092.0,224.0,112">TSK-22</text>
-<text class="boxtext" x="222.7" y="4132.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,4092.0,224.0,112">Kafka e Redis</text>
-<text class="boxtext" x="222.7" y="4151.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4092.0,224.0,112">Laboratori sugli esempi</text>
-<text class="boxtext" x="222.7" y="4167.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4092.0,224.0,112">ufficiali, versione citata</text>
-<rect class="chipbg" x="222.7" y="4177.0" width="43.5" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="244.4" y="4189.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4092.0,224.0,112">Kafka</text>
-<rect class="chipbg" x="272.2" y="4177.0" width="43.5" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="293.9" y="4189.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4092.0,224.0,112">Redis</text>
-<rect class="chipbg" x="321.7" y="4177.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="361.1" y="4189.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4092.0,224.0,112">Ordini/Pass</text>
+<text class="boxtext" x="222.7" y="4112.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,4092.0,224.0,112">TSK-23</text>
+<text class="boxtext" x="222.7" y="4132.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,4092.0,224.0,112">Transazioni distribuite</text>
+<text class="boxtext" x="222.7" y="4151.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4092.0,224.0,112">Saga e 2PC, streaming</text>
+<text class="boxtext" x="222.7" y="4167.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4092.0,224.0,112">gRPC, con evidenze</text>
+<rect class="chipbg" x="222.7" y="4177.0" width="37.6" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="241.5" y="4189.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4092.0,224.0,112">saga</text>
+<rect class="chipbg" x="266.3" y="4177.0" width="36.0" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="284.3" y="4189.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4092.0,224.0,112">2PC</text>
+<rect class="chipbg" x="308.3" y="4177.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="347.8" y="4189.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4092.0,224.0,112">gRPC stream</text>
 <rect x="209.7" y="4236.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
-<text class="boxtext" x="222.7" y="4256.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,4236.0,224.0,112">TSK-23</text>
-<text class="boxtext" x="222.7" y="4276.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,4236.0,224.0,112">Transazioni distribuite</text>
-<text class="boxtext" x="222.7" y="4295.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4236.0,224.0,112">Saga e 2PC, streaming</text>
-<text class="boxtext" x="222.7" y="4311.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4236.0,224.0,112">gRPC, con evidenze</text>
-<rect class="chipbg" x="222.7" y="4321.0" width="37.6" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="241.5" y="4333.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4236.0,224.0,112">saga</text>
-<rect class="chipbg" x="266.3" y="4321.0" width="36.0" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="284.3" y="4333.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4236.0,224.0,112">2PC</text>
-<rect class="chipbg" x="308.3" y="4321.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="347.8" y="4333.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4236.0,224.0,112">gRPC stream</text>
+<text class="boxtext" x="222.7" y="4256.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,4236.0,224.0,112">TSK-22</text>
+<text class="boxtext" x="222.7" y="4276.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,4236.0,224.0,112">Kafka e Redis</text>
+<text class="boxtext" x="222.7" y="4295.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4236.0,224.0,112">Laboratori sugli esempi</text>
+<text class="boxtext" x="222.7" y="4311.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,4236.0,224.0,112">ufficiali, versione citata</text>
+<rect class="chipbg" x="222.7" y="4321.0" width="43.5" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="244.4" y="4333.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4236.0,224.0,112">Kafka</text>
+<rect class="chipbg" x="272.2" y="4321.0" width="43.5" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="293.9" y="4333.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4236.0,224.0,112">Redis</text>
+<rect class="chipbg" x="321.7" y="4321.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="361.1" y="4333.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,4236.0,224.0,112">Ordini/Pass</text>
 <rect x="220.0" y="4478.5" width="682.0" height="112" rx="10" fill="#0f2a44" stroke="#0f2a44" stroke-width="1.8"/>
 <text class="boxtext" x="233.0" y="4498.5" font-size="11" font-weight="800" fill="#9cc3ee" text-anchor="start" letter-spacing="1" data-box="220.0,4478.5,682.0,112">TSK-20</text>
 <text class="boxtext" x="233.0" y="4518.5" font-size="14.5" font-weight="800" fill="#ffffff" text-anchor="start" data-box="220.0,4478.5,682.0,112">Dimostrazione e consegna finale</text>
 <text class="boxtext" x="233.0" y="4537.5" font-size="12.5" font-weight="normal" fill="#dbe7f5" text-anchor="start" data-box="220.0,4478.5,682.0,112">Le due storie dal browser, Postman per le API, Docker e Kubernetes per la configurazione.</text>
-<text class="boxtext" x="233.0" y="4553.5" font-size="12.5" font-weight="normal" fill="#dbe7f5" text-anchor="start" data-box="220.0,4478.5,682.0,112">Presentazione, UML e topologia RabbitMQ coerenti con ciò che è stato realizzato.</text>
+<text class="boxtext" x="233.0" y="4553.5" font-size="12.5" font-weight="normal" fill="#dbe7f5" text-anchor="start" data-box="220.0,4478.5,682.0,112">Presentazione, UML, diagramma RabbitMQ e checklist dei requisiti.</text>
 <rect class="chipbg" x="233.0" y="4563.5" width="37.6" height="18" rx="9" fill="#24476b"/>
 <text class="boxtext chip" x="251.8" y="4575.5" font-size="10.5" font-weight="700" fill="#e2ecf7" text-anchor="middle" data-box="220.0,4478.5,682.0,112">Demo</text>
 <rect class="chipbg" x="276.6" y="4563.5" width="55.3" height="18" rx="9" fill="#24476b"/>
@@ -470,6 +470,6 @@
 <text x="80.0" y="4791.0" font-size="13" font-weight="normal" fill="#334155" text-anchor="start" >tecnologie principali del task</text>
 <text x="20.0" y="4821.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >Le schermate possono partire con dati simulati del contratto; il collegamento all'API reale va poi verificato.</text>
 <text x="20.0" y="4840.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >I task senza riga nel registro sono scomposizione pianificata, da formalizzare prima della presa in carico.</text>
-<text x="20.0" y="4859.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >TSK-21–TSK-23 sono stati aggiunti dopo, senza rinumerare: si svolgono nella fase 9, prima di TSK-20.</text>
+<text x="20.0" y="4859.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >I numeri dei task non indicano l'ordine: nella fase 9 conta la posizione sulla freccia.</text>
 <text x="20.0" y="4878.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" >Stato e assegnazioni: BOARD e STATE. Dettagli di fasi e task nelle sezioni con lo stesso numero.</text>
 </svg>
