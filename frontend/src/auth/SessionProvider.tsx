@@ -64,7 +64,7 @@ export function SessionProvider({ manager, children }: { manager: UserManager; c
     if (navigationPending.current) return;
     navigationPending.current = true; ending.current = true; renewal.stop();
     const idToken = latestUser.current?.id_token;
-    setLast(null); setEnded(true); setBusy(true);
+    setEnded(true); setBusy(true);
     setMessage('Uscita in corso…');
     try {
       if (!idToken) throw new Error('Sessione locale assente');

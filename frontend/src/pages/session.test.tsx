@@ -42,6 +42,12 @@ describe('sessione finita: la pagina già aperta resta', () => {
     expect(screen.getByRole('heading', { name: 'Accedi a ProtoForge' })).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Accedi di nuovo' })).toBeEnabled(); expect(enter).not.toHaveBeenCalled(); expect(plant.calls).toHaveLength(calls);
   });
 });
+describe('sessione finita, da una pagina all’altra con la stessa guardia', () => {
+  it('la pagina nuova non si apre e quella lasciata non torna compilata', async () => {
+    keycloak = new Keycloak('production'); const { enter } = await openSignedIn('/commesse', plant, keycloak); await pass(); refuse(); await elapse(240000); expect(notice()).toBeInTheDocument(); fireEvent.click(screen.getByRole('link', { name: 'Nuova commessa' })); await pass();
+    expect(screen.getByRole('heading', { name: 'Accedi a ProtoForge' })).toBeInTheDocument(); expect(screen.queryByRole('textbox')).not.toBeInTheDocument(); expect(enter).not.toHaveBeenCalled();
+  });
+});
 describe('sessione finita con un comando in corso', () => {
   it('una risposta che arriva dopo si mostra, senza riletture', async () => {
     await machine(); refuse(); await elapse(235000); const release = plant.slow('PUT', '/stoppages/'); send(); await pass(6000); expect(notice()).toBeInTheDocument(); const calls = plant.calls.length; release(); await pass();
