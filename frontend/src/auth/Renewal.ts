@@ -5,6 +5,8 @@ export const renewBefore = 60000; export const retryEvery = 5000; export const g
 const renewalTimeout = 15;
 // I timer si fermano con il PC sospeso: l'orologio si ricontrolla comunque a questo intervallo.
 const clockCheck = 5000;
+/** Un controllo in ritardo più di così rivela una sospensione: un secondo può dipendere dal browser. */
+const sleepGap = 2000;
 export type RenewalResult = 'renewed' | 'unavailable' | 'ended';
 /** failing: l'ultimo tentativo non è riuscito; last: il token arriva alla durata massima della sessione. */
 export type RenewalPhase = 'regular' | 'failing' | 'last';
@@ -19,6 +21,10 @@ export class Renewal {
   private timer?: ReturnType<typeof setTimeout>;
   /** Presente solo mentre un rinnovo automatico è dovuto: oltre questo istante la sessione finisce. */
   private deadline?: number;
+  /** Quando doveva scattare l'ultimo timer. */
+  private expected = 0;
+  /** La tolleranza del ritorno è già stata concessa per questo token. */
+  private granted = false;
   private retryAt = 0;
   private phase: RenewalPhase = 'regular';
   private stopped = false;
@@ -55,17 +61,25 @@ export class Renewal {
   private check = () => {
     clearTimeout(this.timer);
     if (!this.user || this.expiry() === Infinity) return;
-    const now = Date.now();
+    const now = Date.now(); const last = this.phase === 'last';
+    const slept = now - this.expected > sleepGap;
     if (this.deadline === undefined) {
-      const due = this.phase === 'last' ? this.expiry() : this.expiry() - renewBefore;
+      const due = last ? this.expiry() : this.expiry() - renewBefore;
       if (now < due) return this.wait(due - now);
-      this.deadline = this.phase === 'last' ? now : Math.max(this.expiry(), now + graceOnReturn);
+      this.deadline = last ? now : Math.max(this.expiry(), now + graceOnReturn);
+      this.granted = this.deadline > this.expiry();
+    } else if (now >= this.deadline && slept && !(document.hidden && this.granted)) {
+      // Sospeso con un rinnovo già dovuto. A scheda nascosta anche il browser ritarda i timer: una volta sola, o non finirebbe mai.
+      this.deadline = now + graceOnReturn; this.granted = true;
     }
     if (now >= this.deadline) return this.end();
     if (!this.running && now >= this.retryAt) void this.renew();
     this.wait(this.running ? this.deadline - now : Math.min(this.deadline, this.retryAt) - now);
   };
-  private wait(ms: number) { clearTimeout(this.timer); this.timer = setTimeout(this.check, Math.min(ms, clockCheck)); }
+  private wait(ms: number) {
+    const delay = Math.min(ms, clockCheck);
+    clearTimeout(this.timer); this.expected = Date.now() + delay; this.timer = setTimeout(this.check, delay);
+  }
   private async attempt(): Promise<RenewalResult> {
     // Senza refresh token la libreria tenterebbe una pagina nascosta, che qui non è configurata.
     if (!this.user?.refresh_token) { this.end(); return 'ended'; }
@@ -77,7 +91,10 @@ export class Renewal {
     } catch (error) {
       if (this.stopped) return 'ended';
       if (refused(error)) { this.end(); return 'ended'; }
-      this.retryAt = Date.now() + retryEvery; this.enter('failing'); return 'unavailable';
+      this.retryAt = Date.now() + retryEvery;
+      // Alla durata massima non si insiste: un controllo chiesto dalla persona e fallito non cambia la fase.
+      if (this.phase !== 'last') this.enter('failing');
+      return 'unavailable';
     }
   }
   private enter(phase: RenewalPhase) { if (phase !== this.phase) { this.phase = phase; this.events.phase(phase); } }

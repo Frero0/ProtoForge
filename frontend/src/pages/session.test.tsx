@@ -103,6 +103,20 @@ describe('comando inviato con il token scaduto e un rinnovo in corso', () => {
     await machine(); fill(); click('Registra il fermo 1'); late(); await elapse(240000); expect(keycloak.count('token')).toBe(1); click('Conferma fermo'); expect(plant.commands()).toHaveLength(1);
   });
 });
+describe('comando dato al ritorno da una sospensione, con il rinnovo già cominciato', () => {
+  const asleep = () => vi.setSystemTime(Date.now() + 600000); const ready = async () => { await machine(); fill(); click('Registra il fermo 1'); };
+  it('la richiesta sospesa riesce: parte una volta sola', async () => {
+    await ready(); const answer = late(); await elapse(240000); asleep(); click('Conferma fermo'); await pass(4000); expect(plant.commands()).toHaveLength(0); expect(screen.getByRole('status')).toHaveTextContent('Invio in corso');
+    answer(); await pass(); expect(plant.commands()).toHaveLength(1); await elapse(60000); expect(plant.commands()).toHaveLength(1); expect(keycloak.count('token')).toBe(1);
+  });
+  it('i tentativi fallivano e Keycloak è tornato: parte una volta sola', async () => {
+    await ready(); keycloak.up = false; await elapse(250000); asleep(); keycloak.up = true; click('Conferma fermo'); await pass(); expect(plant.commands()).toHaveLength(1); expect(notice()).not.toBeInTheDocument(); await elapse(60000); expect(plant.commands()).toHaveLength(1);
+  });
+  it.each([['rifiutato', () => { keycloak.up = true; refuse(); }, 0], ['senza risposta per 30 secondi', () => undefined, 30000]])('rinnovo %s: non parte e la pagina lo dice', async (_name, prepare, wait) => {
+    await ready(); keycloak.up = false; await elapse(250000); asleep(); prepare(); click('Conferma fermo'); await elapse(wait); await pass(); expect(plant.commands()).toHaveLength(0);
+    expect(screen.getByRole('heading', { name: /^Non eseguito/ }).closest('[role="alert"]')).toHaveTextContent('Il comando non è stato inviato.'); expect(notice()).toBeInTheDocument(); expect(field()).toHaveValue(text); keycloak.up = true; await elapse(60000); expect(plant.commands()).toHaveLength(0);
+  });
+});
 describe('attesa di un ruolo che apre pagine', () => {
   const waiting = () => screen.queryByRole('heading', { level: 1, name: 'In attesa di abilitazione' });
   const paths = ['/', '/commesse', '/diagnostica', '/inesistente', '/commesse/non-uuid', SAW];

@@ -89,6 +89,58 @@ describe('scheda nascosta e PC sospeso', () => {
     signinSilent.mockRejectedValue(refusal()); renewal.follow(user('primo', 300)); visibility(true); vi.setSystemTime(now + 7200000); visibility(false); await pass(0); expect(ended).toHaveBeenCalledOnce(); expect(signinSilent).toHaveBeenCalledOnce();
   });
 });
+describe('sospensione con un rinnovo già dovuto', () => {
+  const offline = () => signinSilent.mockRejectedValue(new TypeError('rete')); const online = () => signinSilent.mockImplementation(() => Promise.resolve(user('ripreso', 300)));
+  /** Il PC si ferma per 10 minuti: l'orologio avanza, i timer no. */
+  const sleep = () => vi.setSystemTime(Date.now() + 600000);
+  /** Due modi di accorgersi del ritorno: la scheda torna visibile, oppure scatta un timer in ritardo. */
+  const wakes: [string, () => Promise<unknown>][] = [['la scheda torna visibile', () => { visibility(false); return pass(0); }], ['timer in ritardo, scheda sempre visibile', () => pass(5000)]];
+  it.each(wakes)('rinnovo in corso, %s: ne attende l’esito senza una seconda richiesta', async (_name, wake) => {
+    const answer = pending(); renewal.follow(user('primo', 300)); await pass(240000); sleep(); await wake(); expect(ended).not.toHaveBeenCalled(); await pass(10000); expect(signinSilent).toHaveBeenCalledOnce();
+    answer.resolve(user('ripreso', 300)); await pass(0); expect(renewal.token()).toBe('access-ripreso'); expect(signinSilent).toHaveBeenCalledOnce(); expect(ended).not.toHaveBeenCalled();
+  });
+  it('la richiesta sospesa fallisce al ritorno, prima di ogni altro controllo: riprova dopo 5 secondi', async () => {
+    const answer = pending(); renewal.follow(user('primo', 300)); await pass(240000); sleep(); answer.reject(new TypeError('rete')); await pass(4999); expect(ended).not.toHaveBeenCalled(); expect(signinSilent).toHaveBeenCalledOnce();
+    await pass(1); expect(signinSilent).toHaveBeenCalledTimes(2); expect(renewal.token()).toBe('access-rinnovato-2'); expect(ended).not.toHaveBeenCalled();
+  });
+  it.each(wakes)('tentativi falliti, %s: riprova e riprende', async (_name, wake) => {
+    offline(); renewal.follow(user('primo', 300)); await pass(250000); const before = signinSilent.mock.calls.length; sleep(); online(); await wake(); expect(signinSilent).toHaveBeenCalledTimes(before + 1); expect(renewal.token()).toBe('access-ripreso'); expect(ended).not.toHaveBeenCalled();
+  });
+  it('se continua a fallire finisce esattamente dopo 30 secondi', async () => {
+    offline(); renewal.follow(user('primo', 300)); await pass(250000); const before = signinSilent.mock.calls.length; sleep(); visibility(false); await pass(29999); expect(ended).not.toHaveBeenCalled(); expect(signinSilent).toHaveBeenCalledTimes(before + 6);
+    await pass(1); expect(ended).toHaveBeenCalledOnce(); await pass(600000); expect(signinSilent).toHaveBeenCalledTimes(before + 6);
+  });
+  it('se la richiesta sospesa non risponde mai finisce esattamente dopo 30 secondi', async () => {
+    pending(); renewal.follow(user('primo', 300)); await pass(240000); sleep(); visibility(false); await pass(29999); expect(ended).not.toHaveBeenCalled(); await pass(1); expect(ended).toHaveBeenCalledOnce(); expect(signinSilent).toHaveBeenCalledOnce();
+  });
+  it('una seconda sospensione durante i 30 secondi ne concede altri 30', async () => {
+    offline(); renewal.follow(user('primo', 300)); await pass(250000); sleep(); visibility(false); await pass(10000); sleep(); visibility(false); await pass(29999); expect(ended).not.toHaveBeenCalled(); await pass(1); expect(ended).toHaveBeenCalledOnce();
+  });
+  it('al ritorno il rifiuto resta definitivo', async () => {
+    offline(); renewal.follow(user('primo', 300)); await pass(250000); const before = signinSilent.mock.calls.length; sleep(); signinSilent.mockRejectedValue(refusal()); visibility(false); await pass(0); expect(ended).toHaveBeenCalledOnce(); await pass(600000); expect(signinSilent).toHaveBeenCalledTimes(before + 1);
+  });
+  it('senza sospensione cambiare scheda non sposta la fine', async () => {
+    offline(); renewal.follow(user('primo', 300)); await pass(290000); visibility(true); await pass(9000); visibility(false); await pass(999); expect(ended).not.toHaveBeenCalled(); await pass(1); expect(ended).toHaveBeenCalledOnce();
+  });
+  it('PC riattivato con la scheda ancora nascosta: riprova e riprende, anche la volta successiva', async () => {
+    renewal.follow(user('primo', 300)); visibility(true);
+    for (let times = 0; times < 2; times++) { offline(); await pass(250000); sleep(); online(); await pass(5000); expect(renewal.token()).toBe('access-ripreso'); expect(ended).not.toHaveBeenCalled(); }
+  });
+  it.each([[300, 360], [310, 360], [350, 420]])('scheda nascosta con i timer a un minuto e Keycloak spento, token da %i secondi: la sessione finisce dopo %i', async (seconds, end) => {
+    const timer = globalThis.setTimeout; vi.spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void, ms = 0) => timer(run, Math.max(ms, 60000))) as typeof setTimeout);
+    offline(); visibility(true); renewal.follow(user('primo', seconds)); await pass(end * 1000 - 1); expect(ended).not.toHaveBeenCalled(); await pass(1); expect(ended).toHaveBeenCalledOnce(); const tried = signinSilent.mock.calls.length; await pass(3600000); expect(signinSilent).toHaveBeenCalledTimes(tried); vi.mocked(globalThis.setTimeout).mockRestore();
+  });
+  it.each(wakes)('ultima fase, %s: alla durata massima nessuna tolleranza', async (_name, wake) => {
+    signinSilent.mockImplementation(() => Promise.resolve(user('ultimo', 60))); renewal.follow(user('primo', 300)); await pass(250000); expect(phases).toEqual(['last']); sleep(); await wake(); expect(ended).toHaveBeenCalledOnce(); expect(signinSilent).toHaveBeenCalledOnce();
+  });
+  it('ultima fase con un controllo fallito: nessun altro tentativo e nessuna tolleranza', async () => {
+    signinSilent.mockImplementationOnce(() => Promise.resolve(user('ultimo', 60))); renewal.follow(user('primo', 300)); await pass(240000); offline(); await pass(40000); expect(await renewal.renew()).toBe('unavailable'); await pass(19999); expect(ended).not.toHaveBeenCalled(); await pass(1); expect(ended).toHaveBeenCalledOnce(); expect(signinSilent).toHaveBeenCalledTimes(2);
+  });
+  it('chi attende il token al ritorno lo riceve se il rinnovo riesce, altrimenti no', async () => {
+    const answer = pending(); renewal.follow(user('primo', 300)); await pass(240000); sleep(); const first = renewal.token(); expect(first).toBeInstanceOf(Promise); answer.resolve(user('ripreso', 300)); expect(await first).toBe('access-ripreso');
+    offline(); await pass(240000); sleep(); const second = Promise.resolve(renewal.token()); await pass(30000); expect(await second).toBeUndefined(); expect(ended).toHaveBeenCalledOnce();
+  });
+});
 describe('rinnovo che termina dopo la fine della sessione', () => {
   it('dopo stop il token arrivato tardi non torna in memoria', async () => {
     const answer = pending(); renewal.follow(user('primo', 300)); const result = renewal.renew(); renewal.stop(); answer.resolve(user('tardivo', 300)); expect(await result).toBe('ended');
