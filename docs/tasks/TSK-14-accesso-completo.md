@@ -1,5 +1,5 @@
 ---
-stato_documento: esecuzione
+stato_documento: conclusa
 aggiornato: 2026-12-26
 ---
 # TSK-14 — Accesso completo
@@ -23,7 +23,7 @@ Termini usati qui:
 
 Riferimenti: [R07](../requirements/README.md); ADR accettate [0010](../adr/0010-accesso-completo-proposta.md) per questo task e [0006](../adr/0006-base-frontend-proposta.md) per la base del frontend; [seguito di TSK-11](TSK-11-schermate-lavorazioni-qualita.md#limiti-e-seguiti) sul margine.
 
-Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). **Pronta** decorre dall'integrazione di questa preparazione in main; prima è una registrazione proposta.
+Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). Preparazione e applicativo sono integrati con le PR #48 e #49: TSK-14 è **Conclusa** nella [chiusura](#chiusura-documentale--26-dicembre-2026).
 
 ## Ambito
 
@@ -274,7 +274,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 | 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Conclusa; [evidenze](#tappa-3--26-dicembre-2026) |
 | 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Conclusa per la parte I; [evidenze](#tappa-4--26-dicembre-2026) |
 | 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Conclusa per la parte I; [evidenze](#tappa-5--26-dicembre-2026) e [prova nel browser](#prova-nel-browser-dellautore--26-dicembre-2026) |
-| 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Conclusa per la parte dell'autore: [regressioni e guida](#tappa-6-stack-regressioni-e-guida--26-dicembre-2026), [accesso reale](#accesso-reale--26-dicembre-2026), [consegna](#consegna--26-dicembre-2026); restano le prove della revisione |
+| 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Conclusa: [regressioni e guida](#tappa-6-stack-regressioni-e-guida--26-dicembre-2026), [accesso reale](#accesso-reale--26-dicembre-2026), [consegna](#consegna--26-dicembre-2026), [prove ed esiti](#chiusura-documentale--26-dicembre-2026) |
 
 ### Script di prova
 
@@ -675,4 +675,126 @@ Alterazioni temporanee della correzione, fra cui i 30 secondi spostati di un mil
 
 **Limiti.** La sospensione è simulata spostando l'orologio: il PC non è stato sospeso davvero e la correzione non è stata provata nel browser. Una sospensione di meno di 2 secondi a cavallo della scadenza non è riconosciuta. A scheda nascosta, con i timer rallentati e Keycloak spento, la sessione può finire poco più di un minuto dopo la scadenza del token.
 
-**Prossimo punto:** verifica di Davide sul nuovo head, a partire da AC14-16 e dal subentro registrato per AC14-27. Fino ad allora AC14-16 resta non superato.
+**Prossimo punto alla consegna della correzione:** verifica di Davide sul nuovo head, a partire da AC14-16 e dal subentro registrato per AC14-27. Fino ad allora AC14-16 resta non superato. L'esito della verifica è nella [chiusura](#chiusura-documentale--26-dicembre-2026).
+
+### Chiusura documentale — 26 dicembre 2026
+
+Responsabile e autore di TSK-14 **Federico**. Il branch `docs/tsk-14-chiusura` parte da origin/main `bf622577d7417ff95a2462c8b9a0a91e68aea779`, verificato con fetch, in un worktree separato dal clone principale. La chiusura modifica solo documenti. Gli esiti provengono dalle sezioni precedenti, dalle PR e dai loro commenti: nessuna prova è stata ripetuta per questa registrazione.
+
+| Integrazione verificata | Valore |
+| --- | --- |
+| Preparazione | [PR #48](https://github.com/Frero0/ProtoForge/pull/48), squash `f705659af509cf7b8ef46d8939240f38894ba1ad`; genitore unico `67bf5db0d12da7a9d30bd624e5dc72b94a33f5c1`; albero `1d16be86822ae4eba0d759cedda17e0be08f22fe`, identico a quello dell'head approvato `973ebd89792173d30fc198c86033dd30d06229fe` |
+| Applicativo (squash) su main | [PR #49](https://github.com/Frero0/ProtoForge/pull/49), `bf622577d7417ff95a2462c8b9a0a91e68aea779` |
+| Genitore unico | `f705659af509cf7b8ef46d8939240f38894ba1ad` |
+| Albero | `a4b94e1c78754544308774f98655189f62b27408`, identico a quello dell'head approvato `18f46499ed26d2280a74f8b30a94fe198cca9a79` |
+| CI su main | [run 51997606708](https://github.com/Frero0/ProtoForge/actions/runs/51997606708) da push, verde al primo tentativo: frontend, identity, inventory, maintenance, production, quality e ci |
+
+Il contenuto integrato coincide con quello approvato. TSK-14 è **Conclusa nella presente registrazione**; prima dell'integrazione di questa PR documentale la registrazione è proposta; con l'integrazione diventa corrente, senza PR di stato successive.
+
+#### Persone
+
+- **Federico:** autore di preparazione e applicativo; in una sessione separata, revisore della preparazione.
+- **Davide:** revisore dell'applicativo, dalla PR #49. Non ha partecipato alle decisioni né alla preparazione.
+
+#### Prove e loro attribuzione
+
+Le prove sono di tipo diverso e nessuna sostituisce le altre. I provider simulati non dimostrano i collegamenti veri con Google e GitHub.
+
+| Prova | Persona, sistema e browser | Head | Esito |
+| --- | --- | --- | --- |
+| Revisione della preparazione | Federico, in una sessione separata; Linux | `973ebd8` | [APPROVATA](https://github.com/Frero0/ProtoForge/pull/48#issuecomment-8094273333), dopo una prima richiesta di modifiche |
+| **Test isolati** | Federico; Linux, Node 26.15.0 | `5b3338d`, poi `1873bfe` | 1143 test, poi 1165 con la correzione, in 37 file; `lint`, `typecheck` e `build` riusciti |
+| **Script con provider simulati** | Federico; Linux, Keycloak 26.8.2 | `5b3338d` | 36 e 26 controlli [riusciti](#consegna--26-dicembre-2026) |
+| **Browser automatizzato dell'autore** e chiamate dirette | Federico; Linux, Chromium 161 | Tappa 5, poi `5b3338d` | [Prima prova](#prova-nel-browser-dellautore--26-dicembre-2026) senza servizi, [seconda](#tappa-6-stack-regressioni-e-guida--26-dicembre-2026) con servizi e dati veri: riuscite |
+| **Accesso reale** con Google e GitHub | Federico; Linux, browser integrato | `5b3338d` | [Riuscito](#accesso-reale--26-dicembre-2026). Accessi, scelta degli account e autorizzazioni di Federico; resto della navigazione guidato in automatico |
+| **Giudizio sulle schermate** | Federico | `5b3338d` | [Chiare e leggibili](#giudizio-di-federico-sulle-schermate--26-dicembre-2026), anche a 320 px. Non è una prova dei criteri tecnici |
+| **Revisione su Windows:** codice, test isolati, script e browser automatizzato | Davide; Windows 11, Chromium 159, Keycloak 26.8.2 | `8861a5f` | [MODIFICHE RICHIESTE](https://github.com/Frero0/ProtoForge/pull/49#issuecomment-8100757477) per AC14-16; gli altri controlli eseguiti sono riusciti |
+| **Ricontrollo su Windows:** correzione, 1165 test, browser automatizzato | Davide; stesso sistema | `18f4649` | [APPROVATA](https://github.com/Frero0/ProtoForge/pull/49#issuecomment-8101429241), con una nota non bloccante |
+| CI della PR | GitHub Actions, Ubuntu | `18f4649` | [Run 51994406638](https://github.com/Frero0/ProtoForge/actions/runs/51994406638) verde, compresi i due script nel job `identity` |
+
+Fra `5b3338d` e `8861a5f` cambiano solo documenti. Fra `8861a5f` e `18f4649` cambiano `auth/Renewal.ts`, due file di test e tre documenti: per le parti non toccate Davide ha confermato, senza ripeterle, le prove su `8861a5f`.
+
+#### Esito dei criteri
+
+**I** test isolati, **S** script con Keycloak e provider simulati, **B** browser automatizzato o chiamate dirette, **R** accesso reale. «—» indica che nel ricontrollo il criterio non ha avuto prove proprie: vale l'esito su `8861a5f`. La suite completa dei test isolati è stata comunque rieseguita da Davide su `18f4649`.
+
+| Criterio | Autore, Linux | Davide su `8861a5f`, Windows | Davide su `18f4649`, Windows | Esito |
+| --- | --- | --- | --- | --- |
+| AC14-01 | I, S, B; R con entrambi i provider | I, S, B | — | Riuscito |
+| AC14-02 | B | B | — | Riuscito |
+| AC14-03 | I, S, B; R dalla console | I, S, B; ruolo assegnato tramite API | — | Riuscito |
+| AC14-04 | S | S e rilettura | — | Riuscito |
+| AC14-05 | S | S, B | — | Riuscito |
+| AC14-06 | S; R non applicabile, email diverse | S, B | — | Riuscito, solo con provider simulati |
+| AC14-07 | S | S | — | Riuscito |
+| AC14-08 | S, B | S, B | — | Riuscito |
+| AC14-09 | S, R | S | — | Riuscito |
+| AC14-10 | I, S, B | I, S, B con le durate originali | B, un rinnovo normale con token ridotto a 90 secondi | Riuscito |
+| AC14-11 | I, S | I, S | — | Riuscito |
+| AC14-12 | S, B | S, B | — | Riuscito |
+| AC14-13 | I, S con valori ridotti | I, S con valori ridotti | I, nuovi casi sull'ultima fase | Riuscito |
+| AC14-14 | I, B | I, B con Keycloak fermato davvero | B, Keycloak fermato senza sospensione | Riuscito |
+| AC14-15 | I | I | — | Riuscito |
+| AC14-16 | I | **Non superato** | I, B con sospensione simulata | Riuscito dopo la [correzione](#difetto-trovato-in-revisione) |
+| AC14-17 | I, B | I, B | — | Riuscito |
+| AC14-18 | I | I, B | I, nuovi casi sul comando al ritorno | Riuscito |
+| AC14-19 | I | I | — | Riuscito |
+| AC14-20 | I, S, B | I, S, B | B, uscita dopo un rinnovo | Riuscito |
+| AC14-21 | S; R per la scelta dell'account con Google e GitHub | S, B per il parametro e la sessione del provider simulato | — | Riuscito; la scelta vera dell'account è dimostrata solo dall'accesso di Federico |
+| AC14-22 | S, B, ricerca nel diff e nei log | S, B, rilettura e log della CI | Ricerca nei nuovi contenuti | Riuscito; una ricerca non esclude ogni caso |
+| AC14-23 | S, CI, con un run rosso voluto | S, CI | CI verde sull'head | Riuscito |
+| AC14-24 | I, B | I, B con dati reali dei tre ruoli | I quattro comandi del frontend | Riuscito |
+| AC14-25 | B; giudizio di Federico | B: tastiera, semantica e 320 px | — | Riuscito, **senza lettore di schermo** |
+| AC14-26 | Rilettura e comandi eseguiti | Rilettura e comandi eseguiti | — | Riuscito |
+| AC14-27 | Scheda e PR | Evidenze distinte; mancava il subentro | Subentro e giudizio registrati | Riuscito |
+
+#### Difetto trovato in revisione
+
+**AC14-16, bloccante.** Se il PC si sospendeva con un rinnovo già cominciato, in corso o fallito, al ritorno la sessione finiva subito. Davide lo ha riprodotto con due test esterni e nel browser. La [correzione](#correzione-dopo-la-revisione--26-dicembre-2026), in `1873bfe`, concede fino a 30 secondi di tentativi e aggiunge 22 test. Sull'head `18f4649` Davide ha ripetuto i suoi due test, ora riusciti, e i casi nel browser.
+
+#### Deviazioni dal piano
+
+- **Revisore:** previsto Federico in una sessione separata; dalla PR #49 è [subentrato Davide](#1-ruoli).
+- **Accesso reale:** in parte guidato in automatico e in un browser integrato, non in una finestra privata dichiarata tale.
+- **Stack della revisione:** Davide ha usato un progetto proprio, `protoforge-tsk14-revisione`, perché `protoforge-tsk14` contiene provider reali.
+
+#### Limiti
+
+- **Riconoscere una sospensione è un'euristica.** Un controllo in ritardo di oltre 2 secondi è trattato come una sospensione, ma non la dimostra: anche un PC sotto carico può farlo scattare. L'effetto è prolungare i tentativi fino a 30 secondi. Con la scheda visibile un nuovo ritardo può concederne altri. Con la scheda nascosta si concedono una volta sola per token: con timer simulati a un minuto Davide ha visto finire la sessione 89 secondi dopo la scadenza. Quanto spesso accada non è stato misurato.
+- **Non provati:** sospensione fisica del PC, attese vere di 30 minuti e di 8 ore, lettore di schermo, altri browser.
+- **Google e GitHub con la stessa email:** collegamento provato solo con provider simulati.
+- **Dopo l'uscita** un token di accesso già emesso vale fino alla scadenza più 60 secondi di tolleranza dei servizi, come scritto nell'[ADR-0010](../adr/0010-accesso-completo-proposta.md#7-uscita).
+- **Riuso di un refresh token:** la sessione finisce in tutte le schede dello stesso browser, come [confermato](#limiti-e-dubbi-delle-tappe-13) da Federico.
+- **Dati del provider:** con `syncMode` `IMPORT` nome ed email restano quelli del primo accesso.
+- **«Full scope allowed»:** Keycloak segnala come deprecata questa impostazione dei client.
+- **Avviso ESLint** in `RequireSession.tsx`, già noto.
+
+#### Seguiti
+
+Il seguito di [TSK-11](TSK-11-schermate-lavorazioni-qualita.md#limiti-e-seguiti) sul **margine alla scadenza del token** è chiuso: le letture si fermano a 20 secondi e AC14-19 lo prova, con test isolati, nella pagina del pezzo e nel piano.
+
+**Per TSK-15**, da preparare e non assegnato:
+
+- Keycloak fuori dalla modalità `start-dev` e con un database persistente;
+- indirizzi definitivi e HTTPS;
+- client Google e GitHub per i nuovi indirizzi;
+- utenti e password di prova da non portare in production: le password sono pubbliche e permetterebbero di collegare il proprio account a un utente con ruoli.
+
+**Senza un task assegnato:**
+
+- presentare la soglia di 2 secondi come euristica anche nel commento di `auth/Renewal.ts`, quando si toccherà quel file;
+- impostazione «Full scope allowed» dei client;
+- avviso ESLint in `RequireSession.tsx`;
+- prove con lettore di schermo e altri browser.
+
+#### Stack protoforge-tsk14
+
+È sul PC Linux di Federico, fermo, con container e volumi conservati. Contiene provider e utenti **reali**.
+
+- **Riaccenderlo** solo dalla cartella in cui è nato, il worktree del branch `feat/tsk-14-accesso-completo`, con i comandi della [guida](../development.md#stack-protoforge-tsk14). Da un'altra cartella Compose ricreerebbe Keycloak e si perderebbero utenti, ruoli e provider.
+- **Conservare quel worktree** finché lo stack esiste.
+- **Mai** `down` né un altro `--seed`.
+
+Lo stack della revisione, `protoforge-tsk14-revisione`, è sul PC di Davide, fermo e conservato con il proprio worktree.
+
+La fase 8 prosegue con TSK-15. Questa chiusura non lo prepara, non lo assegna e non lo avvia.
