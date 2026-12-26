@@ -332,10 +332,10 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento di questa tabell
 | 1. Base | Client, proxy, ruoli, rotte e rientro, codici e testi, trasporto simulato con M e F | AC13-02, AC13-03, AC13-14 | Conclusa, test isolati |
 | 2. Controllo di versione | `If-Match`, 412 con i cambiamenti, sequenze A e C, test S1 e S2 aggiornati | AC13-09, AC13-10, AC13-11 | Conclusa, test isolati |
 | 3. Manutenzione | Elenco, pagina della macchina, fermo, ripristino, bozza, sequenze F, R e B | AC13-04, AC13-05, AC13-10, AC13-11 | Conclusa, test isolati |
-| 4. Macchine ferme e piano | Stati, alternative, preselezione, «da ripianificare», avviso di rientro | AC13-06, AC13-07, AC13-08, AC13-12, AC13-13 | Da fare |
+| 4. Macchine ferme e piano | Stati, alternative, preselezione, «da ripianificare», avviso di rientro | AC13-06, AC13-07, AC13-08, AC13-12, AC13-13 | Conclusa, test isolati |
 | 5. Consegna | Test completi, guida, prova grafica, PR | AC13-01, AC13-15, AC13-16, AC13-17 | Da fare |
 
-**Punto di ripresa:** tappa 4.
+**Punto di ripresa:** tappa 5, verifiche finali e documenti; poi la prova grafica.
 
 ## Operazioni manuali previste
 

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { machinePath, maintenancePath, stoppedMachinesPath } from '../routing';
 import { openApp, pass } from '../test/app';
@@ -11,7 +11,7 @@ const pages = [{ path: maintenancePath, title: 'Macchine', service: 'Manutenzion
   { path: machinePath('MC-SAW-01'), title: 'Macchina MC-SAW-01', service: 'Manutenzione', other: 'Produzione', data: maintenanceData },
   { path: stoppedMachinesPath, title: 'Macchine ferme', service: 'Produzione', other: 'Manutenzione', data: stoppagesData }];
 beforeEach(() => { vi.useFakeTimers(); plant = new Plant(); });
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe.each(pages)('accesso a $path', ({ path, title, service, other, data }) => {
   it('senza sessione chiede l’accesso e torna allo stesso percorso, senza chiamate', async () => {
     vi.useRealTimers(); const { value } = openApp(path, plant, fakeSession({ status: 'anonymous' })); await waitFor(() => expect(value.login).toHaveBeenCalledWith(path)); expect(plant.calls).toHaveLength(0);
@@ -35,6 +35,14 @@ describe.each(pages)('accesso a $path', ({ path, title, service, other, data }) 
       const alert = screen.getByRole('alert'); expect(alert).toHaveTextContent(message); expect(alert).not.toHaveTextContent(other); expect(screen.getByRole('main').querySelectorAll('article, strong')).toHaveLength(shown);
       await pass(9999); expect(screen.getByRole('alert')).toBeInTheDocument(); await pass(1); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
+  it('con la scheda nascosta si ferma e al ritorno legge subito', async () => {
+    let hidden = false; vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden); const visibility = (value: boolean) => act(() => { hidden = value; document.dispatchEvent(new Event('visibilitychange')); });
+    openApp(path, plant); await pass(); const reads = plant.calls.length; visibility(true); await pass(60000); expect(plant.calls).toHaveLength(reads); visibility(false); await pass(); expect(plant.calls).toHaveLength(reads + 1);
+  });
+  it('si ferma prima della scadenza del token e conserva i dati', async () => {
+    openApp(path, plant, fakeSession({ expiresAt: Date.now() / 1000 + 60 })); await pass(60000); const reads = plant.calls.length; await pass(60000); expect(plant.calls).toHaveLength(reads); expect(screen.getByRole('alert')).toHaveTextContent('Sessione scaduta');
+    expect(screen.getByText(/^Ultima lettura/)).toBeInTheDocument();
+  });
   it('una sola lettura ogni volta, cinque secondi dopo la fine della precedente, senza comandi', async () => {
     openApp(path, plant); await pass(); const reads = plant.calls.length; await pass(4999); expect(plant.calls).toHaveLength(reads); await pass(1); expect(plant.calls).toHaveLength(reads + 1);
     await pass(10000); expect(plant.calls).toHaveLength(reads + 3); expect(new Set(plant.calls.map(call => call.path)).size).toBe(1); expect(plant.commands()).toHaveLength(0);
