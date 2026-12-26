@@ -10,7 +10,7 @@ const other = { reason: 'OTHER', description: 'Testo di un’altra persona' }; c
 const button = (name: string | RegExp) => screen.getByRole('button', { name }); const click = (name: string | RegExp) => fireEvent.click(button(name));
 const field = (label: string) => screen.getByLabelText<HTMLTextAreaElement>(label); const type = (label: string, value: string) => fireEvent.change(field(label), { target: { value } });
 const alert = () => screen.getByRole('alert'); const dialog = () => screen.queryByRole('dialog');
-async function open(id = SAW, session = fakeSession()) { const page = openApp(machinePath(id), plant, session); await pass(); return page; }
+async function open(id = SAW, session = fakeSession({ roles: ['maintenance'] })) { const page = openApp(machinePath(id), plant, session); await pass(); return page; }
 const fillStoppage = ({ reason, description } = report) => { type('Motivo', reason); type('Descrizione', description); };
 async function sendStoppage(value = report, number = 1) { fillStoppage(value); click(`Registra il fermo ${number}`); click('Conferma fermo'); await pass(); }
 async function sendRestoration({ workPerformed } = work, number = 1) { type('Lavoro svolto', workPerformed); click(`Registra il ripristino del fermo ${number}`); click('Conferma ripristino'); await pass(); }
@@ -171,7 +171,7 @@ describe('rifiuti non raggiungibili dal modulo e lettura periodica', () => {
     expect(screen.getByRole('status')).toBe(status); expect(status.innerHTML).toBe(html); expect(field('Lavoro svolto')).toHaveFocus();
   });
   it('alla scadenza la lettura si ferma, il testo resta e l’accesso riporta qui', async () => {
-    const { value } = await open(SAW, fakeSession({ expiresAt: Date.now() / 1000 + 60, renewal: 'last' })); fillStoppage(); await pass(60000); const reads = plant.calls.length; await pass(60000); expect(plant.calls).toHaveLength(reads);
+    const { value } = await open(SAW, fakeSession({ roles: ['maintenance'], expiresAt: Date.now() / 1000 + 60, renewal: 'last' })); fillStoppage(); await pass(60000); const reads = plant.calls.length; await pass(60000); expect(plant.calls).toHaveLength(reads);
     expect(alert()).toHaveTextContent('Se stavi compilando un modulo, copia il testo: dopo l’accesso va ricompilato.'); expect(field('Descrizione')).toHaveValue(report.description); click('Accedi di nuovo'); expect(value.login).toHaveBeenCalledWith(machinePath(SAW));
   });
   it('descrizioni e lavoro svolto non finiscono in console, memoria del browser o indirizzi', async () => {

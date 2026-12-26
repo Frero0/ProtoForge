@@ -34,6 +34,8 @@ export class CommandRun<S, R> {
     }
     const repeated = await this.send();
     // Un 401 o 403 riguarda solo il nuovo invio: non dice nulla del precedente.
+    // Se non è nemmeno partito, resta valido ciò che si sapeva.
+    if (repeated.kind === 'refused' && repeated.error instanceof ApiError && repeated.error.unsent) { this.outcome = { kind: 'uncertain', error: this.outcome.error }; return; }
     const denied = repeated.kind === 'refused' && repeated.error instanceof ApiError && ['unauthorized', 'forbidden'].includes(repeated.error.kind);
     this.outcome = denied ? { kind: 'uncertain', error: repeated.error } : repeated;
   }

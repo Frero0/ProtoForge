@@ -7,12 +7,15 @@ import { sameObservation, terminal, type Attempt } from '../reservations/model';
 import { useReservationWorkflow } from '../reservations/useReservationWorkflow';
 import { ReservationFailure, reservationInUse } from '../components/ReservationFailure';
 import { ReservationView } from '../components/ReservationView';
-import { reservationPath } from '../components/ReservationSection';
+import type { ReservationResult } from '../api/materialReservations';
+import { useSession } from '../auth/SessionContext';
+import { ReservationReceived, reservationPath, resultId } from '../components/ReservationSection';
 import styles from './WorkOrders.module.css';
 function ReservationPage({ orderId, requestId }: { orderId: string; requestId: string }) {
   const workflow = useReservationWorkflow(orderId); const navigate = useNavigate(); const location = useLocation();
   const [attempt, setAttempt] = useState<Attempt>(); const [error, setError] = useState<unknown>();
-  const [storageWarning, setStorageWarning] = useState(false);
+  const [storageWarning, setStorageWarning] = useState(false); const [received, setReceived] = useState<ReservationResult>();
+  const { status } = useSession(); const live = useRef(true); live.current = status === 'authenticated';
   const [busy, setBusy] = useState(true); const [confirm, setConfirm] = useState(false);
   const active = useRef(false); const alive = useRef(true); const cancelButton = useRef<HTMLButtonElement>(null);
   const releaseButton = useRef<HTMLButtonElement>(null); const revision = useRef<Attempt | undefined>(undefined);
@@ -43,8 +46,9 @@ function ReservationPage({ orderId, requestId }: { orderId: string; requestId: s
       } else {
         const result = operation === 'request' ? await workflow.request() : await workflow[operation](requestId);
         if (result && alive.current) {
-          const id = result.kind === 'attempt' ? result.attempt.requestId : result.kind === 'rejected' ? result.decision.requestId : result.requestId;
-          if (id !== requestId) void navigate(reservationPath(orderId, id), { state: { blocked: result.kind === 'blocked' } });
+          const id = resultId(result);
+          if (id !== requestId && !live.current) setReceived(result);
+          else if (id !== requestId) void navigate(reservationPath(orderId, id), { state: { blocked: result.kind === 'blocked' } });
           else if (result.kind === 'attempt') accept(result.attempt);
         }
       }
@@ -66,6 +70,7 @@ function ReservationPage({ orderId, requestId }: { orderId: string; requestId: s
       <p>La memoria non è accessibile o il record non è valido. I dati ricevuti dal servizio restano visibili.
         Puoi rileggere, riconciliare o rilasciare questo tentativo usando l’ID nel collegamento.
         Le nuove richieste sono bloccate finché la memoria locale non torna utilizzabile.</p></div>}
+    {received && <ReservationReceived orderId={orderId} result={received} />}
     {error !== undefined && <ReservationFailure error={error} orderId={orderId} />}
     {attempt && <>{unconfirmed && <p>Seguono i dati dell’ultima osservazione valida; il comando successivo non è confermato.</p>}
       <ReservationView attempt={attempt} historical={unconfirmed || busy} /></>}

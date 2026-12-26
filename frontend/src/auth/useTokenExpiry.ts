@@ -3,10 +3,10 @@ import { useSession } from './SessionContext';
 /** Quanto il tempo massimo di due letture in sequenza: se il rinnovo non riesce, si concludono con il token ancora valido. */
 export const expiryMargin = 20000;
 const longestTimer = 2 ** 31 - 1;
-/** Non rinnova e non chiude nulla. `isExpired` è stabile: un rinnovo sposta `limit` senza ricreare chi la usa. */
+/** Non rinnova e non chiude nulla. Vale come scaduta anche una sessione finita. `isExpired` è stabile: un rinnovo sposta `limit` senza ricreare chi la usa. */
 export function useTokenExpiry() {
-  const expiresAt = useSession().user?.expires_at;
-  const limit = expiresAt === undefined ? Infinity : expiresAt * 1000 - expiryMargin;
+  const { status, user } = useSession(); const expiresAt = user?.expires_at;
+  const limit = status !== 'authenticated' ? 0 : expiresAt === undefined ? Infinity : expiresAt * 1000 - expiryMargin;
   const latest = useRef(limit); latest.current = limit;
   const isExpired = useCallback(() => Date.now() >= latest.current, []);
   const [expired, setExpired] = useState(isExpired);

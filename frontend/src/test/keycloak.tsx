@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { User } from 'oidc-client-ts';
 import { vi } from 'vitest';
 import { App } from '../App';
-import { createUserManager, issuer } from '../auth/oidc';
+import { cleanCallbackUrl, createUserManager, issuer } from '../auth/oidc';
 import { SessionProvider } from '../auth/SessionProvider';
 import { useSession, type Session } from '../auth/SessionContext';
 import type { Plant } from './plant';
@@ -39,7 +39,9 @@ export class Keycloak {
 /** L'applicazione intera con la libreria di accesso vera: sono simulati solo Keycloak e i servizi. */
 export async function openSignedIn(path: string, plant: Plant, keycloak: Keycloak, state?: unknown) {
   vi.stubGlobal('fetch', vi.fn<typeof fetch>((input, init) => String(input).startsWith(issuer) ? keycloak.transport(input, init) : plant.transport(input, init)));
-  const manager = createUserManager(); await manager.storeUser(keycloak.user(state)); const leave = vi.spyOn(manager, 'signoutRedirect').mockResolvedValue(undefined); const enter = vi.spyOn(manager, 'signinRedirect').mockResolvedValue(undefined);
+  const manager = createUserManager(); const user = keycloak.user(state); await manager.storeUser(user); const callback = path === '/auth/callback';
+  if (callback) { window.history.replaceState(null, '', `${path}?code=prova&state=prova`); vi.spyOn(manager, 'signinCallback').mockResolvedValue(user); }
+  const leave = vi.spyOn(manager, 'signoutRedirect').mockResolvedValue(undefined); const enter = vi.spyOn(manager, 'signinRedirect').mockResolvedValue(undefined);
   const seen: { session?: Session } = {}; const Watch = () => { seen.session = useSession(); return null; };
-  return { manager, leave, enter, seen, ...render(<StrictMode><AuthProvider userManager={manager} skipSigninCallback><SessionProvider manager={manager}><Watch /><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></SessionProvider></AuthProvider></StrictMode>) };
+  return { manager, leave, enter, seen, ...render(<StrictMode><AuthProvider userManager={manager} skipSigninCallback={!callback} onSigninCallback={cleanCallbackUrl}><SessionProvider manager={manager}><Watch /><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></SessionProvider></AuthProvider></StrictMode>) };
 }

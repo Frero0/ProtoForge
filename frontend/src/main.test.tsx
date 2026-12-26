@@ -34,4 +34,8 @@ describe('collegamento dei callback OIDC all’avvio', () => {
     props.onSignoutCallback();
     expect(window.location.href).toBe('http://localhost:5173/');
   });
+  it('solo il ritorno di uscita confermato fa comparire l’avviso di uscita', async () => {
+    const props = await bootstrap('/?state=test-only'); const { signedOut } = await import('./auth/signedOut');
+    props.onSigninCallback(); expect(signedOut.read()).toBe(false); props.onSignoutCallback(); expect(signedOut.read()).toBe(true);
+  });
 });

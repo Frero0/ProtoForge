@@ -89,7 +89,10 @@ export class ReservationWorkflow {
     if (this.busy) return;
     this.busy = true;
     try {
-      const latest = await this.read(id);
+      const latest = await this.read(id).catch(error => {
+        // Senza sessione si ferma già questa lettura: il comando non è partito.
+        throw error instanceof ApiError && error.kind === 'unauthorized' ? new ApiError('unauthorized', error.status, { unsent: true }) : error;
+      });
       if (terminal(latest.status) || (operation === 'reconcile' && latest.status === 'RESERVED')
         || (operation === 'release' && latest.status !== 'RESERVED')) return { kind: 'attempt', attempt: latest, httpStatus: 200 };
       const result = await reservationCommand(this.api, this.orderId, operation, id);

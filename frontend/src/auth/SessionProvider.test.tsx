@@ -1,12 +1,13 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { User, type UserManager } from 'oidc-client-ts';
 import { SessionProvider } from './SessionProvider';
 import { useSession } from './SessionContext';
+import { signedOut } from './signedOut';
 const mocked = vi.hoisted(() => ({ auth: { user: null as User | null, isLoading: false, error: undefined } }));
 vi.mock('react-oidc-context', () => ({ useAuth: () => mocked.auth }));
 const manager = { clearStaleState: vi.fn().mockResolvedValue(undefined), signinRedirect: vi.fn().mockResolvedValue(undefined),
-  signoutRedirect: vi.fn().mockResolvedValue(undefined), removeUser: vi.fn().mockResolvedValue(undefined) };
+  signoutRedirect: vi.fn().mockResolvedValue(undefined), removeUser: vi.fn().mockResolvedValue(undefined), revokeTokens: vi.fn().mockResolvedValue(undefined) };
 function Probe({ path }: { path: string }) {
   const session = useSession();
   return <><p>{session.status}</p><p>{session.message}</p><p>{session.token() ? 'token disponibile' : 'nessun token'}</p>
@@ -83,5 +84,13 @@ describe('percorso inviato al login', () => {
   it.each(['https://external.invalid', '//external.invalid', '/auth/callback', '/commesse/%2f'])('non propaga una destinazione estranea %s', async path => {
     start(path); fireEvent.click(screen.getByText('Accedi'));
     await waitFor(() => expect(manager.signinRedirect).toHaveBeenCalledWith({ state: { returnTo: '/' } }));
+  });
+});
+
+describe('ritorno da Keycloak dopo l’uscita', () => {
+  it('lo dice a chi non è entrato, finché non accede di nuovo', async () => {
+    mocked.auth.user = null; start(); expect(screen.queryByText(/Sei uscito/)).not.toBeInTheDocument(); act(() => signedOut.confirm());
+    expect(screen.getByText('Sei uscito da ProtoForge e da Keycloak. Se sei entrato con un account esterno, per esempio Google o GitHub, quell’account resta aperto nel browser.')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Accedi')); await waitFor(() => expect(manager.signinRedirect).toHaveBeenCalledOnce()); expect(screen.queryByText(/Sei uscito/)).not.toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { useProductionApi } from '../api/useApi';
+import { useSession } from '../auth/SessionContext';
 import { createWorkOrder } from '../api/workOrders';
 import { ApiFailure } from '../components/ApiFailure';
 import { emptyOrderForm, fieldLabels, orderFields, validateOrderForm, type FieldErrors, type OrderField } from '../workOrders/model';
@@ -20,6 +21,8 @@ export function NewWorkOrder() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<ApiError | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [savedId, setSavedId] = useState<string>();
+  const { status } = useSession(); const live = useRef(true); live.current = status === 'authenticated';
   const inFlight = useRef(false);
   const alive = useRef(true);
   const inputs = useRef<Partial<Record<OrderField, HTMLInputElement | null>>>({});
@@ -38,7 +41,9 @@ export function NewWorkOrder() {
     inFlight.current = true; setSubmitting(true);
     try {
       const { order } = await createWorkOrder(api, checked.value);
-      if (alive.current) void navigate(`/commesse/${order.id}`, { replace: true, state: { createdId: order.id } });
+      // A sessione finita il dettaglio chiederebbe l'accesso: l'ID si mostra qui.
+      if (alive.current && !live.current) setSavedId(order.id);
+      else if (alive.current) void navigate(`/commesse/${order.id}`, { replace: true, state: { createdId: order.id } });
     } catch (error) {
       if (alive.current) setFailure(error instanceof ApiError ? error : new ApiError('invalid'));
     } finally {
@@ -49,6 +54,7 @@ export function NewWorkOrder() {
   return <section className={styles.page}><h1>Nuova commessa</h1>
     <p>Inserisci codice, quantità e riferimenti a una specifica approvata e a un preventivo accettato. Tutti i campi sono obbligatori.</p>
     <Link to="/commesse">Torna alla ricerca</Link>
+    {savedId && <div className={styles.success} role="status"><h2>Commessa salvata</h2><p>ID: <code>{savedId}</code>. Dopo l’accesso apri il <Link to={`/commesse/${savedId}`}>dettaglio</Link>.</p></div>}
     {failure && <ApiFailure error={failure} />}
     <form className={styles.form} onSubmit={event => void submit(event)} noValidate aria-busy={submitting}>
       <fieldset className={styles.fields} disabled={submitting}><legend>Dati della commessa</legend>
@@ -64,7 +70,7 @@ export function NewWorkOrder() {
         </div>)}
       </fieldset>
       <p className={styles.hint}>I valori vengono inviati come inseriti, senza correzioni automatiche. Resta su questa pagina fino all’esito dell’invio.</p>
-      <div className={styles.actions}><button disabled={submitting} type="submit">{submitting ? 'Invio in corso…' : 'Crea commessa'}</button></div>
+      <div className={styles.actions}><button disabled={submitting || !!savedId} type="submit">{submitting ? 'Invio in corso…' : 'Crea commessa'}</button></div>
       {submitting && <p role="status">Invio in corso. Attendi la risposta prima di lasciare la pagina.</p>}
     </form>
   </section>;

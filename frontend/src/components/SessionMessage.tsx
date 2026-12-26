@@ -6,7 +6,7 @@ export function SessionMessage() {
   const waiting = session.status === 'loading' || session.status === 'redirecting' || session.status === 'anonymous';
   return <section aria-live="polite">
     <h1>{waiting ? 'Accesso in corso' : 'Accedi a ProtoForge'}</h1>
-    <p>{session.message || (waiting ? 'Attendi il completamento dell’accesso…' : 'Usa il tuo account locale per continuare.')}</p>
+    <p>{session.message || (waiting ? 'Attendi il completamento dell’accesso…' : 'Usa il tuo account per continuare.')}</p>
     {!waiting && <button onClick={() => void session.login(location.pathname)}>Accedi di nuovo</button>}
   </section>;
 }

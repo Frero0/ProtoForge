@@ -11,7 +11,9 @@ export function createUserManager() {
     redirect_uri: `${appOrigin}/auth/callback`, post_logout_redirect_uri: `${appOrigin}/`,
     response_type: 'code', response_mode: 'query', scope: 'openid profile',
     disablePKCE: false, automaticSilentRenew: false, monitorSession: false,
-    loadUserInfo: false, revokeTokensOnSignout: false,
+    loadUserInfo: false,
+    // La revoca la chiede l'uscita, prima di chiudere la sessione: se fallisse qui, la libreria non uscirebbe.
+    revokeTokensOnSignout: false, revokeTokenTypes: ['refresh_token'],
     userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),
     // stateStore resta nel default della libreria: sopravvive al redirect, non contiene User.
     requestTimeoutInSeconds: 5, staleStateAgeInSeconds: 300,
@@ -45,15 +47,16 @@ function realmRoles(accessToken: string): string[] {
 const knownRoles = ['maintenance', 'production', 'quality'] as const;
 export type Menu = Record<typeof knownRoles[number], boolean>;
 export function menuFor(accessToken: string | undefined): Menu {
-  const roles = accessToken ? realmRoles(accessToken) : [];
-  // Chi non ha un ruolo noto vede tutto: il rifiuto, se serve, lo dà il servizio.
-  const all = !knownRoles.some(role => roles.includes(role)); const shows = (role: keyof Menu) => all || roles.includes(role);
+  // Chi non è ancora entrato vede tutte le voci; chi è entrato, solo quelle dei propri ruoli.
+  const roles = accessToken === undefined ? knownRoles : realmRoles(accessToken); const shows = (role: keyof Menu) => roles.includes(role);
   return { maintenance: shows('maintenance'), production: shows('production'), quality: shows('quality') };
 }
+/** Falso per chi non ha ruoli e per chi ha solo `inventory`, che non apre pagine. */
+export const opensPages = (accessToken: string) => Object.values(menuFor(accessToken)).some(Boolean);
 
 export function displayIdentity(accessToken: string, profile: { name?: unknown; preferred_username?: unknown }) {
   const roles = realmRoles(accessToken); const known = knownRoles.filter(role => roles.includes(role));
   const name = typeof profile.name === 'string' ? profile.name
     : typeof profile.preferred_username === 'string' ? profile.preferred_username : 'Utente locale';
-  return { name, role: known.join(', ') || 'Nessun ruolo production, quality o maintenance' };
+  return { name, role: known.join(', ') || 'Nessun ruolo che apre le pagine' };
 }

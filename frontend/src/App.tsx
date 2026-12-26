@@ -13,6 +13,7 @@ import { StoppedMachines } from './pages/StoppedMachines';
 import { Component, type ReactNode } from 'react';
 import { Link, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
+import { RoleGate } from './auth/RoleGate';
 import { RequireSession } from './auth/RequireSession';
 import { Home } from './pages/Home';
 import { Callback } from './pages/Callback';
@@ -23,7 +24,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   render() { return this.state.failed ? <main><h1>Impossibile mostrare la pagina</h1><p>Ricarica la pagina per riprovare.</p><a href="/">Torna all’inizio</a></main> : this.props.children; }
 }
 export function App() {
-  return <ErrorBoundary><Layout><Routes>
+  return <ErrorBoundary><Layout><RoleGate><Routes>
     <Route path="/" element={<Home />} />
     <Route path="/auth/callback" element={<Callback />} />
     <Route path="/diagnostica" element={<RequireSession><Diagnostics /></RequireSession>} />
@@ -40,5 +41,5 @@ export function App() {
     <Route path="/manutenzione/macchine/:machineId" element={<MachinePage />} />
     <Route path="/macchine-ferme" element={<RequireSession><StoppedMachines /></RequireSession>} />
     <Route path="*" element={<section><h1>Pagina non trovata</h1><p>Il collegamento richiesto non è disponibile.</p><Link to="/">Torna all’inizio</Link></section>} />
-  </Routes></Layout></ErrorBoundary>;
+  </Routes></RoleGate></Layout></ErrorBoundary>;
 }

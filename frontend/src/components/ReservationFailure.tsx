@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { ApiError, errorMessage } from '../api/client';
+import { AfterLogin } from './AfterLogin';
 import { planPath } from '../routing';
 import styles from '../pages/WorkOrders.module.css';
 const messages: Record<string, string> = {
@@ -21,7 +22,7 @@ export function ReservationFailure({ error, orderId }: { error: unknown; orderId
   const message = apiError ? messages[apiError.code ?? ''] ?? errorMessage(apiError, 'Produzione')
     : 'Memoria locale non disponibile o dati della riserva non validi. Conserva il collegamento al tentativo.';
   return <div role="alert" className={styles.error}><h2>{apiError?.outcomeUnconfirmed ? 'Esito incerto' : 'Operazione non riuscita'}</h2>
-    <p>{message}</p>{apiError?.outcomeUnconfirmed && <p>Non è possibile confermare la riserva o il rilascio. La chiave viene conservata. Nessun comando viene ripetuto automaticamente. Se il tentativo è noto, rileggilo prima di ripetere un comando.</p>}
+    <p>{message}</p>{apiError?.outcomeUnconfirmed && <p>Non è possibile confermare la riserva o il rilascio. La chiave viene conservata. Nessun comando viene ripetuto automaticamente. Se il tentativo è noto, rileggilo prima di ripetere un comando.</p>}{apiError?.outcomeUnconfirmed && <AfterLogin />}
     {apiError?.status !== undefined && <p>HTTP {apiError.status}</p>}
   </div>;
 }
