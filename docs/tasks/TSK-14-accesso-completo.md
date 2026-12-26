@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: esecuzione
 aggiornato: 2026-12-26
 ---
 # TSK-14 — Accesso completo
@@ -259,11 +259,15 @@ Un servizio accetta solo i token che lo indicano fra i destinatari, l'audience. 
 
 ## Piano dell'incaricato
 
-Presa in carico da registrare qui: data, revisione di main, versioni degli strumenti ed esito dei controlli di partenza. Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
+**Presa in carico:** Federico, 26 dicembre 2026. Branch `feat/tsk-14-accesso-completo` da origin/main `f705659af509cf7b8ef46d8939240f38894ba1ad`, squash della PR #48, verificato dopo il fetch. Worktree separato dal clone principale.
+
+Controlli di partenza su Linux (Ubuntu, kernel 7.0.0-48): Python 3.14.4, Docker 29.1.3, Docker Compose 2.40.3, immagine `quay.io/keycloak/keycloak:26.8.2` già presente. Nessun container attivo, porta 8180 libera, 5,7 GiB di memoria disponibile. Le tappe 1–3 usano il progetto Compose usa e getta `protoforge-tsk14-prove`, con il solo servizio `keycloak`; `protoforge-tsk14` non è ancora stato creato.
+
+Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 20, 21 | Da iniziare |
+| 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 20, 21 | In corso |
 | 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | Da iniziare |
 | 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Da iniziare |
 | 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Da iniziare |

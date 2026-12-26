@@ -49,5 +49,5 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - Decisioni rimandate alle schede: streaming gRPC in TSK-16 o TSK-23; strategie di rilascio, scopo di Job/CronJob e fattibilità di Istio sulle risorse del PC (TSK-17); fallback, stato in attesa con 202 sulla riserva e lettura dal browser (TSK-21); collocazione dei laboratori (TSK-22); verticale o esempio dedicato per saga e 2PC (TSK-23).
 
 ## Prossima azione
-Il prossimo passo, secondo la [sequenza](../docs/project-sequence.md#8--webapp-completa), è [TSK-14](../docs/tasks/TSK-14-accesso-completo.md), accesso completo, secondo la scheda e il [registro](../docs/tasks/BOARD.md): con l’integrazione della preparazione è Pronta e la presa in carico applicativa parte da main aggiornato.
+Il prossimo passo, secondo la [sequenza](../docs/project-sequence.md#8--webapp-completa), è [TSK-14](../docs/tasks/TSK-14-accesso-completo.md), accesso completo, secondo la scheda e il [registro](../docs/tasks/BOARD.md): la preparazione è integrata e l’esecuzione è in corso, con le tappe nella scheda.
 Ricognizione del corso del 26 dicembre registrata; il controllo successivo segue le lezioni di gennaio.
