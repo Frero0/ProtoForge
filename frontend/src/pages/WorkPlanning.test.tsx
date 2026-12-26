@@ -18,7 +18,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('piano e risorse', () => {
   it('mostra stati, prossima lavorazione, storico e risorse nei tre gruppi, senza lettura periodica né comandi al montaggio', async () => {
-    plant.assign(PF026, 1, A); plant.assign(PF026, 1, B); await open();
+    plant.stop('MC-CNC-02'); plant.assign(PF026, 1, A); plant.assign(PF026, 1, B); await open();
     expect(screen.getByRole('heading', { name: 'CUT · Assegnata · prossima' })).toBeInTheDocument(); expect(screen.getByRole('heading', { name: 'DRILL · Da assegnare' })).toBeInTheDocument();
     expect(within(item('CUT')).getByText(/^MC-SAW-01 e OP-01 · .* · versione 1$/)).toBeInTheDocument(); expect(within(item('CUT')).getByText(/^MC-SAW-02 e OP-02 · .* · versione 2$/)).toBeInTheDocument();
     const unsuitable = screen.getByRole('group', { name: 'Macchina: Non compatibili' });
@@ -37,7 +37,7 @@ describe('piano e risorse', () => {
   it.each([['macchina incompatibile', PF026, { machineId: 'MC-DRL-01', operatorId: 'OP-02' }, 'La macchina non può eseguire questa lavorazione.'],
     ['operatore non qualificato', PF026, { machineId: 'MC-SAW-01', operatorId: 'OP-04' }, 'L’operatore non è qualificato per questa lavorazione.'],
     ['macchina ferma', PFD005, { machineId: 'MC-CNC-02', operatorId: 'OP-04' }, 'La macchina è ferma.']])('rifiuto reale: %s', async (_name, id, pair, message) => {
-      await open(id); await assign(pair, id === PF026 ? 'CUT' : 'MILL'); expect(screen.getByRole('alert')).toHaveTextContent(message); expect(plant.count('PUT')).toBe(1);
+      plant.stop('MC-CNC-02'); await open(id); await assign(pair, id === PF026 ? 'CUT' : 'MILL'); expect(screen.getByRole('alert')).toHaveTextContent(message); expect(plant.count('PUT')).toBe(1);
       expect(plant.order(id).operations[0].status).toBe('UNASSIGNED');
     });
   it('macchina e operatore occupati altrove danno due rifiuti distinti', async () => {
@@ -119,25 +119,72 @@ describe('assegnazione, riassegnazione e completamento', () => {
 });
 describe('sequenze con un’altra persona', () => {
   const alert = () => screen.getByRole('alert');
-  it('S1 al primo invio: assegnazione altrui sostituita, registrata con avviso', async () => {
-    await open(); plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); await assign(A); expect(cut().version).toBe(2);
-    expect(alert()).toHaveTextContent('Registrato, ma un’altra persona è intervenuta nel frattempo.'); expect(alert()).toHaveTextContent('MC-SAW-02 e OP-02 (versione 1)');
-    expect(alert()).toHaveTextContent('CUT è assegnata a MC-SAW-01 e OP-01.');
+  const versions = () => plant.commands().map(call => call.ifMatch); const sentAll = () => plant.commands().length;
+  /** Ciò che segue ogni 412: nulla di registrato, piano riletto, cambiamenti elencati, nessun altro invio. */
+  async function superseded(sent: number, ...texts: string[]) {
+    expect(alert()).toHaveTextContent('questo invio non ha registrato nulla'); expect(alert()).toHaveTextContent('HTTP 412'); for (const text of texts) expect(alert()).toHaveTextContent(text);
+    expect(screen.queryByText(/un’altra persona è intervenuta/)).not.toBeInTheDocument(); expect(screen.queryByRole('button', { name: 'Ripeti' })).not.toBeInTheDocument();
+    await pass(60000); expect(sentAll()).toBe(sent);
+  }
+  it('A1 al primo invio: 412, resta l’assegnazione altrui e la pagina la nomina', async () => {
+    await open(); plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); await assign(A); expect(cut()).toMatchObject({ version: 1, assignments: [B] }); expect(versions()).toEqual(['"0"']);
+    await superseded(1, 'MC-SAW-02 e OP-02 (versione 1)', 'Ora è assegnata a MC-SAW-02 e OP-02.', 'La versione inviata era 0, quella attuale è 1.'); expect(within(item('CUT')).getByText('MC-SAW-02')).toBeInTheDocument();
   });
-  it('S1 fra la rilettura e Ripeti', async () => {
+  it('A1 fra la rilettura e Ripeti: stessa versione del primo invio, 412', async () => {
     await open(); plant.lostBefore('PUT', 'assignment'); await assign(A); expect(alert()).toHaveTextContent('Esito incerto');
     plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); click('Ripeti'); await pass();
-    expect(cut().version).toBe(2); expect(alert()).toHaveTextContent('un’altra persona è intervenuta'); expect(alert()).toHaveTextContent('MC-SAW-02 e OP-02 (versione 1)');
-    expect(plant.commands().map(call => call.body)).toEqual([A, A]);
+    expect(cut()).toMatchObject({ version: 1, assignments: [B] }); expect(plant.commands().map(call => call.body)).toEqual([A, A]); expect(versions()).toEqual(['"0"', '"0"']);
+    await superseded(2, 'MC-SAW-02 e OP-02 (versione 1)');
   });
-  it('S2 al primo invio: completata una coppia diversa da quella mostrata', async () => {
-    plant.assign(PF026, 1, A); await open(); plant.meanwhile('POST', 'completion', () => plant.assign(PF026, 1, B)); await complete(); expect(cut().version).toBe(3);
-    expect(alert()).toHaveTextContent('un’altra persona è intervenuta'); expect(alert()).toHaveTextContent('È stata completata con MC-SAW-02 e OP-02, non con MC-SAW-01 e OP-01.');
+  it('dopo il 412 le scelte restano: il nuovo invio parte dal gesto della persona, con la versione riletta', async () => {
+    await open(); plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); await assign(A);
+    for (const id of [A.machineId, A.operatorId]) expect(screen.getByRole('radio', { name: new RegExp(`^${id} `) })).toBeChecked();
+    click('Riassegna CUT'); await pass(); expect(versions()).toEqual(['"0"', '"1"']); expect(cut()).toMatchObject({ version: 2, assignments: [B, A] }); expect(screen.getByRole('status')).toHaveTextContent('CUT è assegnata a MC-SAW-01 e OP-01.');
   });
-  it('S2 fra la rilettura e Ripeti', async () => {
+  it('412 dopo Ripeti con il primo invio arrivato in ritardo: elenca tutte le assegnazioni, anche la propria', async () => {
+    await open(); plant.lostBefore('PUT', 'assignment'); await assign(A); plant.meanwhile('PUT', 'assignment', () => { plant.assign(PF026, 1, A); plant.assign(PF026, 1, B); }); click('Ripeti'); await pass();
+    expect(cut().version).toBe(2); await superseded(2, 'MC-SAW-01 e OP-01 (versione 1), MC-SAW-02 e OP-02 (versione 2)');
+  });
+  it('412 con rilettura fallita: nulla registrato, Aggiorna; i cambiamenti compaiono alla prima lettura riuscita', async () => {
+    await open(); plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); plant.lostBefore('GET', 'work-plan'); await assign(A);
+    const outcome = screen.getByRole('heading', { name: /^Non eseguito/ }).closest('[role="alert"]')!; expect(outcome).toHaveTextContent('questo invio non ha registrato nulla'); expect(outcome).toHaveTextContent('Se non compare, usa Aggiorna.');
+    expect(outcome).not.toHaveTextContent('MC-SAW-02'); click('Aggiorna'); await pass(); await superseded(1, 'MC-SAW-02 e OP-02 (versione 1)');
+  });
+  it('412 con il token scaduto: nessuna rilettura, la pagina lo dice e invita ad Aggiorna', async () => {
+    openApp(planPath(PF026), plant, fakeSession({ expiresAt: Date.now() / 1000 + 60 })); await pass(55000); const reads = plant.count('GET'); plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); await assign(A);
+    const outcome = () => screen.getByRole('heading', { name: /^Non eseguito/ }).closest('[role="alert"]')!; expect(plant.count('GET')).toBe(reads); expect(outcome()).toHaveTextContent('questo invio non ha registrato nulla'); expect(outcome()).toHaveTextContent('usa Aggiorna');
+    click('Aggiorna'); await pass(); expect(outcome()).toHaveTextContent('Ora è assegnata a MC-SAW-02 e OP-02.'); expect(plant.count('PUT')).toBe(1);
+  });
+  it('A2: il risultato c’era già dopo altri cambi: 200 senza effetto, con l’avviso', async () => {
+    plant.assign(PF026, 1, A); await open(); plant.meanwhile('PUT', 'assignment', () => { plant.assign(PF026, 1, B); plant.assign(PF026, 1, A); }); await assign(A); expect(versions()).toEqual(['"1"']);
+    expect(cut().version).toBe(3); expect(alert()).toHaveTextContent('Registrato, ma un’altra persona è intervenuta nel frattempo.'); expect(alert()).toHaveTextContent('Versione attesa 1, ricevuta 3.');
+  });
+  it('A3: lavorazione completata da altri: 409 OPERATION_ALREADY_COMPLETED, non 412', async () => {
+    plant.assign(PF026, 1, A); await open(); plant.meanwhile('PUT', 'assignment', () => plant.complete(PF026, 1)); await assign(B); expect(versions()).toEqual(['"1"']);
+    expect(alert()).toHaveTextContent('La lavorazione è già completata'); expect(alert()).toHaveTextContent('OPERATION_ALREADY_COMPLETED'); expect(cut()).toMatchObject({ status: 'COMPLETED', version: 2 }); await pass(60000); expect(sentAll()).toBe(1);
+  });
+  it('C1 al primo invio: 412, nessun completamento e la nuova coppia mostrata', async () => {
+    plant.assign(PF026, 1, A); await open(); plant.meanwhile('POST', 'completion', () => plant.assign(PF026, 1, B)); await complete(); expect(cut()).toMatchObject({ status: 'ASSIGNED', version: 2 }); expect(versions()).toEqual(['"1"']);
+    await superseded(1, 'MC-SAW-02 e OP-02 (versione 2)', 'Ora è assegnata a MC-SAW-02 e OP-02.'); await complete(); expect(versions()).toEqual(['"1"', '"2"']); expect(cut()).toMatchObject({ status: 'COMPLETED', version: 3 });
+  });
+  it('C1 fra la rilettura e Ripeti: stessa versione, 412', async () => {
     plant.assign(PF026, 1, A); await open(); plant.lostBefore('POST', 'completion'); await complete();
     plant.meanwhile('POST', 'completion', () => plant.assign(PF026, 1, B)); click('Ripeti'); await pass();
-    expect(cut()).toMatchObject({ status: 'COMPLETED', version: 3 }); expect(alert()).toHaveTextContent('Assegnazioni cambiate: MC-SAW-02 e OP-02 (versione 2).'); expect(plant.count('POST')).toBe(2);
+    expect(cut()).toMatchObject({ status: 'ASSIGNED', version: 2 }); expect(versions()).toEqual(['"1"', '"1"']); await superseded(2, 'MC-SAW-02 e OP-02 (versione 2)');
+  });
+  it('C2: riassegnata e completata da altri: 200 con il completamento esistente e la coppia diversa', async () => {
+    plant.assign(PF026, 1, A); await open(); plant.meanwhile('POST', 'completion', () => { plant.assign(PF026, 1, B); plant.complete(PF026, 1); }); await complete(); expect(versions()).toEqual(['"1"']); expect(cut().version).toBe(3);
+    expect(alert()).toHaveTextContent('un’altra persona è intervenuta'); expect(alert()).toHaveTextContent('È stata completata con MC-SAW-02 e OP-02, non con MC-SAW-01 e OP-01.');
+  });
+  it('la stessa scelta fatta da un’altra persona è «registrato», senza avviso', async () => {
+    await open(); plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, A)); await assign(A); expect(cut().version).toBe(1); expect(screen.getByRole('status')).toHaveTextContent('CUT è assegnata a MC-SAW-01 e OP-01.'); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+  it('completamento su macchina ferma: rifiuto con le due strade, nulla registrato', async () => {
+    plant.assign(PF026, 1, A); await open(); plant.stop(A.machineId); await complete(); expect(alert()).toHaveTextContent('La macchina assegnata è ferma: il completamento non è stato registrato.'); expect(alert()).toHaveTextContent('oppure attendi il ripristino');
+    expect(cut()).toMatchObject({ status: 'ASSIGNED', version: 1 }); await assign(B); expect(versions()).toEqual(['"1"', '"1"']); expect(cut().version).toBe(2);
+  });
+  it('If-Match è solo in assegnazione e completamento: nessuna lettura lo porta', async () => {
+    await open(); await assign(A); await complete(); expect(versions()).toEqual(['"0"', '"1"']); expect(plant.calls.filter(call => call.method === 'GET').every(call => !('ifMatch' in call))).toBe(true);
   });
   it.each(['assegnazione', 'completamento'])('S3: il cambiamento visibile prima di Ripeti non fa partire alcun invio (%s)', async kind => {
     if (kind === 'completamento') plant.assign(PF026, 1, A); await open();

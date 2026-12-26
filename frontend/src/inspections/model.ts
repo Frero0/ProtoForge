@@ -1,6 +1,6 @@
 import { firstNeverInspected, pieceId, pieceNumber, rangeFrom, type PieceRange } from '../pieces/identity';
 import { isOrderId, isPieceId } from '../routing';
-import { closed, distinct, increasing, int32, integer, orderCode, record, sameId, text, utc } from '../validation';
+import { closed, comparable, distinct, increasing, int32, integer, orderCode, record, sameId, text, utc } from '../validation';
 export const defectLabels = { DIMENSION_OUT_OF_TOLERANCE: 'Dimensione fuori tolleranza', SURFACE_DEFECT: 'Difetto superficiale',
   DRILLING_MISALIGNED: 'Foratura fuori asse', MATERIAL_DEFECT: 'Difetto del materiale', OTHER: 'Altro' } as const;
 export type DefectCode = keyof typeof defectLabels;
@@ -60,8 +60,6 @@ export function isLot(value: unknown, orderId: string): value is Lot {
   const numbers = pieces.map(piece => pieceNumber(range, piece.pieceId) ?? 0);
   return !numbers.includes(0) && increasing(numbers) && sameCounts(countsOf(value.quantity, pieces), value.counts);
 }
-// Le frazioni di secondo hanno lunghezza variabile e più cifre di quante ne conservi Date.
-const comparable = (instant: string) => `${instant.slice(0, 19)}.${instant.slice(20, -1).padEnd(9, '0')}`;
 export function isOpenLots(value: unknown): value is { lots: OpenLot[] } {
   if (!record(value) || !closed(value, 'lots') || !Array.isArray(value.lots)) return false;
   const lots: unknown[] = value.lots;

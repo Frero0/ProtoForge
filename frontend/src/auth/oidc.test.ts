@@ -22,7 +22,7 @@ describe('confine OIDC', () => {
   it('mostra il ruolo dal claim e non lo deduce dal nome', () => {
     const jwt = `test.${btoa(JSON.stringify({ realm_access: { roles: ['production'] } }))}.test`;
     expect(displayIdentity(jwt, { name: 'Demo' })).toEqual({ name: 'Demo', role: 'production' });
-    expect(displayIdentity('invalid', { name: 'production-demo' }).role).toBe('Nessun ruolo production o quality');
+    expect(displayIdentity('invalid', { name: 'production-demo' }).role).toBe('Nessun ruolo production, quality o maintenance');
   });
 });
 

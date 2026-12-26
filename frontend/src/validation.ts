@@ -8,6 +8,10 @@ export const integer = (v: unknown, max = Number.MAX_SAFE_INTEGER, min = 1): v i
 export const utc = (v: unknown): v is string => matches(v, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z(?![\s\S])/) && Number.isFinite(Date.parse(v));
 export const text = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && [...v].length <= max;
 export const orderCode = (v: unknown): v is string => matches(v, /^[A-Z0-9][A-Z0-9-]{0,31}(?![\s\S])/);
+/** Macchina o operatore dell'anagrafica: confronto esatto, in maiuscolo. */
+export const resourceId = (v: unknown): v is string => matches(v, /^[A-Z0-9][A-Z0-9-]{0,31}(?![\s\S])/);
+// Le frazioni di secondo hanno lunghezza variabile e più cifre di quante ne conservi Date.
+export const comparable = (instant: string) => `${instant.slice(0, 19)}.${instant.slice(20, -1).padEnd(9, '0')}`;
 export const sameId = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 export const increasing = (values: number[]) => values.every((value, index) => index === 0 || value > values[index - 1]);
 export const distinct = (values: unknown[]) => new Set(values).size === values.length;

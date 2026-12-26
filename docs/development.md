@@ -703,12 +703,12 @@ La [scheda TSK-11](tasks/TSK-11-schermate-lavorazioni-qualita.md) definisce deci
 - **Lavorazioni e risorse** non si aggiornano da sole: si rileggono dopo ogni comando o con Aggiorna.
 - **Esiti, lotti, lotto e pezzo** si rileggono ogni 5 secondi dalla fine della lettura precedente. Se il servizio non risponde l'attesa sale a 10, 20 e 30 secondi. A scheda nascosta la lettura si ferma e riprende al ritorno. Si ferma del tutto quando il lotto è accettato o la commessa è chiudibile.
 - **Esito incerto.** Se un comando non riceve una risposta certa, la pagina rilegge lo stato. Compare «Risulta registrato» se il comando era arrivato, Ripeti se la situazione è quella di partenza, nessuno dei due se è cambiata. Nessun comando si ripete da solo.
-- **Intervento di un'altra persona.** Assegnazione e completamento si applicano allo stato che il servizio trova. Se nel frattempo qualcuno l'ha cambiato, il comando risulta registrato con un avviso che dice che cosa è cambiato.
+- **Intervento di un'altra persona.** Da [TSK-13](#fermi-e-ripianificazione-nel-browser--tsk-13) assegnazione e completamento inviano la versione mostrata: se nel frattempo la lavorazione è cambiata, il servizio non registra nulla e la pagina dice che cosa è cambiato. L'avviso «un'altra persona è intervenuta» resta quando il risultato c'era già.
 - **Sessione.** Il token dura 5 minuti e non si rinnova. Prima della scadenza la lettura periodica si ferma e compare l'invito ad accedere di nuovo: i dati restano visibili, ma un modulo non inviato va ricompilato.
 
 ### Proxy di sviluppo
 
-`npm run dev` inoltra i percorsi `/api/production/` alla porta 8080 e `/api/quality/` alla porta 8082, dove rispondono Produzione e Qualità. Il browser vede una sola origine, `http://localhost:5173`, e non chiama Magazzino. Se un servizio è spento il proxy risponde con un errore riconoscibile e la pagina nomina il servizio giusto.
+`npm run dev` inoltra i percorsi `/api/production/` alla porta 8080 e `/api/quality/` alla porta 8082, dove rispondono Produzione e Qualità; la terza voce, per Manutenzione, è in [TSK-13](#terza-voce-del-proxy). Il browser vede una sola origine, `http://localhost:5173`, e non chiama Magazzino. Se un servizio è spento il proxy risponde con un errore riconoscibile e la pagina nomina il servizio giusto.
 
 ### Controlli del frontend
 
@@ -722,7 +722,7 @@ npm test
 npm run build
 ```
 
-`lint` riporta solo l'avviso già noto in `RequireSession.tsx`. I test simulano rete e tempi e leggono esempi e scenari da `contracts/`; `src/test/plant.ts` è un trasporto simulato che applica le regole dei tre contratti ed è confrontato con gli scenari dei dataset. Non provano servizi reali, browser, tastiera o finestra stretta.
+`lint` riporta solo l'avviso già noto in `RequireSession.tsx`. I test simulano rete e tempi e leggono esempi e scenari da `contracts/`; `src/test/plant.ts` è un trasporto simulato che applica le regole dei contratti ed è confrontato con gli scenari dei dataset. Non provano servizi reali, browser, tastiera o finestra stretta.
 
 ### Stack protoforge-tsk11 e due finestre
 
@@ -858,3 +858,71 @@ docker compose -p protoforge-tsk12 -f infra/compose.yaml exec -T postgres psql -
 ```
 
 I comandi di questa sezione sono stati provati su Linux con un progetto Compose usa e getta e porte diverse, e le collection da terminale con Newman installato fuori dal repository. Con il nome `protoforge-tsk12` è stata svolta la [prova guidata](tasks/TSK-12-manutenzione-fermi.md#prova-guidata-su-linux--26-dicembre-2026); stato dei dati e riapertura dello stack sono nella [chiusura](tasks/TSK-12-manutenzione-fermi.md#stack-protoforge-tsk12).
+
+## Fermi e ripianificazione nel browser — TSK-13
+
+La [scheda TSK-13](tasks/TSK-13-schermate-fermi-ripianificazione.md) definisce decisioni, messaggi, criteri e passi della prova grafica. Le schermate usano le API di TSK-09 e TSK-12 senza cambiarle.
+
+| Percorso | Chi la usa | Che cosa si fa |
+| --- | --- | --- |
+| `/manutenzione` | Manutenzione | Vedere lo stato delle macchine e i fermi aperti |
+| `/manutenzione/macchine/{machineId}` | Manutenzione | Registrare il fermo o il ripristino con conferma, leggere lo storico |
+| `/macchine-ferme` | Produzione | Vedere quali macchine sono ferme, la lavorazione coinvolta e le alternative |
+| `/commesse/{orderId}/lavorazioni` | Produzione | In più rispetto a TSK-11: lavorazioni «da ripianificare», scelta già compilata, controllo di versione |
+
+- **Aggiornamento.** Le prime tre pagine si rileggono da sole con le [regole di TSK-11](#schermate-e-uso). Il piano no: si usa Aggiorna.
+- **Ritardo.** Manutenzione registra subito; Produzione lo viene a sapere con un evento. Nessuna pagina può confermare che l'evento sia arrivato: lo si vede quando la macchina compare in Macchine ferme.
+- **Fermo e ripristino sono definitivi.** Prima dell'invio una conferma mostra macchina, numero, motivo e testo.
+- **Ripianificare.** Scegliere un'alternativa apre il piano già compilato e non invia nulla. Si assegna solo dal piano.
+- **Controllo di versione.** Assegnazione e completamento inviano `If-Match` con la versione mostrata. Se la lavorazione è cambiata il servizio risponde 412 e non registra nulla.
+
+### Terza voce del proxy
+
+`npm run dev` inoltra anche `/api/maintenance/` alla porta 8083, dove risponde Manutenzione. Il client di Manutenzione può chiamare solo quel prefisso e gli altri due client non possono usarlo.
+
+### Controlli di TSK-13
+
+I quattro comandi sono quelli dei [controlli del frontend](#controlli-del-frontend), eseguiti su Linux con Node 26.15.0 e npm 12.2.3. Il trasporto simulato `src/test/plant.ts` applica anche le regole di Manutenzione, delle macchine ferme e di `If-Match`, ed è confrontato con gli otto scenari dei due dataset.
+
+### Stack protoforge-tsk13 e avvio scaglionato
+
+I comandi di questa sezione sono stati eseguiti su Linux il 26 dicembre 2026, dalla costruzione dei JAR all'arresto con `stop`. La [prova grafica](tasks/TSK-13-schermate-fermi-ripianificazione.md#prova-grafica-linux-parziale--26-dicembre-2026) su questo stack è parziale; la stessa pagina riporta lo stato dei dati e come riaprirlo.
+
+Servono Keycloak, PostgreSQL e RabbitMQ, poi Magazzino solo per le riserve, Produzione e Manutenzione. Qualità resta spenta, ma il suo provisioning serve: crea l'utente `quality-demo`. Fermare con `stop` lo stack che occupa le porte, poi costruire i JAR uno alla volta, dalla radice:
+
+```bash
+(cd backend/services/inventory && ./mvnw -B -DskipTests package)
+(cd backend/services/production && ./mvnw -B -DskipTests package)
+(cd backend/services/maintenance && ./mvnw -B -DskipTests package)
+```
+
+Lo stack e le giacenze, una volta sola:
+
+```bash
+docker compose -p protoforge-tsk13 -f infra/compose.yaml up -d --wait --wait-timeout 180
+python3 tools/development/provision-inventory.py --project protoforge-tsk13
+python3 tools/development/provision-quality.py --project protoforge-tsk13
+python3 tools/development/provision-maintenance.py --project protoforge-tsk13
+python3 tools/development/run-service.py inventory --seed
+```
+
+Dopo `Started InventoryApplication` attendere qualche secondo e fermare con Ctrl+C. Poi un servizio Java alla volta, controllando prima la memoria con `free -m`, e mai più di due accesi insieme:
+
+1. Magazzino e Produzione, in due terminali, e `npm run dev` in `frontend/`. Si creano le commesse e si riservano i materiali.
+
+   ```bash
+   python3 tools/development/run-service.py inventory
+   python3 tools/development/run-service.py production
+   ```
+
+2. Finite le riserve, Ctrl+C su Magazzino e nello stesso terminale:
+
+   ```bash
+   python3 tools/development/run-service.py maintenance
+   ```
+
+Se i servizi si avviano da un worktree diverso dal clone in cui è stato eseguito il provisioning, aggiungere a `run-service.py inventory` e `production` l'opzione `--config <clone>/infra/.env.inventory`: è il file privato scritto dal provisioning. Nella prova i servizi sono stati avviati così.
+
+Aprire `http://localhost:5173` in **due finestre**: una normale con `production-demo` e una privata con `maintenance-demo`. Commesse, passi e valori da confrontare sono nella [scheda](tasks/TSK-13-schermate-fermi-ripianificazione.md#operazioni-manuali-previste).
+
+Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk13 -f infra/compose.yaml stop`, che conserva container e volumi.

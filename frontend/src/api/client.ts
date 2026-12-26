@@ -1,8 +1,9 @@
 export type ApiErrorKind = 'network' | 'unauthorized' | 'forbidden' | 'client' | 'server' | 'proxy' | 'invalid';
-export type ServiceName = 'Produzione' | 'Qualità';
+export type ServiceName = 'Produzione' | 'Qualità' | 'Manutenzione';
 export interface ApiService { name: ServiceName; prefix: string }
 export const production: ApiService = { name: 'Produzione', prefix: '/api/production/' };
 export const quality: ApiService = { name: 'Qualità', prefix: '/api/quality/' };
+export const maintenance: ApiService = { name: 'Manutenzione', prefix: '/api/maintenance/' };
 export interface ApiErrorDetails { code?: string; timedOut?: boolean; problemStatus?: number; outcomeUnconfirmed?: boolean;
   requestId?: string; blockingRequestId?: string; decision?: unknown; problem?: unknown }
 export class ApiError extends Error {
@@ -24,6 +25,8 @@ export class ApiError extends Error {
 }
 export interface ApiResponse { data: unknown; status: number }
 export interface RequestOptions { timeoutMs?: number; idempotencyKey?: string; expectJson?: boolean;
+  /** Versione che la persona ha visto: solo assegnazione e completamento di una lavorazione la inviano. */
+  ifMatch?: number;
   /** Comando di cui si può rileggere lo stato: dopo un 5xx o un errore del proxy l'esito è incerto. */
   recoverableCommand?: boolean }
 export function errorMessage(error: Pick<ApiError, 'kind' | 'timedOut'>, service: ServiceName): string {
@@ -54,6 +57,11 @@ async function problemDetails(response: Response): Promise<ApiErrorDetails> {
   } catch { return {}; }
 }
 
+/** Un solo intero fra virgolette doppie, senza zeri iniziali. */
+function versionTag(version: number): string {
+  if (!Number.isSafeInteger(version) || version < 0) throw new Error('Versione non valida');
+  return `"${version}"`;
+}
 export function createApiClient({ origin, token, unauthorized, transport = fetch, service = production }: {
   origin: string; token: () => string | undefined; unauthorized: () => Promise<void>; transport?: typeof fetch; service?: ApiService;
 }) {
@@ -68,12 +76,14 @@ export function createApiClient({ origin, token, unauthorized, transport = fetch
     // Serializzare prima dell'invio: un errore locale non è un esito di rete incerto.
     const write = method !== 'GET';
     const json = write ? JSON.stringify(body) : undefined;
+    const ifMatch = options.ifMatch === undefined ? undefined : versionTag(options.ifMatch);
     let response: Response;
     try {
       response = await transport(url.href, { method,
         headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}`,
           ...(write ? { 'Content-Type': 'application/json' } : {}),
-          ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}) },
+          ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
+          ...(ifMatch === undefined ? {} : { 'If-Match': ifMatch }) },
         ...(write ? { body: json } : {}),
         redirect: 'error', credentials: 'omit', cache: 'no-store',
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(options.timeoutMs ?? 10000)]) : AbortSignal.timeout(options.timeoutMs ?? 10000) });

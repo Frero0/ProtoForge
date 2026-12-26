@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: esecuzione
 aggiornato: 2026-12-26
 ---
 # TSK-13 — Schermate di stato macchine e ripianificazione
@@ -22,7 +22,7 @@ Termini usati qui:
 
 Riferimenti: [US03, AC03-01…07](../requirements/US03.md); ADR accettate [0006](../adr/0006-base-frontend-proposta.md) per la base del frontend e [0009](../adr/0009-manutenzione-fermi-proposta.md) per fermi, ripristini e controllo di versione. Contratti: [Manutenzione](../../contracts/maintenance/README.md) (M), [macchine ferme](../../contracts/machine-stoppages/README.md) (F) e [pianificazione](../../contracts/work-planning/README.md#fermi-reali-e-controllo-di-versione) (P). Schermate di partenza: [TSK-11](TSK-11-schermate-lavorazioni-qualita.md).
 
-Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). Prima dell'integrazione di questa preparazione TSK-13 è proposta; con l'integrazione è **Pronta**, senza PR di stato successive.
+Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la [PR #44](https://github.com/Frero0/ProtoForge/pull/44); presa in carico e tappe sono nel [piano](#piano-dellincaricato).
 
 ## Ambito
 
@@ -158,6 +158,8 @@ In ogni altra situazione Ripeti non c'è e la persona decide di nuovo. Ripeti in
 - Nella revisione le prove si ripetono con un browser guidato in modo automatico sul PC Linux. Si registrano a parte, come **prove automatizzate della revisione**: mai come conferme visive di Federico, né il contrario.
 - Windows solo se Davide è disponibile; altrimenti «non eseguita», senza bloccare il merge.
 
+**Precisazione di Federico, 26 dicembre 2026.** La prova manuale copre i passi 1 e 2 e la parte del passo 3 già svolta. Il resto lo coprono le prove automatizzate della revisione, che proseguono sullo stesso stack perché nessuna azione definitiva è stata eseguita. Per i passi restanti Federico giudica se le schermate si capiscono su **immagini raccolte durante le prove automatizzate**: è un giudizio sulle immagini, registrato a parte, e non una prova manuale. *Motivo:* non ripetere due volte gli stessi passi. *Conseguenza accettata:* per quei passi manca l'uso diretto da parte di una persona.
+
 *Motivo:* la persona giudica se le schermate si capiscono; la ripetizione automatica controlla con costanza invii, intestazioni e testi. Sono evidenze diverse.
 
 ### Precisazione dell'ADR-0006
@@ -232,6 +234,7 @@ Verificati sul codice di `96ef9d4`.
 | `test/plant.test.ts` | Otto scenari in più; `incompatible-and-stopped-resources` registra il fermo del proprio `setup` | Trasporto simulato esteso |
 | `components/Layout.test.tsx` | Voci del menu e testo di chi non ha ruoli noti; caso `maintenance` | Decisione 7 |
 | `auth/oidc.test.ts` | Testo di chi non ha ruoli noti | Decisione 7 |
+| `workPlanning/model.test.ts` | Il gruppo «gruppi di macchine e operatori» ferma esplicitamente MC-CNC-02 nel proprio `setup`; le due prove che la attendono ferma, per CUT e per DRILL, conservano il loro significato | La fermata non è più fissa nel trasporto simulato; [rilievo 1 della revisione](https://github.com/Frero0/ProtoForge/pull/44#issuecomment-8089592817) della preparazione |
 
 `api/services.test.ts`, `vite.config.test.ts`, `routing.test.ts` e `reading/Reader.test.ts` ricevono solo casi nuovi. S3, S4 e le attese delle prove sull'esito incerto di TSK-11 restano uguali. Ogni altra modifica a un test esistente si motiva nelle evidenze.
 
@@ -291,7 +294,7 @@ Gli scenari sono nei dataset di [Manutenzione](../../contracts/maintenance/maint
 | AC13-14 | — | Ogni riga della [tabella dei messaggi](#messaggi-per-codice-derrore) ha il proprio testo; codici e HTTP coincidono con gli OpenAPI; esempi e controesempi letti da `contracts/`, senza copie | Test isolati con import `?raw`; eccezioni motivate |
 | AC13-15 | — | Percorso con la sola tastiera, focus su conferme, errori ed esiti, 320 px senza scorrimento orizzontale; nessun token, descrizione o lavoro svolto in localStorage, sessionStorage, console o indirizzi | Test isolati sul focus; browser, passo 15 |
 | AC13-16 | — | Perimetro rispettato, manifest e lockfile invariati, nessun nuovo avviso ESLint; `lint`, `typecheck`, `test` e `build` riusciti su Linux, `ci` verde; regressioni di TSK-05, TSK-06, TSK-08 e TSK-11 verdi, con l'elenco dei test cambiati | Confronto con la base; evidenze per sistema e head |
-| AC13-17 | — | Prova grafica Linux di Federico registrata; revisione indipendente con esito sull'head esatto e prove automatizzate registrate a parte; Windows eseguita da Davide oppure dichiarata non eseguita | Evidenze secondo la [decisione 8](#8-prove-nel-browser) |
+| AC13-17 | — | Prova manuale Linux di Federico registrata per i passi 1, 2 e parte del 3; revisione indipendente con esito sull'head esatto, prove automatizzate degli altri passi e giudizio di Federico sulle loro immagini, ciascuno registrato a parte; Windows eseguita da Davide oppure dichiarata non eseguita | Evidenze secondo la [decisione 8](#8-prove-nel-browser) |
 
 **Che cosa resta a TSK-12.** La deduplicazione degli eventi (AC03-06) e l'ordine degli eventi vecchi (AC03-07) avvengono in Produzione e hanno le prove nella [chiusura di TSK-12](TSK-12-manutenzione-fermi.md#chiusura-documentale--26-dicembre-2026). TSK-13 verifica solo che le schermate non creino fermi doppi e non tornino a uno stato già superato.
 
@@ -318,17 +321,23 @@ Per F1 e R1, se il cambiamento è già visibile nella rilettura che segue l'esit
 
 ## Piano dell'incaricato
 
-Da sviluppare alla presa in carico. Ogni tappa termina con test verdi, commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
+**Presa in carico:** Federico, 26 dicembre 2026. Branch `feat/tsk-13-schermate` da origin/main `88e5796a08b16a261db34f8be052cbedf99d2107`, squash della PR #44, verificato dopo il fetch. Worktree separato dal clone principale.
+
+Controlli di partenza su Linux, Node 26.15.0 e npm 12.2.3, dopo `npm ci` e prima di scrivere codice: `lint` con il solo avviso noto in `RequireSession.tsx`, `typecheck` e `build` riusciti, `test` con 752 prove riuscite in 29 file. SHA-256 di `frontend/package-lock.json`: `0711c8dcb1c2d40783348c39eef75b50e46b038ddfdad023d4189be6002401c3`, uguale a quello della preparazione.
+
+Recepiti i due rilievi non bloccanti della [revisione della PR #44](https://github.com/Frero0/ProtoForge/pull/44#issuecomment-8089592817): `workPlanning/model.test.ts` fra i [test esistenti che cambiano](#test-esistenti-che-cambiano) e l'ordine del [passo 12](#passi-della-prova-linux-federico). Decisioni e criteri non cambiano.
+
+Ogni tappa termina con test verdi, commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Base | Client, proxy, ruoli, rotte e rientro, codici e testi, trasporto simulato con M e F | AC13-02, AC13-03, AC13-14 | Da fare |
-| 2. Controllo di versione | `If-Match`, 412 con i cambiamenti, sequenze A e C, test S1 e S2 aggiornati | AC13-09, AC13-10, AC13-11 | Da fare |
-| 3. Manutenzione | Elenco, pagina della macchina, fermo, ripristino, bozza, sequenze F, R e B | AC13-04, AC13-05, AC13-10, AC13-11 | Da fare |
-| 4. Macchine ferme e piano | Stati, alternative, preselezione, «da ripianificare», avviso di rientro | AC13-06, AC13-07, AC13-08, AC13-12, AC13-13 | Da fare |
-| 5. Consegna | Test completi, guida, prova grafica, PR | AC13-01, AC13-15, AC13-16, AC13-17 | Da fare |
+| 1. Base | Client, proxy, ruoli, rotte e rientro, codici e testi, trasporto simulato con M e F | AC13-02, AC13-03, AC13-14 | Conclusa, test isolati |
+| 2. Controllo di versione | `If-Match`, 412 con i cambiamenti, sequenze A e C, test S1 e S2 aggiornati | AC13-09, AC13-10, AC13-11 | Conclusa, test isolati |
+| 3. Manutenzione | Elenco, pagina della macchina, fermo, ripristino, bozza, sequenze F, R e B | AC13-04, AC13-05, AC13-10, AC13-11 | Conclusa, test isolati |
+| 4. Macchine ferme e piano | Stati, alternative, preselezione, «da ripianificare», avviso di rientro | AC13-06, AC13-07, AC13-08, AC13-12, AC13-13 | Conclusa, test isolati |
+| 5. Consegna | Test completi, guida, prova grafica, PR | AC13-01, AC13-15, AC13-16, AC13-17 | In revisione: test, guida, prova manuale parziale e PR pronti; mancano le prove automatizzate e la revisione |
 
-Alla presa in carico annotare revisione di partenza, versioni di Node e npm, esito dei quattro comandi e numero delle prove. SHA-256 di `frontend/package-lock.json` su `96ef9d4`: `0711c8dcb1c2d40783348c39eef75b50e46b038ddfdad023d4189be6002401c3`.
+**Punto di ripresa:** [revisione indipendente](#revisione-e-windows) della [PR #45](https://github.com/Frero0/ProtoForge/pull/45), con le prove automatizzate dal resto del passo 3 al passo 15 sullo [stack conservato](#prova-grafica-linux-parziale--26-dicembre-2026).
 
 ## Operazioni manuali previste
 
@@ -379,10 +388,12 @@ Colonne: che cosa fare e che cosa si deve vedere. Se il risultato è diverso ci 
 | 9. Broker fermo | Assegnare MILL di C a MC-CNC-01 e OP-05. Fermare RabbitMQ, registrare il fermo 2 di MC-CNC-01, attendere; riavviare RabbitMQ. Infine ripristinare | «Registrato» anche a broker fermo, senza dire che Produzione l'ha ricevuto. Macchine ferme non cambia. Dopo il riavvio, di norma entro un minuto, compare C con alternativa MC-CNC-02, senza ricaricare. Al ripristino C torna valida |
 | 10. Esito incerto | Compilare il fermo 1 di MC-DRL-01, spegnere Manutenzione e inviare; riavviarla, attendere e usare Ripeti. Poi, con Produzione spenta, riassegnare C a MC-CNC-02 e OP-03; riavviarla, Aggiorna e Ripeti. Ripristinare MC-DRL-01 | «Esito incerto» e servizio giusto nominato. Ripeti compare dopo una lettura riuscita; stesso numero e testo, 201, un solo fermo nello storico. Per C le due PUT hanno gli stessi dati e la stessa `If-Match: "1"`; versione 2, una sola nuova voce |
 | 11. Bozza superata | Finestra privata, due schede su MC-SAW-02. Scheda 1: compilare il fermo 1 senza inviare. Scheda 2: registrare il fermo 1. Tornare alla 1. Ripristinare dalla 2 e tornare alla 1 | Il testo resta visibile e l'invio è bloccato; non finisce nel ripristino. Dopo il ripristino si può usare per il fermo 2 o scartare: scartarlo |
-| 12. Database e lettura | Fermare PostgreSQL e guardare le due finestre; riavviarlo. In Network osservare intervallo, scheda nascosta e ritorno su ciascuna pagina nuova | «Il database di Produzione» e «di Manutenzione non è disponibile»; le pagine riprendono da sole. Cinque secondi dalla fine della lettura, pausa e lettura immediata al ritorno. Il piano non si rilegge |
+| 12. Database e lettura | Aprire Macchine ferme nella finestra di Produzione e una pagina di Manutenzione nell'altra; attendere una lettura riuscita in entrambe e controllare che i token siano validi. Solo allora fermare PostgreSQL e guardare le due finestre; riavviarlo. In Network osservare intervallo, scheda nascosta e ritorno su ciascuna pagina nuova. A parte, aprire il piano di C e controllare che non si rilegga da solo | «Il database di Produzione» e «di Manutenzione non è disponibile»; le pagine riprendono da sole. Cinque secondi dalla fine della lettura, pausa e lettura immediata al ritorno. Il piano non si rilegge |
 | 13. Sessione | Compilare un modulo di fermo su MC-SAW-01 e lasciare scadere il token senza inviare. Rientrare | Lettura ferma e avviso prima del 401; dati e testo visibili. Dopo l'accesso stessa pagina, modulo vuoto |
 | 14. Quattro utenti | `production-demo` su `/manutenzione`; `maintenance-demo` su `/macchine-ferme`; `quality-demo` e `viewer-demo` su entrambe, in una nuova finestra privata per ciascuno | Accesso negato e sessione conservata nei sei casi. `viewer-demo` vede tutte le voci del menu |
 | 15. Accessibilità | Sola tastiera sul modulo di fermo fino alla conferma, poi Esc; 320 px sulle tre pagine nuove e sul piano; console, localStorage, sessionStorage e indirizzi | Focus sempre visibile e nel punto giusto; nessuno scorrimento orizzontale; nessun token e nessun testo di fermo |
+
+L'ordine del passo 12 segue il [rilievo 2 della revisione](https://github.com/Frero0/ProtoForge/pull/44#issuecomment-8089592817) della preparazione: il piano non si rilegge da solo, quindi non mostrerebbe l'errore del database.
 
 Alla fine fermare i servizi con Ctrl+C e lo stack con `stop`, conservando i volumi. I completamenti restano in attesa nella coda di Qualità, che è spenta: è previsto.
 
@@ -429,14 +440,128 @@ Altri limiti noti della prova:
 
 ### Revisione e Windows
 
-La revisione ripete i passi con un browser guidato in modo automatico sul PC Linux, su uno stack proprio perché le azioni sono definitive, con le stesse regole su memoria e servizi accesi. Riporta head, sistema, browser, passi eseguiti e non eseguiti in una tabella separata, «prove automatizzate della revisione».
+Secondo la [precisazione della decisione 8](#8-prove-nel-browser), la revisione svolge con un browser guidato in modo automatico i passi non coperti dalla prova manuale: dal resto del passo 3 al passo 15. Lavora sul PC Linux e prosegue sullo [stack `protoforge-tsk13` conservato](#prova-grafica-linux-parziale--26-dicembre-2026), dove nessuna azione definitiva è stata eseguita, con le stesse regole su memoria e servizi accesi. Raccoglie le immagini su cui Federico giudica la chiarezza delle schermate; il giudizio si registra a parte. Riporta head, sistema, browser, passi eseguiti e non eseguiti in una tabella separata, «prove automatizzate della revisione».
 
 Su Windows, se Davide è disponibile, i quattro comandi del frontend e la prova nel browser su uno stack proprio; esiti nella PR, registrati qui dall'autore. Altrimenti la prova si dichiara non eseguita.
 
 ## Evidenze e passaggio di consegne
 
+### Prova grafica Linux, parziale — 26 dicembre 2026
+
+**La prova manuale non è completa.** Federico ha svolto i passi 1 e 2 e l'inizio del 3, poi ha deciso di affidare il resto alle prove automatizzate della revisione ([precisazione](#8-prove-nel-browser)). Nessun fermo, ripristino o completamento è stato registrato. Nessun difetto trovato nella parte provata.
+
+- **Head provato:** `113a3d80c7165c963595d95658d99ca7de880b0f`, `ci` verde. I commit successivi cambiano solo documenti.
+- **Sistema e browser:** Ubuntu 26.04.1 LTS; Firefox 161.0, versione dichiarata dal browser in uso. Due finestre, normale con `production-demo` e privata con `maintenance-demo`.
+- **Stack:** progetto Compose nuovo `protoforge-tsk13`, tre JAR costruiti dal branch senza rieseguire i test, Node 26.15.0 e npm 12.2.3. Provisioning e seed eseguiti una volta. Mai più di due servizi Java accesi; Qualità spenta.
+
+La prima colonna riporta solo ciò che Federico ha visto e confermato, la seconda ciò che è stato letto da terminale. «Con immagine» indica una schermata acquisita; il resto è confermato a parole.
+
+| Passo | Visto da Federico | Controlli da terminale |
+| --- | --- | --- |
+| 1. Commesse | Riuscito. A parole: A, B e C create, tre riserve confermate. Con immagine: menu con Commesse e Macchine ferme e senza Manutenzione, ruolo `production`; CUT assegnata a MC-SAW-01 e OP-02 con una PUT 200 e `If-Match: "0"`; «Nessuna macchina ferma, per quanto Produzione ha ricevuto finora» | Tre commesse con i dati del piano; 20 AL, 10 ST e 5 kg AUX impegnati; CUT alla versione 1, che nel browser non è stata letta |
+| 2. Manutenzione | Riuscito. Con immagine: menu con Inizio e Manutenzione, ruolo `maintenance`; ID minuscolo non valido, senza accesso; MC-SAW-99 inesistente, HTTP 404, una sola lettura oltre a quella annullata all'apertura. A parole: cinque macchine disponibili, F5 su MC-SAW-01 | Nessun fermo |
+| 3. Fermo | **Parziale.** A parole: errori sul campo con testo vuoto, soli spazi e 501 caratteri; nessuna PUT. **Non eseguiti:** contenuto della conferma, focus, Annulla, Esc, doppio clic, registrazione, comparsa in Produzione | Nessun fermo |
+| 4–15 | **Non eseguiti** | — |
+
+**Osservazione in più.** Con immagine: `production-demo` sulla pagina di una macchina riceve «Accesso negato», HTTP 403, e la sessione resta. Non sostituisce il passo 14, che riguarda altri percorsi e utenti.
+
+**Differenza dal piano.** MC-SAW-99 è stata aperta prima con `production-demo`, per errore di finestra, e poi con `maintenance-demo`.
+
+**Stato dei dati alla chiusura**, letto da terminale:
+
+| Dato | Valore |
+| --- | --- |
+| `PF-T13-A` | `3a80ad8c-125e-4b65-a080-1e481200f551`; CUT ASSIGNED a MC-SAW-01 e OP-02, versione 1; DRILL mai assegnata |
+| `PF-T13-B` | `680159fe-e644-431a-947f-303c6dcb2bff`; nessuna assegnazione |
+| `PF-T13-C` | `5099893e-443b-49f4-9be2-68136912a153`; nessuna assegnazione |
+| Riserve | Tre RESERVED: 20 AL su 30, 10 ST su 10, 5 kg AUX su 10 |
+| Fermi, ripristini, completamenti | Nessuno |
+| Outbox, code e DLQ | Vuote |
+
+**Riaprire lo stack.** Container e volumi sono conservati e lo stack è fermo. Gli utenti di Keycloak stanno nel container, che quindi non va rimosso. Provisioning e `--seed` non si ripetono. Dal clone in cui è stato creato lo stack:
+
+```bash
+docker compose -p protoforge-tsk13 -f infra/compose.yaml up -d --wait --wait-timeout 180
+```
+
+Magazzino non serve più. Poi, un servizio alla volta, dal worktree con i JAR del branch, e `npm run dev` in `frontend/`. `<clone>` è il clone in cui è stato eseguito il provisioning:
+
+```bash
+python3 tools/development/run-service.py production --config <clone>/infra/.env.inventory
+python3 tools/development/run-service.py maintenance
+```
+
+### Esecuzione, parti isolate — 26 dicembre 2026
+
+Linux, Node 26.15.0 e npm 12.2.3. Le tappe 1–4 e la parte senza browser della tappa 5 sono realizzate nella [PR #45](https://github.com/Frero0/ProtoForge/pull/45). Questi controlli non hanno avviato lo stack né usato il browser. L'ultima colonna dei criteri tiene conto della successiva [prova parziale](#prova-grafica-linux-parziale--26-dicembre-2026).
+
+| Controllo | Partenza | Ora |
+| --- | --- | --- |
+| `lint` | Un avviso noto in `RequireSession.tsx` | Lo stesso avviso, nessuno nuovo |
+| `typecheck` e `build` | Riusciti | Riusciti |
+| `test` | 752 prove in 29 file | 1039 prove in 34 file, riuscite in tre esecuzioni complete su tre; 1045 dopo la [correzione](#correzione-prima-della-prova-grafica--26-dicembre-2026) |
+| SHA-256 di `package-lock.json` | `0711c8dc…2401c3` | Identico |
+| Perimetro | — | Solo `frontend/`, guida di sviluppo e documenti di stato; `package.json` e configurazione ESLint identici alla base |
+
+| Criterio | Verificato dai test isolati | Browser: svolto da Federico e ancora da svolgere nella revisione |
+| --- | --- | --- |
+| AC13-01 | — | Da svolgere: percorso US03 completo, passi 3–5 |
+| AC13-02 | Menu, pagina iniziale e intestazione per ruolo, anche più ruoli o nessuno; rientro, ID malformati senza login né chiamate, 403 con sessione conservata sulle tre pagine | Svolto, passi 1 e 2: menu e ruolo di `production-demo` e `maintenance-demo`, F5, collegamento diretto, ID minuscolo. Da svolgere: passo 14 |
+| AC13-03 | Ogni client rifiuta i percorsi degli altri due prima dell'invio; tre regole del proxy; messaggi che nominano il servizio giusto | Svolto: i prefissi di Produzione e Manutenzione raggiungono i servizi reali. Da svolgere: servizi e database spenti, passi 10 e 12 |
+| AC13-04 | Cinque macchine, stato e fermo aperto; modulo giusto; storico; macchina sconosciuta con lettura fermata | Svolto, passo 2: cinque macchine disponibili, modulo di fermo, macchina sconosciuta. Da svolgere: fermo aperto, modulo di ripristino e storico, passi 3 e 5 |
+| AC13-05 | Contenuto della conferma, focus su Annulla, Annulla ed Esc senza invii, un solo invio al doppio clic, 201 e 200, limiti dei testi, nessuna rifilatura | Svolto, parte del passo 3: errori sul campo e nessuna PUT. Da svolgere: conferma, Annulla, Esc, doppio clic e registrazione |
+| AC13-06 | I tre stati, elenco vuoto, descrizione mai mostrata, nessun testo che affermi la ricezione | Svolto, passo 1: elenco vuoto. Da svolgere: passi 3, 6 e 9 |
+| AC13-07 | Preselezione senza invii, versione cambiata, lavorazione completata, stato di navigazione malformato, una volta sola; «da ripianificare» solo dove serve | Da svolgere: passi 4 e 6 |
+| AC13-08 | Avviso con e senza lavorazione; mai alla prima lettura, dopo un errore o con il solo `stoppedAt` diverso; versione invariata e nessun comando | Da svolgere: passi 5 e 7 |
+| AC13-09 | `If-Match` in ogni assegnazione e completamento e in nessun'altra richiesta; 412 con cambiamenti elencati, anche dopo una rilettura fallita o con il token scaduto | Svolto, passo 1: `If-Match: "0"` alla prima assegnazione. Da svolgere: passo 8, con Network |
+| AC13-10 | Sette comandi per quattro situazioni, più 5xx, proxy, timeout e risposta non valida; i due invii sono identici | Da svolgere: passo 10, comando mai arrivato |
+| AC13-11 | A1–A3, C1, C2, S3, F1–F3, R1, R2 e B1; A1, C1, F1 e R1 nei due momenti | Da svolgere: passi 8 e 11 |
+| AC13-12 | Intervallo, attese crescenti, scheda nascosta, 401, 403 e macchina inesistente; una lettura ciascuna; il piano non si rilegge da solo | Svolto, passo 2: lettura fermata su macchina inesistente. Da svolgere: passo 12, con Network |
+| AC13-13 | Lettura sospesa prima della scadenza, testo visibile, rientro nella stessa pagina, preselezione persa senza errori | Da svolgere: passo 13 |
+| AC13-14 | Ogni riga della tabella; 32 codici distinti confrontati con gli OpenAPI; esempi e controesempi letti da `contracts/`. Eccezioni: `incompatible-alternative` e `name-differs` | Non previsto |
+| AC13-15 | Focus di conferme, errori ed esiti; testi assenti da console, memoria del browser e indirizzi | Da svolgere: passo 15 |
+| AC13-16 | Perimetro, manifest, lockfile, avvisi ESLint e quattro comandi su Linux; l'esito di `ci` è sulla PR | Non previsto |
+| AC13-17 | — | Svolto: prova manuale dei passi 1, 2 e parte del 3. Da svolgere: prove automatizzate, giudizio di Federico sulle immagini, revisione indipendente, Windows se disponibile |
+
+**Prove delle protezioni.** Tolta una protezione alla volta e rieseguite le prove, almeno un test è fallito in tutti i 28 casi; poi il codice è stato ripristinato. Una protezione non faceva fallire nulla, la preselezione su una lavorazione completata con la stessa versione: è stata aggiunta la prova.
+
+| Gruppo | Protezioni tolte |
+| --- | --- |
+| Controllo di versione | Versione nei comandi, intestazione nel client, stessa versione con Ripeti, nessun reinvio dopo 412, cambiamenti mostrati, testo di MACHINE_STOPPED al completamento |
+| Fermo e ripristino | Bozza legata al numero e al tipo, fermo già ripristinato riconosciuto, ripristino riconosciuto con un fermo successivo, conferma di entrambi e del solo ripristino, conferma superata dalla situazione, blocco dopo un conflitto, doppio clic |
+| Testi | Soli spazi, assente oppure con `trim()`; testo rifilato; caratteri Unicode; NUL e surrogati isolati |
+| Macchine ferme e piano | Rientro solo fra letture riuscite, rientro con `stoppedAt` cambiato, preselezione con versione diversa, su lavorazione completata, per la sola lavorazione scelta e una volta sola |
+| Accesso e lettura | Client limitato al proprio servizio, stop su MACHINE_NOT_FOUND |
+
+**Test preesistenti modificati.** Sono quelli della [tabella](#test-esistenti-che-cambiano), per i motivi indicati lì; S3, S4 e le attese sull'esito incerto di TSK-11 non cambiano. In più `test/app.tsx`, che non contiene prove, accetta uno stato di navigazione iniziale e lo rende osservabile.
+
+**Scelte dove la scheda non dava indicazioni.**
+
+- **Motivo sconosciuto in Macchine ferme.** Il contratto ammette motivi nuovi: quelli noti hanno l'etichetta italiana, gli altri si mostrano con il codice.
+- **Bozza superata.** Resta al posto del modulo della situazione attuale, con il motivo. Per registrare quello attuale si scarta il testo.
+- **Conferma aperta.** Sparisce se cambia il testo o la situazione, e non ricompare da sola.
+- **Conflitto di contenuto.** Quel numero resta bloccato anche se la rilettura non riesce.
+- **Scelta usata una volta.** Dopo la prima lettura del piano la scelta fatta in Macchine ferme si toglie dalla cronologia: F5 e Indietro non la ripropongono.
+- **Risorse sconosciute nella scelta.** Se macchina, operatore o lavorazione non esistono nel piano, la scelta si ignora come uno stato malformato.
+- **Avviso di rientro chiuso.** Il focus passa al titolo della pagina.
+
+**Limiti.**
+
+- Il trasporto simulato è confrontato con i dataset ma non prova i servizi reali.
+- Le regole che richiedono l'anagrafica non si controllano: oltre alle due eccezioni di Macchine ferme, nome e ordine delle macchine in Manutenzione.
+- `ReworkTests.decisionAndCompletionRacesHaveOneEffect`, di TSK-10, può fallire su un runner lento perché attende al massimo 900 ms la sovrapposizione di due transazioni. È successo al primo tentativo di CI su `85c246c`; il secondo, sullo stesso commit, è riuscito. Il backend è fuori perimetro: seguito senza un task assegnato.
+- Nel browser sono provati solo i passi 1 e 2 e parte del 3: il resto è affidato alle prove automatizzate della revisione.
+
+### Correzione prima della prova grafica — 26 dicembre 2026
+
+**Difetto.** Dopo un esito incerto la persona poteva modificare il testo del fermo o del ripristino. Se poi una lettura mostrava registrato il primo invio, la pagina scartava anche il testo modificato, contro la [decisione 6](#6-fermo-e-ripristino-sono-definitivi).
+
+**Correzione.** La bozza si scarta solo se coincide con ciò che è stato inviato: tipo, numero, motivo e testo. Altrimenti resta come bozza superata, bloccata, e la persona la può scartare. Vale anche per un testo modificato mentre l'invio è in corso.
+
+**Verifica.** Sei prove nuove in `pages/Maintenance.test.tsx`, per fermo e ripristino, con testo modificato e non modificato. Tolto il confronto, almeno una fallisce; poi il codice è stato ripristinato. `lint` senza avvisi nuovi, `typecheck`, `build` e 1045 prove in 34 file riusciti.
+
 ### Preparazione documentale — 26 dicembre 2026
 
 Solo documenti, dal branch e dalla base indicati [sopra](#branch). Decisioni accettate da Federico; a Davide non viene attribuito alcun accordo, prova o verifica. Nessuna schermata esiste ancora e nessun passo della prova grafica è stato percorso. Verifiche documentali e loro limiti sono nella PR.
 
-**Prossimo punto:** dopo l'integrazione, presa in carico su `feat/tsk-13-schermate` e tappa 1.
+**Prossimo punto alla consegna della preparazione:** dopo l'integrazione, presa in carico su `feat/tsk-13-schermate` e tappa 1.

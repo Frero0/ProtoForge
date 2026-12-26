@@ -42,16 +42,18 @@ function realmRoles(accessToken: string): string[] {
   return [];
 }
 
-export interface Menu { production: boolean; quality: boolean }
+const knownRoles = ['maintenance', 'production', 'quality'] as const;
+export type Menu = Record<typeof knownRoles[number], boolean>;
 export function menuFor(accessToken: string | undefined): Menu {
   const roles = accessToken ? realmRoles(accessToken) : [];
-  const menu = { production: roles.includes('production'), quality: roles.includes('quality') };
-  return menu.production || menu.quality ? menu : { production: true, quality: true };
+  // Chi non ha un ruolo noto vede tutto: il rifiuto, se serve, lo dà il servizio.
+  const all = !knownRoles.some(role => roles.includes(role)); const shows = (role: keyof Menu) => all || roles.includes(role);
+  return { maintenance: shows('maintenance'), production: shows('production'), quality: shows('quality') };
 }
 
 export function displayIdentity(accessToken: string, profile: { name?: unknown; preferred_username?: unknown }) {
-  const known = realmRoles(accessToken).filter(role => role === 'production' || role === 'quality').sort();
+  const roles = realmRoles(accessToken); const known = knownRoles.filter(role => roles.includes(role));
   const name = typeof profile.name === 'string' ? profile.name
     : typeof profile.preferred_username === 'string' ? profile.preferred_username : 'Utente locale';
-  return { name, role: known.join(', ') || 'Nessun ruolo production o quality' };
+  return { name, role: known.join(', ') || 'Nessun ruolo production, quality o maintenance' };
 }

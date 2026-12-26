@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PF026, PFD005, Plant } from '../test/plant';
 import { openApp, pass } from '../test/app';
 import { jsonResponse } from '../test/productionFixtures';
-import { outcomesPath, piecePath, planPath } from '../routing';
-// Cinque comandi per tre situazioni, più la rilettura fallita: un solo meccanismo, le stesse attese ovunque.
+import { machinePath, outcomesPath, piecePath, planPath } from '../routing';
+// Sette comandi per tre situazioni, più la rilettura fallita: un solo meccanismo, le stesse attese ovunque.
+// Il confronto fra i due invii comprende corpo, percorso e, dove c'è, If-Match.
 let plant: Plant; const piece = 'PF-DEMO-005-P001'; const A = { machineId: 'MC-SAW-01', operatorId: 'OP-01' }; const B = { machineId: 'MC-SAW-02', operatorId: 'OP-02' };
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name })); const radio = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }));
 const reject = () => plant.outcomeReceived(PFD005, piece, 1, 'REJECTED', 'OTHER');
@@ -16,6 +17,11 @@ const cases: Case[] = [
   { name: 'decisione di rilavorare', path: outcomesPath(PFD005), method: 'PUT', fragment: '/reworks/', read: '/quality', prepare: reject, act: () => click(/^Decidi/), other: () => plant.outcomeReceived(PFD005, piece, 2, 'ACCEPTED') },
   { name: 'completamento della rilavorazione', path: outcomesPath(PFD005), method: 'POST', fragment: '/completion', read: '/quality', prepare: () => { reject(); plant.decide(PFD005, piece, 1); }, act: () => { click(/^Completa/); click('Conferma completamento'); },
     other: () => { plant.order(PFD005).outcomes.get(1)!.reworks = []; } },
+  { name: 'fermo', path: machinePath('MC-SAW-01'), method: 'PUT', fragment: '/stoppages/1', read: '/stoppages', prepare: () => undefined,
+    act: () => { fireEvent.change(screen.getByLabelText('Motivo'), { target: { value: 'BREAKDOWN' } }); fireEvent.change(screen.getByLabelText('Descrizione'), { target: { value: 'Lama rotta' } }); click('Registra il fermo 1'); click('Conferma fermo'); },
+    other: () => plant.stop('MC-SAW-01', { reason: 'OTHER', description: 'Altro testo' }) },
+  { name: 'ripristino', path: machinePath('MC-SAW-01'), method: 'PUT', fragment: '/restoration', read: '/stoppages', prepare: () => plant.stop('MC-SAW-01'),
+    act: () => { fireEvent.change(screen.getByLabelText('Lavoro svolto'), { target: { value: 'Lama nuova' } }); click('Registra il ripristino del fermo 1'); click('Conferma ripristino'); }, other: () => plant.restore('MC-SAW-01', { workPerformed: 'Altro lavoro' }) },
 ];
 const start = async (test: Case) => { test.prepare(); openApp(test.path, plant); await pass(); }; const sent = (test: Case) => plant.calls.filter(call => call.method === test.method && call.path.includes(test.fragment));
 beforeEach(() => {

@@ -6,11 +6,12 @@ function target(path: string) {
   return Object.entries(proxy).filter(([pattern]) => new RegExp(pattern).test(path)).map(([, options]) => options.target);
 }
 describe('proxy di sviluppo', () => {
-  it.each([['/api/production/resources', 'http://127.0.0.1:8080'], ['/api/quality/lots', 'http://127.0.0.1:8082']])(
+  it.each([['/api/production/resources', 'http://127.0.0.1:8080'], ['/api/quality/lots', 'http://127.0.0.1:8082'], ['/api/maintenance/machines', 'http://127.0.0.1:8083'],
+    ['/api/production/machine-stoppages', 'http://127.0.0.1:8080']])(
     'inoltra %s soltanto a %s', (path, expected) => expect(target(path)).toEqual([expected]));
-  it.each(['/api/inventory/stock', '/api/quality', '/api/production-other/a', '/qualita', '/x/api/quality/lots'])(
+  it.each(['/api/inventory/stock', '/api/quality', '/api/production-other/a', '/qualita', '/x/api/quality/lots', '/api/maintenance', '/api/maintenance-other/a', '/manutenzione', '/x/api/maintenance/machines'])(
     'non inoltra %s', path => expect(target(path)).toEqual([]));
-  it.each([['^/api/production/', 'PRODUCTION_UNAVAILABLE'], ['^/api/quality/', 'QUALITY_UNAVAILABLE']])(
+  it.each([['^/api/production/', 'PRODUCTION_UNAVAILABLE'], ['^/api/quality/', 'QUALITY_UNAVAILABLE'], ['^/api/maintenance/', 'MAINTENANCE_UNAVAILABLE']])(
     'per %s segnala il servizio spento con 502 e intestazione', (pattern, code) => {
       let fail!: (error: Error, request: unknown, response: unknown) => void;
       const server = { on: (_event: string, listener: typeof fail) => { fail = listener; } };

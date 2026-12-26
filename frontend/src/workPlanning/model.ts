@@ -1,5 +1,5 @@
 import { isOrderId } from '../routing';
-import { closed, distinct, increasing, int32, integer, matches, orderCode, record, sameId, text, utc } from '../validation';
+import { closed, distinct, increasing, int32, integer, orderCode, record, resourceId, sameId, text, utc } from '../validation';
 export interface Pair { machineId: string; operatorId: string }
 export interface AssignmentRecord extends Pair { assignedAt: string; operationVersion: number }
 export interface Completion extends Pair { completionId: string; completedAt: string; operationVersion: number }
@@ -12,7 +12,6 @@ export interface Machine { id: string; name: string; operationCodes: string[]; a
 export interface Operator { id: string; name: string; qualifiedCodes: string[]; currentAssignment: CurrentAssignment | null }
 export interface WorkResources { machines: Machine[]; operators: Operator[] }
 
-const resourceId = (v: unknown): v is string => matches(v, /^[A-Z0-9][A-Z0-9-]{0,31}(?![\s\S])/);
 const pair = (v: Record<string, unknown>) => resourceId(v.machineId) && resourceId(v.operatorId);
 export const samePair = (a: Pair | undefined, b: Pair | undefined) => !!a && !!b && a.machineId === b.machineId && a.operatorId === b.operatorId;
 export const lastAssignment = (operation: WorkOperation): AssignmentRecord | undefined => operation.assignments.at(-1);

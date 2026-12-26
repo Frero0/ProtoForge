@@ -46,3 +46,5 @@
 .counts div { border: 1px solid #d5dfe8; border-radius: .35rem; padding: .6rem .75rem; min-width: 0; }
 .counts dt { font-size: .85rem; color: #475b70; }
 .counts dd { margin: 0; font-size: 1.35rem; font-weight: 650; }
+/* Testi scritti dalle persone: spazi e a capo restano come registrati. */
+.verbatim { white-space: pre-wrap; }
