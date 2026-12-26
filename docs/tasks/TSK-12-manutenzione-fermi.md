@@ -1,5 +1,5 @@
 ---
-stato_documento: in-corso
+stato_documento: conclusa
 aggiornato: 2026-12-26
 ---
 # TSK-12 — Servizio Manutenzione, fermi e ripristini
@@ -20,7 +20,7 @@ Termini usati qui:
 
 Riferimenti: [US03, AC03-01…07](../requirements/US03.md) e AC02-04 di [US02](../requirements/US02.md); [ADR-0009 Accettata](../adr/0009-manutenzione-fermi-proposta.md) per le decisioni di questo task; ADR accettati [0002](../adr/0002-struttura-backend-proposta.md), [0004](../adr/0004-persistenza-prima-commessa-proposta.md), [0007](../adr/0007-pianificazione-lavorazioni-proposta.md) e [0008](../adr/0008-qualita-eventi-proposta.md). Contratti: [Manutenzione](../../contracts/maintenance/README.md), [macchine ferme](../../contracts/machine-stoppages/README.md), [eventi](../../contracts/events/README.md#eventi-di-manutenzione), [pianificazione](../../contracts/work-planning/README.md#fermi-reali-e-controllo-di-versione).
 
-Responsabile e autore **Federico**, revisore **Davide**; assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la [PR #41](https://github.com/Frero0/ProtoForge/pull/41) nel commit `4ce3ee463a6ce162c797ad8e91a41cc5da743278`. Federico ha preso in carico l'esecuzione il 23 dicembre 2026: TSK-12 è **In corso**.
+Responsabile e autore **Federico**; assegnazione e stato autorevoli nel [registro](BOARD.md). Davide ha revisionato la preparazione; l'applicativo è stato verificato da Federico in una sessione separata. Preparazione e applicativo sono integrati con le PR #41 e #42: TSK-12 è **Conclusa** nella [chiusura](#chiusura-documentale--26-dicembre-2026).
 
 ## Ambito
 
@@ -109,7 +109,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Fatta: [prove](#produzione-comandi-e-lettura--23-dicembre-2026) |
 | 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Fatta: [prove](#contratti-e-guasti--23-dicembre-2026) |
 | 7. Controllo di versione | `If-Match` su assegnazione e completamento, scenario e gara dedicati | Fatta: [prove](#controllo-di-versione--23-dicembre-2026) |
-| 8. Prova guidata e consegna | Prova Linux, evidenze, PR | Fatta: [verifiche finali](#verifiche-finali--23-dicembre-2026), [prova guidata](#prova-guidata-su-linux--26-dicembre-2026) e [criteri](#criteri-ed-esiti--23-dicembre-2026); PR in revisione |
+| 8. Prova guidata e consegna | Prova Linux, evidenze, PR | Fatta: [verifiche finali](#verifiche-finali--23-dicembre-2026), [prova guidata](#prova-guidata-su-linux--26-dicembre-2026) e [criteri](#criteri-ed-esiti--23-dicembre-2026); PR #42 integrata, vedere la [chiusura](#chiusura-documentale--26-dicembre-2026) |
 
 ### Prima tappa: parti confrontate dalla CI
 
@@ -155,6 +155,91 @@ Commesse, fermi, ripristini e completamenti sono definitivi: non si correggono e
 Una collection eseguita in sequenza non dimostra concorrenza, arresti o finestra dell'outbox: servono test automatici e runner. Un test saltato perché manca Docker non soddisfa un criterio.
 
 ## Evidenze e passaggio di consegne
+
+### Chiusura documentale — 26 dicembre 2026
+
+Responsabile e autore di TSK-12 **Federico**. Il branch `docs/tsk-12-chiusura` parte da origin/main `c2fa7aff0f4012b2c3fa488275ee948ab0cee55d`, verificato con fetch, in un worktree separato dal clone principale. La chiusura modifica solo documenti. Gli esiti provengono dalle sezioni seguenti e dai commenti collegati: nessuna prova è stata ripetuta per questa registrazione.
+
+| Integrazione verificata | Valore |
+| --- | --- |
+| Preparazione | [PR #41](https://github.com/Frero0/ProtoForge/pull/41), squash `4ce3ee463a6ce162c797ad8e91a41cc5da743278` |
+| Applicativo (squash) su main | [PR #42](https://github.com/Frero0/ProtoForge/pull/42), `c2fa7aff0f4012b2c3fa488275ee948ab0cee55d` |
+| Genitore unico | `4ce3ee463a6ce162c797ad8e91a41cc5da743278` |
+| Albero | `6db49e0dd78f3951dca767560b4b900a53b52e80`, identico a quello dell'head verificato `dfb6dddd41c33a6d2c8c78f44ff1ca7ca95afeba` |
+| CI su main | [run 51920511915](https://github.com/Frero0/ProtoForge/actions/runs/51920511915) da push, verde: frontend, inventory, maintenance, production, quality e ci |
+
+Il contenuto integrato coincide con quello verificato. TSK-12 è **Conclusa nella presente registrazione**; prima dell'integrazione di questa PR documentale la registrazione è proposta; con l'integrazione diventa corrente, senza PR di stato successive.
+
+#### Prove e loro attribuzione
+
+| Prova | Persona e sistema | Head | Esito |
+| --- | --- | --- | --- |
+| Revisione della sola preparazione | Davide, Windows, 23 dicembre | `c14fa7d` | [APPROVED](https://github.com/Frero0/ProtoForge/pull/41#pullrequestreview-6480902754), con il [rilievo N1](#rilievo-n1-della-preparazione) non bloccante, poi recepito |
+| Implementazione e [verifiche finali](#verifiche-finali--23-dicembre-2026) | Federico, Linux, 23 dicembre | `f372f6d`, runner corretto in `b0bb86a` | Riuscite |
+| [Prova guidata](#prova-guidata-su-linux--26-dicembre-2026) | Federico, Linux, 26 dicembre | `861cafe` | Riuscita. Federico ha confermato verdi anche i test delle richieste 36, 43, 46 e 55 |
+| CI della PR | GitHub Actions, Ubuntu | `dfb6ddd` | [Run 51917589360](https://github.com/Frero0/ProtoForge/actions/runs/51917589360) verde |
+| Verifica indipendente dell'applicativo | Federico, Linux, 26 dicembre, in una sessione separata da quella dell'implementazione | `dfb6ddd` | [APPROVATA](https://github.com/Frero0/ProtoForge/pull/42#issuecomment-8088411126), senza rilievi |
+
+**Davide non ha verificato l'applicativo:** non era disponibile. La verifica è stata avviata dall'autore, come consente la [regola del 22 dicembre](README.md#revisione-indipendente). Ha ripetuto i test di Manutenzione, Produzione e Qualità, il frontend e due runner; ha tolto quattro protezioni una alla volta, tutte rilevate dai test, e ha aggiunto due gare temporanee, entrambe riuscite.
+
+I criteri AC12-01…21 sono riusciti: vedere la [tabella](#criteri-ed-esiti--23-dicembre-2026).
+
+**Conteggio delle collection.** Le 79 richieste di TSK-12 eseguite da terminale sono le 75 della collection più quattro ripetizioni delle letture in attesa di un evento; per TSK-09 sono 54 più una. Le asserzioni, 138 e 115, coincidono con quelle scritte nelle collection.
+
+#### Limiti
+
+- **Windows:** applicativo e prova guidata non provati.
+- **Carico:** nessuna prova prolungata. Le gare verificano sovrapposizioni e ordini scelti.
+- **Ritardo di propagazione.** Fra la registrazione del fermo e la sua ricezione Produzione può accettare assegnazioni e completamenti su quella macchina.
+- **Lavoro finito prima del guasto:** si registra solo dopo il ripristino.
+- **Nessun annullamento di un'assegnazione.** Senza alternative restano impegnati macchina, operatore e riserva fino al ripristino.
+- **Ripristino in DLQ.** La macchina resta ferma per Produzione finché qualcuno non ripubblica il messaggio o non arriva un fatto più recente.
+- **Scheda di fermo registrata:** non si corregge e non si cancella. Un fermo aperto per errore si chiude con un ripristino.
+
+I motivi sono nell'[ADR-0009](../adr/0009-manutenzione-fermi-proposta.md#conseguenze).
+
+#### Seguiti
+
+Per **TSK-13**, da preparare e assegnare separatamente:
+
+- schermate di fermo e ripristino, con elenco delle macchine e storico;
+- lavorazioni coinvolte con le macchine alternative, e riassegnazione;
+- uso di `If-Match` in assegnazione e completamento;
+- inoltro di `/api/maintenance` nel server di sviluppo del frontend.
+
+**Senza un task assegnato:**
+
+- annullamento di un'assegnazione;
+- correzione di una scheda di fermo registrata;
+- recupero dei messaggi in DLQ diverso dalla ripubblicazione a mano;
+- identità di chi registra fermi e ripristini;
+- pulizia di storico, outbox e inbox;
+- calendari, fermi futuri, ricambi e costi degli interventi;
+- prova su Windows e prova di carico;
+- chiusura della commessa e consumo dei materiali, già aperti con TSK-10.
+
+La segnalazione di GitGuardian sulla credenziale dimostrativa va chiusa come falso positivo da chi amministra il collegamento.
+
+#### Stack protoforge-tsk12
+
+Sul PC Linux di Federico è fermo, con container e volumi conservati.
+
+| Dato | Stato alla fine della prova |
+| --- | --- |
+| Commesse | `PF-T12-346880FC` da 20, con CUT e DRILL completate; `PF-T12-3603D738` da 5, con MILL completata |
+| Macchine | Tutte disponibili. Un fermo di MC-SAW-01 e uno di MC-CNC-01, entrambi ripristinati |
+| Giacenze libere | 10 AL, 5 ST e 6,25 kg AUX |
+| Code | 3 completamenti in `quality.production-events`, che Qualità leggerà al primo avvio; il messaggio malformato in `production.maintenance-events.dlq`; le altre vuote |
+
+**Per riaprirlo**, dalla radice di un clone aggiornato e con le porte libere:
+
+1. `docker compose -p protoforge-tsk12 -f infra/compose.yaml up -d --wait --wait-timeout 180`. La cartella usata per la prova è stata rimossa e i container ne montavano i file: Compose li ricrea sugli stessi volumi, quindi database e code restano.
+2. Ripetere `provision-inventory.py`, `provision-quality.py` e `provision-maintenance.py` con `--project protoforge-tsk12`. Keycloak non ha un volume: ricreato il container, utenti e ruoli aggiunti dal provisioning mancano.
+3. Costruire i JAR e avviare i servizi come nella [guida](../development.md#manutenzione-fermi-e-ripristini--tsk-12), **senza** `--seed`.
+
+La riapertura da un'altra cartella non è stata provata. Non usare `down -v`, che cancella i volumi. Le giacenze non bastano per un altro giro della collection: serve un progetto Compose nuovo.
+
+Questa chiusura non prepara né assegna TSK-13. La fase 7 e [US03](../requirements/US03.md) restano incomplete finché mancano le schermate.
 
 ### Preparazione documentale — 23 dicembre 2026
 

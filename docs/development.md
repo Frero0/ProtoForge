@@ -857,4 +857,4 @@ Per provare a mano duplicati e messaggi non elaborabili vale la procedura dell'[
 docker compose -p protoforge-tsk12 -f infra/compose.yaml exec -T postgres psql -U postgres_admin -d maintenance -At -c "SELECT body FROM outbox_events ORDER BY id DESC LIMIT 1"
 ```
 
-I comandi di questa sezione sono stati provati su Linux con un progetto Compose usa e getta e porte diverse, e le collection da terminale con Newman installato fuori dal repository. Con il nome `protoforge-tsk12` è stata svolta la [prova guidata](tasks/TSK-12-manutenzione-fermi.md#prova-guidata-su-linux--26-dicembre-2026).
+I comandi di questa sezione sono stati provati su Linux con un progetto Compose usa e getta e porte diverse, e le collection da terminale con Newman installato fuori dal repository. Con il nome `protoforge-tsk12` è stata svolta la [prova guidata](tasks/TSK-12-manutenzione-fermi.md#prova-guidata-su-linux--26-dicembre-2026); stato dei dati e riapertura dello stack sono nella [chiusura](tasks/TSK-12-manutenzione-fermi.md#stack-protoforge-tsk12).

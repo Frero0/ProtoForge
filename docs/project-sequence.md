@@ -1,6 +1,6 @@
 ---
 stato: piano-operativo
-aggiornato: 2026-12-23
+aggiornato: 2026-12-26
 ---
 # Come costruiremo ProtoForge
 
@@ -177,11 +177,11 @@ Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; 
 
 **Obiettivo:** realizzare US03: il guasto ferma la macchina, la persona decide come ripartire. **Esito:** fermo e lavori coinvolti visibili; nessun riavvio automatico.
 
-**TSK-12**: Manutenzione registra il fermo e comunica a Produzione il cambiamento. La macchina non deve ricevere nuove assegnazioni incompatibili; i lavori interessati diventano visibili per la ripianificazione. Il ripristino permette nuove decisioni del responsabile, senza avviare automaticamente le lavorazioni. Le decisioni sono nell'[ADR-0009](adr/0009-manutenzione-fermi-proposta.md); criteri e piano nella [scheda](tasks/TSK-12-manutenzione-fermi.md).
+**TSK-12**: Manutenzione registra il fermo e comunica a Produzione il cambiamento. La macchina non deve ricevere nuove assegnazioni incompatibili; i lavori interessati diventano visibili per la ripianificazione. Il ripristino permette nuove decisioni del responsabile, senza avviare automaticamente le lavorazioni. Le decisioni sono nell'[ADR-0009](adr/0009-manutenzione-fermi-proposta.md); evidenze, limiti e seguiti nella [chiusura della scheda](tasks/TSK-12-manutenzione-fermi.md#chiusura-documentale--26-dicembre-2026).
 
-**TSK-13**: le schermate mostrano lo stato della macchina, il motivo del fermo e i lavori coinvolti secondo il contratto. Offrono segnalazione, ripristino e decisioni consentite al ruolo effettivo. Dopo un evento, la vista deve distinguere fra informazione ricevuta, intervento ancora necessario ed esito finale. Usano anche il controllo di versione che TSK-12 aggiunge ad assegnazione e completamento.
+**TSK-13**: le schermate mostrano lo stato della macchina, il motivo del fermo e i lavori coinvolti secondo il contratto. Offrono segnalazione, ripristino e decisioni consentite al ruolo effettivo. Dopo un evento, la vista deve distinguere fra informazione ricevuta, intervento ancora necessario ed esito finale. Usano anche il controllo di versione aggiunto da TSK-12 ad assegnazione e completamento.
 
-**Responsabilità.** Per TSK-12 Federico è autore e Davide revisore. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato; TSK-13 non è ancora assegnato.
+**Responsabilità.** Per TSK-12 Federico è autore; Davide ha revisionato la preparazione e Federico, in una sessione separata, ha verificato l'applicativo. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato; TSK-13 non è ancora assegnato.
 
 **Risultato:** entrambi sanno seguire il percorso dal guasto alla decisione umana e spiegare i casi di eventi duplicati o vecchi. Le prove attraversano API, messaggi, persistenza e schermate coinvolte.
 

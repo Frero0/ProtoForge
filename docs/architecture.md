@@ -53,7 +53,7 @@ Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre 
 
 Produzione è in `backend/services/production/`. Il bootstrap espone GET `/health` pubblico e GET `/api/production/diagnostics` con ruolo realm `production`; le altre richieste vengono negate. Spring Security verifica il JWT con chiavi dell'emittente, tempi e audience configurata, poi converte esplicitamente `realm_access.roles` in autorità. TSK-02 non introduce dati o API di dominio; l’incremento seguente è descritto sotto.
 
-`infra/compose.yaml` avvia Keycloak dimostrativo, PostgreSQL con i database distinti di Produzione, Magazzino e Qualità, e RabbitMQ, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva le prove completate su Linux e Windows. Il deploy completo descritto sotto rimane da realizzare.
+`infra/compose.yaml` avvia Keycloak dimostrativo, PostgreSQL con i database distinti di Produzione, Magazzino, Qualità e Manutenzione, e RabbitMQ, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva le prove completate su Linux e Windows. Il deploy completo descritto sotto rimane da realizzare.
 
 ## Prima commessa persistente
 
