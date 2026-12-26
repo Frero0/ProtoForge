@@ -554,10 +554,16 @@ def same_username(lab):
 
 def single_use(lab):
     """AC14-11"""
-    _, app, first = lab.session('monouso')
-    app.renew(first)
+    browser, app, first = lab.session('monouso')
+    tab = App(lab.issuer)
+    other = tab.finish(tab.start(browser))
+    second = app.renew(first)
     app.refused(first, 'già usato')
     ok('AC14-11', 'refresh token già usato rifiutato')
+    # Keycloak tratta il riuso come possibile furto e scollega l'applicazione dalla sessione (ADR-0010).
+    app.refused(second, 'nuovo, dopo il riuso del precedente')
+    tab.refused(other, 'dell\'altra scheda, dopo il riuso')
+    ok('AC14-11', 'dopo un riuso sono rifiutati anche il token nuovo e quello di un\'altra scheda')
 
 
 def two_tabs(lab):

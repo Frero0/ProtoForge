@@ -472,6 +472,6 @@ Nel run rosso il log indica criterio, motivo, file e riga. Nei log di `identity`
 - Per AC14-08 è stato avviato solo Keycloak, non l'intero stack: resta la parte **B**.
 - Windows non provato. Il controllo degli argomenti dei processi vale solo su Linux.
 - Keycloak segnala come deprecata l'impostazione «Full scope allowed» dei client. Non incide oggi; la configurazione dei client è rimasta invariata.
-- **Da valutare prima della tappa 4:** il riuso di un refresh token chiude anche le altre schede, come descritto nella [tappa 1](#tappa-1--26-dicembre-2026). Un nuovo tentativo dopo una risposta persa ha quindi effetto oltre la scheda che lo compie.
+- **Riuso di un refresh token, chiuso:** chiude anche le altre schede, come descritto nella [tappa 1](#tappa-1--26-dicembre-2026). Il 26 dicembre 2026 Federico conferma il token monouso con questo comportamento, ora nelle [conseguenze dell'ADR-0010](../adr/0010-accesso-completo-proposta.md#conseguenze) e provato dallo script sotto AC14-11.
 
 **Prossimo punto:** tappa 4, rinnovo e margine nel frontend, da questo branch. Le tappe 4, 5 e 6 non sono iniziate; `protoforge-tsk14` non esiste ancora e il progetto usa e getta `protoforge-tsk14-prove` è stato eliminato.
