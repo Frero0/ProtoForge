@@ -1,4 +1,5 @@
 import { ApiError } from '../api/client';
+import type { ProblemContext } from '../api/problemText';
 /** Un comando con tutto ciò che serve a riconoscerne l'esito rileggendo lo stato S. */
 export interface Command<S, R> {
   name: string;
@@ -7,11 +8,15 @@ export interface Command<S, R> {
   registered: (state: S) => R | undefined;
   /** La situazione è ancora quella di partenza: solo in questo caso si può ripetere. */
   unchanged: (state: S) => boolean;
-  /** Assegnazione e completamento non inviano una versione: prima di Ripeti si rilegge il piano. */
+  /** Assegnazione e completamento rileggono il piano prima di Ripeti, per non inviare un comando già superato. */
   readBeforeRepeat: boolean;
   apply: (state: S, result: R) => S;
   confirmation: (result: R, replay: boolean) => string;
   intervention?: (result: R) => string | undefined;
+  /** Dopo un 412: che cosa è cambiato rispetto alla situazione inviata, appena una lettura lo mostra. */
+  changes?: (state: S) => string | undefined;
+  /** Precisa il testo di un rifiuto quando il solo codice non basta. */
+  problem?: ProblemContext;
 }
 export type Outcome<R> = { kind: 'confirmed'; via: 'response' | 'reading'; result: R; replay: boolean }
   | { kind: 'refused' | 'repeatable' | 'changed' | 'uncertain'; error: unknown };

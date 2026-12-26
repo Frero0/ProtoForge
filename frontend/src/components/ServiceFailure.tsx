@@ -1,8 +1,8 @@
 import { ApiError, type ServiceName } from '../api/client';
-import { problemText } from '../api/problemText';
+import { problemText, type ProblemContext } from '../api/problemText';
 import styles from '../pages/WorkOrders.module.css';
-export function ProblemBody({ error, service }: { error: unknown; service: ServiceName }) {
-  const { message, action } = problemText(error, service);
+export function ProblemBody({ error, service, context }: { error: unknown; service: ServiceName; context?: ProblemContext }) {
+  const { message, action } = problemText(error, service, context);
   const technical = error instanceof ApiError ? [error.status && `HTTP ${error.status}`, error.code].filter(Boolean).join(' · ') : '';
   return <><p>{message}{action && ` ${action}`}</p>{technical && <p className={styles.meta}>{technical}</p>}</>;
 }

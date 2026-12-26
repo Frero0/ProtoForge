@@ -57,3 +57,16 @@ describe('messaggi con il nome del servizio', () => {
     expect(new Set(texts).size).toBe(5);
   });
 });
+describe('If-Match', () => {
+  it.each([[0, '"0"'], [1, '"1"'], [10, '"10"'], [Number.MAX_SAFE_INTEGER, '"9007199254740991"']])('la versione %s diventa %s, senza altre intestazioni', async (ifMatch, header) => {
+    const { api, transport } = fixture(production); await api.put('/api/production/a', {}, undefined, { ifMatch });
+    expect(transport.mock.calls[0][1]!.headers).toEqual({ Accept: 'application/json', Authorization: 'Bearer test-only-token', 'Content-Type': 'application/json', 'If-Match': header });
+  });
+  it('senza versione l’intestazione non c’è, in lettura e in scrittura', async () => {
+    const { api, transport } = fixture(production); transport.mockImplementation(() => Promise.resolve(new Response('{}'))); await api.get('/api/production/a'); await api.put('/api/production/a', {}); await api.post('/api/production/a', {}, undefined, { recoverableCommand: true });
+    for (const [, options] of transport.mock.calls) expect(options!.headers).not.toHaveProperty('If-Match');
+  });
+  it.each([-1, 1.5, NaN, Number.MAX_SAFE_INTEGER + 1])('una versione non valida (%s) è un errore locale: nessun invio, nessun esito incerto', async ifMatch => {
+    const { api, transport } = fixture(production); await expect(api.put('/api/production/a', {}, undefined, { ifMatch })).rejects.toThrow('Versione non valida'); expect(transport).not.toHaveBeenCalled();
+  });
+});

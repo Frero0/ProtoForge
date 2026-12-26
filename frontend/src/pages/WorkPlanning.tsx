@@ -78,7 +78,7 @@ function Plan({ orderId }: { orderId: string }) {
   return <section className={styles.page}><h1>Lavorazioni</h1>
     <div className={styles.actions}><Link to={orderPath(orderId)}>Torna alla commessa</Link><Link to={outcomesPath(orderId)}>Esiti e rilavorazioni</Link></div>
     <PageStatus reading={reading} service="Produzione" periodic={false} busy={busy} />
-    <CommandOutcome view={command} service="Produzione" />
+    <CommandOutcome view={command} service="Produzione" state={reading.data} />
     {plan && reading.data && <>
       <dl className={styles.details}><dt>Commessa</dt><dd>{plan.workOrderCode}</dd><dt>Quantità</dt><dd>{plan.quantity} pezzi</dd>
         <dt>Riserva materiali</dt><dd>{plan.materialsReserved ? 'Confermata' : 'Non confermata'}</dd></dl>

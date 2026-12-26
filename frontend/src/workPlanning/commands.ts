@@ -30,6 +30,14 @@ export function completionIntervention(before: WorkOperation, after: WorkOperati
     other && after.completion && shown && `È stata completata con ${named(after.completion)}, non con ${named(shown)}.`,
     `Versione attesa ${expected}, ricevuta ${after.version}.`, 'Controlla il piano: un completamento non si annulla.'].filter(Boolean).join(' ');
 }
+/** Differenze fra la lavorazione inviata e quella riletta; nessuna finché la lettura è ancora la precedente. */
+export function operationChanges(before: WorkOperation, now: WorkOperation | undefined): string | undefined {
+  if (!now || now.version === before.version) return undefined;
+  const added = now.assignments.filter(item => item.operationVersion > before.version); const current = lastAssignment(now);
+  return [added.length > 0 && `Assegnazioni registrate da allora: ${listed(added)}.`,
+    now.completion ? `La lavorazione risulta completata con ${named(now.completion)}.` : current && `Ora è assegnata a ${named(current)}.`,
+    `La versione inviata era ${before.version}, quella attuale è ${now.version}.`].filter(Boolean).join(' ');
+}
 export function assignmentCommand(api: ApiClient, orderId: string, before: WorkOperation, pair: Pair): Command<PlanState, WorkOperation> {
   return {
     name: `assegnazione di ${before.code} a ${named(pair)}`,
@@ -38,6 +46,7 @@ export function assignmentCommand(api: ApiClient, orderId: string, before: WorkO
     unchanged: state => same(state, before), readBeforeRepeat: true, apply,
     confirmation: after => after.version === before.version ? `${before.code} era già assegnata a ${named(pair)}: nulla è cambiato.` : `${before.code} è assegnata a ${named(pair)}.`,
     intervention: after => assignmentIntervention(before, pair, after),
+    changes: state => operationChanges(before, find(state, before)),
   };
 }
 export function completionCommand(api: ApiClient, orderId: string, before: WorkOperation): Command<PlanState, WorkOperation> {
@@ -48,5 +57,6 @@ export function completionCommand(api: ApiClient, orderId: string, before: WorkO
     unchanged: state => same(state, before), readBeforeRepeat: true, apply,
     confirmation: after => `${before.code} è completata con ${named(after.completion!)}.`,
     intervention: after => completionIntervention(before, after),
+    changes: state => operationChanges(before, find(state, before)), problem: { completion: true },
   };
 }

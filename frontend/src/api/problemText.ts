@@ -19,7 +19,7 @@ const texts: Record<string, ProblemText> = {
   MACHINE_STOPPED: { message: 'La macchina è ferma.', action: 'Scegli un’altra macchina.' },
   MACHINE_BUSY: { message: 'La macchina è impegnata in un’altra lavorazione.', action: 'Scegline un’altra o attendi che si liberi.' },
   OPERATOR_BUSY: { message: 'L’operatore è impegnato in un’altra lavorazione.', action: 'Scegline un altro o attendi che si liberi.' },
-  OPERATION_CHANGED: { message: 'La lavorazione è cambiata da quando l’hai letta: questo invio non ha registrato nulla.', action: 'Controlla il piano riletto e decidi di nuovo.' },
+  OPERATION_CHANGED: { message: 'La lavorazione è cambiata da quando l’hai letta: questo invio non ha registrato nulla.', action: 'Nessun nuovo invio parte da solo: controlla il piano e decidi di nuovo.' },
   LOT_NOT_FOUND: { message: 'Il lotto non è ancora aperto. Può dipendere da lavorazioni da completare, da un’informazione in viaggio o da una commessa inesistente: Qualità non distingue i tre casi.',
     action: 'Attendi: la pagina continua a controllare.' },
   LOT_NOT_OPEN: { message: 'Il lotto non è ancora aperto: la verifica non è stata registrata.', action: 'Attendi l’apertura, poi registra di nuovo.' },
