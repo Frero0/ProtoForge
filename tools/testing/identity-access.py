@@ -367,12 +367,18 @@ class Lab:
         for name in (A, B, SHORT):
             if name in existing:
                 self.other(name).call('DELETE', '')
+
     def snapshot(self):
         """Stato che la prova deve lasciare com'era."""
         return dict(realm=self.realm.call('GET', ''), roles=self.realm.call('GET', '/roles?max=200'),
                     providers=self.realm.call('GET', '/identity-provider/instances'),
                     users=self.realm.call('GET', '/users?max=200'),
                     realms=sorted(r['realm'] for r in self.realms().call('GET', '')))
+
+
+def lasts(name, actual, expected):
+    """Keycloak conta secondi interi: fra emissione e risposta può scattarne qualcuno."""
+    require(expected - 3 <= actual <= expected, f'{name}: attesi {expected} secondi, ottenuti {actual}')
 
 
 def refresh_values(lab):
@@ -382,8 +388,8 @@ def refresh_values(lab):
     require(not different, f'valori del realm diversi dall\'ADR-0010 §4: {", ".join(different)}. '
                            'Un realm importato prima di TSK-14 conserva i precedenti: serve un container nuovo')
     tokens = lab.session('durate')[2]
-    require(tokens['expires_in'] == LIFETIMES['accessTokenLifespan'], 'durata del token di accesso inattesa')
-    require(0 < tokens['refresh_expires_in'] <= LIFETIMES['ssoSessionIdleTimeout'], 'durata del refresh token inattesa')
+    lasts('token di accesso', tokens['expires_in'], LIFETIMES['accessTokenLifespan'])
+    lasts('refresh token', tokens['refresh_expires_in'], LIFETIMES['ssoSessionIdleTimeout'])
     ok('AC14-10', 'valori del realm nuovo e durate dei token consegnati')
 
 
@@ -576,10 +582,10 @@ def maximum_duration(lab):
     page = app.start(browser)
     started = time.monotonic()
     tokens = app.finish(browser.submit(page, 'kc-form-login', username=demo['username'], password=demo['credentials'][0]['value']))
-    require(tokens['expires_in'] == SHORT_TOKEN, 'durata ridotta non applicata')
-    time.sleep(max(0, started + SHORT_MAX - SHORT_TOKEN + 2 - time.monotonic()))
+    lasts('token ridotto', tokens['expires_in'], SHORT_TOKEN)
+    time.sleep(max(0, started + SHORT_MAX - SHORT_TOKEN + 3 - time.monotonic()))
     tokens = app.renew(tokens)
-    require(0 < tokens['expires_in'] < SHORT_TOKEN, 'il token supera la durata massima della sessione')
+    require(0 < tokens['expires_in'] <= SHORT_TOKEN - 2, 'il token supera la durata massima della sessione')
     ok('AC14-13', 'vicino alla durata massima il token rinnovato è più breve')
     time.sleep(max(0, started + SHORT_MAX + 2 - time.monotonic()))
     app.refused(tokens, 'oltre la durata massima')
