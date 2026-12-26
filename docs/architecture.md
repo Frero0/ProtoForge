@@ -2,7 +2,7 @@
 
 ## Perimetro
 
-Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design del verticale. Sono realizzati i quattro servizi, i loro eventi e il frontend di US02; restano da realizzare le schermate di US03, i provider di accesso esterni, l'ingresso Nginx e il deploy completo.
+Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design del verticale. Sono realizzati i quattro servizi, i loro eventi e il frontend di US02 e US03; restano da realizzare i provider di accesso esterni, l'ingresso Nginx e il deploy completo.
 
 L'organizzazione tecnica accettata del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
 
