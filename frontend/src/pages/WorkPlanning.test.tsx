@@ -189,7 +189,7 @@ describe('sequenze con un’altra persona', () => {
   it.each(['assegnazione', 'completamento'])('S3: il cambiamento visibile prima di Ripeti non fa partire alcun invio (%s)', async kind => {
     if (kind === 'completamento') plant.assign(PF026, 1, A); await open();
     plant.lostBefore(kind === 'completamento' ? 'POST' : 'PUT', 'operations/1'); if (kind === 'completamento') await complete(); else await assign(A);
-    plant.assign(PF026, 1, B); const sent = sentAll(); click('Ripeti'); await pass();
+    plant.assign(PF026, 1, B); const sent = plant.commands().length; click('Ripeti'); await pass();
     expect(plant.commands()).toHaveLength(sent); expect(alert()).toHaveTextContent('La situazione è cambiata'); expect(screen.queryByRole('button', { name: 'Ripeti' })).not.toBeInTheDocument();
     expect(within(item('CUT')).getByText('MC-SAW-02')).toBeInTheDocument(); expect(button('Riassegna CUT')).toBeEnabled();
   });

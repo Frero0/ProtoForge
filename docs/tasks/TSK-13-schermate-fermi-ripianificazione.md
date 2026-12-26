@@ -333,9 +333,9 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento di questa tabell
 | 2. Controllo di versione | `If-Match`, 412 con i cambiamenti, sequenze A e C, test S1 e S2 aggiornati | AC13-09, AC13-10, AC13-11 | Conclusa, test isolati |
 | 3. Manutenzione | Elenco, pagina della macchina, fermo, ripristino, bozza, sequenze F, R e B | AC13-04, AC13-05, AC13-10, AC13-11 | Conclusa, test isolati |
 | 4. Macchine ferme e piano | Stati, alternative, preselezione, «da ripianificare», avviso di rientro | AC13-06, AC13-07, AC13-08, AC13-12, AC13-13 | Conclusa, test isolati |
-| 5. Consegna | Test completi, guida, prova grafica, PR | AC13-01, AC13-15, AC13-16, AC13-17 | Da fare |
+| 5. Consegna | Test completi, guida, prova grafica, PR | AC13-01, AC13-15, AC13-16, AC13-17 | In corso: test, guida e PR in bozza pronti; mancano prova grafica e revisione |
 
-**Punto di ripresa:** tappa 5, verifiche finali e documenti; poi la prova grafica.
+**Punto di ripresa:** [prova grafica su Linux](#operazioni-manuali-previste) sull'head della [PR #45](https://github.com/Frero0/ProtoForge/pull/45), ancora in bozza.
 
 ## Operazioni manuali previste
 
@@ -443,6 +443,67 @@ La revisione ripete i passi con un browser guidato in modo automatico sul PC Lin
 Su Windows, se Davide è disponibile, i quattro comandi del frontend e la prova nel browser su uno stack proprio; esiti nella PR, registrati qui dall'autore. Altrimenti la prova si dichiara non eseguita.
 
 ## Evidenze e passaggio di consegne
+
+### Esecuzione, parti isolate — 26 dicembre 2026
+
+Linux, Node 26.15.0 e npm 12.2.3. Le tappe 1–4 e la parte senza browser della tappa 5 sono realizzate nella [PR #45](https://github.com/Frero0/ProtoForge/pull/45). Nessuno stack è stato avviato e nessuna schermata è stata aperta in un browser, su Linux o su Windows.
+
+| Controllo | Partenza | Ora |
+| --- | --- | --- |
+| `lint` | Un avviso noto in `RequireSession.tsx` | Lo stesso avviso, nessuno nuovo |
+| `typecheck` e `build` | Riusciti | Riusciti |
+| `test` | 752 prove in 29 file | 1039 prove in 34 file, riuscite in tre esecuzioni complete su tre |
+| SHA-256 di `package-lock.json` | `0711c8dc…2401c3` | Identico |
+| Perimetro | — | Solo `frontend/`, guida di sviluppo e documenti di stato; `package.json` e configurazione ESLint identici alla base |
+
+| Criterio | Verificato dai test isolati | Browser, ancora da svolgere |
+| --- | --- | --- |
+| AC13-01 | — | Percorso US03 completo, passi 3–5 |
+| AC13-02 | Menu, pagina iniziale e intestazione per ruolo, anche più ruoli o nessuno; rientro, ID malformati senza login né chiamate, 403 con sessione conservata sulle tre pagine | Quattro utenti, F5 e collegamenti diretti, passi 1, 2 e 14 |
+| AC13-03 | Ogni client rifiuta i percorsi degli altri due prima dell'invio; tre regole del proxy; messaggi che nominano il servizio giusto | Servizi e database spenti, passi 10 e 12 |
+| AC13-04 | Cinque macchine, stato e fermo aperto; modulo giusto; storico; macchina sconosciuta con lettura fermata | Passi 2 e 3 |
+| AC13-05 | Contenuto della conferma, focus su Annulla, Annulla ed Esc senza invii, un solo invio al doppio clic, 201 e 200, limiti dei testi, nessuna rifilatura | Passo 3, con Network |
+| AC13-06 | I tre stati, elenco vuoto, descrizione mai mostrata, nessun testo che affermi la ricezione | Passi 3, 6 e 9 |
+| AC13-07 | Preselezione senza invii, versione cambiata, lavorazione completata, stato di navigazione malformato, una volta sola; «da ripianificare» solo dove serve | Passi 4 e 6 |
+| AC13-08 | Avviso con e senza lavorazione; mai alla prima lettura, dopo un errore o con il solo `stoppedAt` diverso; versione invariata e nessun comando | Passi 5 e 7 |
+| AC13-09 | `If-Match` in ogni assegnazione e completamento e in nessun'altra richiesta; 412 con cambiamenti elencati, anche dopo una rilettura fallita o con il token scaduto | Passo 8, con Network |
+| AC13-10 | Sette comandi per quattro situazioni, più 5xx, proxy, timeout e risposta non valida; i due invii sono identici | Passo 10, comando mai arrivato |
+| AC13-11 | A1–A3, C1, C2, S3, F1–F3, R1, R2 e B1; A1, C1, F1 e R1 nei due momenti | Passi 8 e 11 |
+| AC13-12 | Intervallo, attese crescenti, scheda nascosta, 401, 403 e macchina inesistente; una lettura ciascuna; il piano non si rilegge da solo | Passo 12, con Network |
+| AC13-13 | Lettura sospesa prima della scadenza, testo visibile, rientro nella stessa pagina, preselezione persa senza errori | Passo 13 |
+| AC13-14 | Ogni riga della tabella; 32 codici distinti confrontati con gli OpenAPI; esempi e controesempi letti da `contracts/`. Eccezioni: `incompatible-alternative` e `name-differs` | Non previsto |
+| AC13-15 | Focus di conferme, errori ed esiti; testi assenti da console, memoria del browser e indirizzi | Tastiera, 320 px, passo 15 |
+| AC13-16 | Perimetro, manifest, lockfile, avvisi ESLint e quattro comandi su Linux; l'esito di `ci` è sulla PR | Non previsto |
+| AC13-17 | — | Prova grafica, revisione indipendente, Windows se disponibile |
+
+**Prove delle protezioni.** Tolta una protezione alla volta e rieseguite le prove, almeno un test è fallito in tutti i 28 casi; poi il codice è stato ripristinato. Una protezione non faceva fallire nulla, la preselezione su una lavorazione completata con la stessa versione: è stata aggiunta la prova.
+
+| Gruppo | Protezioni tolte |
+| --- | --- |
+| Controllo di versione | Versione nei comandi, intestazione nel client, stessa versione con Ripeti, nessun reinvio dopo 412, cambiamenti mostrati, testo di MACHINE_STOPPED al completamento |
+| Fermo e ripristino | Bozza legata al numero e al tipo, fermo già ripristinato riconosciuto, ripristino riconosciuto con un fermo successivo, conferma di entrambi e del solo ripristino, conferma superata dalla situazione, blocco dopo un conflitto, doppio clic |
+| Testi | Soli spazi, assente oppure con `trim()`; testo rifilato; caratteri Unicode; NUL e surrogati isolati |
+| Macchine ferme e piano | Rientro solo fra letture riuscite, rientro con `stoppedAt` cambiato, preselezione con versione diversa, su lavorazione completata, per la sola lavorazione scelta e una volta sola |
+| Accesso e lettura | Client limitato al proprio servizio, stop su MACHINE_NOT_FOUND |
+
+**Test preesistenti modificati.** Sono quelli della [tabella](#test-esistenti-che-cambiano), per i motivi indicati lì; S3, S4 e le attese sull'esito incerto di TSK-11 non cambiano. In più `test/app.tsx`, che non contiene prove, accetta uno stato di navigazione iniziale e lo rende osservabile.
+
+**Scelte dove la scheda non dava indicazioni.**
+
+- **Motivo sconosciuto in Macchine ferme.** Il contratto ammette motivi nuovi: quelli noti hanno l'etichetta italiana, gli altri si mostrano con il codice.
+- **Bozza superata.** Resta al posto del modulo della situazione attuale, con il motivo. Per registrare quello attuale si scarta il testo.
+- **Conferma aperta.** Sparisce se cambia il testo o la situazione, e non ricompare da sola.
+- **Conflitto di contenuto.** Quel numero resta bloccato anche se la rilettura non riesce.
+- **Scelta usata una volta.** Dopo la prima lettura del piano la scelta fatta in Macchine ferme si toglie dalla cronologia: F5 e Indietro non la ripropongono.
+- **Risorse sconosciute nella scelta.** Se macchina, operatore o lavorazione non esistono nel piano, la scelta si ignora come uno stato malformato.
+- **Avviso di rientro chiuso.** Il focus passa al titolo della pagina.
+
+**Limiti.**
+
+- Il trasporto simulato è confrontato con i dataset ma non prova i servizi reali.
+- Le regole che richiedono l'anagrafica non si controllano: oltre alle due eccezioni di Macchine ferme, nome e ordine delle macchine in Manutenzione.
+- Se la persona modifica il testo dopo un esito incerto e il primo invio risulta registrato, la modifica si perde con la bozza, come per le verifiche di TSK-11.
+- I comandi dello stack `protoforge-tsk13` nella [guida](../development.md#stack-protoforge-tsk13-e-avvio-scaglionato) non sono ancora stati eseguiti.
 
 ### Preparazione documentale — 26 dicembre 2026
 
