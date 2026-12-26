@@ -1,6 +1,6 @@
 ---
 stato: primo-incremento-definito
-aggiornato: 2026-12-23
+aggiornato: 2026-12-26
 ---
 # Registro delle attività
 
@@ -23,7 +23,7 @@ Gli incrementi T00–T08 della [roadmap](../roadmap.md) sono obiettivi più ampi
 | TSK-09 | Pianificazione e completamento delle lavorazioni | Federico | Davide | Conclusa | PR #33 approvata su 0d58d26 e integrata in 2004646; unico parent e0e10e6 e albero identico verificati, ci su main verde, evidenze Linux e Windows nella scheda. Conclusa decorre dall’integrazione di questa registrazione documentale | [Scheda](TSK-09-pianificazione-lavorazioni.md) |
 | TSK-10 | Servizio Qualità ed eventi di completamento ed esito | Federico | Davide | Conclusa | PR #36 approvata su 9b068a2 e integrata in 6f96e8f; unico parent 9dfc0cf e albero identico verificati, ci su main verde, evidenze Linux e Windows nella scheda. Conclusa decorre dall’integrazione di questa registrazione documentale | [Scheda](TSK-10-qualita-eventi.md) |
 | TSK-11 | Schermate di lavorazioni, verifiche e rilavorazione | Federico | Davide | Conclusa | PR #39 approvata su 380a111 e integrata in 7d1beb5; unico parent 1b247db e albero identico verificati, ci su main verde, evidenze Linux e Windows distinte nella scheda. Conclusa decorre dall’integrazione di questa registrazione documentale | [Scheda](TSK-11-schermate-lavorazioni-qualita.md) |
-| TSK-12 | Servizio Manutenzione, fermi e ripristini | Federico | Davide | In corso | Preparazione integrata con PR #41 in 4ce3ee4; presa in carico del 23 dicembre 2026 su `feat/tsk-12-manutenzione`, da quello SHA | [Scheda](TSK-12-manutenzione-fermi.md) |
+| TSK-12 | Servizio Manutenzione, fermi e ripristini | Federico | Davide | In revisione | Preparazione integrata con PR #41 in 4ce3ee4; presa in carico del 23 dicembre 2026 su `feat/tsk-12-manutenzione`, da quello SHA. Applicativo nella [PR #42](https://github.com/Frero0/ProtoForge/pull/42): criteri verificati e prova guidata su Linux registrata nella scheda il 26 dicembre | [Scheda](TSK-12-manutenzione-fermi.md) |
 
 Per TSK-08, responsabile e autore Davide, revisore Federico: eccezione specifica all’accordo operativo del 2 dicembre concordata il 13 dicembre 2026. La [chiusura documentale](TSK-08-material-reservation-ui.md#chiusura-documentale--15-dicembre-2026) registra l’applicativo approvato e integrato con PR #28. Prima dell’integrazione della relativa PR documentale Conclusa è proposta; con l’integrazione diventa corrente senza PR di stato successive. Evidenze Windows, automatiche Linux e conferme personali di Federico restano distinte nella scheda. Nessun task successivo è assegnato o avviato da questa registrazione.
 

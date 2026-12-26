@@ -1,6 +1,6 @@
 ---
 stato_documento: in-corso
-aggiornato: 2026-12-23
+aggiornato: 2026-12-26
 ---
 # TSK-12 — Servizio Manutenzione, fermi e ripristini
 
@@ -109,7 +109,7 @@ Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabe
 | 5. Produzione, comandi e lettura | Lock in assegnazione e completamento, 409 sul completamento, macchine ferme, gare | Fatta: [prove](#produzione-comandi-e-lettura--23-dicembre-2026) |
 | 6. Contratti e guasti | Pact dei due eventi, runner con processi reali, regressioni, collection Postman, guida | Fatta: [prove](#contratti-e-guasti--23-dicembre-2026) |
 | 7. Controllo di versione | `If-Match` su assegnazione e completamento, scenario e gara dedicati | Fatta: [prove](#controllo-di-versione--23-dicembre-2026) |
-| 8. Prova guidata e consegna | Prova Linux, evidenze, PR | In corso: [verifiche finali](#verifiche-finali--23-dicembre-2026) e [criteri](#criteri-ed-esiti--23-dicembre-2026) fatti; manca la prova guidata |
+| 8. Prova guidata e consegna | Prova Linux, evidenze, PR | Fatta: [verifiche finali](#verifiche-finali--23-dicembre-2026), [prova guidata](#prova-guidata-su-linux--26-dicembre-2026) e [criteri](#criteri-ed-esiti--23-dicembre-2026); PR in revisione |
 
 ### Prima tappa: parti confrontate dalla CI
 
@@ -339,9 +339,33 @@ Ora il trigger viene creato prima; le attese sono le stesse. Con una pausa di un
 | AC12-18 | Q `BrokerTopologyTest`: topologia importata e tentativi negati per i tre servizi; `rabbitmq-definitions.py --check` e `--live` | Riuscito |
 | AC12-19 | `verify` dei quattro servizi, test del frontend, runner e collection di TSK-09 con il fermo vero, runner di TSK-10 e TSK-04, prove rapide di TSK-03 | Riuscito |
 | AC12-20 | [Prove su broker](#broker-già-popolato-e-prima-tappa--23-dicembre-2026) e [stack già popolati](#infrastruttura-e-accesso--23-dicembre-2026), provisioning ripetuto; P `WorkPlanDatabaseTests`: migrazione V5 su dati di TSK-10 | Riuscito |
-| AC12-21 | Build, test e JAR sono riusciti in locale e in CI. Manca la [prova guidata](#operazioni-manuali-previste) su Linux | **Aperto** |
+| AC12-21 | Build, test e JAR riusciti in locale e in CI, `ci` verde; collection ed ambiente senza token; [prova guidata](#prova-guidata-su-linux--26-dicembre-2026) su Linux del 26 dicembre | Riuscito |
 
-**Che cosa non dimostrano.** Le gare forzano sovrapposizioni e ordini scelti, non un carico prolungato. Newman non sostituisce Postman. Nulla è stato provato su Windows. Le schermate non usano ancora fermi e `If-Match`: arrivano con TSK-13.
+**Che cosa non dimostrano.** Le gare forzano sovrapposizioni e ordini scelti, non un carico prolungato. Nulla è stato provato su Windows. Le schermate non usano ancora fermi e `If-Match`: arrivano con TSK-13.
+
+### Prova guidata su Linux — 26 dicembre 2026
+
+Svolta da Federico su Ubuntu 26.04.1 con Postman 12.41.7 e l'interfaccia di RabbitMQ 4.4.2, sul commit `861cafe`. Stack Compose `protoforge-tsk12` su volumi nuovi, provisioning di Manutenzione eseguito due volte, giacenze caricate una volta. Servizi avviati uno per volta, al massimo due accesi, Qualità spenta. Tutti i passi sono riusciti e non sono emersi difetti. Le colonne distinguono ciò che Federico ha visto nelle interfacce dai controlli fatti da terminale su database, log e code.
+
+| Passo | Visto da Federico nelle interfacce | Controlli da terminale |
+| --- | --- | --- |
+| 1. Commesse e assegnazioni, 01–06 | CUT su MC-SAW-01 e MILL su MC-CNC-01, versione 1 | Commesse `PF-T12-346880FC` da 20 e `PF-T12-3603D738` da 5, materiali riservati, due assegnazioni |
+| 2. Fermo di MC-SAW-01, 10–17 | Due rifiuti a macchina disponibile, poi fermo numero 1; ripetizione identica, contenuto diverso e secondo fermo | I rifiuti non scrivono. Un fermo e un evento, pubblicato al primo tentativo e APPLIED in Produzione; la descrizione non è nell'evento |
+| 3. Decisione di Produzione, 18–24 | Macchina ferma, CUT coinvolta con MC-SAW-02 fra le alternative, completamento rifiutato, riassegnazione | CUT su MC-SAW-02, versione 2, due voci di storico, nessun completamento prima della 36 |
+| 4. Ripristino con RabbitMQ fermo, 30–36 | Ripristino con 201 a broker fermo; dopo il riavvio macchina disponibile, CUT rimasta su MC-SAW-02 e poi completata | A broker fermo evento salvato e non pubblicato dopo 4 tentativi, macchina ancora ferma in Produzione. Riavviato RabbitMQ, evento pubblicato al sesto tentativo e APPLIED |
+| 5. Messaggi pubblicati a mano | «Message published» per tutti e tre; coda a 0 e DLQ a 1 | Ripristino identico DUPLICATE; primo fermo con nuovo `eventId` SUPERSEDED; corpo malformato in DLQ, MALFORMED. MC-SAW-01 resta disponibile |
+| 6. Fermo di MC-CNC-01 con Produzione spenta, 40–42 | Fermo con 201 e un messaggio in `production.maintenance-events`; poi MILL coinvolta con MC-CNC-02 fra le alternative e completamento rifiutato | Un messaggio e nessun consumatore; riaccesa Produzione, evento APPLIED e coda a 0 |
+| 7. Ripristino senza ripianificare, 43–49 | Stessa assegnazione con la stessa versione, completamento accettato, storico e stato finale | MILL ancora alla versione 1 dopo il ripristino, poi un solo completamento |
+| 8. Controllo di versione, 50–55 | Versione superata 412, stessa coppia 200, asterisco 400, versione corrente 200 | DRILL con una sola assegnazione e un solo completamento |
+| 9. Errori e permessi, 60–86 | 401, 403, 404, 400 e 415 previsti, con i quattro utenti | Nessuna riga aggiunta, nemmeno per la macchina sconosciuta |
+| 10. Persistenza, 87–90 | Macchine, storico e fermi uguali a quelli salvati in 47–49; il fermo ripetuto restituisce quello esistente | Riavviati Produzione, Manutenzione, PostgreSQL e RabbitMQ: tabelle e code identiche prima, dopo il riavvio e a fine prova |
+
+Annotazioni e limiti:
+
+- **Ordine.** Le richieste 11 e 12 precedono il fermo e la 20 precede la riassegnazione: sono rifiuti che dipendono dallo stato di quel momento. Rispetto alle [operazioni previste](#operazioni-manuali-previste) si aggiungono il controllo di versione e la persistenza.
+- **Qualità spenta.** I tre completamenti attendono in `quality.production-events`. Il messaggio malformato è rimasto nella DLQ dello stack locale.
+- **Token.** Postman ha salvato per qualche minuto un token dimostrativo di `production-demo` nella propria copia locale dell'ambiente, non tracciata; è stato rimosso. Collection e ambiente versionati sono senza token e identici al commit provato.
+- La prova in sequenza non dimostra concorrenza e finestre di guasto, coperte dai test automatici. Su Windows non è stata eseguita.
 
 ### Scelte dell'esecuzione
 
