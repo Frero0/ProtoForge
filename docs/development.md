@@ -462,7 +462,8 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | `frontend` | Node da `frontend/.node-version`, poi npm 12.2.3; installazione pulita e quattro controlli; alla fine verifica che manifest, lockfile e albero di `frontend/` non siano cambiati | `npm ci --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
 | `quality`, `maintenance` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
-| `ci` | Gira sempre dopo gli altri cinque e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
+| `identity` | Avvia solo Keycloak da `infra/compose.yaml` ed esegue le due [prove dell'accesso](#accesso-completo--tsk-14), con provider simulati e credenziali finte | `python3 tools/testing/identity-access.py`, poi `python3 tools/testing/identity-providers-config.py` |
+| `ci` | Gira sempre dopo gli altri sei e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
 
 `ci` è l’unico check da richiedere per integrare in `main`. Sulle PR un nuovo push annulla il run precedente della stessa PR; sui push a `main` ogni run resta indipendente. Le cache conservano soltanto i download npm e, per ciascun servizio, le dipendenze Maven e la distribuzione del Wrapper: chiavi dal lockfile, dal POM e da `maven-wrapper.properties`. `node_modules`, JDK e immagini Docker non vengono messi in cache.
 
@@ -474,9 +475,10 @@ I comandi sono quelli già documentati sopra e funzionano allo stesso modo sui d
 
 ### Leggere un run rosso
 
-Nella PR, la sezione dei check mostra `CI / ci` e gli altri cinque job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
+Nella PR, la sezione dei check mostra `CI / ci` e gli altri sei job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
 - Nel job `frontend`, il passo rosso indica il controllo: errori ESLint con file e riga, errori TypeScript, test Vitest falliti con il nome del caso, build, oppure «Lockfile e albero invariati» se un comando ha modificato file versionati.
 - Nei job dei servizi, «Versioni di Java, Maven e Docker» fallisce se la JDK o Maven non corrispondono; in «Maven verify» cercare `Tests run:` e le righe `FAILURE`/`ERROR` di Surefire, con il nome della classe e del test. Se Docker non è disponibile i test di persistenza falliscono, non vengono saltati.
+- Nel job `identity` l'ultima riga prima dell'errore indica il criterio e il motivo, per esempio `AC14-06 · FALLITO: …`, seguiti da file e riga della prova. Il passo «Avvisi di Keycloak in caso di errore» mostra avvisi ed errori del server, con identificativi di sessione e parametri degli indirizzi mascherati. Per ripeterlo in locale vedere i [comandi](#prove-con-provider-simulati).
 - Un job annullato o saltato rende comunque rosso `ci`: rilanciare il run dalla pagina Actions se l’annullamento non era voluto.
 
 Correggere sul branch e fare push: il nuovo run sostituisce quello precedente della PR.
@@ -926,3 +928,46 @@ Se i servizi si avviano da un worktree diverso dal clone in cui è stato eseguit
 Aprire `http://localhost:5173` in **due finestre**: una normale con `production-demo` e una privata con `maintenance-demo`. Commesse, passi e valori da confrontare sono nella [scheda](tasks/TSK-13-schermate-fermi-ripianificazione.md#operazioni-manuali-previste).
 
 Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk13 -f infra/compose.yaml stop`, che conserva container e volumi.
+
+## Accesso completo — TSK-14
+
+La [scheda TSK-14](tasks/TSK-14-accesso-completo.md) e l'[ADR-0010](adr/0010-accesso-completo-proposta.md) definiscono decisioni e criteri. Per ora sono pronti il realm, lo script dei provider e le prove; le schermate usano ancora l'accesso di TSK-05, senza rinnovo.
+
+### Durate della sessione
+
+Il file del realm fissa: token di accesso 5 minuti, inattività 30 minuti, durata massima 8 ore, refresh token valido una sola volta. Keycloak legge il file **solo quando crea il realm**: uno stack esistente riavviato conserva le durate precedenti. Ricreare il container le applica, ma **cancella utenti aggiunti, ruoli assegnati, collegamenti e provider**: dopo vanno ripetuti i provisioning.
+
+### Provider Google e GitHub
+
+Chi non ha le credenziali non deve fare nulla: la pagina di Keycloak non mostra pulsanti di provider e si entra con gli utenti di prova.
+
+Con le credenziali, creare e compilare `infra/.env.identity-providers` come descritto nella [scheda](tasks/TSK-14-accesso-completo.md#3-file-locale), poi dalla radice, con Keycloak avviato:
+
+```bash
+python3 tools/development/provision-identity-providers.py
+```
+
+- Basta un solo provider: l'altro si lascia vuoto.
+- Si può ripetere: client ID e segreto vengono riscritti dal file. Un provider tolto dal file resta nel realm; si elimina dalla console.
+- Se un provider esistente ha altre impostazioni diverse dalle attese, lo script le nomina e si ferma senza modificare nulla.
+- Non stampa segreti e non li accetta come argomenti. `--config` indica un altro file, `--issuer` un'altra porta.
+
+I comandi sono stati provati su Linux con credenziali finte. L'accesso con i veri Google e GitHub non è ancora stato provato.
+
+### Prove con provider simulati
+
+Due script creano ciò che serve e alla fine lo rimuovono, controllando che il realm sia tornato allo stato iniziale. Usano solo la libreria standard di Python e non contattano Google o GitHub. **Si rifiutano di partire se il realm contiene già provider**, per non toccare una configurazione reale: usare quindi un progetto Compose usa e getta, con la porta 8180 libera.
+
+```bash
+docker compose -p protoforge-tsk14-prove -f infra/compose.yaml up -d --wait --wait-timeout 180 keycloak
+python3 tools/testing/identity-access.py
+python3 tools/testing/identity-providers-config.py
+docker compose -p protoforge-tsk14-prove -f infra/compose.yaml down
+```
+
+| Script | Che cosa prova | Durata su Linux |
+| --- | --- | --- |
+| `identity-access.py` | Primo accesso, collegamento degli account, ruoli, rinnovo, durata massima, uscita | Circa 20 secondi |
+| `identity-providers-config.py` | Script dei provider e accesso senza credenziali | Circa 5 secondi |
+
+Vanno eseguiti uno dopo l'altro, non insieme: lavorano sullo stesso realm. Ogni riga riporta il criterio e l'esito; al primo fallimento lo script si ferma, pulisce ed esce con errore. Se viene interrotto bruscamente, l'esecuzione successiva rimuove prima i resti. `down` riguarda soltanto questo progetto, che contiene il solo Keycloak: non usarlo sugli altri stack.

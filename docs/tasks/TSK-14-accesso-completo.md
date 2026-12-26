@@ -268,8 +268,8 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
 | 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 20, 21 | Conclusa per la parte S, con AC14-01 e AC14-03; [evidenze](#tappa-1--26-dicembre-2026) |
-| 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | In corso |
-| 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Da iniziare |
+| 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | Conclusa per la parte S; [evidenze](#tappa-2--26-dicembre-2026) |
+| 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | In corso |
 | 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Da iniziare |
 | 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Da iniziare |
 | 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Da iniziare |
@@ -438,3 +438,16 @@ Comportamenti osservati, da tenere presenti nelle tappe 4 e 5 e nella revisione:
 
 1. **Riusare un refresh token chiude anche le altre schede.** Keycloak rifiuta il token già usato e scollega l'applicazione dalla sessione: smettono di valere anche il refresh token nuovo e quello di un'altra scheda dello stesso browser. Due schede che rinnovano regolarmente non si disturbano; se in una si perde la risposta e si ritenta, come in AC14-15, la sessione finisce in tutte. È una conseguenza del token monouso, più ampia di quella descritta nell'ADR-0010.
 2. **A un utente locale senza collegamenti Keycloak propone, nella prova di possesso, anche gli altri provider.** Nei [punti tecnici](#keycloak-e-provider) era atteso solo l'elenco di quelli già collegati. Non è un varco: un account non collegato viene rifiutato e non nascono utenti o collegamenti. Lo script lo prova sotto AC14-05.
+
+### Tappa 2 — 26 dicembre 2026
+
+Eseguita da Federico su Linux, stesso progetto usa e getta. Comando: `python3 tools/testing/identity-providers-config.py`, circa 5 secondi, esito 0. Le credenziali sono finte, in file temporanei fuori dalla repository; nessuna richiesta raggiunge Google o GitHub.
+
+- **AC14-08:** senza eseguire lo script, e poi con il file di esempio non compilato, la pagina di Keycloak non ha pulsanti di provider ed entrano `production-demo` e `viewer-demo`.
+- **AC14-09:** nessun provider, uno, due; ripetizione; provider tolto dal file; client ID cambiato; Trust Email, conservazione dei token e `prompt` diversi dalle attese; client ID senza segreto e viceversa; file assente o non valido; Keycloak non raggiungibile; password dell'amministratore errata. Dopo ogni rifiuto entrambi i provider risultano invariati.
+- **Segreto cambiato:** Keycloak lo restituisce mascherato, quindi la sostituzione è provata con un provider simulato, tramite la stessa funzione: con il segreto vecchio l'accesso fallisce, dopo la riscrittura riesce.
+- **Segreti:** mai presenti nell'uscita, negli errori o negli argomenti dei processi, osservati in `/proc` mentre lo script è in esecuzione.
+- **AC14-21:** configurati con credenziali finte, i provider Google e GitHub di Keycloak mandano davvero `prompt=select_account` e l'indirizzo di ritorno indicato in questa scheda. Il comportamento dei due servizi resta da provare con l'accesso reale.
+- Con il container di Keycloak spento, lo script dei provider e la prova di accesso si fermano con un messaggio chiaro ed esito 1.
+
+Scelta d'autore in più: `syncMode` è `IMPORT`, cioè i dati del provider si copiano solo alla creazione dell'utente. Un successivo cambio di nome o email presso il provider non modifica l'utente di ProtoForge.
