@@ -886,7 +886,7 @@ I quattro comandi sono quelli dei [controlli del frontend](#controlli-del-fronte
 
 ### Stack protoforge-tsk13 e avvio scaglionato
 
-**Non ancora provato con questo nome.** I comandi sono quelli delle sezioni di TSK-11 e TSK-12 con un altro nome di progetto; la prova grafica dirà se la sequenza va corretta.
+I comandi di questa sezione sono stati eseguiti su Linux il 26 dicembre 2026, dalla costruzione dei JAR all'arresto con `stop`. La [prova grafica](tasks/TSK-13-schermate-fermi-ripianificazione.md#prova-grafica-linux-parziale--26-dicembre-2026) su questo stack è parziale; la stessa pagina riporta lo stato dei dati e come riaprirlo.
 
 Servono Keycloak, PostgreSQL e RabbitMQ, poi Magazzino solo per le riserve, Produzione e Manutenzione. Qualità resta spenta, ma il suo provisioning serve: crea l'utente `quality-demo`. Fermare con `stop` lo stack che occupa le porte, poi costruire i JAR uno alla volta, dalla radice:
 
@@ -920,6 +920,8 @@ Dopo `Started InventoryApplication` attendere qualche secondo e fermare con Ctrl
    ```bash
    python3 tools/development/run-service.py maintenance
    ```
+
+Se i servizi si avviano da un worktree diverso dal clone in cui è stato eseguito il provisioning, aggiungere a `run-service.py inventory` e `production` l'opzione `--config <clone>/infra/.env.inventory`: è il file privato scritto dal provisioning. Nella prova i servizi sono stati avviati così.
 
 Aprire `http://localhost:5173` in **due finestre**: una normale con `production-demo` e una privata con `maintenance-demo`. Commesse, passi e valori da confrontare sono nella [scheda](tasks/TSK-13-schermate-fermi-ripianificazione.md#operazioni-manuali-previste).
 
