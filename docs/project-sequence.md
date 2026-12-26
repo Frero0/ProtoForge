@@ -71,7 +71,7 @@ Le altre decisioni dello stesso giorno, con i motivi, sono nella [ricognizione d
 | TSK-11 | Schermate di lavorazioni, verifiche e rilavorazione | Frontend | React | Base React; contratti di TSK-09/10; decisioni e criteri nella [scheda](tasks/TSK-11-schermate-lavorazioni-qualita.md) |
 | TSK-12 | Servizio Manutenzione, fermi e ripristini | Backend | RabbitMQ | Contratti US03; anagrafica delle macchine di Produzione, riferita per ID (ADR-0007); decisioni e criteri nella [scheda](tasks/TSK-12-manutenzione-fermi.md) |
 | TSK-13 | Schermate di stato macchine e ripianificazione | Frontend | React | TSK-05 e TSK-11; contratti di TSK-12; decisioni e criteri nella [scheda](tasks/TSK-13-schermate-fermi-ripianificazione.md) |
-| TSK-14 | Login Google/GitHub tramite Keycloak, rinnovo e uscita | Frontend | OAuth2/OIDC | Accesso locale TSK-05; configurazione dei provider |
+| TSK-14 | Login Google/GitHub tramite Keycloak, rinnovo e uscita | Frontend | OAuth2/OIDC | Accesso locale TSK-05; decisioni nell'[ADR-0010](adr/0010-accesso-completo-proposta.md), criteri e configurazione dei provider nella [scheda](tasks/TSK-14-accesso-completo.md) |
 | TSK-15 | Ingresso Nginx e stack completo in Compose production | Piattaforma | Nginx, Docker Compose, immagini versionate dalla pipeline | Quattro servizi, frontend e provider integrabili |
 | TSK-16 | Comunicazione ulteriore, con gRPC candidato | Backend | gRPC, Protobuf, test di contratto | Scambio concreto scelto dal team |
 | TSK-17 | Deploy Kubernetes/Minikube con rete, persistenza e rilascio | Piattaforma | Minikube, kubectl, Headlamp; Istio come ultima tappa | Immagini riproducibili; verticale stabile; servizio di TSK-18 |
@@ -210,11 +210,13 @@ Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; 
 
 Colleghiamo i percorsi delle due storie in una webapp coerente: navigazione, login, ruoli e schermate dei quattro servizi. Completiamo gli stati di attesa ed errore, la leggibilità su schermi diversi e l'uso da tastiera delle azioni principali. Verifichiamo che informazioni e permessi siano coerenti passando da una pagina all'altra.
 
-**TSK-14 · Accesso completo.** Il disegno finale prevede Keycloak con Google e GitHub come provider esterni. Definiamo e proviamo scadenza del token, uscita e rinnovo della sessione applicativa. Il browser non custodisce segreti di client riservati; la gestione concreta del token richiede una scelta esplicita, senza presumere una modalità di memorizzazione. TSK-14 completa l'accesso locale di TSK-05: non introduce per la prima volta l'autenticazione.
+**TSK-14 · Accesso completo.** Il disegno finale prevede Keycloak con Google e GitHub come provider esterni. Definiamo e proviamo scadenza del token, uscita e rinnovo della sessione applicativa. Il browser non custodisce segreti di client riservati; utente e token restano in memoria. Primo accesso senza ruoli, collegamento degli account, rinnovo, sessione finita e uscita sono decisi nell'[ADR-0010](adr/0010-accesso-completo-proposta.md); criteri e operazioni manuali sono nella [scheda](tasks/TSK-14-accesso-completo.md). La configurazione production dell'autenticazione passa a TSK-15. TSK-14 completa l'accesso locale di TSK-05: non introduce per la prima volta l'autenticazione.
 
 **TSK-15 · Nginx e stack completo.** Nginx fornisce l'ingresso HTTP e il frontend; Compose descrive l'avvio completo in modalità production. Gli indirizzi loopback e Keycloak start-dev del bootstrap sono comodità locali da adattare al deploy. Configurazioni, reti e dati persistenti devono sopravvivere ai riavvii previsti. I primi collegamenti e le build delle immagini disponibili vanno verificati già nelle fasi precedenti: TSK-15 chiude lo stack, non lo inizia.
 
 **Risultato:** il team avvia il verticale completo e percorre le due storie dal browser, compresi conflitti e accessi negati. I test end-to-end verificano l'intero percorso; build delle immagini, versioni e istruzioni di arresto sono riproducibili.
+
+**Responsabilità.** Per TSK-14 Federico è autore e avvia la revisione in una sessione separata; Davide può subentrare in un ruolo, registrando da quale punto. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato.
 
 ## 9 · Addizionali
 

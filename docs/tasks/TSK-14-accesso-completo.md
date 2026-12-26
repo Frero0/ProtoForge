@@ -1,0 +1,397 @@
+---
+stato_documento: preparazione
+aggiornato: 2026-12-26
+---
+# TSK-14 — Accesso completo
+
+## Risultato e riferimenti
+
+TSK-14 apre la fase 8 «Webapp completa» della [sequenza](../project-sequence.md#8--webapp-completa). Completa l'accesso locale di TSK-05 e porta avanti [R07](../requirements/README.md), che chiede due provider esterni.
+
+Al termine una persona entra in ProtoForge con Google, GitHub o un utente di prova. Se è nuova, attende che l'amministratore le dia un ruolo e poi prosegue senza rifare il login. Lavora senza rientrare ogni 5 minuti; se la sessione finisce, la pagina e il testo che stava scrivendo restano visibili. Quando esce, chiude ProtoForge e Keycloak.
+
+Termini usati qui:
+
+- **Provider:** servizio esterno presso cui la persona ha già un account, qui Google e GitHub.
+- **Provider simulato:** un altro realm di Keycloak che si comporta da provider. Serve alle prove automatiche, senza account reali.
+- **Token di accesso, refresh token, sessione di Keycloak, realm:** come nell'[ADR-0010](../adr/0010-accesso-completo-proposta.md#contesto).
+- **Rinnovo:** richiesta di un nuovo token di accesso con il refresh token. Ogni refresh token vale una volta sola.
+- **Revoca:** richiesta a Keycloak di non accettare più un refresh token.
+- **Collegamento:** associazione fra un account del provider e un utente già presente in Keycloak.
+- **Console:** pagina di amministrazione di Keycloak.
+- **Lettura periodica, comando, esito incerto, proxy di sviluppo:** come in [TSK-11](TSK-11-schermate-lavorazioni-qualita.md#risultato-e-riferimenti).
+
+Riferimenti: [R07](../requirements/README.md); ADR accettate [0010](../adr/0010-accesso-completo-proposta.md) per questo task e [0006](../adr/0006-base-frontend-proposta.md) per la base del frontend; [seguito di TSK-11](TSK-11-schermate-lavorazioni-qualita.md#limiti-e-seguiti) sul margine.
+
+Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). **Pronta** decorre dall'integrazione di questa preparazione in main; prima è una registrazione proposta.
+
+## Ambito
+
+L'esecuzione applicativa, dopo l'integrazione della preparazione, comprende:
+
+- **Realm:** durata dei token e della sessione, uso singolo del refresh token, in `infra/keycloak/protoforge-local-realm.json`.
+- **Provider:** `infra/.env.identity-providers.example` e uno script in `tools/development` che li configura.
+- **Frontend:** pagina di attesa, menu, rinnovo, margine, sessione finita, uscita.
+- **Prove:** test isolati, uno script in `tools/testing` con provider simulati, un job nuovo in `.github/workflows/ci.yml`.
+- **Documenti:** [guida di sviluppo](../development.md) e documenti di stato.
+
+## Esclusioni
+
+La preparazione modifica soltanto documenti. L'esecuzione esclude:
+
+- quanto l'ADR-0010 lascia [fuori dal perimetro](../adr/0010-accesso-completo-proposta.md#perimetro-escluso);
+- modifiche ai servizi Spring, ai contratti, al client Postman, a `infra/compose.yaml` e alla versione di Keycloak;
+- nuove dipendenze del frontend;
+- provider simulati nello stack normale;
+- prove nel browser eseguite dalla CI.
+
+La scheda [TSK-05](TSK-05-react-base-local-login.md#esclusioni) assegna a TSK-14 anche la «configurazione production dell'autenticazione». **Passa a TSK-15**: la scheda TSK-05 resta com'è, come storia. Sul «logout federato», citato dalla stessa scheda, vale l'[ADR-0010](../adr/0010-accesso-completo-proposta.md#7-uscita): non si esce dai provider.
+
+Non nascono API, quindi non serve una collection Postman nuova.
+
+## Dipendenze e decisioni
+
+TSK-05, TSK-11 e TSK-13 sono Concluse: login locale, lettura periodica, comandi e tutte le schermate sono disponibili. Gli accessi reali richiedono le due applicazioni che crea Federico; il resto del lavoro procede anche senza.
+
+Le dieci decisioni sono accettate da Federico il 26 dicembre 2026, con decorrenza dall'integrazione di questa preparazione. Davide non vi ha partecipato: ne è informato nella PR e può proporre modifiche anche dopo il merge, secondo la [procedura](README.md#revisione-indipendente).
+
+| N. | Tema | Dove si trova, con motivo e alternative |
+| --- | --- | --- |
+| 1 | Ruoli | [Qui sotto](#1-ruoli) |
+| 2 | Primo accesso | [ADR-0010 §1](../adr/0010-accesso-completo-proposta.md#1-primo-accesso-senza-ruoli) |
+| 3 | Stessa email o stesso nome utente | [ADR-0010 §2](../adr/0010-accesso-completo-proposta.md#2-stessa-email-o-stesso-nome-utente) |
+| 4 | Credenziali | [ADR-0010 §3](../adr/0010-accesso-completo-proposta.md#3-credenziali-dei-provider) |
+| 5 | Rinnovo | [ADR-0010 §4](../adr/0010-accesso-completo-proposta.md#4-rinnovo) |
+| 6 | Margine | [ADR-0010 §5](../adr/0010-accesso-completo-proposta.md#5-margine-delle-letture) |
+| 7 | Sessione finita | [ADR-0010 §6](../adr/0010-accesso-completo-proposta.md#6-sessione-finita) |
+| 8 | Uscita | [ADR-0010 §7](../adr/0010-accesso-completo-proposta.md#7-uscita) |
+| 9 | Prove | [Qui sotto](#9-prove) |
+| 10 | Confine con TSK-15 | [ADR-0010 §8](../adr/0010-accesso-completo-proposta.md#8-confine-con-tsk-15) |
+
+### 1. Ruoli
+
+Federico è autore. La [revisione indipendente](README.md#revisione-indipendente) la avvia Federico in una sessione separata. Davide può subentrare in un ruolo durante il task: in quel caso si registra qui e nel registro da quale punto.
+
+*Motivo:* il task procede anche se una persona non è disponibile, e resta scritto chi ha fatto che cosa.
+
+### 9. Prove
+
+- Progetto Compose nuovo, **`protoforge-tsk14`**, separato dagli altri.
+- Provider simulati in realm separati, creati dallo script di prova e assenti dallo stack normale.
+- Un job nuovo in CI, compreso nei prerequisiti di `ci`, avvia Keycloak ed esegue lo script.
+- L'accesso reale a Google e GitHub lo fa Federico.
+
+*Motivo:* la CI non può usare account personali, ma deve accorgersi se una modifica rompe accesso, collegamento o rinnovo.
+
+*Scartate:* credenziali reali nella CI; soli provider simulati, che non dimostrano i collegamenti veri.
+
+### Scelte d'autore
+
+Non sono decisioni di Federico: sono proposte della preparazione, da guardare nella revisione.
+
+- **Chi non ha ancora fatto l'accesso** vede il menu di oggi. La regola «solo Inizio» riguarda chi è entrato senza ruolo.
+- **La pagina di attesa** sostituisce ogni pagina, compresi Inizio, Diagnostica e indirizzi inesistenti o malformati. Mostra il nome utente da comunicare all'amministratore.
+- **Ruolo tolto mentre si lavora:** al rinnovo successivo compare la pagina di attesa e il modulo aperto si perde.
+- **Tentativi:** se Keycloak non risponde si riprova ogni 5 secondi finché il token vale.
+- **Ritorno con il token scaduto:** si prova il rinnovo per al massimo 30 secondi, perché la rete di un PC appena riattivato può tardare; poi la sessione è finita.
+- **Comando inviato mentre quel rinnovo è in corso:** lo attende. Se il rinnovo fallisce il comando non parte e la pagina lo dice.
+- **Sessione finita:** restano visibili menu e nome dell'ultimo accesso. Aprire un'altra pagina mostra la richiesta di accesso, non una pagina vuota.
+- **Uscita a sessione finita:** non è offerta, come oggi. Se la sessione di Keycloak è ancora aperta, «Accedi di nuovo» può rientrare senza password; per uscire si rientra e si sceglie Esci.
+- **Revoca non riuscita con Keycloak raggiungibile:** l'uscita prosegue, perché chiudere la sessione rende inutilizzabile anche il refresh token.
+- **Script dei provider ripetuto:** aggiorna client ID e segreto dal file; se trova altre impostazioni diverse dalle attese si ferma e lo dice; non rimuove un provider tolto dal file.
+
+## Punti tecnici
+
+Osservazioni sul codice di `67bf5db`, sui sorgenti di Keycloak 26.8.2 e su oidc-client-ts 3.5.0, la libreria di accesso già in uso. Sono lette nel codice, **non provate**: l'esecuzione le dimostra o si ferma.
+
+### Rinnovo
+
+- **Un solo rinnovo alla volta per scheda.** Il refresh token è monouso: rinnovo automatico e «Controlla di nuovo» insieme si invaliderebbero. Chi arriva secondo attende l'esito del primo. La libreria non lo garantisce per chiamate concorrenti.
+- **Il rinnovo automatico della libreria non basta.** Dopo un errore riprova solo se era un timeout. Serve una gestione propria, con `automaticSilentRenew` ancora disattivato.
+- **Guasto temporaneo o rifiuto.** Errore di rete, timeout, 5xx e risposte non leggibili si ritentano. Il codice `invalid_grant` è un rifiuto definitivo e porta alla sessione finita. Conta il codice, non il tipo di errore: anche un 5xx può contenere un corpo d'errore OAuth.
+- **Risposta persa dopo l'uso del refresh token.** Il tentativo successivo riceve `invalid_grant`. Esito atteso: sessione finita con avviso.
+- **Niente iframe.** Se manca il refresh token la libreria tenta il rinnovo in una pagina nascosta, che qui non è configurata: va trattato come rifiuto.
+- **La pagina non si deve smontare.** Il rinnovo di `react-oidc-context` passa dallo stato «in caricamento», che oggi sostituisce la pagina e cancella i moduli. Va usato direttamente il gestore della libreria.
+- **Le letture non devono ripartire a ogni rinnovo.** In `useReader` la nuova scadenza ricrea il lettore: il piano, che non è periodico, si rileggerebbe da solo e un comando in corso perderebbe il proprio lettore. La scadenza va letta senza ricrearlo.
+- **Rinnovo che finisce dopo l'uscita o la fine della sessione.** Non deve rimettere l'utente in memoria.
+- **Ultimo minuto delle 8 ore.** Keycloak accorcia il token per non superare la durata massima. Se la nuova scadenza non è più avanti della precedente non si rinnova ancora, altrimenti si ripeterebbe ogni secondo.
+- **`offline_access`:** gli scope restano `openid profile`.
+
+### Schede, sospensione e uscita
+
+- **Due schede dello stesso utente.** Ogni accesso ha la propria catena di refresh token, quindi dovrebbero rinnovare in modo indipendente: da provare.
+- **Uscita in una scheda.** Le schede condividono la sessione di Keycloak. Le altre lo scoprono al rinnovo successivo; fino ad allora il loro token di accesso vale ancora.
+- **Scheda nascosta.** Il browser può rallentare i timer. Al ritorno, se il token è in scadenza o scaduto, prima si rinnova e poi si legge.
+- **PC sospeso.** Entro 30 minuti dall'ultimo rinnovo il refresh token è ancora valido e la pagina riprende. Oltre, il rinnovo è rifiutato: sessione finita, con il modulo visibile.
+- **Ordine dell'uscita.** Conservare l'ID token, il documento che identifica la persona presso Keycloak; revocare il refresh token; chiudere la sessione con `id_token_hint`. La revoca può già chiudere la sessione: l'uscita deve riuscire comunque.
+- **Keycloak spento durante l'uscita.** Come oggi: la sessione locale si chiude e la pagina dice che l'uscita da Keycloak non è confermata.
+
+### Sessione finita e margine
+
+- **401.** Oggi `RequireSession` mostra i figli solo a sessione valida: per questo un 401 sostituisce la pagina. Una pagina già aperta deve restare montata.
+- **Comando in corso.** La risposta che arriva dopo la fine della sessione si mostra. Un 401 al primo invio è un rifiuto certo; dopo Ripeti l'esito resta incerto. Senza sessione non si rilegge né si ripete.
+- **Margine.** La costante è una sola, in `useTokenExpiry.ts`, e vale per tutte le letture. Le pagine con due letture in sequenza sono solo `PieceInspection` e `WorkPlanning`.
+- **Ordine dei tempi.** Rinnovo a 60 secondi dalla scadenza, sospensione delle letture a 20: restano circa 40 secondi per ritentare senza che la persona noti nulla.
+
+### Keycloak e provider
+
+- **Indirizzi del provider simulato.** Il browser usa `http://localhost:8180`; Keycloak, dal proprio container, raggiunge se stesso su `http://localhost:8080`. L'indirizzo di autorizzazione usa il primo, quelli di token e chiavi il secondo; l'emittente resta sulla porta 8180.
+- **`prompt=select_account`.** Nel codice di Keycloak il parametro vale per tutti i provider OAuth, ma la documentazione non lo elenca fra i campi di Google e GitHub. Si imposta tramite API e si controlla nell'indirizzo verso il provider.
+- **Riaccesso con il provider già collegato.** La documentazione lo prevede e il codice mostra, in quel passaggio, solo i provider già collegati all'utente. È il caso senza password dell'ADR: **se non funziona ci si ferma e si decide**.
+- **Email di GitHub.** Keycloak prende quella principale, senza controllare che sia verificata. È un motivo in più per tenere Trust Email disattivata.
+- **Profilo incompleto.** GitHub può non fornire nome e cognome: Keycloak chiede di completarli prima di creare l'utente.
+- **Segreto mascherato.** Keycloak non restituisce il segreto salvato: lo script non può confrontarlo, quindi lo riscrive a ogni esecuzione.
+- **ID token nell'indirizzo di uscita.** L'uscita lo passa a Keycloak come `id_token_hint`, come già oggi. Gli indirizzi dell'applicazione non contengono token.
+
+### Stack esistenti
+
+Keycloak importa il file del realm solo quando il realm non esiste ancora: **i nuovi valori valgono per i container nuovi**. Nessuno stack esistente va modificato dal task.
+
+| Situazione | Che cosa accade |
+| --- | --- |
+| Stack esistente riavviato con `start` | Conserva il realm precedente: token di 5 minuti, durate predefinite di Keycloak, refresh token riutilizzabile. Il frontend nuovo funziona, ma senza queste garanzie |
+| Container di Keycloak ricreato | Importa il file aggiornato e perde utenti aggiunti, ruoli assegnati, collegamenti e provider: vanno ripetuti provisioning e configurazione |
+| `up` lanciato da un'altra cartella della repository | Può ricreare il container, perché cambia il percorso del file montato: stesso effetto del caso precedente |
+
+### Test esistenti che cambiano
+
+| File in `frontend/src` | Che cosa cambia |
+| --- | --- |
+| `components/Layout.test.tsx` | Senza un ruolo noto il menu mostra solo «Inizio», non tutte le voci. Il caso di chi non è entrato resta |
+| `auth/oidc.test.ts` | Revoca attiva per il solo refresh token; testo per chi non ha ruoli |
+| `auth/SessionProvider.test.tsx` | 401 concorrenti, uscita con revoca, rinnovo |
+| `auth/RequireSession.test.tsx` | A sessione finita la pagina già aperta resta; senza ruolo compare l'attesa |
+| `pages/access.test.tsx` | 401 e scadenza conservano la pagina |
+| `reading/useReader.test.tsx` | Margine a 20 secondi: il caso che scade dopo 32 secondi avvisa dopo 12, non 22. Ritorno da scheda nascosta con rinnovo |
+| `pages/Quality.test.tsx`, `pages/WorkPlanning.test.tsx`, `pages/Maintenance.test.tsx` | Tempi e testi dell'avviso; 401 su un comando |
+| `pages/WorkOrders.test.tsx`, `pages/MaterialReservation.test.tsx`, `App.test.tsx` | Utente di prova senza ruolo: gli va dato quello della pagina, altrimenti compare l'attesa. Casi con 401 |
+| `test/session.ts` | La sessione finta non ha ruoli per impostazione: deve averne uno esplicito |
+
+Cambia anche una prova nel browser: **`viewer-demo` non vede più il menu completo né «Accesso negato»**, ma la pagina di attesa. Il 403 dei servizi per questo utente resta provato dagli script e dalla collection. «Accesso negato» si prova con un ruolo sbagliato, per esempio `quality-demo` su `/commesse`.
+
+## Testi mostrati alla persona
+
+Testi di riferimento: l'esecuzione può migliorarli senza cambiarne il significato.
+
+| Situazione | Testo | Azioni |
+| --- | --- | --- |
+| Pagina iniziale, prima dell'accesso | «Accedi con il tuo account per seguire commesse, lavorazioni, verifiche e fermi delle macchine.» | Accedi con Keycloak |
+| Nessun ruolo noto | **In attesa di abilitazione.** «L'accesso è riuscito, ma il tuo account non ha ancora un ruolo. Comunica all'amministratore il nome utente *nome*. Quando il ruolo è assegnato, usa Controlla di nuovo.» | Controlla di nuovo, Esci |
+| Controllo senza novità | «Nessun ruolo assegnato finora.» | Come sopra |
+| Controllo con Keycloak spento | «Keycloak non risponde. Riprova fra poco.» | Come sopra |
+| Rinnovo non riuscito, token negli ultimi 20 secondi | **Rinnovo della sessione in corso.** «Keycloak non risponde. Gli aggiornamenti sono sospesi; nuovo tentativo automatico.» | Nessuna |
+| Sessione finita | **Sessione scaduta.** «I dati già letti restano visibili, ma possono non essere più attuali. Se stavi compilando un modulo, copia il testo: dopo l'accesso va ricompilato.» | Accedi di nuovo |
+| Comando non partito per la sessione finita | «Il comando non è stato inviato.» | Accedi di nuovo |
+| Sessione finita con comando dall'esito incerto | L'avviso esistente di esito incerto, più: «Dopo l'accesso controlla se risulta registrato prima di ripeterlo.» | Accedi di nuovo |
+| Dopo l'uscita | «Sei uscito da ProtoForge e da Keycloak. Se sei entrato con un account esterno, per esempio Google o GitHub, quell'account resta aperto nel browser.» | Accedi con Keycloak |
+| Uscita con Keycloak spento | «Sessione locale chiusa. Non è stato possibile confermare l'uscita da Keycloak.» | Accedi con Keycloak |
+| Ruolo diverso da quello richiesto | «Accesso negato», come oggi | Invariate |
+
+Le pagine di accesso, conferma e collegamento sono quelle standard di Keycloak.
+
+## Branch
+
+| Uso | Branch e base | Destinazione |
+| --- | --- | --- |
+| Preparazione documentale | `docs/tsk-14-preparazione`, da origin/main `67bf5db0d12da7a9d30bd624e5dc72b94a33f5c1`, verificato con fetch il 26 dicembre 2026 | PR verso main, revisione indipendente; Pronta decorre dall'integrazione |
+| Esecuzione applicativa | `feat/tsk-14-accesso-completo`, da main aggiornato dopo l'integrazione della preparazione; annotare la revisione alla presa in carico | PR verso main con revisione indipendente, `ci` verde e branch aggiornato |
+| Chiusura documentale | `docs/tsk-14-chiusura`, da main aggiornato dopo il merge applicativo verificato | PR verso main, revisione indipendente; Conclusa decorre dall'integrazione della chiusura |
+
+Worktree separato dal clone principale. Chi verifica segue la [procedura](README.md#revisione-indipendente), in un altro worktree, e non modifica il branch dell'autore.
+
+## Criteri di accettazione
+
+Tipi di prova, da registrare separatamente:
+
+- **I**, test isolati del frontend, con servizi e tempo simulati;
+- **S**, script con Keycloak vero e provider simulati, in locale e in CI;
+- **B**, browser automatizzato durante la revisione, sullo stack `protoforge-tsk14`;
+- **R**, accesso reale di Federico;
+- **W**, Windows, eseguita o dichiarata non eseguita.
+
+| ID | Risultato osservabile | Verifica prevista |
+| --- | --- | --- |
+| AC14-01 | Il primo accesso con ciascun provider crea un utente senza ruoli applicativi. Si vede solo «In attesa di abilitazione», anche da link diretto, e il menu mostra solo «Inizio» | I, S, B; R con entrambi i provider |
+| AC14-02 | Con il token di quell'utente i quattro servizi rispondono 403 sulle API protette da un ruolo | B, con chiamate ai servizi |
+| AC14-03 | Assegnato il ruolo dalla console, «Controlla di nuovo» apre menu e pagine senza un nuovo login. Senza ruolo, o con Keycloak spento, lo dice e resta sulla pagina | I, S per il nuovo token, B; R |
+| AC14-04 | Nessun ruolo applicativo è predefinito e nessun mapper ne ricava dal provider, nemmeno se il provider dichiara un ruolo con lo stesso nome | S, con un ruolo `production` nel provider simulato |
+| AC14-05 | Stessa email di un utente locale: Keycloak chiede conferma e la password. Con la prova riuscita l'utente è uno solo, con i propri ruoli; con password errata o annullamento non nasce alcun collegamento | S, B |
+| AC14-06 | Stessa email fra due provider, con account senza password: la prova è l'accesso con il provider già collegato. Riuscita, fallita e annullata come sopra. Se non funziona, il task si ferma | S, B; R se i due account reali hanno la stessa email |
+| AC14-07 | Stesso nome utente ed email diversa: nessun collegamento automatico. Trust Email risulta disattivata in entrambi i provider | S |
+| AC14-08 | Senza credenziali lo stack si avvia, il login con gli utenti di prova funziona e la pagina di Keycloak non mostra pulsanti di provider | S, B |
+| AC14-09 | Lo script dei provider accetta uno o due provider, si può ripetere, si ferma su impostazioni diverse dalle attese e non mostra segreti in uscita, errori o argomenti | S, con credenziali fittizie; R |
+| AC14-10 | Il realm nuovo ha i valori dell'[ADR-0010 §4](../adr/0010-accesso-completo-proposta.md#4-rinnovo). Una pagina resta in uso oltre i 5 minuti senza login, perdita del modulo o riletture non previste | S, I, B |
+| AC14-11 | Un refresh token già usato è rifiutato. Rinnovo automatico e «Controlla di nuovo» insieme producono una sola richiesta | S, I |
+| AC14-12 | Due schede dello stesso utente rinnovano più volte senza invalidarsi | S, B |
+| AC14-13 | Alla durata massima il rinnovo è rifiutato e la sessione finisce con l'avviso, senza richieste ripetute nell'ultimo minuto. Valori ridotti solo nell'ambiente di prova | S, I |
+| AC14-14 | Keycloak spento durante il rinnovo: nuovi tentativi finché il token vale. Se torna in tempo il lavoro prosegue; se non torna la sessione finisce con l'avviso | I, B |
+| AC14-15 | Risposta del rinnovo persa: sessione finita con avviso, senza ripetizioni continue | I |
+| AC14-16 | Scheda nascosta o PC sospeso oltre la scadenza: al ritorno prima il rinnovo, poi la lettura. Oltre i 30 minuti, sessione finita con il modulo visibile | I; B con valori ridotti |
+| AC14-17 | Sessione finita, anche per un 401: pagina e modulo restano leggibili e copiabili, nulla è salvato nel browser. Dopo l'accesso stessa pagina, modulo vuoto | I, B |
+| AC14-18 | Sessione finita con un comando in corso: l'esito noto si mostra, quello incerto resta incerto, nessun comando parte o si ripete da solo | I, B |
+| AC14-19 | Due letture in sequenza iniziate appena prima del margine finiscono entro la scadenza, anche se il rinnovo fallisce, nella pagina del pezzo e nel piano | I |
+| AC14-20 | L'uscita chiude ProtoForge e Keycloak e revoca il refresh token, che poi è rifiutato. L'altra scheda lo scopre al rinnovo successivo | I, S, B |
+| AC14-21 | La richiesta al provider contiene `prompt=select_account`. Dopo l'uscita la sessione del provider è ancora aperta e l'interfaccia lo dice | S per il parametro, B; R per la scelta dell'account |
+| AC14-22 | Nessun token in localStorage, sessionStorage, console, indirizzi dell'applicazione o log. Nessun segreto nella repository, nella PR o nell'uscita della CI | S, B, ricerca nel diff e nei log |
+| AC14-23 | Il job nuovo è fra i prerequisiti di `ci`, che è verde sull'head e fallisce se il job fallisce. I provider simulati non compaiono nello stack normale | CI, S |
+| AC14-24 | Regressioni: `lint`, `typecheck`, `test` e `build` riusciti; percorsi dei task precedenti con i ruoli `production`, `quality` e `maintenance`; «Accesso negato» con un ruolo sbagliato; token ottenibile con il client Postman esistente | I, B |
+| AC14-25 | Pagina di attesa e avvisi usabili da tastiera, annunciati ai lettori di schermo e senza scorrimento orizzontale a 320 px | B, giudizio di Federico |
+| AC14-26 | Guida aggiornata con comandi provati, creazione delle applicazioni e avvertenza sulla perdita dei dati se Keycloak viene ricreato | Rilettura e comandi eseguiti |
+| AC14-27 | Le prove sono registrate per tipo, con head, sistema e chi le ha eseguite. Windows è eseguita o dichiarata non eseguita | Scheda e PR |
+
+Un provider simulato è di tipo OIDC generico: **S e B non dimostrano i collegamenti veri con Google e GitHub**, che dipendono solo da R.
+
+## Piano dell'incaricato
+
+Presa in carico da registrare qui: data, revisione di main, versioni degli strumenti ed esito dei controlli di partenza. Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
+
+| Tappa | Contenuto | Criteri | Stato |
+| --- | --- | --- | --- |
+| 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 21 | Da iniziare |
+| 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | Da iniziare |
+| 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Da iniziare |
+| 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine | AC14-10, 11, 13, 14, 15, 16, 19 | Da iniziare |
+| 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, pagina di attesa, menu, revoca | AC14-01, 03, 17, 18, 20 | Da iniziare |
+| 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Da iniziare |
+
+### Script di prova
+
+- Usa soltanto la libreria standard di Python, come gli script esistenti.
+- Crea due realm che fanno da provider, con utenti inventati su `example.invalid`.
+- Riduce le durate del realm di prova solo per i casi che lo richiedono, poi le ripristina.
+- Alla fine rimuove realm, provider e utenti che ha creato. Rifiuta di partire se il realm contiene già provider Google o GitHub, per non toccare una configurazione reale.
+- Non stampa token o segreti.
+
+Per il browser la durata ridotta del token di accesso deve restare sopra i 60 secondi, altrimenti il rinnovo scatterebbe di continuo: per esempio 90.
+
+Nel job della CI c'è solo Keycloak: il 403 dei servizi si prova sullo stack `protoforge-tsk14`.
+
+## Operazioni manuali di Federico
+
+**Email, nomi reali, segreti, token e schermate che li mostrano non vanno mai nella repository o nella PR: sono pubbliche.** Nelle evidenze si scrive solo l'esito, per esempio «accesso Google riuscito, utente senza ruoli».
+
+I nomi dei comandi a schermo vengono dalla documentazione consultata il 26 dicembre 2026, elencata nelle [fonti](#fonti-consultate). Se una schermata è diversa, seguire la schermata e annotarlo.
+
+### 1. Applicazione Google
+
+1. Aprire la [Google Cloud Console](https://console.cloud.google.com/), creare un progetto dedicato e aprire **Google Auth Platform**.
+2. Scegliere **Get started** e compilare nome dell'applicazione ed email di assistenza. Come pubblico, **Audience**, scegliere **External**. Completare email di contatto e condizioni.
+3. In **Audience** controllare che lo stato sia **Testing** e aggiungere fra gli utenti di prova i propri account Google.
+4. In **Clients** scegliere **Create client**, tipo **Web application**.
+5. Fra gli indirizzi di ritorno autorizzati, **Authorized redirect URIs**, inserire esattamente:
+   `http://localhost:8180/realms/protoforge-local/broker/google/endpoint`
+6. Copiare subito client ID e segreto nel [file locale](#3-file-locale): il segreto si vede solo dopo la creazione.
+
+Le modifiche possono richiedere da 5 minuti ad alcune ore per avere effetto.
+
+**L'elenco degli utenti di prova non è una barriera.** Google lo esclude per le applicazioni che chiedono solo nome, email e profilo, come questa. Chi può agire lo decidono i ruoli.
+
+### 2. Applicazione GitHub
+
+1. Su GitHub aprire **Settings**, poi **Developer settings**, **OAuth apps** e **New OAuth App**. Se non se ne è mai creata una, il pulsante si chiama **Register a new application**.
+2. Compilare **Application name** e **Homepage URL**, `http://localhost:5173`. Il nome è visibile a chi accede: non inserire dati riservati.
+3. In **Authorization callback URL** inserire esattamente:
+   `http://localhost:8180/realms/protoforge-local/broker/github/endpoint`
+4. Lasciare disattivato **Enable Device Flow** e scegliere **Register application**.
+5. Generare un segreto e copiarlo subito, con il client ID, nel [file locale](#3-file-locale).
+
+La scadenza dei token di GitHub, attiva o no, non influisce: Keycloak li usa solo durante l'accesso e non li conserva.
+
+### 3. File locale
+
+1. Copiare `infra/.env.identity-providers.example` in `infra/.env.identity-providers`.
+2. Compilare i valori con un editor, senza passarli in un comando. Per un solo provider lasciare vuoti quelli dell'altro.
+
+   ```text
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   GITHUB_CLIENT_ID=
+   GITHUB_CLIENT_SECRET=
+   ```
+
+3. Limitare la lettura al proprio utente, su Linux con `chmod 600 infra/.env.identity-providers`.
+4. Controllare con `git status --short --ignored infra` che il file compaia come ignorato, cioè preceduto da `!!`.
+
+Se un segreto finisce per errore in un commit, in una schermata o in un messaggio, va sostituito presso il provider: cancellarlo non basta.
+
+### 4. Stack e provider
+
+1. Fermare gli altri stack con `stop`, senza rimuovere volumi: usano le stesse porte.
+2. Avviare `protoforge-tsk14` con la [guida](../development.md#stack-locale-senza-cancellare-volumi-1), sostituendo il nome del progetto, ed eseguire i provisioning esistenti.
+3. Eseguire lo script dei provider con il comando che la guida riporterà.
+4. Aprire la pagina di accesso di Keycloak: compaiono i pulsanti dei provider configurati.
+
+Da qui in poi non ricreare il container di Keycloak: si perderebbero utenti, ruoli e collegamenti.
+
+### 5. Accesso reale
+
+Usare una finestra privata per ogni prova, così resta aperta una sola sessione.
+
+| Passo | Che cosa fare | Risultato atteso |
+| --- | --- | --- |
+| 1. Google | Accedi con Keycloak, poi Google; scegliere l'account | «In attesa di abilitazione» e menu con solo «Inizio», anche aprendo `/commesse` |
+| 2. Ruolo | Assegnarlo dalla console, come [sotto](#6-assegnare-un-ruolo), poi «Controlla di nuovo» | Menu e pagine del ruolo, senza nuovo login |
+| 3. Uscita | Esci, poi di nuovo Google | L'interfaccia dice che l'account esterno resta aperto. Google fa scegliere l'account |
+| 4. GitHub | In un'altra finestra privata, accesso con GitHub; completare il profilo se Keycloak lo chiede | Con un'email diversa: nuovo utente senza ruoli. Con la stessa email: richiesta di conferma e prova con Google |
+| 5. Collegamento | Solo con la stessa email: annullare, poi ripetere e completare la prova | Annullando nessun collegamento; completando, un solo utente con due provider e il ruolo già assegnato |
+| 6. Uscita da GitHub | Esci, poi di nuovo GitHub | GitHub fa scegliere l'account |
+
+Se i due account hanno email diverse il passo 5 resta provato solo con i provider simulati: va dichiarato.
+
+### 6. Assegnare un ruolo
+
+1. Aprire `http://localhost:8180/admin/` ed entrare con l'amministratore locale descritto nella [guida](../development.md).
+2. Scegliere il realm `protoforge-local`, poi **Users** e l'utente con il nome mostrato nella pagina di attesa.
+3. Aprire **Role mappings**, scegliere **Assign role**, selezionare `production`, `quality` o `maintenance` fra i ruoli del realm e confermare con **Assign**.
+4. Nella pagina di ProtoForge scegliere «Controlla di nuovo».
+
+### 7. Giudizio sulle schermate
+
+Federico guarda pagina di attesa, avviso di sessione finita e pagina dopo l'uscita, anche a 320 px, e registra se sono chiare. È un giudizio distinto dalle prove automatizzate.
+
+### Alla fine
+
+Fermare lo stack con `stop`, conservando container e volumi. Se le applicazioni non servono più si eliminano presso i provider.
+
+### Casi provati solo nei test isolati
+
+- **Risposta del rinnovo persa** dopo che Keycloak l'ha elaborato.
+- **Due letture di 10 secondi in sequenza** a ridosso della scadenza.
+- **Rinnovo che termina dopo l'uscita.**
+
+La durata massima vera, 8 ore, e l'inattività vera, 30 minuti, non si attendono: si provano con valori ridotti.
+
+### Revisione e Windows
+
+La revisione svolge con un browser automatizzato i casi **B** sullo stack `protoforge-tsk14`, con i provider simulati e senza gli account reali di Federico. Riporta head, sistema, browser, casi eseguiti e non eseguiti.
+
+Lo script rifiuta un realm con provider reali: la revisione usa quindi lo stack prima della configurazione reale, oppure un container di Keycloak nuovo.
+
+Su Windows, se Davide è disponibile, i quattro comandi del frontend e l'accesso con gli utenti di prova su uno stack proprio. Altrimenti la prova si dichiara non eseguita.
+
+## Fonti consultate
+
+Lette il 26 dicembre 2026; tutte raggiungibili. Le pagine possono cambiare: ricontrollarle all'esecuzione.
+
+| Fonte | Che cosa conferma |
+| --- | --- |
+| Google: [primi passi](https://support.google.com/cloud/answer/15544987), [Audience](https://support.google.com/cloud/answer/15549945), [Clients](https://support.google.com/cloud/answer/15549257) | Creazione, stato Testing con al massimo 100 utenti di prova, eccezione per nome, email e profilo, `localhost` ammesso senza HTTPS, segreto visibile solo dopo la creazione |
+| Google: [OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) | `prompt=select_account`; l'email non va usata come identificativo della persona |
+| GitHub: [creare un'applicazione OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app), [autorizzazione](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) | Passaggi, indirizzo di ritorno, `prompt=select_account` |
+| Keycloak: [primo accesso da un provider](https://www.keycloak.org/docs/latest/server_admin/#_identity_broker_first_login), [Google](https://www.keycloak.org/docs/latest/server_admin/#_google), [GitHub](https://www.keycloak.org/docs/latest/server_admin/#_github), [durate](https://www.keycloak.org/docs/latest/server_admin/#_timeouts), [assegnazione dei ruoli](https://www.keycloak.org/docs/latest/server_admin/#proc-assigning-role-mappings_server_administration_guide) | Conferma e nuovo accesso, configurazione dei provider, sessioni e uso singolo del refresh token, percorso nella console |
+| Keycloak: [sorgenti e documentazione della versione 26.8.2](https://github.com/keycloak/keycloak/tree/26.8.2) | Comportamenti indicati nei [punti tecnici](#punti-tecnici) |
+
+Limiti della consultazione:
+
+- la guida di Keycloak è stata letta nelle sole parti pertinenti;
+- le pagine lette di Google non descrivono il pulsante esatto per aggiungere gli utenti di prova;
+- quelle di GitHub non dicono se il segreto resti visibile dopo la generazione: per prudenza va copiato subito;
+- nessuna applicazione è stata creata e nessun passaggio è stato eseguito.
+
+## Evidenze e passaggio di consegne
+
+### Preparazione documentale — 26 dicembre 2026
+
+Solo documenti, dal branch e dalla base indicati [sopra](#branch). Decisioni accettate da Federico; a Davide non viene attribuito alcun accordo, prova o verifica. Nessun comportamento descritto esiste ancora: nessuno stack è stato avviato e nessuna prova applicativa eseguita. Verifiche documentali e loro limiti sono nella PR.
+
+**Prossimo punto alla consegna della preparazione:** dopo l'integrazione, presa in carico su `feat/tsk-14-accesso-completo` e tappa 1.
