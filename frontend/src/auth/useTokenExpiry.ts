@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSession } from './SessionContext';
-/** Quanto il tempo massimo di una lettura: una lettura avviata prima del margine si conclude con il token ancora valido. */
-export const expiryMargin = 10000;
+/** Quanto il tempo massimo di due letture in sequenza: se il rinnovo non riesce, si concludono con il token ancora valido. */
+export const expiryMargin = 20000;
 const longestTimer = 2 ** 31 - 1;
-/** Non rinnova e non chiude nulla: un 401 reale continua a passare da `expire`. */
+/** Non rinnova e non chiude nulla. Vale come scaduta anche una sessione finita. `isExpired` è stabile: un rinnovo sposta `limit` senza ricreare chi la usa. */
 export function useTokenExpiry() {
-  const expiresAt = useSession().user?.expires_at;
-  const limit = expiresAt === undefined ? Infinity : expiresAt * 1000 - expiryMargin;
-  const isExpired = useCallback(() => Date.now() >= limit, [limit]);
+  const { status, user } = useSession(); const expiresAt = user?.expires_at;
+  const limit = status !== 'authenticated' ? 0 : expiresAt === undefined ? Infinity : expiresAt * 1000 - expiryMargin;
+  const latest = useRef(limit); latest.current = limit;
+  const isExpired = useCallback(() => Date.now() >= latest.current, []);
   const [expired, setExpired] = useState(isExpired);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -19,5 +20,5 @@ export function useTokenExpiry() {
     check(); document.addEventListener('visibilitychange', check);
     return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', check); };
   }, [isExpired, limit]);
-  return { expired, isExpired };
+  return { expired, isExpired, limit };
 }

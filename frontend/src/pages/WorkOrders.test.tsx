@@ -5,15 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { User } from 'oidc-client-ts';
 import { App } from '../App';
 import { SessionContext, type Session } from '../auth/SessionContext';
+import { fakeToken } from '../test/session';
 import { demo, jsonResponse, problemResponse } from '../test/productionFixtures';
 import { fieldLabels, orderFields } from '../workOrders/model';
 const order = demo.examples.createdResponse;
 let transport: ReturnType<typeof vi.fn<typeof fetch>>;
 function session(status: Session['status'] = 'authenticated', state?: unknown): Session {
-  return { status, user: status === 'authenticated' ? new User({ access_token: 'test-only-token', token_type: 'Bearer', userState: state,
+  return { status, user: status === 'authenticated' ? new User({ access_token: fakeToken(['production']), token_type: 'Bearer', userState: state,
     profile: { sub: 'demo', name: 'Demo viewer', iss: 'local', aud: 'client', exp: 9999999999, iat: 0 } }) : null,
     message: '', token: () => 'test-only-token', login: vi.fn().mockResolvedValue(undefined),
-    logout: vi.fn().mockResolvedValue(undefined), expire: vi.fn().mockResolvedValue(undefined) };
+    logout: vi.fn().mockResolvedValue(undefined), expire: vi.fn().mockResolvedValue(undefined), renewal: 'regular', renew: vi.fn() };
 }
 function start(path: string, value = session()) {
   return { value, ...render(<StrictMode><SessionContext.Provider value={value}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></SessionContext.Provider></StrictMode>) };

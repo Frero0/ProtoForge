@@ -33,6 +33,8 @@ export class Reader<T> {
   private failures = 0;
   private stopped = false;
   private held = false;
+  /** Lettura dovuta e saltata perché il token era in scadenza: parte dopo il rinnovo. */
+  private skipped = false;
   private disposed = false;
   constructor(private options: ReaderOptions<T>) {}
 
@@ -58,7 +60,13 @@ export class Reader<T> {
   release(readNow: boolean) {
     this.held = false;
     if (this.disposed) return;
-    if (readNow && !this.options.expired()) this.attempt(); else this.schedule();
+    this.skipped ||= readNow;
+    if (this.skipped && !this.options.expired()) this.attempt(); else this.schedule();
+  }
+  /** Il token è stato rinnovato: si recupera soltanto una lettura saltata. */
+  resume() {
+    if (!this.skipped || this.held || this.disposed || this.controller || this.options.expired()) return;
+    if (!this.options.periodic || !document.hidden) this.attempt();
   }
   /** Lettura durante un comando trattenuto; `asked` è vera se l'ha chiesta la persona. */
   async readDuringCommand(asked: boolean, read = this.options.read): Promise<T> {
@@ -78,10 +86,10 @@ export class Reader<T> {
     if (this.disposed || this.held || this.stopped || this.controller) return;
     if (this.options.periodic && document.hidden) return;
     if (!this.options.periodic && this.state.updatedAt !== undefined) return;
-    if (this.options.expired()) { if (this.state.loading) this.emit({ loading: false }); return; }
+    if (this.options.expired()) { this.skipped = true; if (this.state.loading) this.emit({ loading: false }); return; }
     this.attempt();
   }
-  private attempt() { void this.perform(this.options.read).then(() => this.schedule(), () => this.schedule()); }
+  private attempt() { this.skipped = false; void this.perform(this.options.read).then(() => this.schedule(), () => this.schedule()); }
   private async perform(read: ReaderOptions<T>['read']): Promise<T> {
     this.cancel();
     const controller = new AbortController(); this.controller = controller;

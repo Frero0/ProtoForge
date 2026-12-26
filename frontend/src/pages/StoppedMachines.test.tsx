@@ -96,17 +96,17 @@ describe('dal fermo al piano', () => {
   });
   const valid = { sequence: 1, machineId: 'MC-SAW-02', operatorId: 'OP-02', operationVersion: 1 };
   it('dopo l’uso la scelta sparisce dalla cronologia', async () => {
-    plant.assign(PF026, 1, A); openApp(planPath(PF026), plant, fakeSession(), { replan: valid }); await pass(); expect(checked()).toEqual(['MC-SAW-02', 'OP-02']); expect(screen.getByTestId('location-state')).toHaveTextContent('null');
+    plant.assign(PF026, 1, A); openApp(planPath(PF026), plant, fakeSession({ roles: ['production'] }), { replan: valid }); await pass(); expect(checked()).toEqual(['MC-SAW-02', 'OP-02']); expect(screen.getByTestId('location-state')).toHaveTextContent('null');
   });
   it('una lavorazione già completata non si preseleziona neppure se la versione coincide', async () => {
-    plant.assign(PF026, 1, A); plant.complete(PF026, 1); openApp(planPath(PF026), plant, fakeSession(), { replan: { ...valid, operationVersion: 2 } }); await pass(); expect(checked()).toEqual([]); expect(changed()).toBeInTheDocument();
+    plant.assign(PF026, 1, A); plant.complete(PF026, 1); openApp(planPath(PF026), plant, fakeSession({ roles: ['production'] }), { replan: { ...valid, operationVersion: 2 } }); await pass(); expect(checked()).toEqual([]); expect(changed()).toBeInTheDocument();
   });
   it.each([null, 'testo', 7, [], {}, { replan: null }, { replan: [] }, { replan: { ...valid, sequence: 0 } }, { replan: { ...valid, sequence: '1' } }, { replan: { ...valid, operationVersion: 0 } }, { replan: { ...valid, operationVersion: 1.5 } },
     { replan: { ...valid, machineId: 'mc-saw-02' } }, { replan: { ...valid, operatorId: undefined } }, { replan: { ...valid, extra: 1 } }, { replan: { ...valid, machineId: 'MC-SAW-99' } }, { replan: { ...valid, sequence: 9 } }])('stato di navigazione malformato %j: ignorato', async state => {
-      plant.assign(PF026, 1, A); openApp(planPath(PF026), plant, fakeSession(), state); await pass(); expect(checked()).toEqual([]); expect(screen.queryByRole('alert')).not.toBeInTheDocument(); expect(notice()).not.toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Riassegna CUT' })).toBeEnabled();
+      plant.assign(PF026, 1, A); openApp(planPath(PF026), plant, fakeSession({ roles: ['production'] }), state); await pass(); expect(checked()).toEqual([]); expect(screen.queryByRole('alert')).not.toBeInTheDocument(); expect(notice()).not.toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Riassegna CUT' })).toBeEnabled();
     });
   it('dopo un nuovo accesso la preselezione è persa senza errori', async () => {
-    plant.assign(PF026, 1, A); openApp('/auth/callback', plant, fakeSession({ state: { returnTo: planPath(PF026) } })); await pass(); expect(screen.getByRole('heading', { name: 'Lavorazioni' })).toBeInTheDocument(); expect(checked()).toEqual([]); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    plant.assign(PF026, 1, A); openApp('/auth/callback', plant, fakeSession({ roles: ['production'], state: { returnTo: planPath(PF026) } })); await pass(); expect(screen.getByRole('heading', { name: 'Lavorazioni' })).toBeInTheDocument(); expect(checked()).toEqual([]); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
 describe('segno nel piano', () => {

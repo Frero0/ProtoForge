@@ -9,7 +9,7 @@ export function Home() {
   const busy = session.status === 'loading' || session.status === 'redirecting';
   const menu = menuFor(session.user?.access_token);
   return <section><h1>Il punto di partenza del laboratorio.</h1>
-    <p>{session.status === 'authenticated' ? 'Scegli da dove cominciare.' : 'Accedi con il tuo account locale per seguire commesse, lavorazioni, verifiche e fermi delle macchine.'}</p>
+    <p>{session.status === 'authenticated' ? 'Scegli da dove cominciare.' : 'Accedi con il tuo account per seguire commesse, lavorazioni, verifiche e fermi delle macchine.'}</p>
     {session.message && <p role="status">{session.message}</p>}
     {session.status === 'authenticated' ? <div className={styles.actions}>
       {menu.production && <Link className="button" to="/commesse">Apri le commesse</Link>}

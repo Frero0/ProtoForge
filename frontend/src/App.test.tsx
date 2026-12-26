@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { User } from 'oidc-client-ts';
 import { App } from './App';
 import { SessionContext, type Session } from './auth/SessionContext';
+import { fakeToken } from './test/session';
 function fixture(status: Session['status'], state?: unknown): Session {
-  return { status, user: status === 'authenticated' ? new User({ access_token: 'test-token', token_type: 'Bearer', userState: state,
+  return { status, user: status === 'authenticated' ? new User({ access_token: fakeToken(['production']), token_type: 'Bearer', userState: state,
     profile: { sub: 'demo', name: 'Demo viewer', iss: 'local', aud: 'client', exp: 9999999999, iat: 0 } }) : null,
     message: '', login: vi.fn().mockResolvedValue(undefined), logout: vi.fn().mockResolvedValue(undefined),
-    expire: vi.fn().mockResolvedValue(undefined), token: () => 'test-token' };
+    expire: vi.fn().mockResolvedValue(undefined), token: () => 'test-token', renewal: 'regular', renew: vi.fn() };
 }
 function start(path: string, value: Session) {
   return render(<SessionContext.Provider value={value}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></SessionContext.Provider>);

@@ -112,7 +112,7 @@ describe('assegnazione, riassegnazione e completamento', () => {
     expect(value.expire).toHaveBeenCalledOnce(); expect(plant.count('GET')).toBe(reads); expect(plant.count('PUT')).toBe(1);
   });
   it('con il token scaduto avvisa ma non blocca il comando', async () => {
-    const start = Date.now() / 1000; openApp(planPath(PF026), plant, fakeSession({ expiresAt: start + 60 })); await pass(); await pass(55000);
+    const start = Date.now() / 1000; openApp(planPath(PF026), plant, fakeSession({ roles: ['production'], expiresAt: start + 60, renewal: 'last' })); await pass(); await pass(55000);
     expect(screen.getByRole('alert')).toHaveTextContent('Sessione scaduta'); const reads = plant.count('GET'); await assign(A);
     expect(screen.getByText('CUT è assegnata a MC-SAW-01 e OP-01.')).toBeInTheDocument(); expect(plant.count('GET')).toBe(reads);
   });
@@ -151,7 +151,7 @@ describe('sequenze con un’altra persona', () => {
     expect(outcome).not.toHaveTextContent('MC-SAW-02'); click('Aggiorna'); await pass(); await superseded(1, 'MC-SAW-02 e OP-02 (versione 1)');
   });
   it('412 con il token scaduto: nessuna rilettura, la pagina lo dice e invita ad Aggiorna', async () => {
-    openApp(planPath(PF026), plant, fakeSession({ expiresAt: Date.now() / 1000 + 60 })); await pass(55000); const reads = plant.count('GET'); plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); await assign(A);
+    openApp(planPath(PF026), plant, fakeSession({ roles: ['production'], expiresAt: Date.now() / 1000 + 60 })); await pass(55000); const reads = plant.count('GET'); plant.meanwhile('PUT', 'assignment', () => plant.assign(PF026, 1, B)); await assign(A);
     const outcome = () => screen.getByRole('heading', { name: /^Non eseguito/ }).closest('[role="alert"]')!; expect(plant.count('GET')).toBe(reads); expect(outcome()).toHaveTextContent('questo invio non ha registrato nulla'); expect(outcome()).toHaveTextContent('usa Aggiorna');
     click('Aggiorna'); await pass(); expect(outcome()).toHaveTextContent('Ora è assegnata a MC-SAW-02 e OP-02.'); expect(plant.count('PUT')).toBe(1);
   });

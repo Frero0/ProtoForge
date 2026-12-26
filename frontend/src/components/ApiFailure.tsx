@@ -1,4 +1,5 @@
 import { type ApiError, errorMessage } from '../api/client';
+import { AfterLogin } from './AfterLogin';
 import styles from '../pages/WorkOrders.module.css';
 export function ApiFailure({ error }: { error: ApiError }) {
   let title = 'Richiesta non riuscita';
@@ -19,7 +20,7 @@ export function ApiFailure({ error }: { error: ApiError }) {
   } else if (error.status === 503 && error.code === 'DATABASE_UNAVAILABLE') {
     title = 'Database non disponibile'; message = 'Il database è temporaneamente indisponibile. Dopo il ripristino puoi ripetere l’operazione.';
   }
-  return <div className={styles.error} role="alert"><h2>{title}</h2><p>{message}</p>
+  return <div className={styles.error} role="alert"><h2>{title}</h2><p>{message}</p>{error.outcomeUnconfirmed && <AfterLogin />}
     {error.status !== undefined && <p className={styles.meta}>HTTP {error.status}</p>}
   </div>;
 }

@@ -17,7 +17,7 @@ export function Layout({ children }: { children: ReactNode }) {
         {menu.quality && <NavLink to="/qualita">Qualità</NavLink>}{menu.maintenance && <NavLink to={maintenancePath}>Manutenzione</NavLink>}
         {menu.production && <NavLink to="/diagnostica">Diagnostica</NavLink>}</nav>
       {identity && <div className={styles.account}><span>{identity.name}<small>{identity.role}</small></span>
-        <button className={styles.secondary} disabled={session.status === 'redirecting'} onClick={() => void session.logout()}>Esci</button></div>}
+        {session.status === 'authenticated' && <button className={styles.secondary} onClick={() => void session.logout()}>Esci</button>}</div>}
     </header>
     <main id="contenuto" className={styles.main} tabIndex={-1}>{children}</main>
     <footer className={styles.footer}>ProtoForge · Ambiente locale di sviluppo</footer>

@@ -5,12 +5,15 @@ export const production: ApiService = { name: 'Produzione', prefix: '/api/produc
 export const quality: ApiService = { name: 'Qualità', prefix: '/api/quality/' };
 export const maintenance: ApiService = { name: 'Manutenzione', prefix: '/api/maintenance/' };
 export interface ApiErrorDetails { code?: string; timedOut?: boolean; problemStatus?: number; outcomeUnconfirmed?: boolean;
+  /** Comando mai partito: mancava una sessione valida. */
+  unsent?: boolean;
   requestId?: string; blockingRequestId?: string; decision?: unknown; problem?: unknown }
 export class ApiError extends Error {
   readonly code?: string;
   readonly problemStatus?: number;
   readonly outcomeUnconfirmed: boolean;
   readonly timedOut: boolean;
+  readonly unsent: boolean;
   readonly requestId?: string;
   readonly blockingRequestId?: string;
   readonly decision?: unknown;
@@ -18,7 +21,7 @@ export class ApiError extends Error {
   constructor(public kind: ApiErrorKind, public status?: number, details: ApiErrorDetails = {}) {
     super(kind); this.name = 'ApiError';
     this.code = details.code; this.problemStatus = details.problemStatus;
-    this.outcomeUnconfirmed = details.outcomeUnconfirmed ?? false; this.timedOut = details.timedOut ?? false;
+    this.outcomeUnconfirmed = details.outcomeUnconfirmed ?? false; this.timedOut = details.timedOut ?? false; this.unsent = details.unsent ?? false;
     this.requestId = details.requestId; this.blockingRequestId = details.blockingRequestId;
     this.decision = details.decision; this.problem = details.problem;
   }
@@ -29,11 +32,11 @@ export interface RequestOptions { timeoutMs?: number; idempotencyKey?: string; e
   ifMatch?: number;
   /** Comando di cui si può rileggere lo stato: dopo un 5xx o un errore del proxy l'esito è incerto. */
   recoverableCommand?: boolean }
-export function errorMessage(error: Pick<ApiError, 'kind' | 'timedOut'>, service: ServiceName): string {
+export function errorMessage(error: Pick<ApiError, 'kind' | 'timedOut'> & { unsent?: boolean }, service: ServiceName): string {
   switch (error.kind) {
     case 'network': return error.timedOut ? `${service} non ha risposto entro il tempo previsto. Riprova tra poco.`
       : `Connessione a ${service} non riuscita. Controlla la rete e riprova.`;
-    case 'unauthorized': return 'Sessione terminata. Accedi di nuovo per continuare.';
+    case 'unauthorized': return error.unsent ? 'Il comando non è stato inviato.' : 'Sessione terminata. Accedi di nuovo per continuare.';
     case 'forbidden': return 'Accesso negato. Il tuo account non ha il ruolo richiesto.';
     case 'client': return `La richiesta non è stata accettata da ${service}.`;
     case 'server': return `${service} ha incontrato un problema. Riprova tra poco.`;
@@ -63,7 +66,7 @@ function versionTag(version: number): string {
   return `"${version}"`;
 }
 export function createApiClient({ origin, token, unauthorized, transport = fetch, service = production }: {
-  origin: string; token: () => string | undefined; unauthorized: () => Promise<void>; transport?: typeof fetch; service?: ApiService;
+  origin: string; token: () => string | undefined | Promise<string | undefined>; unauthorized: () => Promise<void>; transport?: typeof fetch; service?: ApiService;
 }) {
   async function request(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, signal?: AbortSignal, options: RequestOptions = {}): Promise<ApiResponse> {
     const url = new URL(path, origin);
@@ -71,10 +74,11 @@ export function createApiClient({ origin, token, unauthorized, transport = fetch
       || url.username || url.password || url.hash || /[%\\]/.test(url.pathname) || path.includes('\\')) {
       throw new Error('Destinazione API non ammessa');
     }
-    const accessToken = token();
-    if (!accessToken) { await unauthorized(); throw new ApiError('unauthorized'); }
-    // Serializzare prima dell'invio: un errore locale non è un esito di rete incerto.
+    // Con un token valido si invia subito; si attende solo un rinnovo in corso.
+    const available = token(); const accessToken = available instanceof Promise ? await available : available;
     const write = method !== 'GET';
+    if (!accessToken) { await unauthorized(); throw new ApiError('unauthorized', undefined, { unsent: write }); }
+    // Serializzare prima dell'invio: un errore locale non è un esito di rete incerto.
     const json = write ? JSON.stringify(body) : undefined;
     const ifMatch = options.ifMatch === undefined ? undefined : versionTag(options.ifMatch);
     let response: Response;

@@ -130,7 +130,7 @@ TSK-14 lavora sullo stack locale. Nginx, Compose production, indirizzi definitiv
 - Entrano in gioco un amministratore e un'attesa: un nuovo utente non può fare nulla finché non riceve un ruolo.
 - Un ruolo tolto dalla console ha effetto sui servizi solo con il token successivo.
 - La sessione è condivisa fra le schede dello stesso browser. Uscire da una chiude anche le altre, che lo scoprono al rinnovo successivo.
-- Se la risposta a un rinnovo si perde, il refresh token risulta già usato: la sessione finisce con un avviso. È il prezzo del token monouso.
+- Se la risposta a un rinnovo si perde, il refresh token risulta già usato: la sessione finisce con un avviso. È il prezzo del token monouso. Ritentare con un token già usato la fa finire **in tutte le schede dello stesso browser**, perché Keycloak tratta il riuso come possibile furto e scollega l'applicazione dalla sessione. *Scartata:* ammettere un riuso, perché indebolirebbe la garanzia.
 - L'uso singolo del refresh token vale per tutto il realm, quindi anche per i token ottenuti con Postman. La configurazione del suo client non cambia.
 - Le prove automatiche usano provider simulati: non dimostrano il comportamento dei veri Google e GitHub, che richiede un accesso reale.
 - Servizi Spring, contratti, client Postman e versione di Keycloak, 26.8.2, restano invariati.

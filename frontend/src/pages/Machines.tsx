@@ -15,7 +15,7 @@ export function Machines() {
   const reading = useReader({ read, periodic: true, finished: never });
   return <section className={styles.page}><h1>Macchine</h1>
     <p>Apri una macchina per registrarne il fermo o il ripristino.</p>
-    <PageStatus reading={reading} service="Manutenzione" periodic busy={false} />
+    <PageStatus reading={reading} service="Manutenzione" busy={false} />
     {reading.data?.map(({ machineId, machineName, status, openStoppage }) => <article key={machineId} className={styles.group} aria-label={`Macchina ${machineId}`}>
       <h2><Link to={machinePath(machineId)}>{machineId}</Link> · {machineStateLabels[status]}</h2><p>{machineName}</p>
       {openStoppage && <><p>Fermo {openStoppage.number} · {reasonLabels[openStoppage.reason]} · dal {instant(openStoppage.stoppedAt)}</p><p className={styles.verbatim}>{openStoppage.description}</p></>}</article>)}</section>;

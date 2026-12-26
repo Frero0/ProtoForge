@@ -128,8 +128,8 @@ describe('verifica di un pezzo', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Risulta registrato'); expect(screen.queryByRole('button', { name: 'Ripeti' })).not.toBeInTheDocument(); expect(plant.count('PUT')).toBe(1);
   });
   it('sessione in scadenza: dati e modulo restano, l’avviso lo spiega e il rientro torna qui', async () => {
-    const value = fakeSession({ expiresAt: Date.now() / 1000 + 30 }); openApp(piecePath(PFD005, P(1)), plant, value); await pass(); pick('Respinto'); await pass(20000);
-    expect(screen.getByRole('alert')).toHaveTextContent('un modulo non ancora inviato va ricompilato'); const before = reads(); await pass(120000); expect(reads()).toBe(before); expect(screen.getByRole('radio', { name: 'Respinto' })).toBeChecked(); expect(value.expire).not.toHaveBeenCalled();
+    const value = fakeSession({ roles: ['quality'], expiresAt: Date.now() / 1000 + 30, renewal: 'last' }); openApp(piecePath(PFD005, P(1)), plant, value); await pass(); pick('Respinto'); await pass(20000);
+    expect(screen.getByRole('alert')).toHaveTextContent('Se stavi compilando un modulo, copia il testo: dopo l’accesso va ricompilato.'); const before = reads(); await pass(120000); expect(reads()).toBe(before); expect(screen.getByRole('radio', { name: 'Respinto' })).toBeChecked(); expect(value.expire).not.toHaveBeenCalled();
     click('Accedi di nuovo'); expect(value.login).toHaveBeenCalledWith(piecePath(PFD005, P(1)));
   });
 });

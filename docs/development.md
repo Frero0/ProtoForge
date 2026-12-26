@@ -420,9 +420,9 @@ python tools/testing/work-orders-smoke.py --receipt "$receipt" --read
 
 Su Linux usare `python3`, con ricevuta nuova fuori dal repository, ad esempio un percorso generato con `mktemp -u /tmp/protoforge-tsk05-XXXXXX.json`. La ricevuta contiene solo ID/snapshot demo; gli smoke mantengono i token in memoria. Sono regressioni API reali, non conferme del frontend o di Postman grafico.
 
-Nel browser eseguire il piano AC05-03–10 della scheda, guidando la persona un gruppo alla volta: login production-demo e diagnostica 200, link/refresh/pagina sconosciuta, uscita con sessione Keycloak chiusa e nuovo login viewer-demo (403), cambio inverso, token realmente scaduto oltre la tolleranza del servizio (401 senza loop), storage, PKCE e guasti separati. Gli account demo usano la password locale documentata sopra. Il nome e il ruolo mostrati sono informativi: l’autorizzazione è verificata dal backend.
+Nel browser eseguire il piano AC05-03–10 della scheda, guidando la persona un gruppo alla volta: login production-demo e diagnostica 200, link/refresh/pagina sconosciuta, uscita con sessione Keycloak chiusa e nuovo login viewer-demo (da TSK-14 la pagina «In attesa di abilitazione», prima 403), cambio inverso, token realmente scaduto oltre la tolleranza del servizio (401 senza loop), storage, PKCE e guasti separati. Gli account demo usano la password locale documentata sopra. Il nome e il ruolo mostrati sono informativi: l’autorizzazione è verificata dal backend.
 
-User/token sono soltanto in memoria e si perdono al refresh. Lo stato temporaneo del redirect usa il default della libreria con pulizia; non confonderlo con User. Non c’è rinnovo automatico. Il logout acquisisce l’ID token prima della pulizia e lo usa solo come hint all’end-session, poi torna alla pagina pubblica. Keycloak non raggiungibile prima del login produce un messaggio nell’app; un’uscita remota fallita non viene mostrata come riuscita. Nessun token, codice o verificatore deve essere copiato in log, HAR, screenshot, PR o evidenze. Registrare un esito manuale solo dopo la conferma personale; la PR resta in bozza fino a tali conferme.
+User/token sono soltanto in memoria e si perdono al refresh. Lo stato temporaneo del redirect usa il default della libreria con pulizia; non confonderlo con User. Il rinnovo è automatico, un minuto prima della scadenza ([ADR-0010](adr/0010-accesso-completo-proposta.md#4-rinnovo)). Il logout acquisisce l’ID token prima della pulizia, revoca il refresh token e usa l’ID token solo come hint all’end-session, poi torna alla pagina pubblica. Keycloak non raggiungibile prima del login produce un messaggio nell’app; un’uscita remota fallita non viene mostrata come riuscita. Nessun token, codice o verificatore deve essere copiato in log, HAR, screenshot, PR o evidenze. Registrare un esito manuale solo dopo la conferma personale; la PR resta in bozza fino a tali conferme.
 
 
 ## Commesse nel browser — TSK-06
@@ -462,7 +462,8 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | `frontend` | Node da `frontend/.node-version`, poi npm 12.2.3; installazione pulita e quattro controlli; alla fine verifica che manifest, lockfile e albero di `frontend/` non siano cambiati | `npm ci --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
 | `quality`, `maintenance` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
-| `ci` | Gira sempre dopo gli altri cinque e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
+| `identity` | Avvia solo Keycloak da `infra/compose.yaml` ed esegue le due [prove dell'accesso](#accesso-completo--tsk-14), con provider simulati e credenziali finte | `python3 tools/testing/identity-access.py`, poi `python3 tools/testing/identity-providers-config.py` |
+| `ci` | Gira sempre dopo gli altri sei e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
 
 `ci` è l’unico check da richiedere per integrare in `main`. Sulle PR un nuovo push annulla il run precedente della stessa PR; sui push a `main` ogni run resta indipendente. Le cache conservano soltanto i download npm e, per ciascun servizio, le dipendenze Maven e la distribuzione del Wrapper: chiavi dal lockfile, dal POM e da `maven-wrapper.properties`. `node_modules`, JDK e immagini Docker non vengono messi in cache.
 
@@ -474,9 +475,10 @@ I comandi sono quelli già documentati sopra e funzionano allo stesso modo sui d
 
 ### Leggere un run rosso
 
-Nella PR, la sezione dei check mostra `CI / ci` e gli altri cinque job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
+Nella PR, la sezione dei check mostra `CI / ci` e gli altri sei job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
 - Nel job `frontend`, il passo rosso indica il controllo: errori ESLint con file e riga, errori TypeScript, test Vitest falliti con il nome del caso, build, oppure «Lockfile e albero invariati» se un comando ha modificato file versionati.
 - Nei job dei servizi, «Versioni di Java, Maven e Docker» fallisce se la JDK o Maven non corrispondono; in «Maven verify» cercare `Tests run:` e le righe `FAILURE`/`ERROR` di Surefire, con il nome della classe e del test. Se Docker non è disponibile i test di persistenza falliscono, non vengono saltati.
+- Nel job `identity` l'ultima riga prima dell'errore indica il criterio e il motivo, per esempio `AC14-06 · FALLITO: …`, seguiti da file e riga della prova. Il passo «Avvisi di Keycloak in caso di errore» mostra avvisi ed errori del server, con identificativi di sessione e parametri degli indirizzi mascherati. Per ripeterlo in locale vedere i [comandi](#prove-con-provider-simulati).
 - Un job annullato o saltato rende comunque rosso `ci`: rilanciare il run dalla pagina Actions se l’annullamento non era voluto.
 
 Correggere sul branch e fare push: il nuovo run sostituisce quello precedente della PR.
@@ -704,7 +706,7 @@ La [scheda TSK-11](tasks/TSK-11-schermate-lavorazioni-qualita.md) definisce deci
 - **Esiti, lotti, lotto e pezzo** si rileggono ogni 5 secondi dalla fine della lettura precedente. Se il servizio non risponde l'attesa sale a 10, 20 e 30 secondi. A scheda nascosta la lettura si ferma e riprende al ritorno. Si ferma del tutto quando il lotto è accettato o la commessa è chiudibile.
 - **Esito incerto.** Se un comando non riceve una risposta certa, la pagina rilegge lo stato. Compare «Risulta registrato» se il comando era arrivato, Ripeti se la situazione è quella di partenza, nessuno dei due se è cambiata. Nessun comando si ripete da solo.
 - **Intervento di un'altra persona.** Da [TSK-13](#fermi-e-ripianificazione-nel-browser--tsk-13) assegnazione e completamento inviano la versione mostrata: se nel frattempo la lavorazione è cambiata, il servizio non registra nulla e la pagina dice che cosa è cambiato. L'avviso «un'altra persona è intervenuta» resta quando il risultato c'era già.
-- **Sessione.** Il token dura 5 minuti e non si rinnova. Prima della scadenza la lettura periodica si ferma e compare l'invito ad accedere di nuovo: i dati restano visibili, ma un modulo non inviato va ricompilato.
+- **Sessione.** Il token dura 5 minuti e si rinnova da solo. Se il rinnovo non riesce, le letture si fermano 20 secondi prima della scadenza; a sessione finita la pagina e il modulo restano leggibili, e dopo l'accesso il modulo va ricompilato.
 
 ### Proxy di sviluppo
 
@@ -926,3 +928,110 @@ Se i servizi si avviano da un worktree diverso dal clone in cui è stato eseguit
 Aprire `http://localhost:5173` in **due finestre**: una normale con `production-demo` e una privata con `maintenance-demo`. Commesse, passi e valori da confrontare sono nella [scheda](tasks/TSK-13-schermate-fermi-ripianificazione.md#operazioni-manuali-previste).
 
 Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk13 -f infra/compose.yaml stop`, che conserva container e volumi.
+
+## Accesso completo — TSK-14
+
+La [scheda TSK-14](tasks/TSK-14-accesso-completo.md) e l'[ADR-0010](adr/0010-accesso-completo-proposta.md) definiscono decisioni, criteri ed evidenze. Si entra con gli utenti di prova oppure, se configurati, con Google e GitHub. Chi entra per la prima volta non ha ruoli: attende che un amministratore gliene assegni uno.
+
+**Prima di tutto: Keycloak non ha un volume.** Utenti aggiunti, ruoli assegnati, collegamenti e provider vivono nel suo container. Si conservano con `stop` e una nuova accensione; si **perdono** se il container viene ricreato: con `down`, con `--force-recreate`, quando la configurazione in Compose è cambiata oppure quando **`up` parte da una cartella diversa** da quella in cui lo stack è nato, per esempio un altro clone o worktree. In quel caso vanno ripetuti provisioning, provider e ruoli.
+
+### Stack protoforge-tsk14
+
+Comandi eseguiti su Linux il 26 dicembre 2026. Fermare con `stop` lo stack che occupa le porte. Dalla radice, costruire i JAR uno alla volta:
+
+```bash
+(cd backend/services/inventory && ./mvnw -B -DskipTests package)
+(cd backend/services/production && ./mvnw -B -DskipTests package)
+(cd backend/services/quality && ./mvnw -B -DskipTests package)
+(cd backend/services/maintenance && ./mvnw -B -DskipTests package)
+```
+
+Creare lo stack, una volta sola:
+
+```bash
+docker compose -p protoforge-tsk14 -f infra/compose.yaml up -d --wait --wait-timeout 180
+python3 tools/development/provision-inventory.py --project protoforge-tsk14
+python3 tools/development/provision-quality.py --project protoforge-tsk14
+python3 tools/development/provision-maintenance.py --project protoforge-tsk14
+python3 tools/development/run-service.py inventory --seed
+```
+
+Dopo `Started InventoryApplication` attendere qualche secondo e fermare con Ctrl+C. Poi un servizio per terminale, controllando prima la memoria con `free -m` e tenendone accesi al massimo due:
+
+```bash
+python3 tools/development/run-service.py inventory
+python3 tools/development/run-service.py production
+python3 tools/development/run-service.py maintenance
+python3 tools/development/run-service.py quality
+```
+
+Il frontend si avvia con `npm run dev` da `frontend/`, dopo l'[installazione](#installazione-pulita-e-controlli-frontend). Per guardare solo accesso, attesa e uscita bastano Keycloak e il frontend: senza servizi le altre pagine dicono che il servizio non risponde.
+
+Alla fine fermare i servizi con Ctrl+C e lo stack con il primo comando. Il secondo lo riaccende, **dalla stessa cartella in cui è stato creato**: provisioning, `--seed` e provider non si ripetono.
+
+```bash
+docker compose -p protoforge-tsk14 -f infra/compose.yaml stop
+docker compose -p protoforge-tsk14 -f infra/compose.yaml up -d --wait --wait-timeout 180
+```
+
+### Durate della sessione
+
+Il file del realm fissa: token di accesso 5 minuti, inattività 30 minuti, durata massima 8 ore, refresh token valido una sola volta. Keycloak legge il file **solo quando crea il realm**: uno stack nato prima di TSK-14 conserva le durate precedenti anche se riavviato. Ricreare il container le applica, con la perdita di dati descritta sopra.
+
+### Provider Google e GitHub
+
+Chi non ha le credenziali non deve fare nulla: la pagina di Keycloak non mostra pulsanti di provider e si entra con gli utenti di prova.
+
+1. Creare le applicazioni presso [Google](tasks/TSK-14-accesso-completo.md#1-applicazione-google) e [GitHub](tasks/TSK-14-accesso-completo.md#2-applicazione-github). Basta anche una sola.
+2. Preparare il [file locale](tasks/TSK-14-accesso-completo.md#3-file-locale) `infra/.env.identity-providers` e compilarlo con un editor. Git lo ignora.
+3. Con Keycloak avviato, dalla radice:
+
+   ```bash
+   python3 tools/development/provision-identity-providers.py
+   ```
+
+4. Aprire la pagina di accesso: compaiono i pulsanti dei provider configurati.
+
+- Lo script si può ripetere: client ID e segreto vengono riscritti dal file. Un provider tolto dal file resta nel realm; si elimina dalla console.
+- Se un provider esistente ha altre impostazioni diverse dalle attese, lo script le nomina e si ferma senza modificare nulla.
+- Non stampa segreti e non li accetta come argomenti. `--config` indica un altro file, `--issuer` un'altra porta.
+- Se si lavora in un worktree, tenere il file nel clone principale e indicarlo con `--config <clone>/infra/.env.identity-providers`: eliminando il worktree non si perde.
+
+Comandi e accesso sono stati provati su Linux il 26 dicembre 2026, prima con credenziali finte e poi con i veri Google e GitHub.
+
+Se dopo la scelta dell'account Keycloak mostra «Unexpected error when authenticating with identity provider», controllare nel file che ID e segreto non siano scambiati o incompleti, poi rieseguire lo script.
+
+### Assegnare un ruolo
+
+I ruoli si assegnano dalla console di Keycloak, `http://localhost:8180/admin/`, con l'[amministratore locale](#keycloak-locale). I passi sono nella [scheda](tasks/TSK-14-accesso-completo.md#6-assegnare-un-ruolo). `production`, `quality` e `maintenance` aprono le rispettive pagine; `inventory` permette solo letture dirette di Magazzino e lascia la persona in attesa.
+
+La persona sceglie poi «Controlla di nuovo» e non rifà il login. Un ruolo tolto smette di valere con il token successivo, al massimo dopo 5 minuti.
+
+### Uso: sessione, rinnovo e uscita
+
+| Situazione | Che cosa succede |
+| --- | --- |
+| Pagina aperta | Il token si rinnova da solo un minuto prima della scadenza. Moduli e letture non cambiano |
+| Rinnovo non riuscito | Un avviso; nuovi tentativi ogni 5 secondi finché il token vale. Le letture si fermano 20 secondi prima della scadenza |
+| Sessione finita: 8 ore, 30 minuti di inattività o 401 | La pagina resta leggibile e copiabile, ma non invia più nulla. «Accedi di nuovo» riporta alla stessa pagina **con il modulo vuoto**: copiare prima ciò che serve |
+| Più schede dello stesso browser | Condividono la sessione: uscire da una chiude anche le altre, che lo scoprono al rinnovo successivo |
+| Uscita | Chiude ProtoForge e Keycloak. L'account Google o GitHub **resta aperto** nel browser: su un PC condiviso va chiuso a parte |
+| Ricaricare la pagina | Il token è solo in memoria: si ripassa da Keycloak, che di norma non chiede la password se la sessione è aperta |
+
+### Prove con provider simulati
+
+Due script creano ciò che serve e alla fine lo rimuovono, controllando che il realm sia tornato allo stato iniziale. Usano solo la libreria standard di Python e non contattano Google o GitHub. **Si rifiutano di partire se il realm contiene già provider**, per non toccare una configurazione reale: usare quindi un progetto Compose usa e getta, con la porta 8180 libera.
+
+```bash
+docker compose -p protoforge-tsk14-prove -f infra/compose.yaml up -d --wait --wait-timeout 180 keycloak
+python3 tools/testing/identity-access.py
+python3 tools/testing/identity-providers-config.py
+docker compose -p protoforge-tsk14-prove -f infra/compose.yaml down
+```
+
+| Script | Che cosa prova | Durata su Linux |
+| --- | --- | --- |
+| `identity-access.py` | Primo accesso, collegamento degli account, ruoli, rinnovo, durata massima, uscita | Circa 20 secondi |
+| `identity-providers-config.py` | Script dei provider e accesso senza credenziali | Circa 5 secondi |
+
+Vanno eseguiti uno dopo l'altro, non insieme: lavorano sullo stesso realm. Ogni riga riporta il criterio e l'esito; al primo fallimento lo script si ferma, pulisce ed esce con errore. Se viene interrotto bruscamente, l'esecuzione successiva rimuove prima i resti. `down` riguarda soltanto questo progetto, che contiene il solo Keycloak: non usarlo sugli altri stack.

@@ -9,11 +9,11 @@ function start(value: Session, path = '/') {
   return within(screen.getByRole('navigation', { name: 'Navigazione principale' })).getAllByRole('link').map(link => link.textContent);
 }
 describe('menu, intestazione e pagina iniziale secondo il ruolo', () => {
-  const all = ['Inizio', 'Commesse', 'Macchine ferme', 'Qualità', 'Manutenzione', 'Diagnostica']; const none = 'Nessun ruolo production, quality o maintenance';
+  const all = ['Inizio', 'Commesse', 'Macchine ferme', 'Qualità', 'Manutenzione', 'Diagnostica']; const none = 'Nessun ruolo che apre le pagine';
   it.each([[['production'], ['Inizio', 'Commesse', 'Macchine ferme', 'Diagnostica'], 'production'], [['quality'], ['Inizio', 'Qualità'], 'quality'],
     [['maintenance'], ['Inizio', 'Manutenzione'], 'maintenance'],
-    [['quality', 'production', 'altro'], all.filter(label => label !== 'Manutenzione'), 'production, quality'], [['quality', 'maintenance', 'production'], all, 'maintenance, production, quality'], [['altro'], all, none],
-    [undefined, all, none]])('ruoli %j', (roles, links, label) => {
+    [['quality', 'production', 'altro'], all.filter(label => label !== 'Manutenzione'), 'production, quality'], [['quality', 'maintenance', 'production'], all, 'maintenance, production, quality'], [['altro'], ['Inizio'], none], [['inventory'], ['Inizio'], none],
+    [undefined, ['Inizio'], none]])('ruoli %j', (roles, links, label) => {
     expect(start(fakeSession({ roles }))).toEqual(links); expect(screen.getByText(label)).toBeInTheDocument();
   });
   it('senza accesso mostra tutte le voci e nessuna identità', () => {

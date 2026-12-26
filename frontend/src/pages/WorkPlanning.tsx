@@ -95,7 +95,7 @@ function Plan({ orderId }: { orderId: string }) {
   const pair = toConfirm && lastAssignment(toConfirm);
   return <section className={styles.page}><h1>Lavorazioni</h1>
     <div className={styles.actions}><Link to={orderPath(orderId)}>Torna alla commessa</Link><Link to={outcomesPath(orderId)}>Esiti e rilavorazioni</Link></div>
-    <PageStatus reading={reading} service="Produzione" periodic={false} busy={busy} />
+    <PageStatus reading={reading} service="Produzione" busy={busy} />
     <CommandOutcome view={command} service="Produzione" state={reading.data} />
     {preselection && !command.command && <Preselected preselection={preselection} />}
     {plan && reading.data && <>

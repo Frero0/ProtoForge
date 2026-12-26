@@ -37,7 +37,7 @@ function OutcomesPage({ orderId }: { orderId: string }) {
   const target = asked && quality?.pieces.find(piece => piece.pieceId === asked.pieceId && piece.status === 'IN_REWORK' && piece.inspectionNumber === asked.inspectionNumber);
   return <section className={styles.page}><h1>Esiti{quality && ` di ${quality.workOrderCode}`}</h1>
     <div className={styles.actions}><Link to={orderPath(orderId)}>Torna alla commessa</Link><Link to={planPath(orderId)}>Lavorazioni</Link></div>
-    <PageStatus reading={reading} service="Produzione" periodic busy={busy} /><CommandOutcome view={command} service="Produzione" />
+    <PageStatus reading={reading} service="Produzione" busy={busy} /><CommandOutcome view={command} service="Produzione" />
     {quality && <><Counts quality={quality} />
       {quality.closable && <div role="status" className={styles.success}><h2>Commessa chiudibile</h2><p>Tutti i pezzi sono accettati. È un avviso: la chiusura non si registra da qui.</p></div>}
       {!quality.closable && <p>I dati passano da un servizio all’altro in qualche secondo: un esito compare qui dopo la verifica in Qualità, e un pezzo rilavorato torna da riverificare in Qualità dopo il completamento. La pagina si aggiorna da sola.</p>}

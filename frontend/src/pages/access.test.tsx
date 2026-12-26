@@ -1,7 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { machinePath, maintenancePath, stoppedMachinesPath } from '../routing';
-import { openApp, pass } from '../test/app';
+import { openApp, pass, roleFor } from '../test/app';
 import { maintenanceData, Plant, stoppagesData } from '../test/plant';
 import { jsonResponse } from '../test/productionFixtures';
 import { fakeSession } from '../test/session';
@@ -17,7 +17,7 @@ describe.each(pages)('accesso a $path', ({ path, title, service, other, data }) 
     vi.useRealTimers(); const { value } = openApp(path, plant, fakeSession({ status: 'anonymous' })); await waitFor(() => expect(value.login).toHaveBeenCalledWith(path)); expect(plant.calls).toHaveLength(0);
   });
   it('dopo il callback riapre la pagina di partenza', async () => {
-    openApp('/auth/callback', plant, fakeSession({ state: { returnTo: path } })); await pass(); expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    openApp('/auth/callback', plant, fakeSession({ roles: [roleFor(path)], state: { returnTo: path } })); await pass(); expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
   });
   it('403: accesso negato, sessione conservata, lettura ferma', async () => {
     for (let i = 0; i < 2; i++) plant.respond('GET', '/api/', () => jsonResponse({}, 403)); const { value } = openApp(path, plant); await pass();
@@ -40,7 +40,7 @@ describe.each(pages)('accesso a $path', ({ path, title, service, other, data }) 
     openApp(path, plant); await pass(); const reads = plant.calls.length; visibility(true); await pass(60000); expect(plant.calls).toHaveLength(reads); visibility(false); await pass(); expect(plant.calls).toHaveLength(reads + 1);
   });
   it('si ferma prima della scadenza del token e conserva i dati', async () => {
-    openApp(path, plant, fakeSession({ expiresAt: Date.now() / 1000 + 60 })); await pass(60000); const reads = plant.calls.length; await pass(60000); expect(plant.calls).toHaveLength(reads); expect(screen.getByRole('alert')).toHaveTextContent('Sessione scaduta');
+    openApp(path, plant, fakeSession({ roles: [roleFor(path)], expiresAt: Date.now() / 1000 + 60, renewal: 'last' })); await pass(60000); const reads = plant.calls.length; await pass(60000); expect(plant.calls).toHaveLength(reads); expect(screen.getByRole('alert')).toHaveTextContent('Sessione scaduta');
     expect(screen.getByText(/^Ultima lettura/)).toBeInTheDocument();
   });
   it('una sola lettura ogni volta, cinque secondi dopo la fine della precedente, senza comandi', async () => {
