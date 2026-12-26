@@ -33,6 +33,9 @@ services:
       QUALITY_DB_NAME: ${QUALITY_DB_NAME:-quality}
       QUALITY_DB_USER: ${QUALITY_DB_USER:-quality_app}
       QUALITY_DB_PASSWORD: ${QUALITY_DB_PASSWORD:-quality-local-only}
+      MAINTENANCE_DB_NAME: ${MAINTENANCE_DB_NAME:-maintenance}
+      MAINTENANCE_DB_USER: ${MAINTENANCE_DB_USER:-maintenance_app}
+      MAINTENANCE_DB_PASSWORD: ${MAINTENANCE_DB_PASSWORD:-maintenance-local-only}
     ports:
       - "127.0.0.1:${PRODUCTION_DB_PORT:-5433}:5432"
     volumes:
@@ -40,6 +43,7 @@ services:
       - ./postgres/10-production.sh:/docker-entrypoint-initdb.d/10-production.sh:ro
       - ./postgres/20-inventory.sh:/docker-entrypoint-initdb.d/20-inventory.sh:ro
       - ./postgres/30-quality.sh:/docker-entrypoint-initdb.d/30-quality.sh:ro
+      - ./postgres/40-maintenance.sh:/docker-entrypoint-initdb.d/40-maintenance.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d postgres"]
       interval: 3s

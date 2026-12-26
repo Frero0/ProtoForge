@@ -63,16 +63,16 @@ class WorkPlanDatabaseTests {
     @Test
     void emptyDatabaseMigratesWithIndexesAndNoData() throws Exception {
         String db = database("plan_empty");
-        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(4);
+        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(5);
         try (var c = PlanningDatabase.app(db)) {
             assertThat(rows(c, "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank"))
-                    .containsExactly(List.of("1"), List.of("2"), List.of("3"), List.of("4"));
+                    .containsExactly(List.of("1"), List.of("2"), List.of("3"), List.of("4"), List.of("5"));
             assertThat(rows(c, "SELECT indexname, indexdef FROM pg_indexes WHERE tablename='work_plan_operations' AND indexname LIKE 'uq_%' ORDER BY 1"))
                     .extracting(r -> r.get(0) + " " + ((String) r.get(1)).replaceAll(".* USING btree ", ""))
                     .containsExactly("uq_work_plan_machine_assigned (machine_id) WHERE ((status)::text = 'ASSIGNED'::text)",
                             "uq_work_plan_operator_assigned (operator_id) WHERE ((status)::text = 'ASSIGNED'::text)",
                             "uq_work_plan_order_assigned (work_order_id) WHERE ((status)::text = 'ASSIGNED'::text)");
-            for (String table : List.of("work_plan_operations", "work_plan_assignments", "work_plan_completions")) {
+            for (String table : List.of("work_plan_operations", "work_plan_assignments", "work_plan_completions", "machine_states")) {
                 assertThat(rows(c, "SELECT count(*) FROM " + table)).containsExactly(List.of(0L));
             }
         }
@@ -91,7 +91,7 @@ class WorkPlanDatabaseTests {
         String dump = "SELECT * FROM work_orders ORDER BY id; SELECT * FROM work_order_operations ORDER BY 1,2; SELECT * FROM material_demands; SELECT * FROM material_attempts";
         List<List<List<Object>>> before = new ArrayList<>();
         try (var c = PlanningDatabase.app(db)) { for (var q : dump.split("; ")) before.add(rows(c, q)); }
-        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(2);
+        assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(3);
         try (var c = PlanningDatabase.app(db)) {
             for (int i = 0; i < before.size(); i++) assertThat(rows(c, dump.split("; ")[i])).isEqualTo(before.get(i));
             assertThat(rows(c, "SELECT count(*) FROM work_plan_operations")).containsExactly(List.of(0L));
@@ -116,11 +116,41 @@ class WorkPlanDatabaseTests {
         var tables = List.of("work_orders", "work_order_operations", "material_demands", "material_attempts", "work_plan_operations", "work_plan_assignments", "work_plan_completions");
         var before = new ArrayList<List<List<Object>>>();
         try (var c = PlanningDatabase.app(db)) { for (var t : tables) before.add(rows(c, "SELECT * FROM " + t + " ORDER BY 1,2")); }
+        assertThat(flyway(db, "4").migrate().migrationsExecuted).isEqualTo(1);
+        assertThat(flyway(db, "4").migrate().migrationsExecuted).as("ripetibile").isZero();
+        try (var c = PlanningDatabase.app(db)) {
+            for (int i = 0; i < tables.size(); i++) assertThat(rows(c, "SELECT * FROM " + tables.get(i) + " ORDER BY 1,2")).as(tables.get(i)).isEqualTo(before.get(i)).isNotEmpty();
+            for (var t : List.of("outbox_events", "inbox_events", "inspected_pieces", "inspection_outcomes", "piece_reworks")) assertThat(rows(c, "SELECT count(*) FROM " + t)).as(t).containsExactly(List.of(0L));
+        }
+    }
+
+    /** TSK-12: V5 on a database with plans, outcomes and events of TSK-10. */
+    @Test
+    void stoppageMigrationKeepsEveryRowAndProtectsTheProjection() throws Exception {
+        String db = database("plan_stoppages");
+        flyway(db, "4").migrate();
+        try (var c = PlanningDatabase.app(db)) {
+            var order = order(c, "PF-026", 20, "CUT", "DRILL");
+            exec(c, "INSERT INTO work_plan_operations VALUES (?,1,'COMPLETED',2,'MC-SAW-01','OP-02'), (?,2,'ASSIGNED',1,'MC-DRL-01','OP-01')", order, order);
+            exec(c, "INSERT INTO inspected_pieces VALUES ('PF-026-P001',?,1)", order);
+            exec(c, "INSERT INTO inspection_outcomes VALUES (?,'PF-026-P001',1,'ACCEPTED',NULL,now())", UUID.randomUUID());
+            exec(c, "INSERT INTO inbox_events VALUES (?,'quality.inspection-recorded','PF-026-P001',1,'APPLIED',now())", UUID.randomUUID());
+        }
+        var tables = List.of("work_orders", "work_plan_operations", "inspected_pieces", "inspection_outcomes", "inbox_events");
+        var before = new ArrayList<List<List<Object>>>();
+        try (var c = PlanningDatabase.app(db)) { for (var t : tables) before.add(rows(c, "SELECT * FROM " + t + " ORDER BY 1,2")); }
         assertThat(flyway(db, null).migrate().migrationsExecuted).isEqualTo(1);
         assertThat(flyway(db, null).migrate().migrationsExecuted).as("ripetibile").isZero();
         try (var c = PlanningDatabase.app(db)) {
             for (int i = 0; i < tables.size(); i++) assertThat(rows(c, "SELECT * FROM " + tables.get(i) + " ORDER BY 1,2")).as(tables.get(i)).isEqualTo(before.get(i)).isNotEmpty();
-            for (var t : List.of("outbox_events", "inbox_events", "inspected_pieces", "inspection_outcomes", "piece_reworks")) assertThat(rows(c, "SELECT count(*) FROM " + t)).as(t).containsExactly(List.of(0L));
+            assertThat(rows(c, "SELECT count(*) FROM machine_states")).containsExactly(List.of(0L));
+            // Odd versions are stoppages, even versions restorations, zero a machine never stopped.
+            String row = "INSERT INTO machine_states (machine_id, version, stoppage_id, reason, stopped_at, restored_at) VALUES ('MC-SAW-01',%s)";
+            for (String wrong : List.of("0,gen_random_uuid(),'OTHER',now(),NULL", "1,gen_random_uuid(),NULL,now(),NULL", "1,gen_random_uuid(),'OTHER',now(),now()",
+                    "2,gen_random_uuid(),'OTHER',now(),NULL", "2,NULL,NULL,NULL,now()", "-1,gen_random_uuid(),'OTHER',now(),NULL")) {
+                assertThat(violation(() -> exec(c, row.formatted(wrong)))).as(wrong).isEqualTo("23514:ck_machine_state");
+            }
+            exec(c, row.formatted("1,gen_random_uuid(),'OTHER',now(),NULL"));
         }
     }
 

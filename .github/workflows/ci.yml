@@ -151,10 +151,43 @@ jobs:
       - name: Maven verify
         run: ./mvnw -B verify
 
+  maintenance:
+    name: maintenance
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend/services/maintenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25.0.5.1+2
+          cache: maven
+          cache-dependency-path: |
+            backend/services/maintenance/pom.xml
+            backend/services/maintenance/.mvn/wrapper/maven-wrapper.properties
+          cache-jdk: false
+      - name: Versioni di Java, Maven e Docker
+        run: |
+          java -version 2>&1 | tee "$RUNNER_TEMP/java-version.txt"
+          grep -qF 'Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)' "$RUNNER_TEMP/java-version.txt"
+          ./mvnw -B -version | tee "$RUNNER_TEMP/maven-version.txt"
+          grep -qF 'Apache Maven 3.10.2 ' "$RUNNER_TEMP/maven-version.txt"
+          docker version --format 'Docker server {{.Server.Version}}'
+      - name: Definizioni di RabbitMQ uguali al contratto
+        working-directory: .
+        run: python3 tools/development/rabbitmq-definitions.py --check
+      - name: Maven verify
+        run: ./mvnw -B verify
+
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [frontend, production, inventory, quality]
+    needs: [frontend, production, inventory, quality, maintenance]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

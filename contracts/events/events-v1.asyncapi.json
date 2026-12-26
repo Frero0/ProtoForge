@@ -2,9 +2,9 @@
   "asyncapi": "3.0.0",
   "id": "urn:protoforge:events:v1",
   "info": {
-    "title": "ProtoForge — eventi di completamento, esito e rilavorazione (concordato)",
+    "title": "ProtoForge — eventi di completamento, esito, rilavorazione, fermo e ripristino (concordato)",
     "version": "0.1.0",
-    "description": "Contratto TSK-10 concordato il 19 dicembre 2026 con ADR-0008 Accettata. Vista complessiva di Produzione e Qualità: x-service indica chi svolge ogni operazione. Regole di elaborazione, vincoli fra campi ed evoluzione nel README adiacente."
+    "description": "Contratto TSK-10 concordato il 19 dicembre 2026 con ADR-0008 Accettata, esteso da TSK-12 agli eventi di Manutenzione con ADR-0009 Accettata. Vista complessiva di Produzione, Qualità e Manutenzione: x-service indica chi svolge ogni operazione. Regole di elaborazione, vincoli fra campi ed evoluzione nel README adiacente."
   },
   "defaultContentType": "application/json",
   "servers": {
@@ -354,6 +354,68 @@
       "messages": [
         {
           "$ref": "#/channels/productionQualityEvents/messages/inspectionRecorded"
+        }
+      ],
+      "bindings": {
+        "amqp": {
+          "ack": true,
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "publishMachineStopped": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/machineStopped"
+      },
+      "summary": "Pubblicato dal relay dell'outbox dopo ogni fermo registrato.",
+      "x-service": "maintenance",
+      "messages": [
+        {
+          "$ref": "#/channels/machineStopped/messages/machineStopped"
+        }
+      ],
+      "bindings": {
+        "amqp": {
+          "deliveryMode": 2,
+          "mandatory": true,
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "publishMachineRestored": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/machineRestored"
+      },
+      "summary": "Pubblicato dal relay dell'outbox dopo ogni ripristino registrato.",
+      "x-service": "maintenance",
+      "messages": [
+        {
+          "$ref": "#/channels/machineRestored/messages/machineRestored"
+        }
+      ],
+      "bindings": {
+        "amqp": {
+          "deliveryMode": 2,
+          "mandatory": true,
+          "bindingVersion": "0.3.0"
+        }
+      }
+    },
+    "consumeMaintenanceEvents": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/productionMaintenanceEvents"
+      },
+      "summary": "Aggiorna la proiezione delle macchine. ACK dopo il commit locale.",
+      "x-service": "production",
+      "messages": [
+        {
+          "$ref": "#/channels/productionMaintenanceEvents/messages/machineStopped"
+        },
+        {
+          "$ref": "#/channels/productionMaintenanceEvents/messages/machineRestored"
         }
       ],
       "bindings": {
@@ -1561,6 +1623,27 @@
         "arguments": {
           "x-queue-type": "quorum"
         }
+      },
+      {
+        "name": "production.maintenance-events",
+        "durable": true,
+        "autoDelete": false,
+        "arguments": {
+          "x-queue-type": "quorum",
+          "x-delivery-limit": 5,
+          "x-overflow": "reject-publish",
+          "x-dead-letter-exchange": "protoforge.dlx",
+          "x-dead-letter-routing-key": "production.maintenance-events",
+          "x-dead-letter-strategy": "at-least-once"
+        }
+      },
+      {
+        "name": "production.maintenance-events.dlq",
+        "durable": true,
+        "autoDelete": false,
+        "arguments": {
+          "x-queue-type": "quorum"
+        }
       }
     ],
     "bindings": [
@@ -1588,6 +1671,21 @@
         "source": "protoforge.dlx",
         "destination": "production.quality-events.dlq",
         "routingKey": "production.quality-events"
+      },
+      {
+        "source": "protoforge.events",
+        "destination": "production.maintenance-events",
+        "routingKey": "maintenance.machine-stopped"
+      },
+      {
+        "source": "protoforge.events",
+        "destination": "production.maintenance-events",
+        "routingKey": "maintenance.machine-restored"
+      },
+      {
+        "source": "protoforge.dlx",
+        "destination": "production.maintenance-events.dlq",
+        "routingKey": "production.maintenance-events"
       }
     ],
     "users": [
@@ -1597,7 +1695,7 @@
         "permissions": {
           "configure": "^$",
           "write": "^protoforge\\.events$",
-          "read": "^production\\.quality-events$"
+          "read": "^production\\.(quality-events|maintenance-events)$"
         },
         "topicPermissions": [
           {
@@ -1619,6 +1717,22 @@
           {
             "exchange": "protoforge.events",
             "write": "^quality\\.inspection-recorded$",
+            "read": "^$"
+          }
+        ]
+      },
+      {
+        "name": "maintenance-service",
+        "tags": [],
+        "permissions": {
+          "configure": "^$",
+          "write": "^protoforge\\.events$",
+          "read": "^$"
+        },
+        "topicPermissions": [
+          {
+            "exchange": "protoforge.events",
+            "write": "^maintenance\\.(machine-stopped|machine-restored)$",
             "read": "^$"
           }
         ]

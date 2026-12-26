@@ -44,6 +44,7 @@ describe('messaggi: ogni riga della tabella della scheda', () => {
     ['OPERATOR_NOT_QUALIFIED', 422, 'L’operatore non è qualificato per questa lavorazione.', 'qualificato'],
     ['MACHINE_STOPPED', 409, 'La macchina è ferma.', 'un’altra macchina'], ['MACHINE_BUSY', 409, 'La macchina è impegnata in un’altra lavorazione.', 'si liberi'],
     ['OPERATOR_BUSY', 409, 'L’operatore è impegnato in un’altra lavorazione.', 'si liberi'],
+    ['OPERATION_CHANGED', 412, 'La lavorazione è cambiata da quando l’hai letta: nulla è stato registrato.', 'Rileggi il piano'],
     ['LOT_NOT_FOUND', 404, 'Il lotto non è ancora aperto.', 'continua a controllare'],
     ['LOT_NOT_OPEN', 409, 'Il lotto non è ancora aperto: la verifica non è stata registrata.', 'Attendi l’apertura'],
     ['INSPECTION_CONFLICT', 409, 'Questa verifica è già registrata con un contenuto diverso. Non si può correggere.', 'storico'],
@@ -59,8 +60,8 @@ describe('messaggi: ogni riga della tabella della scheda', () => {
     for (const service of ['Produzione', 'Qualità'] as const) expect(problemText(new ApiError('server', 503, { code: 'DATABASE_UNAVAILABLE' }), service).message).toBe(`Il database di ${service} non è disponibile.`);
     expect(problemText(refusal('INSPECTION_NUMBER_UNEXPECTED', 409, { expectedInspectionNumber: 3 }), 'Qualità').message).toBe('Il pezzo è cambiato: ora è attesa la verifica numero 3.');
   });
-  it('la tabella copre tutti i 26 codici distinti dei contratti', () => {
+  it('la tabella copre tutti i 27 codici distinti dei contratti', () => {
     const all = new Set(Object.values(contractCodes).flatMap(codes => Object.keys(codes)));
-    expect(new Set([...rows.map(([code]) => code), 'VALIDATION_ERROR', 'DATABASE_UNAVAILABLE', 'INSPECTION_NUMBER_UNEXPECTED'])).toEqual(all); expect(all.size).toBe(26);
+    expect(new Set([...rows.map(([code]) => code), 'VALIDATION_ERROR', 'DATABASE_UNAVAILABLE', 'INSPECTION_NUMBER_UNEXPECTED'])).toEqual(all); expect(all.size).toBe(27);
   });
 });

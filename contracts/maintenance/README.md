@@ -48,7 +48,7 @@ Il ripristino rende di nuovo disponibile la macchina e basta: nessuna lavorazion
 
 ## Testi
 
-`description` e `workPerformed` hanno da 1 a 500 caratteri, contati come caratteri Unicode, e non possono essere composti di soli spazi, tabulazioni e a capo. Si salvano e si confrontano così come arrivano, senza rifilature. Il carattere NUL e i surrogati isolati ricevono 400, perché PostgreSQL non può salvarli. Restano in Manutenzione, non entrano negli eventi e non devono contenere dati personali. L'identità di chi registra non viene salvata.
+`description` e `workPerformed` hanno da 1 a 500 caratteri, contati come caratteri Unicode, e non possono essere composti di soli spazi, tabulazioni e a capo. Si salvano e si confrontano così come arrivano, senza rifilature. Il carattere NUL e i surrogati isolati ricevono 400, perché PostgreSQL non può salvarli. Gli schemi dell'OpenAPI li accettano: serve un controllo del servizio oltre allo schema, e il dataset ha i casi nei `semanticCounterexamples` con regola `storable-text`. Le emoji e gli altri caratteri formati da una coppia valida restano accettati e contano come uno. Restano in Manutenzione, non entrano negli eventi e non devono contenere dati personali. L'identità di chi registra non viene salvata.
 
 ## Esiti e precedenza dei controlli
 
@@ -88,6 +88,7 @@ I passi 4–6 e la scrittura si serializzano sulla macchina, che ha una propria 
 - `openStoppage` non ha un ripristino; tutti i fermi di uno storico riguardano la stessa macchina.
 - `restoredAt` non precede `stoppedAt`.
 - Nome e ordine delle macchine sono quelli dell'anagrafica.
+- `description` e `workPerformed` non contengono NUL o surrogati isolati: vedere [Testi](#testi).
 
 ## Sicurezza
 

@@ -119,23 +119,24 @@ Due export nuovi, da importare con **Import → Files**; quelli di TSK-03 e TSK-
 
 | File | Contenuto |
 | --- | --- |
-| `work-planning.postman_collection.json` | **ProtoForge - Pianificazione lavorazioni**: anagrafica, piano, rifiuti di sequenza, compatibilità, qualifica e macchina ferma, assegnazione e riassegnazione, completamento, rilascio bloccato, conflitti fra due commesse, errori e permessi, rilettura dopo il riavvio |
-| `work-planning-local.postman_environment.json` | Ambiente **ProtoForge locale TSK-09 (demo)**: URL di Produzione (8080) e issuer; token, ID e snapshot vuoti |
+| `work-planning.postman_collection.json` | **ProtoForge - Pianificazione lavorazioni**: fermo di MC-CNC-02, anagrafica, piano, rifiuti di sequenza, compatibilità, qualifica e macchina ferma, assegnazione e riassegnazione, completamento, rilascio bloccato, conflitti fra due commesse, errori e permessi, rilettura dopo il riavvio |
+| `work-planning-local.postman_environment.json` | Ambiente **ProtoForge locale TSK-09 (demo)**: URL di Produzione (8080) e Manutenzione (8083), issuer; token, ID e snapshot vuoti |
 
-Prerequisiti: stack, provisioning e due JAR avviati come nella [guida di sviluppo](../../docs/development.md#pianificazione-delle-lavorazioni--tsk-09). Servono solo `productionToken` (`production-demo`) e `viewerToken` (`viewer-demo`), ottenuti come per TSK-04 con password `demo-local-only` e copiati solo nel valore locale/sensibile.
+Prerequisiti: stack, provisioning e JAR avviati come nella [guida di sviluppo](../../docs/development.md#pianificazione-delle-lavorazioni--tsk-09). Da TSK-12 una macchina si ferma solo con un comando di Manutenzione: servono quindi anche quel servizio, `provision-maintenance.py` e `maintenanceToken` (`maintenance-demo`), oltre a `productionToken` (`production-demo`) e `viewerToken` (`viewer-demo`). Dopo la cartella di preparazione Manutenzione si può spegnere. I token sono ottenuti come per TSK-04 con password `demo-local-only` e copiati solo nel valore locale/sensibile.
 
 **Giacenze.** La collection riserva 20 AL e 2.5 AUX per la prima commessa, 5 ST e 1.25 AUX per la seconda. Una riserva usata dal piano non si può rilasciare (`RESERVATION_IN_USE`) e il consumo non è ancora previsto: un giro completo lascia quelle quantità impegnate. Con le giacenze demo (30 AL) il percorso si esegue **una volta per volume**; per questo la guida usa un progetto Compose dedicato. Se 05 o 31 falliscono con «Giacenza insufficiente», il volume non ha più disponibilità: non cancellare volumi, creare un nuovo progetto come da guida.
 
 ### Ordine dei passi
 
-1. Cartella **Pianificazione - percorso principale** (anche con il Runner grafico): 01 anagrafica iniziale con MC-CNC-02 ferma; 02 crea una commessa nuova da 20 con codice generato; 03–04 piano senza riserva e rifiuto `MATERIALS_NOT_RESERVED`; 05 riserva (chiave generata); 06–13 rifiuti di sequenza, completamento non assegnato, macchina incompatibile, operatore non qualificato, risorse e lavorazione inesistenti; 14 piano invariato; 15–17 assegnazione, ripetizione identica e riassegnazione (versione 2, due voci di storico); 18 anagrafica con la macchina liberata; 19 rilascio bloccato; 20–22 completamento, ripetizione identica e rifiuto di riassegnazione; 23–26 seconda lavorazione, rilascio ancora bloccato, tentativo ancora RESERVED e commessa invariata in stato CREATED.
-2. Cartella **Pianificazione - conflitti e macchina ferma**: seconda commessa da 5 con riserva; 32 macchina ferma; 33 alternativa compatibile; 34 `MACHINE_BUSY`; 35 riassegnazione; 36 `OPERATOR_BUSY`; 37–38 completamenti; 39 piano finale, salvato per il confronto dopo il riavvio.
-3. Cartella **Pianificazione - errori e permessi**: 401 senza token e con token malformato, 403 con `viewer-demo` sulle quattro rotte (anche su commessa inesistente), 404, 400 e 415.
-4. Arrestare il JAR di Produzione (Ctrl+C), fermare e riavviare PostgreSQL come indicato nella guida, riavviare il JAR e ottenere un nuovo token; eseguire la cartella **Persistenza - eseguire dopo il riavvio**: piano identico a quello salvato in 39 e stesso completamento della 20.
+1. Cartella **Preparazione - fermo di MC-CNC-02**: P1 legge lo stato della macchina, P2 registra il fermo, P3 attende che Produzione lo riceva. Se la macchina è già ferma, P2 viene saltata.
+2. Cartella **Pianificazione - percorso principale** (anche con il Runner grafico): 01 anagrafica iniziale con MC-CNC-02 ferma; 02 crea una commessa nuova da 20 con codice generato; 03–04 piano senza riserva e rifiuto `MATERIALS_NOT_RESERVED`; 05 riserva (chiave generata); 06–13 rifiuti di sequenza, completamento non assegnato, macchina incompatibile, operatore non qualificato, risorse e lavorazione inesistenti; 14 piano invariato; 15–17 assegnazione, ripetizione identica e riassegnazione (versione 2, due voci di storico); 18 anagrafica con la macchina liberata; 19 rilascio bloccato; 20–22 completamento, ripetizione identica e rifiuto di riassegnazione; 23–26 seconda lavorazione, rilascio ancora bloccato, tentativo ancora RESERVED e commessa invariata in stato CREATED.
+3. Cartella **Pianificazione - conflitti e macchina ferma**: seconda commessa da 5 con riserva; 32 macchina ferma; 33 alternativa compatibile; 34 `MACHINE_BUSY`; 35 riassegnazione; 36 `OPERATOR_BUSY`; 37–38 completamenti; 39 piano finale, salvato per il confronto dopo il riavvio.
+4. Cartella **Pianificazione - errori e permessi**: 401 senza token e con token malformato, 403 con `viewer-demo` sulle quattro rotte (anche su commessa inesistente), 404, 400 e 415.
+5. Arrestare il JAR di Produzione (Ctrl+C), fermare e riavviare PostgreSQL come indicato nella guida, riavviare il JAR e ottenere un nuovo token; eseguire la cartella **Persistenza - eseguire dopo il riavvio**: piano identico a quello salvato in 39 e stesso completamento della 20.
 
 ### Cosa non dimostra la GUI
 
-Gare fra richieste simultanee, sostituzione della disponibilità simulata, tentativi PENDING/UNKNOWN/RELEASE_PENDING e guasti del database richiedono condizioni controllate: li verificano `WorkPlanningTests` e `work-planning-distributed.py`. Prima di esportare di nuovo svuotare token, ID e snapshot, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.
+Gare fra richieste simultanee, tentativi PENDING/UNKNOWN/RELEASE_PENDING e guasti del database richiedono condizioni controllate: li verificano `WorkPlanningTests` e `work-planning-distributed.py`. Prima di esportare di nuovo svuotare token, ID e snapshot, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.
 
 ## Qualità ed eventi — TSK-10
 
@@ -159,3 +160,32 @@ Prerequisiti: stack, i due provisioning e i tre JAR avviati come nella [guida di
 ### Cosa non dimostra la GUI
 
 Gare fra richieste e fra consumatori, arresto fra commit e pubblicazione, tentativi ripetuti e riconsegne richiedono condizioni controllate: li verificano i test dei due servizi e `quality-events-distributed.py`. Duplicati, messaggi malformati e broker fermo si provano a mano con l'[interfaccia di gestione](../../docs/development.md#interfaccia-di-gestione-di-rabbitmq). Prima di esportare di nuovo svuotare token, ID e snapshot, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.
+
+## Manutenzione, fermi e ripristini — TSK-12
+
+| File | Contenuto |
+| --- | --- |
+| `maintenance.postman_collection.json` | **ProtoForge - Manutenzione, fermi e ripristini**: fermo, ripetizioni e rifiuti, lavorazione coinvolta e alternative in Produzione, riassegnazione, ripristino, controllo di versione, errori e permessi, rilettura dopo il riavvio |
+| `maintenance-local.postman_environment.json` | Ambiente **ProtoForge locale TSK-12 (demo)**: URL di Produzione (8080) e Manutenzione (8083), issuer; token, ID, numeri dei fermi e snapshot vuoti |
+
+Prerequisiti: stack, provisioning e JAR avviati come nella [guida di sviluppo](../../docs/development.md#manutenzione-fermi-e-ripristini--tsk-12). Magazzino serve solo per la prima cartella: poi si può spegnere e avviare Manutenzione. Servono `productionToken` (`production-demo`), `maintenanceToken` (`maintenance-demo`), `qualityToken` (`quality-demo`) e `viewerToken` (`viewer-demo`), ottenuti come per TSK-04 con password `demo-local-only` e copiati solo nel valore locale/sensibile. Un token ottenuto prima di `provision-maintenance.py` non contiene l'audience di Manutenzione: richiederne uno nuovo.
+
+**Fermi e ripristini sono definitivi.** Non si correggono e non si annullano: controllare macchina, motivo e testo prima dell'invio. I numeri dei fermi li legge la 10 da Manutenzione. Se MC-SAW-01 o MC-CNC-01 sono già ferme, ripristinarle prima di cominciare.
+
+**Giacenze.** Ogni giro riserva 20 AL per la prima commessa e 5 ST per la seconda, che il piano lascia impegnati: con le giacenze demo il percorso si esegue **una volta per volume**, e non dopo quello di TSK-09. Se la 02 o la 04 falliscono con «Giacenza insufficiente», creare un nuovo progetto Compose; non cancellare volumi esistenti.
+
+**Attesa degli eventi.** Le richieste 18, 34, 41 e 44 nel Runner si ripetono da sole ogni mezzo secondo, al massimo venti volte, poi falliscono. Inviandole a mano, se la scheda dei test è vuota il dato non è ancora arrivato: inviare di nuovo.
+
+### Ordine dei passi
+
+1. Cartella **Manutenzione - commesse e assegnazioni**: 01–04 due commesse con i materiali riservati; 05–06 CUT su MC-SAW-01 e MILL su MC-CNC-01.
+2. Cartella **Manutenzione - fermo e ripianificazione**: 10 elenco delle macchine; 11–12 ripristino senza fermo e numero inatteso; 13 fermo di MC-SAW-01; 14–16 ripetizione identica, contenuto diverso e secondo fermo; 17 elenco con il fermo aperto; 18–19 il fermo arriva in Produzione, con la lavorazione coinvolta e le alternative; 20–21 completamento rifiutato e piano invariato; 22–24 riassegnazione a MC-SAW-02, nessuna lavorazione coinvolta, rifiuto della macchina ferma.
+3. Cartella **Manutenzione - ripristino**: 30–33 ripristino, ripetizioni e contenuto diverso; 34–36 macchina di nuovo disponibile e libera, CUT rimasta su MC-SAW-02 e completata.
+4. Cartella **Manutenzione - fermo e ripristino senza ripianificare**: 40–42 fermo di MC-CNC-01, MILL coinvolta e non completabile; 43–46 ripristino, stessa assegnazione con la stessa versione, completamento; 47–49 storico e stato finale, salvati per il confronto dopo il riavvio.
+5. Cartella **Produzione - decisioni sulla versione letta**: DRILL della prima commessa con `If-Match`: 50 versione corrente; 51 e 53 versione superata, 412 `OPERATION_CHANGED`; 52 stessa coppia ripetuta; 54 forma non valida; 55 completamento. Senza intestazione vale il comportamento delle altre cartelle.
+6. Cartella **Manutenzione - errori e permessi**: 401 senza token e con token malformato, 403 con gli altri tre utenti anche su macchine inesistenti, 404, 400 (compresi NUL e surrogato isolato nei testi) e 415.
+7. Riavviare servizi, PostgreSQL e RabbitMQ come indicato nella guida, ottenere nuovi token ed eseguire **Persistenza - eseguire dopo il riavvio**: macchine, storico e fermi uguali a quelli salvati in 47–49.
+
+### Cosa non dimostra la GUI
+
+Gare fra richieste e fra evento e comando, arresto fra commit e pubblicazione, tentativi ripetuti ed eventi fuori ordine richiedono condizioni controllate: li verificano i test dei due servizi e `machine-events-distributed.py`. Duplicati, messaggi malformati e broker fermo si provano a mano con l'[interfaccia di gestione](../../docs/development.md#postman-riavvio-e-arresto). Prima di esportare di nuovo svuotare token, ID e snapshot, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.

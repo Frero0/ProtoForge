@@ -21,6 +21,7 @@ TARGET = ROOT / 'infra/rabbitmq/definitions.json'
 PASSWORDS = {
     'production-service': 'production-broker-local-only',
     'quality-service': 'quality-broker-local-only',
+    'maintenance-service': 'maintenance-broker-local-only',
     'broker-admin-local': 'admin-broker-local-only',
 }
 

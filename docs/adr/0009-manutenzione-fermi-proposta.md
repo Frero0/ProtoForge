@@ -16,7 +16,7 @@ Oggi la fermata è finta: il dataset di TSK-09 dichiara MC-CNC-02 ferma per semp
 
 Il problema centrale è il **ritardo**. Produzione conosce un fermo solo quando l'evento arriva. Nel frattempo può accettare un'assegnazione su una macchina già ferma, e un fermo può arrivare mentre qualcuno sta assegnando o completando proprio su quella macchina.
 
-Campi, codici e precedenze sono nei contratti: [Manutenzione](../../contracts/maintenance/README.md), [eventi](../../contracts/events/README.md#eventi-di-manutenzione), [macchine ferme viste da Produzione](../../contracts/machine-stoppages/README.md), [pianificazione](../../contracts/work-planning/README.md#modifiche-previste-con-tsk-12). Questo ADR conserva motivi, alternative e conseguenze.
+Campi, codici e precedenze sono nei contratti: [Manutenzione](../../contracts/maintenance/README.md), [eventi](../../contracts/events/README.md#eventi-di-manutenzione), [macchine ferme viste da Produzione](../../contracts/machine-stoppages/README.md), [pianificazione](../../contracts/work-planning/README.md#fermi-reali-e-controllo-di-versione). Questo ADR conserva motivi, alternative e conseguenze.
 
 ## Decisione accettata
 

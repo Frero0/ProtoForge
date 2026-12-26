@@ -6,6 +6,141 @@
   },
   "item": [
     {
+      "name": "Preparazione - fermo di MC-CNC-02",
+      "item": [
+        {
+          "name": "P1 - Stato di MC-CNC-02 in Manutenzione",
+          "request": {
+            "method": "GET",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"stoppageNumber\", pm.response.json().machines.find(m => m.machineId === \"MC-CNC-02\").openStoppage ? \"\" : String(pm.response.json().machines.find(m => m.machineId === \"MC-CNC-02\").nextStoppageNumber));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P2 - Fermo di MC-CNC-02",
+          "request": {
+            "method": "PUT",
+            "url": "{{maintenanceUrl}}/api/maintenance/machines/MC-CNC-02/stoppages/{{stoppageNumber}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"PLANNED_MAINTENANCE\", \"description\": \"Sostituzione programmata dei filtri\"}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{maintenanceToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"maintenanceToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare maintenanceToken solo localmente\"); }",
+                  "// Senza numero la macchina è già ferma: non serve un altro fermo.",
+                  "if (!pm.environment.get(\"stoppageNumber\")) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P3 - Produzione riceve il fermo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/resources",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const left = Number(pm.environment.get(\"attemptsLeft\") || 20);",
+                  "const ready = () => { try { return pm.response.code === 200 && pm.response.json().machines.find(m => m.id === \"MC-CNC-02\").availability === \"STOPPED\"; } catch (e) { return false; } };",
+                  "if (!ready() && left > 1) { pm.environment.set(\"attemptsLeft\", String(left - 1)); pm.execution.setNextRequest(pm.info.requestName); setTimeout(() => {}, 500); return; }",
+                  "pm.environment.unset(\"attemptsLeft\");",
+                  "pm.test(\"MC-CNC-02 ferma entro 10 secondi\", () => pm.expect(ready()).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Pianificazione - percorso principale",
       "item": [
         {

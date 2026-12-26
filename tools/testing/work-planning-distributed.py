@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""TSK-09 with two real JVMs, real Inventory and a disposable PostgreSQL, reusing the TSK-04 rig.
-Requires Docker, Java 25, both JARs built, Python cryptography and jsonschema. No existing volume is used.
+"""TSK-09 with real Inventory, real Maintenance for the stopped machine, RabbitMQ and a disposable PostgreSQL, reusing the TSK-12 rig.
+Requires Docker, Java 25, the three JARs built, Python cryptography and jsonschema. No existing volume is used.
 Runs the dataset scenarios with real stock, validates every planning response against the OpenAPI,
 races assignment against release, restarts JVMs and PostgreSQL and compares the packaged dataset with its source.
 """
@@ -16,8 +16,9 @@ import zipfile
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('reservations', ROOT / 'tools/testing/material-reservations-distributed.py')
-base = importlib.util.module_from_spec(spec); spec.loader.exec_module(base)
+spec = importlib.util.spec_from_file_location('machine_events', ROOT / 'tools/testing/machine-events-distributed.py')
+machines = importlib.util.module_from_spec(spec); spec.loader.exec_module(machines)
+base = machines.base
 SOURCE = ROOT / 'contracts/work-planning/work-planning-demo-data.json'
 DATA = json.loads(SOURCE.read_text())
 API = json.loads((ROOT / 'contracts/work-planning/work-planning-v1.openapi.json').read_text())
@@ -65,6 +66,10 @@ class Scenario:
             if expect['status'] == 'RESERVED': assert status == 201 and value['status'] == 'RESERVED', (label, value)
             else: assert status == 409 and value['code'] == expect['reasonCode'] and value['decision']['status'] == 'REJECTED', (label, value)
             self.requests[alias] = value['requestId']; return
+        if action == 'recordStoppage':
+            # Since TSK-12 a machine is stopped only by Maintenance: Production knows it from the event.
+            assert r.call('PUT', f"{machines.MACHINES}/{step['machineId']}/stoppages/{step['number']}", step['body'])[0] == expect['http'], label
+            machines.until('fermo ricevuto da Produzione', lambda: r.availability(step['machineId']) == 'STOPPED'); return
         calls = len(r.proxy.calls); before = plan_rows(r)
         if action == 'releaseReservation':
             status, value, _ = r.action(order['id'], self.requests[alias], 'release')
@@ -107,17 +112,19 @@ def plan_rows(r):
 
 def isolate(r, scenario=None):
     """Back to the initial stock: plan rows removed in the disposable database, then active reservations released."""
-    r.sql('production', 'DELETE FROM work_plan_completions; DELETE FROM work_plan_assignments; DELETE FROM work_plan_operations;')
+    r.quiet()
+    r.sql('maintenance', 'TRUNCATE outbox_events, stoppages, machines;')
+    r.sql('production', 'DELETE FROM work_plan_completions; DELETE FROM work_plan_assignments; DELETE FROM work_plan_operations; DELETE FROM machine_states;')
     for line in r.sql('production', "SELECT work_order_id, id FROM material_attempts WHERE status='RESERVED';").stdout.split():
         order, request = line.split('|'); r.action(order, request, 'release', 200)
     assert [r.stock(c)['available'] for c in ('MAT-DEMO-AL', 'MAT-DEMO-ST', 'MAT-DEMO-AUX')] == ['30.000', '10.000', '10.000']
 
 
 def main():
-    r = base.Rig()
+    r = machines.Rig()
     print('Evidence logs:', r.tmp, flush=True)
     try:
-        r.start_db(); r.start('production'); r.provision(); r.start('inventory', seed=True)
+        r.start_broker(); r.start_db(); r.start('production'); r.provision(); r.start('inventory', seed=True); r.start('maintenance')
         with zipfile.ZipFile(ROOT / 'backend/services/production/target/production-0.0.1-SNAPSHOT.jar') as jar:
             packaged = jar.read('BOOT-INF/classes/demo/work-planning-demo-data.json')
         assert hashlib.sha256(packaged).hexdigest() == hashlib.sha256(SOURCE.read_bytes()).hexdigest()
@@ -159,7 +166,7 @@ def main():
         snapshot = lambda: (call(r, 'GET', ORDERS + '/' + order['id'] + '/work-plan', expect=200)[1], call(r, 'GET', '/api/production/resources', expect=200)[1],
                             r.attempt(order['id'], rid), [r.stock(c) for c in ('MAT-DEMO-AL', 'MAT-DEMO-AUX')])
         before = snapshot()
-        r.stop('production'); r.stop('inventory')
+        for name in ('maintenance', 'production', 'inventory'): r.stop(name)
         subprocess.run(['docker', 'restart', r.container], check=True, capture_output=True)
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline and r.sql('production', 'SELECT 1;', check=False).returncode != 0: time.sleep(.1)

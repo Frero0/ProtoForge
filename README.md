@@ -8,13 +8,14 @@ Progetto del corso **Tecniche e Architetture Avanzate per lo Sviluppo del Softwa
 
 ## Stato del progetto
 
-Tre dei quattro servizi sono realizzati, ciascuno con il proprio database PostgreSQL e l'accesso tramite Keycloak locale:
+I quattro servizi sono realizzati, ciascuno con il proprio database PostgreSQL e l'accesso tramite Keycloak locale:
 
 - **Produzione**, in `backend/services/production/`: commessa, richiesta della riserva, piano delle lavorazioni, esiti dei pezzi e rilavorazione.
 - **Magazzino**, in `backend/services/inventory/`: giacenze e riserva dei materiali, richiesta da Produzione via REST.
 - **Qualità**, in `backend/services/quality/`: lotti e verifiche dei pezzi, collegati a Produzione con eventi RabbitMQ.
+- **Manutenzione**, in `backend/services/maintenance/`: fermi e ripristini delle macchine, comunicati a Produzione con eventi RabbitMQ.
 
-Il **frontend**, in `frontend/`, copre accesso, commessa, riserva, lavorazioni, verifiche e rilavorazione: una commessa si segue dal browser fino a quando risulta chiudibile, con le prove nella [scheda TSK-11](docs/tasks/TSK-11-schermate-lavorazioni-qualita.md#chiusura-documentale--23-dicembre-2026). Restano da realizzare **Manutenzione**, i login con provider esterni e l'avvio completo in Compose.
+Il **frontend**, in `frontend/`, copre accesso, commessa, riserva, lavorazioni, verifiche e rilavorazione: una commessa si segue dal browser fino a quando risulta chiudibile, con le prove nella [scheda TSK-11](docs/tasks/TSK-11-schermate-lavorazioni-qualita.md#chiusura-documentale--23-dicembre-2026). Restano da realizzare le schermate di fermi e ripianificazione, i login con provider esterni e l'avvio completo in Compose.
 
 Per avviare i servizi seguire [sviluppo](docs/development.md); per il punto operativo leggere [STATE](context/STATE.md) e, per l'ordine dei lavori, la [sequenza delle fasi](docs/project-sequence.md).
 

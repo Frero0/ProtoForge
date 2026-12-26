@@ -100,19 +100,26 @@ class PlanningRulesTest {
         assertThat(second.version()).isEqualTo(2);
         assertThat(second.assignments()).extracting(Assignment::operationVersion).containsExactly(1L, 2L);
         var reassigned = with(assigned, second);
-        var completion = reassigned.complete(1, UUID.randomUUID(), T.plusSeconds(3));
+        // A stopped machine refuses the completion and leaves the assignment; the missing assignment is reported first.
+        stopped.add("MC-SAW-01");
+        assertThat(rejection(() -> reassigned.complete(1, UUID.randomUUID(), context, T))).isEqualTo(Reason.MACHINE_STOPPED);
+        assertThat(rejection(() -> reassigned.complete(2, UUID.randomUUID(), context, T))).isEqualTo(Reason.OPERATION_NOT_ASSIGNED);
+        stopped.remove("MC-SAW-01");
+        var completion = reassigned.complete(1, UUID.randomUUID(), context, T.plusSeconds(3));
         var done = completion.operation();
         assertThat(done.status()).isEqualTo(Status.COMPLETED);
         assertThat(done.version()).isEqualTo(3);
         assertThat(done.completion().operationVersion()).isEqualTo(3);
         assertThat(done.completion().operatorId()).isEqualTo("OP-01");
         var completed = with(reassigned, done);
-        var replay = completed.complete(1, UUID.randomUUID(), T.plusSeconds(9));
+        // The repetition of a completion precedes the availability of the machine.
+        stopped.add("MC-SAW-01");
+        var replay = completed.complete(1, UUID.randomUUID(), context, T.plusSeconds(9));
         assertThat(replay.changed()).isFalse();
         assertThat(replay.operation()).isEqualTo(done);
         assertThat(rejection(() -> completed.assign(1, "MC-SAW-01", "OP-02", context, T))).isEqualTo(Reason.OPERATION_ALREADY_COMPLETED);
         assertThat(completed.nextSequence()).isEqualTo(2);
-        assertThat(rejection(() -> completed.complete(2, UUID.randomUUID(), T))).isEqualTo(Reason.OPERATION_NOT_ASSIGNED);
+        assertThat(rejection(() -> completed.complete(2, UUID.randomUUID(), context, T))).isEqualTo(Reason.OPERATION_NOT_ASSIGNED);
         machineHolders.clear(); operatorHolders.clear();
         assertThat(completed.assign(2, "MC-DRL-01", "OP-01", context, T).operation().version()).isEqualTo(1);
     }

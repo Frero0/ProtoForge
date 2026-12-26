@@ -59,6 +59,17 @@ public class JpaPlanStore implements PlanStore {
     @Override public Map<String, Holder> machineHolders() { return holders(0); }
     @Override public Map<String, Holder> operatorHolders() { return holders(1); }
 
+    @Override public Map<String, AssignedOperation> assignedOperations() {
+        var result = new HashMap<String, AssignedOperation>();
+        for (Object row : em.createNativeQuery("SELECT p.machine_id, p.operator_id, p.work_order_id, w.code AS order_code, p.sequence, o.code, p.version "
+                + "FROM work_plan_operations p JOIN work_orders w ON w.id = p.work_order_id "
+                + "JOIN work_order_operations o ON o.order_id = p.work_order_id AND o.sequence = p.sequence WHERE p.status = 'ASSIGNED'").getResultList()) {
+            var r = (Object[]) row;
+            result.put((String) r[0], new AssignedOperation(holder(r), (String) r[5], ((Number) r[6]).longValue(), (String) r[1]));
+        }
+        return result;
+    }
+
     private Optional<Holder> holder(String column, String id) {
         List<?> rows = em.createNativeQuery(HOLDERS + " AND " + column + " = :id").setParameter("id", id).getResultList();
         return rows.stream().map(r -> holder((Object[]) r)).findFirst();

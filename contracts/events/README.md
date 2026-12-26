@@ -51,19 +51,23 @@ Sul messaggio AMQP, `content_type` è `application/json`, `message_id` ripete `e
 protoforge.events (topic)
  ├─ production.operation-completed ─┐
  ├─ production.rework-completed ────┴─► quality.production-events ──► Qualità
- └─ quality.inspection-recorded ──────► production.quality-events ──► Produzione
+ ├─ quality.inspection-recorded ──────► production.quality-events ──► Produzione
+ ├─ maintenance.machine-stopped ───┐
+ └─ maintenance.machine-restored ──┴──► production.maintenance-events ──► Produzione
 
 protoforge.dlx (direct)
- ├─ quality.production-events ──► quality.production-events.dlq
- └─ production.quality-events ──► production.quality-events.dlq
+ ├─ quality.production-events ─────► quality.production-events.dlq
+ ├─ production.quality-events ─────► production.quality-events.dlq
+ └─ production.maintenance-events ─► production.maintenance-events.dlq
 ```
 
-Le code sono durevoli, di tipo quorum, con limite di 5 riconsegne. `x-topology` contiene argomenti, binding, utenti e permessi: l'esecuzione ne ricava il file di definizioni che RabbitMQ importa all'avvio. I servizi non creano exchange o code.
+Le code sono durevoli, di tipo quorum, con limite di 5 riconsegne. `x-topology` contiene argomenti, binding, utenti e permessi: ne deriva il file di definizioni che RabbitMQ importa all'avvio. Su un broker già popolato serve quindi un riavvio, che conserva code e messaggi: vedere la [guida](../../docs/development.md#manutenzione-fermi-e-ripristini--tsk-12). I servizi non creano exchange o code.
 
 | Utente | Può scrivere | Può leggere | Può configurare |
 | --- | --- | --- | --- |
-| `production-service` | Su `protoforge.events`, solo i due eventi di Produzione | `production.quality-events` | Nulla |
+| `production-service` | Su `protoforge.events`, solo i due eventi di Produzione | `production.quality-events` e `production.maintenance-events` | Nulla |
 | `quality-service` | Su `protoforge.events`, solo `quality.inspection-recorded` | `quality.production-events` | Nulla |
+| `maintenance-service` | Su `protoforge.events`, solo i due eventi di Manutenzione | Nulla | Nulla |
 | `broker-admin-local` | Tutto | Tutto, comprese le DLQ | Tutto; serve per l'interfaccia di gestione locale |
 
 ## Chi pubblica: outbox
@@ -174,63 +178,6 @@ Un ripristino arrivato senza il suo fermo è quindi applicato, e il fermo che ar
 - `aggregateVersion` è 2n−1 per il fermo e 2n per il ripristino, con n uguale a `stoppageNumber`;
 - `correlationId` coincide con `stoppageId`; `occurredAt` con `stoppedAt` o `restoredAt`.
 
-### Modifiche previste a `x-topology`
-
-L'AsyncAPI contiene già canali, messaggi, schemi ed esempi dei due eventi. `x-topology` descrive invece il broker effettivo ed è confrontata dalla CI con le definizioni di RabbitMQ: cambia nella [prima tappa dell'esecuzione](../../docs/tasks/TSK-12-manutenzione-fermi.md#piano-dellincaricato), insieme a loro. Fino ad allora la topologia in uso è quella [descritta sopra](#topologia).
-
-Il frammento seguente elenca le aggiunte. In `usersChanged` cambia un solo valore: il permesso di lettura di `production-service`.
-
-```json
-{
-  "queues": [
-    {
-      "name": "production.maintenance-events",
-      "durable": true,
-      "autoDelete": false,
-      "arguments": {
-        "x-queue-type": "quorum",
-        "x-delivery-limit": 5,
-        "x-overflow": "reject-publish",
-        "x-dead-letter-exchange": "protoforge.dlx",
-        "x-dead-letter-routing-key": "production.maintenance-events",
-        "x-dead-letter-strategy": "at-least-once"
-      }
-    },
-    {
-      "name": "production.maintenance-events.dlq",
-      "durable": true,
-      "autoDelete": false,
-      "arguments": { "x-queue-type": "quorum" }
-    }
-  ],
-  "bindings": [
-    { "source": "protoforge.events", "destination": "production.maintenance-events", "routingKey": "maintenance.machine-stopped" },
-    { "source": "protoforge.events", "destination": "production.maintenance-events", "routingKey": "maintenance.machine-restored" },
-    { "source": "protoforge.dlx", "destination": "production.maintenance-events.dlq", "routingKey": "production.maintenance-events" }
-  ],
-  "users": [
-    {
-      "name": "maintenance-service",
-      "tags": [],
-      "permissions": { "configure": "^$", "write": "^protoforge\\.events$", "read": "^$" },
-      "topicPermissions": [
-        { "exchange": "protoforge.events", "write": "^maintenance\\.(machine-stopped|machine-restored)$", "read": "^$" }
-      ]
-    }
-  ],
-  "usersChanged": [
-    { "name": "production-service", "permissions": { "read": "^production\\.(quality-events|maintenance-events)$" } }
-  ]
-}
-```
-
-Nella stessa tappa l'AsyncAPI riceve le operazioni che dicono chi pubblica e chi riceve: `publishMachineStopped` e `publishMachineRestored` di Manutenzione, `consumeMaintenanceEvents` di Produzione, con le stesse proprietà di quelle esistenti. Titolo e descrizione di `info`, che nominano solo TSK-10, comprendono anche Manutenzione. Cambiano insieme:
-
-- `infra/rabbitmq/definitions.json`, rigenerato con `tools/development/rabbitmq-definitions.py`;
-- lo stesso script, che riceve la credenziale dimostrativa di `maintenance-service`;
-- `infra/.env.example`, con le variabili di quell'utente;
-- `BrokerTopologyTest` di Qualità, che conosce gli utenti e prova i permessi negati.
-
 ### Dataset e scenari di TSK-12
 
 Il [dataset](machine-events-demo-data.json) è separato da quello di TSK-10, perché i test di Qualità e il runner di TSK-10 eseguono tutto il contenuto del proprio.
@@ -244,4 +191,4 @@ Il [dataset](machine-events-demo-data.json) è separato da quello di TSK-10, per
 | broker-down-at-stoppage | Fermo riuscito con il broker fermo; assegnazione accettata nel frattempo e poi coinvolta |
 | production-database-down | Ripresa entro 3 tentativi; guasto più lungo, DLQ e recupero a mano |
 
-`publishFirst` indica che un evento parte prima di altri ancora in outbox, come può accadere con più relay o dopo un ritentativo. `concurrencyScenarios` descrive relay concorrenti, lo stesso evento a due consumatori, fermo e ripristino consegnati insieme e rollback del fermo se l'outbox non si scrive. I limiti della [preparazione](#dataset-e-scenari) sono gli stessi. I file Pact dei due eventi saranno in `contracts/events/pacts/`, come gli altri.
+`publishFirst` indica che un evento parte prima di altri ancora in outbox, come può accadere con più relay o dopo un ritentativo. `concurrencyScenarios` descrive relay concorrenti, lo stesso evento a due consumatori, fermo e ripristino consegnati insieme e rollback del fermo se l'outbox non si scrive. I limiti della [preparazione](#dataset-e-scenari) sono gli stessi. Il file Pact dei due eventi è `contracts/events/pacts/production-maintenance.json`.

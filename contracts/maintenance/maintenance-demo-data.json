@@ -748,6 +748,44 @@
         },
         "nextStoppageNumber": null
       }
+    },
+    {
+      "id": "description-nul",
+      "schema": "StoppageCommand",
+      "rule": "storable-text",
+      "reason": "Il carattere NUL non si può salvare: 400",
+      "value": {
+        "reason": "BREAKDOWN",
+        "description": "Lama\u0000rotta"
+      }
+    },
+    {
+      "id": "description-unpaired-surrogate",
+      "schema": "StoppageCommand",
+      "rule": "storable-text",
+      "reason": "Metà di una coppia Unicode non è un carattere: 400",
+      "value": {
+        "reason": "BREAKDOWN",
+        "description": "Lama \udc00 rotta"
+      }
+    },
+    {
+      "id": "work-nul",
+      "schema": "RestorationCommand",
+      "rule": "storable-text",
+      "reason": "Il carattere NUL non si può salvare: 400",
+      "value": {
+        "workPerformed": "Lama\u0000sostituita"
+      }
+    },
+    {
+      "id": "work-unpaired-surrogate",
+      "schema": "RestorationCommand",
+      "rule": "storable-text",
+      "reason": "Metà di una coppia Unicode non è un carattere: 400",
+      "value": {
+        "workPerformed": "Lama \udc00 sostituita"
+      }
     }
   ],
   "scenarios": [

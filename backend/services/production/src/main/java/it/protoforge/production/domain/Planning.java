@@ -17,7 +17,8 @@ public final class Planning {
     public enum Reason {
         ORDER_NOT_FOUND, OPERATION_NOT_FOUND, OPERATION_ALREADY_COMPLETED, MATERIALS_NOT_RESERVED,
         OPERATION_OUT_OF_SEQUENCE, MACHINE_NOT_FOUND, OPERATOR_NOT_FOUND, MACHINE_INCOMPATIBLE,
-        OPERATOR_NOT_QUALIFIED, MACHINE_STOPPED, MACHINE_BUSY, OPERATOR_BUSY, OPERATION_NOT_ASSIGNED
+        OPERATOR_NOT_QUALIFIED, MACHINE_STOPPED, MACHINE_BUSY, OPERATOR_BUSY, OPERATION_NOT_ASSIGNED,
+        OPERATION_CHANGED
     }
 
     public static final class Rejected extends RuntimeException {
@@ -34,6 +35,8 @@ public final class Planning {
     }
     /** The operation currently holding a machine or an operator. */
     public record Holder(UUID workOrderId, String workOrderCode, int sequence) {}
+    /** The assigned operation of a machine, with what a person needs to plan it again. */
+    public record AssignedOperation(Holder holder, String operationCode, long version, String operatorId) {}
     public record Assignment(String machineId, String operatorId, Instant assignedAt, long operationVersion) {}
     public record Completion(UUID completionId, Instant completedAt, long operationVersion, String machineId, String operatorId) {}
 
@@ -46,7 +49,7 @@ public final class Planning {
         public Assignment current() { return assignments.isEmpty() ? null : assignments.getLast(); }
     }
 
-    /** What the rules need from outside the plan, read under the order lock. */
+    /** What the rules need from outside the plan, read under the order lock. The availability also locks the machine. */
     public interface Context {
         Optional<Machine> machine(String id);
         Optional<Operator> operator(String id);
@@ -78,13 +81,18 @@ public final class Planning {
                     .orElseThrow(() -> new Rejected(Reason.OPERATION_NOT_FOUND));
         }
 
-        /** Checks in the precedence order of the contract; the first failing check wins. */
         public Outcome assign(int sequence, String machineId, String operatorId, Context context, Instant now) {
+            return assign(sequence, null, machineId, operatorId, context, now);
+        }
+
+        /** Checks in the precedence order of the contract; the first failing check wins. A null expected version means no check. */
+        public Outcome assign(int sequence, Long expectedVersion, String machineId, String operatorId, Context context, Instant now) {
             var op = operation(sequence);
             if (op.status() == Status.COMPLETED) throw new Rejected(Reason.OPERATION_ALREADY_COMPLETED);
             var current = op.current();
             if (op.status() == Status.ASSIGNED && current.machineId().equals(machineId)
                     && current.operatorId().equals(operatorId)) return new Outcome(op, false);
+            unchangedSince(expectedVersion, op);
             if (!materialsReserved) throw new Rejected(Reason.MATERIALS_NOT_RESERVED);
             if (!Integer.valueOf(sequence).equals(nextSequence())) throw new Rejected(Reason.OPERATION_OUT_OF_SEQUENCE);
             var machine = context.machine(machineId).orElseThrow(() -> new Rejected(Reason.MACHINE_NOT_FOUND));
@@ -100,16 +108,26 @@ public final class Planning {
             return new Outcome(new Operation(op.sequence(), op.code(), op.description(), Status.ASSIGNED, version, history, null), true);
         }
 
+        public Outcome complete(int sequence, UUID completionId, Context context, Instant now) {
+            return complete(sequence, null, completionId, context, now);
+        }
+
         /** Idempotent by state: a completed operation returns its saved completion. */
-        public Outcome complete(int sequence, UUID completionId, Instant now) {
+        public Outcome complete(int sequence, Long expectedVersion, UUID completionId, Context context, Instant now) {
             var op = operation(sequence);
             if (op.status() == Status.COMPLETED) return new Outcome(op, false);
+            unchangedSince(expectedVersion, op);
             if (op.status() == Status.UNASSIGNED) throw new Rejected(Reason.OPERATION_NOT_ASSIGNED);
-            long version = op.version() + 1;
             var current = op.current();
+            if (context.availability(current.machineId()) == Availability.STOPPED) throw new Rejected(Reason.MACHINE_STOPPED);
+            long version = op.version() + 1;
             var completion = new Completion(completionId, now, version, current.machineId(), current.operatorId());
             return new Outcome(new Operation(op.sequence(), op.code(), op.description(), Status.COMPLETED, version,
                     op.assignments(), completion), true);
+        }
+
+        private static void unchangedSince(Long expectedVersion, Operation op) {
+            if (expectedVersion != null && expectedVersion != op.version()) throw new Rejected(Reason.OPERATION_CHANGED);
         }
 
         private boolean holds(Holder holder, int sequence) {

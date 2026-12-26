@@ -44,6 +44,38 @@ class EventReaderTest {
     }
 
     @Test
+    void readsTheEventsOfMaintenanceOnlyFromTheirQueue() {
+        for (var example : Events.MACHINES.get("examples").properties()) {
+            var event = reader.readMachine(Events.bytes(example.getValue()));
+            var payload = example.getValue().get("payload");
+            assertThat(event.eventType()).isEqualTo(example.getValue().get("eventType").asString());
+            assertThat(event.fact().version()).isEqualTo(event.aggregateVersion()).isEqualTo(example.getValue().get("aggregateVersion").asLong());
+            assertThat(event.fact().stoppageId().toString()).isEqualTo(payload.get("stoppageId").asString());
+            assertThat(event.fact().at()).isEqualTo(event.occurredAt());
+            assertThat(refused(Events.bytes(example.getValue()))).as("coda di Qualità").isEqualTo(Cause.MALFORMED);
+        }
+        assertThat(refusedMachine(Events.example("p001Accepted"))).as("coda di Manutenzione").isEqualTo(Cause.MALFORMED);
+        int checked = 0;
+        for (var c : Events.MACHINES.get("validationCounterexamples")) {
+            // Whoever receives ignores the fields it does not know.
+            var expected = switch (c.get("id").asString()) {
+                case "event-version-unknown" -> Cause.UNSUPPORTED_VERSION;
+                case "description-published", "work-published", "reason-on-restoration" -> null;
+                default -> Cause.MALFORMED;
+            };
+            assertThat(refusedMachine(c.get("value"))).as(c.get("id").asString()).isEqualTo(expected);
+            checked++;
+        }
+        assertThat(checked).isEqualTo(15);
+        // A reason published later by Maintenance needs no new version.
+        assertThat(refusedMachine(Events.stopped("MC-SAW-01", 1, "NEW_REASON_7"))).isNull();
+    }
+    private Cause refusedMachine(tools.jackson.databind.JsonNode event) {
+        var e = catchThrowableOfType(Unprocessable.class, () -> reader.readMachine(Events.bytes(event)));
+        return e == null ? null : e.reason();
+    }
+
+    @Test
     void theVersionIsReadBeforeTheOtherFields() {
         var future = Events.example("p001Accepted").put("eventVersion", 2);
         future.remove("payload"); future.put("eventId", "nuovo-formato");

@@ -56,7 +56,7 @@ class EventPublicationTests {
 
     @BeforeEach
     void isolate() throws Exception {
-        jdbc.execute("DELETE FROM outbox_events; DELETE FROM work_plan_completions; DELETE FROM work_plan_assignments; DELETE FROM work_plan_operations");
+        jdbc.execute("DELETE FROM outbox_events; DELETE FROM work_plan_completions; DELETE FROM work_plan_assignments; DELETE FROM work_plan_operations; DELETE FROM machine_states");
         Broker.drain(QUEUE);
         login();
     }
@@ -105,7 +105,9 @@ class EventPublicationTests {
 
         assertThat(relay.relay(20)).isEqualTo(2);
         assertThat(unpublished()).isZero();
-        var messages = Broker.drain(QUEUE);
+        // The broker does not guarantee the order of the messages of one batch: the operation does.
+        var messages = new ArrayList<>(Broker.drain(QUEUE));
+        messages.sort(Comparator.comparing(m -> mapper.readTree(m.getBody()).get("aggregateId").asString()));
         assertThat(messages).hasSize(2);
         for (int i = 0; i < 2; i++) {
             var operation = i == 0 ? cut : drill;

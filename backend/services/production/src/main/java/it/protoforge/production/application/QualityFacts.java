@@ -20,7 +20,7 @@ public class QualityFacts {
     public QualityFacts(EventInbox inbox, OrderStore orders, OutcomeStore store) { this.inbox = inbox; this.orders = orders; this.store = store; }
 
     @Transactional
-    public Result apply(Incoming event) {
+    public Result apply(Incoming<InspectionRecorded> event) {
         if (!inbox.claim(event)) return Result.DUPLICATE;
         var last = inbox.lastVersion(event);
         var result = last.isPresent() && event.aggregateVersion() < last.getAsLong() ? Result.SUPERSEDED : inspected(event, event.fact());
@@ -28,7 +28,7 @@ public class QualityFacts {
         return result;
     }
 
-    private Result inspected(Incoming event, InspectionRecorded fact) {
+    private Result inspected(Incoming<?> event, InspectionRecorded fact) {
         var inspection = fact.inspection();
         var order = orders.find(fact.workOrderId()).filter(o -> o.code().equals(fact.workOrderCode()));
         var number = order.map(o -> PieceIdentity.number(o.code(), o.quantity(), fact.pieceId()));
@@ -49,7 +49,7 @@ public class QualityFacts {
         return Result.APPLIED;
     }
 
-    private static void consistent(Incoming event, boolean condition, String what) {
+    private static void consistent(Incoming<?> event, boolean condition, String what) {
         if (!condition) throw new Unprocessable(Cause.INCONSISTENT_FACT, event.eventId(), what);
     }
 }

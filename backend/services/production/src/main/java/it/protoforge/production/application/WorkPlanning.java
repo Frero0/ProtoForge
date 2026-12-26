@@ -1,5 +1,6 @@
 package it.protoforge.production.application;
 
+import it.protoforge.production.domain.MachineStoppages.State;
 import it.protoforge.production.domain.Planning.*;
 import it.protoforge.production.domain.WorkOrder;
 import java.time.Instant;
@@ -21,10 +22,10 @@ public class WorkPlanning {
 
     private final PlanStore store;
     private final ResourceCatalog catalog;
-    private final MachineAvailability availability;
+    private final MachineStates states;
     private final EventOutbox outbox;
-    public WorkPlanning(PlanStore store, ResourceCatalog catalog, MachineAvailability availability, EventOutbox outbox) {
-        this.store = store; this.catalog = catalog; this.availability = availability; this.outbox = outbox;
+    public WorkPlanning(PlanStore store, ResourceCatalog catalog, MachineStates states, EventOutbox outbox) {
+        this.store = store; this.catalog = catalog; this.states = states; this.outbox = outbox;
     }
 
     // Reads use several queries: REPEATABLE READ gives them one PostgreSQL snapshot, taken at the first query,
@@ -34,8 +35,9 @@ public class WorkPlanning {
     public Resources resources() {
         var machines = store.machineHolders();
         var operators = store.operatorHolders();
+        var known = states.known();
         return new Resources(
-                catalog.machines().stream().map(m -> new MachineView(m, availability.of(m.id()), machines.get(m.id()))).toList(),
+                catalog.machines().stream().map(m -> new MachineView(m, availability(known.get(m.id())), machines.get(m.id()))).toList(),
                 catalog.operators().stream().map(o -> new OperatorView(o, operators.get(o.id()))).toList());
     }
 
@@ -46,16 +48,25 @@ public class WorkPlanning {
 
     @Transactional
     public Operation assign(UUID orderId, int sequence, String machineId, String operatorId) {
+        return assign(orderId, sequence, null, machineId, operatorId);
+    }
+
+    /** The expected version is the one the client has read, null when it asks for no check; it is compared under the order lock. */
+    @Transactional
+    public Operation assign(UUID orderId, int sequence, Long expectedVersion, String machineId, String operatorId) {
         var plan = locked(orderId);
-        var outcome = plan.assign(sequence, machineId, operatorId, context(), now());
+        var outcome = plan.assign(sequence, expectedVersion, machineId, operatorId, context(), now());
         if (outcome.changed()) persist(plan, outcome.operation());
         return outcome.operation();
     }
 
     @Transactional
-    public Operation complete(UUID orderId, int sequence) {
+    public Operation complete(UUID orderId, int sequence) { return complete(orderId, sequence, null); }
+
+    @Transactional
+    public Operation complete(UUID orderId, int sequence, Long expectedVersion) {
         var plan = locked(orderId);
-        var outcome = plan.complete(sequence, UUID.randomUUID(), now());
+        var outcome = plan.complete(sequence, expectedVersion, UUID.randomUUID(), context(), now());
         // ADR-0008: the fact and its event are saved together; a repetition without effect has no event.
         if (outcome.changed()) {
             store.save(orderId, outcome.operation());
@@ -81,15 +92,20 @@ public class WorkPlanning {
         else store.create(plan, changed);
     }
 
+    // ADR-0009 §9: the order first, then one machine, then the rows of the plan. The rules ask for the availability only
+    // after the machine is known to the registry.
     private Context context() {
         return new Context() {
             public Optional<Machine> machine(String id) { return catalog.machines().stream().filter(m -> m.id().equals(id)).findFirst(); }
             public Optional<Operator> operator(String id) { return catalog.operators().stream().filter(o -> o.id().equals(id)).findFirst(); }
-            public Availability availability(String machineId) { return availability.of(machineId); }
+            public Availability availability(String machineId) { return WorkPlanning.availability(states.lockForCommand(machineId)); }
             public Optional<Holder> machineHolder(String machineId) { return store.machineHolder(machineId); }
             public Optional<Holder> operatorHolder(String operatorId) { return store.operatorHolder(operatorId); }
         };
     }
+
+    /** No event received from Maintenance means an available machine. */
+    private static Availability availability(State state) { return state != null && state.stopped() ? Availability.STOPPED : Availability.AVAILABLE; }
 
     private static Instant now() { return Instant.now().truncatedTo(ChronoUnit.MICROS); }
 }

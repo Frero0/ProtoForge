@@ -4,12 +4,12 @@ import it.protoforge.production.domain.Outcomes.Inspection;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Events received from Quality: only the fields the contract defines, already checked one by one. */
+/** Events received from Quality and Maintenance: only the fields the contract defines, already checked one by one. */
 public final class IncomingEvents {
     private IncomingEvents() {}
 
-    public record Incoming(UUID eventId, String eventType, Instant occurredAt, String aggregateId, long aggregateVersion,
-                           UUID correlationId, InspectionRecorded fact) {}
+    public record Incoming<F>(UUID eventId, String eventType, Instant occurredAt, String aggregateId, long aggregateVersion,
+                           UUID correlationId, F fact) {}
     public record InspectionRecorded(UUID workOrderId, String workOrderCode, String pieceId, Inspection inspection) {}
 
     /** Outcome of a processed message; every one of them is acknowledged. */
