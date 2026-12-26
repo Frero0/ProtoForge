@@ -886,7 +886,7 @@ I quattro comandi sono quelli dei [controlli del frontend](#controlli-del-fronte
 
 ### Stack protoforge-tsk13 e avvio scaglionato
 
-I comandi di questa sezione sono stati eseguiti su Linux il 26 dicembre 2026, dalla costruzione dei JAR all'arresto con `stop`. La [prova grafica](tasks/TSK-13-schermate-fermi-ripianificazione.md#prova-grafica-linux-parziale--26-dicembre-2026) su questo stack è parziale; la stessa pagina riporta lo stato dei dati e come riaprirlo.
+I comandi di questa sezione sono stati eseguiti su Linux il 26 dicembre 2026, dalla costruzione dei JAR all'arresto con `stop`. Su questo stack si sono svolte la prova manuale parziale e le prove automatizzate della revisione: esiti, stato dei dati e riapertura sono nella [chiusura](tasks/TSK-13-schermate-fermi-ripianificazione.md#chiusura-documentale--26-dicembre-2026).
 
 Servono Keycloak, PostgreSQL e RabbitMQ, poi Magazzino solo per le riserve, Produzione e Manutenzione. Qualità resta spenta, ma il suo provisioning serve: crea l'utente `quality-demo`. Fermare con `stop` lo stack che occupa le porte, poi costruire i JAR uno alla volta, dalla radice:
 
