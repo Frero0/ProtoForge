@@ -89,6 +89,8 @@ Gestire il ritorno alla pagina pubblica e pulire lo stato temporaneo del logout 
 
 La conservazione in memoria riduce la persistenza, ma non protegge da codice malevolo già in esecuzione nel browser. RFC 10017 valuta il BFF e lo raccomanda fortemente per applicazioni aziendali, sensibili o con dati personali. Il rinvio qui riguarda soltanto l’incremento locale con dati dimostrativi: non è una decisione sulla sicurezza del deploy production. Non salvare access token o refresh token negli URL applicativi, né token nei log, nella console o negli allegati delle prove; l’ID token come `id_token_hint` va trasmesso soltanto all’end-session previsto dal protocollo, senza conservarne l’URL nelle evidenze.
 
+Rinvio: l’[ADR-0010](0010-accesso-completo-proposta.md#punti-delladr-0006-superati) supera tre punti di questa sezione: assenza di rinnovo, assenza di revoca all’uscita e trattamento di scadenza e 401.
+
 ### Client API, proxy e navigazione
 
 Il browser chiama l’API mediante un solo client HTTP; ammettere il bearer soltanto per URL della stessa origine e percorso `/api/production/` con confini verificati, rifiutando destinazioni arbitrarie e redirect HTTP del trasporto che possano cambiare destinazione. Gli endpoint OIDC sono gestiti dalla libreria dedicata, senza ereditare l’header Authorization applicativo. Nessuna chiamata a Magazzino dal browser e nessun segreto di client credentials nella webapp.
