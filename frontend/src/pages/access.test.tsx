@@ -40,7 +40,7 @@ describe.each(pages)('accesso a $path', ({ path, title, service, other, data }) 
     openApp(path, plant); await pass(); const reads = plant.calls.length; visibility(true); await pass(60000); expect(plant.calls).toHaveLength(reads); visibility(false); await pass(); expect(plant.calls).toHaveLength(reads + 1);
   });
   it('si ferma prima della scadenza del token e conserva i dati', async () => {
-    openApp(path, plant, fakeSession({ expiresAt: Date.now() / 1000 + 60 })); await pass(60000); const reads = plant.calls.length; await pass(60000); expect(plant.calls).toHaveLength(reads); expect(screen.getByRole('alert')).toHaveTextContent('Sessione scaduta');
+    openApp(path, plant, fakeSession({ expiresAt: Date.now() / 1000 + 60, renewal: 'last' })); await pass(60000); const reads = plant.calls.length; await pass(60000); expect(plant.calls).toHaveLength(reads); expect(screen.getByRole('alert')).toHaveTextContent('Sessione scaduta');
     expect(screen.getByText(/^Ultima lettura/)).toBeInTheDocument();
   });
   it('una sola lettura ogni volta, cinque secondi dopo la fine della precedente, senza comandi', async () => {

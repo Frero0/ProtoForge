@@ -74,3 +74,14 @@ describe('client HTTP: errori distinti e recupero', () => {
     await expect(client.get('/api/production/diagnostics', controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
   });
 });
+describe('token in attesa di un rinnovo', () => {
+  const client = (token: Promise<string | undefined>) => { const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response('{}', { status: 200 })); const unauthorized = vi.fn().mockResolvedValue(undefined);
+    return { transport, unauthorized, api: createApiClient({ origin, token: () => token, unauthorized, transport }) }; };
+  it('invia una volta sola, dopo il rinnovo e con il token nuovo', async () => {
+    let renewed!: (token: string) => void; const { transport, api } = client(new Promise(resolve => { renewed = resolve; })); const sent = api.post('/api/production/prova', {});
+    await Promise.resolve(); expect(transport).not.toHaveBeenCalled(); renewed('nuovo'); await sent; expect(transport).toHaveBeenCalledOnce(); expect(new Headers(transport.mock.calls[0][1]?.headers).get('Authorization')).toBe('Bearer nuovo');
+  });
+  it('se il rinnovo fallisce non invia nulla', async () => {
+    const { transport, unauthorized, api } = client(Promise.resolve(undefined)); await expect(api.post('/api/production/prova', {})).rejects.toMatchObject({ kind: 'unauthorized', status: undefined }); expect(transport).not.toHaveBeenCalled(); expect(unauthorized).toHaveBeenCalledOnce();
+  });
+});

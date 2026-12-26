@@ -270,7 +270,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 | 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 20, 21 | Conclusa per la parte S, con AC14-01 e AC14-03; [evidenze](#tappa-1--26-dicembre-2026) |
 | 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | Conclusa per la parte S; [evidenze](#tappa-2--26-dicembre-2026) |
 | 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Conclusa; [evidenze](#tappa-3--26-dicembre-2026) |
-| 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Da iniziare |
+| 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Conclusa per la parte I; [evidenze](#tappa-4--26-dicembre-2026) |
 | 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Da iniziare |
 | 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Da iniziare |
 
@@ -474,4 +474,14 @@ Nel run rosso il log indica criterio, motivo, file e riga. Nei log di `identity`
 - Keycloak segnala come deprecata l'impostazione «Full scope allowed» dei client. Non incide oggi; la configurazione dei client è rimasta invariata.
 - **Riuso di un refresh token, chiuso:** chiude anche le altre schede, come descritto nella [tappa 1](#tappa-1--26-dicembre-2026). Il 26 dicembre 2026 Federico conferma il token monouso con questo comportamento, ora nelle [conseguenze dell'ADR-0010](../adr/0010-accesso-completo-proposta.md#conseguenze) e provato dallo script sotto AC14-11.
 
-**Prossimo punto:** tappa 4, rinnovo e margine nel frontend, da questo branch. Le tappe 4, 5 e 6 non sono iniziate; `protoforge-tsk14` non esiste ancora e il progetto usa e getta `protoforge-tsk14-prove` è stato eliminato.
+### Tappa 4 — 26 dicembre 2026
+
+Eseguita da Federico su Linux, con Node 26.15.0 e npm 12.2.3, da `frontend`: `npm run lint`, `npm run typecheck`, `npm test`. Prima della tappa 1045 test riusciti, dopo 1094. Riguarda la parte **I**: Keycloak e i servizi sono simulati, la libreria di accesso e l'applicazione sono quelle vere.
+
+- **Un solo punto rinnova la sessione,** `auth/Renewal.ts`. Chi chiede un rinnovo mentre uno è in corso ne riceve l'esito; `automaticSilentRenew` resta disattivato.
+- **Tempo massimo di un rinnovo: 15 secondi.** Va indicato a ogni chiamata, perché la libreria altrimenti non applica alcun limite.
+- **La pagina non si accorge del rinnovo:** stesso modulo, stesso focus, stesse letture. Una nuova scadenza fa partire solo una lettura che era stata saltata.
+- **Durata massima:** un token appena rinnovato che vale meno di circa un minuto arriva alla fine della sessione e non si rinnova più.
+- Coperti AC14-10, 11, 13, 14, 15, 16 e 19, con le soglie di 60 e 20 secondi provate un millisecondo prima e all'istante esatto.
+
+**Prossimo punto:** tappa 5, sessione finita, pagina di attesa e uscita, da questo branch.

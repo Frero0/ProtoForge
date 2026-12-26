@@ -13,7 +13,7 @@ function session(status: Session['status'] = 'authenticated', state?: unknown): 
   return { status, user: status === 'authenticated' ? new User({ access_token: 'test-only-token', token_type: 'Bearer', userState: state,
     profile: { sub: 'demo', name: 'Demo viewer', iss: 'local', aud: 'client', exp: 9999999999, iat: 0 } }) : null,
     message: '', token: () => 'test-only-token', login: vi.fn().mockResolvedValue(undefined),
-    logout: vi.fn().mockResolvedValue(undefined), expire: vi.fn().mockResolvedValue(undefined) };
+    logout: vi.fn().mockResolvedValue(undefined), expire: vi.fn().mockResolvedValue(undefined), renewal: 'regular', renew: vi.fn() };
 }
 function start(path: string, value = session()) {
   return { value, ...render(<StrictMode><SessionContext.Provider value={value}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></SessionContext.Provider></StrictMode>) };

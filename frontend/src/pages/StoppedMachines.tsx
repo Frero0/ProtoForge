@@ -37,7 +37,7 @@ export function StoppedMachines() {
   if (items && items !== followed.items) setFollowed(follow(followed, items));
   return <section className={styles.page}><h1 ref={title} tabIndex={-1}>Macchine ferme</h1>
     <p>Fermi ricevuti da Manutenzione. La lavorazione coinvolta resta assegnata finché non decidi tu, dal piano.</p>
-    <PageStatus reading={reading} service="Produzione" periodic busy={false} />
+    <PageStatus reading={reading} service="Produzione" busy={false} />
     {followed.returned.map(item => <Returned key={item.machineId} item={item} onClose={() => {
       setFollowed(state => ({ ...state, returned: state.returned.filter(other => other.machineId !== item.machineId) })); title.current?.focus(); }} />)}
     {items?.length === 0 && <p>Nessuna macchina ferma, per quanto Produzione ha ricevuto finora.</p>}

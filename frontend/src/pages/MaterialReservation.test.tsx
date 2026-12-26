@@ -16,7 +16,7 @@ function session(status: Session['status'] = 'authenticated'): Session {
   return { status, user: status === 'authenticated' ? new User({ access_token: 'test-only-token', token_type: 'Bearer',
     profile: { sub: 'demo', name: 'Demo viewer', iss: 'local', aud: 'client', exp: 9999999999, iat: 0 } }) : null,
     message: '', token: () => 'test-only-token', login: vi.fn().mockResolvedValue(undefined),
-    logout: vi.fn().mockResolvedValue(undefined), expire: vi.fn().mockResolvedValue(undefined) };
+    logout: vi.fn().mockResolvedValue(undefined), expire: vi.fn().mockResolvedValue(undefined), renewal: 'regular', renew: vi.fn() };
 }
 function start(route = path, value = session()) {
   return { value, ...render(<StrictMode><SessionContext.Provider value={value}><MemoryRouter initialEntries={[route]}><App /></MemoryRouter></SessionContext.Provider></StrictMode>) };

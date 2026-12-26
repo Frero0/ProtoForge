@@ -8,7 +8,7 @@ import { SessionContext, type Session } from './SessionContext';
 function session(status: Session['status']): Session {
   return { status, user: status === 'authenticated' ? {} as User : null, message: '',
     login: vi.fn().mockResolvedValue(undefined), logout: vi.fn().mockResolvedValue(undefined),
-    expire: vi.fn().mockResolvedValue(undefined), token: () => undefined };
+    expire: vi.fn().mockResolvedValue(undefined), token: () => undefined, renewal: 'regular', renew: vi.fn() };
 }
 describe('guardia delle route', () => {
   it('avvia un solo login anonimo, anche con StrictMode', async () => {

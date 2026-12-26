@@ -10,7 +10,7 @@ const read = vi.fn<() => Promise<number>>(); const finished = () => false;
 let hidden = false;
 function Page() {
   const reading = useReader({ read, periodic: true, finished });
-  return <><p>valore {reading.data}</p><ExpiryNotice expired={reading.expired} periodic /><label>Note<input defaultValue="" /></label></>;
+  return <><p>valore {reading.data}</p><ExpiryNotice expired={reading.expired} /><label>Note<input defaultValue="" /></label></>;
 }
 const now = Date.parse('2026-12-22T10:00:00Z');
 function start(value: Session) {
@@ -29,22 +29,29 @@ describe('lettura periodica e sessione nella pagina', () => {
     page.unmount(); await pass(60000); expect(read).toHaveBeenCalledTimes(initial + 2); expect(vi.getTimerCount()).toBe(0);
   });
   it('prima della scadenza sospende, mostra l’avviso, conserva dati e modulo e non chiude la sessione', async () => {
-    const { value } = start(fakeSession({ expiresAt: now / 1000 + 32 })); await pass(0);
+    const { value } = start(fakeSession({ expiresAt: now / 1000 + 32, renewal: 'last' })); await pass(0);
     fireEvent.change(screen.getByLabelText('Note'), { target: { value: 'in corso' } });
-    await pass(21000); expect(screen.queryByRole('alert')).not.toBeInTheDocument(); await pass(1000);
-    expect(screen.getByRole('alert')).toHaveTextContent('un modulo non ancora inviato va ricompilato');
+    await pass(11999); expect(screen.queryByRole('alert')).not.toBeInTheDocument(); await pass(1);
+    expect(screen.getByRole('alert')).toHaveTextContent('Se stavi compilando un modulo, copia il testo: dopo l’accesso va ricompilato.');
     const calls = read.mock.calls.length; const shown = screen.getByText(/^valore \d+$/).textContent;
     await pass(120000); expect(read).toHaveBeenCalledTimes(calls); expect(screen.getByText(shown!)).toBeInTheDocument();
     expect(screen.getByLabelText('Note')).toHaveValue('in corso'); expect(value.expire).not.toHaveBeenCalled(); expect(value.login).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Accedi di nuovo' })); expect(value.login).toHaveBeenCalledExactlyOnceWith('/qualita');
   });
   it('scaduta mentre la scheda è nascosta: al ritorno avvisa senza leggere', async () => {
-    const { value } = start(fakeSession({ expiresAt: now / 1000 + 60 })); await pass(0); const calls = read.mock.calls.length;
+    const { value } = start(fakeSession({ expiresAt: now / 1000 + 60, renewal: 'last' })); await pass(0); const calls = read.mock.calls.length;
     hidden = true; act(() => { document.dispatchEvent(new Event('visibilitychange')); });
     // Il PC sospeso ferma i timer ma non l'orologio.
     vi.setSystemTime(now + 3600000); hidden = false; act(() => { document.dispatchEvent(new Event('visibilitychange')); });
     expect(screen.getByRole('alert')).toHaveTextContent('Sessione scaduta'); await pass(60000);
     expect(read).toHaveBeenCalledTimes(calls); expect(value.expire).not.toHaveBeenCalled();
+  });
+  it('una nuova scadenza non ricrea il lettore; al ritorno da una scheda nascosta si legge dopo il rinnovo', async () => {
+    const first = fakeSession({ expiresAt: now / 1000 + 60 }); const page = start(first); await pass(0); const calls = read.mock.calls.length;
+    const renewed = (expiresAt: number) => page.rerender(<StrictMode><SessionContext.Provider value={{ ...first, user: fakeSession({ expiresAt }).user }}><MemoryRouter initialEntries={['/qualita']}><Page /></MemoryRouter></SessionContext.Provider></StrictMode>);
+    renewed(now / 1000 + 120); await pass(4999); expect(read).toHaveBeenCalledTimes(calls); await pass(1); expect(read).toHaveBeenCalledTimes(calls + 1);
+    hidden = true; act(() => { document.dispatchEvent(new Event('visibilitychange')); }); vi.setSystemTime(now + 900000); hidden = false; act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    await pass(3000); expect(read).toHaveBeenCalledTimes(calls + 1); expect(screen.queryByRole('alert')).not.toBeInTheDocument(); renewed(now / 1000 + 1200); await pass(0); expect(read).toHaveBeenCalledTimes(calls + 2);
   });
   it('una scadenza lontana oltre il limite dei timer non scatta subito', async () => {
     start(fakeSession({ expiresAt: 9999999999 })); await pass(5000); expect(screen.queryByRole('alert')).not.toBeInTheDocument();

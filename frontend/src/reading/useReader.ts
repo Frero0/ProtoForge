@@ -7,7 +7,7 @@ export interface Reading<T> extends ReaderState<T> {
 }
 /** `read` e `finished` devono essere stabili: quando cambiano, la lettura ricomincia. */
 export function useReader<T>({ read, periodic, finished }: Pick<ReaderOptions<T>, 'read' | 'periodic' | 'finished'>): Reading<T> {
-  const { expired, isExpired } = useTokenExpiry();
+  const { expired, isExpired, limit } = useTokenExpiry();
   const [state, setState] = useState<ReaderState<T>>({ loading: true });
   const reader = useRef<Reader<T> | null>(null);
   useEffect(() => {
@@ -15,6 +15,8 @@ export function useReader<T>({ read, periodic, finished }: Pick<ReaderOptions<T>
     reader.current = current; current.start();
     return () => current.dispose();
   }, [read, periodic, finished, isExpired]);
+  // Una nuova scadenza fa partire solo una lettura che era stata saltata.
+  useEffect(() => { reader.current?.resume(); }, [limit]);
   const control = useMemo<Reading<T>['control']>(() => ({
     refresh: () => reader.current?.refresh(), hold: () => reader.current?.hold(),
     release: readNow => reader.current?.release(readNow), update: change => reader.current?.update(change),

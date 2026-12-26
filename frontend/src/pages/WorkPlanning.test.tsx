@@ -112,7 +112,7 @@ describe('assegnazione, riassegnazione e completamento', () => {
     expect(value.expire).toHaveBeenCalledOnce(); expect(plant.count('GET')).toBe(reads); expect(plant.count('PUT')).toBe(1);
   });
   it('con il token scaduto avvisa ma non blocca il comando', async () => {
-    const start = Date.now() / 1000; openApp(planPath(PF026), plant, fakeSession({ expiresAt: start + 60 })); await pass(); await pass(55000);
+    const start = Date.now() / 1000; openApp(planPath(PF026), plant, fakeSession({ expiresAt: start + 60, renewal: 'last' })); await pass(); await pass(55000);
     expect(screen.getByRole('alert')).toHaveTextContent('Sessione scaduta'); const reads = plant.count('GET'); await assign(A);
     expect(screen.getByText('CUT è assegnata a MC-SAW-01 e OP-01.')).toBeInTheDocument(); expect(plant.count('GET')).toBe(reads);
   });

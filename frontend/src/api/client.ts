@@ -63,7 +63,7 @@ function versionTag(version: number): string {
   return `"${version}"`;
 }
 export function createApiClient({ origin, token, unauthorized, transport = fetch, service = production }: {
-  origin: string; token: () => string | undefined; unauthorized: () => Promise<void>; transport?: typeof fetch; service?: ApiService;
+  origin: string; token: () => string | undefined | Promise<string | undefined>; unauthorized: () => Promise<void>; transport?: typeof fetch; service?: ApiService;
 }) {
   async function request(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, signal?: AbortSignal, options: RequestOptions = {}): Promise<ApiResponse> {
     const url = new URL(path, origin);
@@ -71,7 +71,8 @@ export function createApiClient({ origin, token, unauthorized, transport = fetch
       || url.username || url.password || url.hash || /[%\\]/.test(url.pathname) || path.includes('\\')) {
       throw new Error('Destinazione API non ammessa');
     }
-    const accessToken = token();
+    // Con un token valido si invia subito; si attende solo un rinnovo in corso.
+    const available = token(); const accessToken = available instanceof Promise ? await available : available;
     if (!accessToken) { await unauthorized(); throw new ApiError('unauthorized'); }
     // Serializzare prima dell'invio: un errore locale non è un esito di rete incerto.
     const write = method !== 'GET';

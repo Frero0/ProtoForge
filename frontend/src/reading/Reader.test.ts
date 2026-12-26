@@ -119,3 +119,19 @@ describe('scadenza del token', () => {
     reader.release(true); await pass(60000); expect(read).toHaveBeenCalledTimes(2); reader.refresh(); await pass(0); expect(read).toHaveBeenCalledTimes(3);
   });
 });
+describe('ripresa dopo un rinnovo', () => {
+  it('una lettura saltata per scadenza parte appena il token è rinnovato, una volta sola', async () => {
+    const reader = start(); await pass(0); expired = true; await pass(5000); expect(read).toHaveBeenCalledTimes(1); expired = false; reader.resume(); await pass(0); expect(read).toHaveBeenCalledTimes(2);
+    reader.resume(); await pass(4999); expect(read).toHaveBeenCalledTimes(2); await pass(1); expect(read).toHaveBeenCalledTimes(3);
+  });
+  it.each([true, false])('un rinnovo senza letture saltate non fa leggere (periodica: %s)', async periodic => {
+    const reader = start(periodic); await pass(1000); reader.resume(); await pass(0); expect(read).toHaveBeenCalledTimes(1);
+  });
+  it('la rilettura dopo un comando, saltata per scadenza, si recupera anche se non è periodica', async () => {
+    const reader = start(false); await pass(0); expired = true; reader.hold(); reader.release(true); await pass(60000); expect(read).toHaveBeenCalledTimes(1); expired = false; reader.resume(); await pass(0); expect(read).toHaveBeenCalledTimes(2);
+  });
+  it('durante un comando attende il rilascio; con la scheda nascosta attende il ritorno', async () => {
+    const reader = start(); await pass(0); expired = true; await pass(5000); reader.hold(); expired = false; reader.resume(); await pass(0); expect(read).toHaveBeenCalledTimes(1); reader.release(false); await pass(0); expect(read).toHaveBeenCalledTimes(2);
+    expired = true; await pass(5000); visibility(true); expired = false; reader.resume(); await pass(60000); expect(read).toHaveBeenCalledTimes(2); visibility(false); await pass(0); expect(read).toHaveBeenCalledTimes(3);
+  });
+});

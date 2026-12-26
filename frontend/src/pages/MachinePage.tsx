@@ -60,7 +60,7 @@ function MachineStoppages({ machineId }: { machineId: string }) {
   }
   return <section className={styles.page}><h1>Macchina {machineId}</h1>
     <div className={styles.actions}><Link to={maintenancePath}>Tutte le macchine</Link></div>
-    <PageStatus reading={reading} service="Manutenzione" periodic busy={busy} />
+    <PageStatus reading={reading} service="Manutenzione" busy={busy} />
     <CommandOutcome view={command} service="Manutenzione" />
     {machine && now && shown && <><p>{machine.machineName} · Stato: <strong>{machineStateLabels[machine.status]}</strong></p>
       {blocked && live && <SupersededDraft draft={live} now={now} announced={!!command.outcome && !confirmed} onUse={() => setDraft({ ...live, number: now.number })} onDiscard={() => setDraft(undefined)} />}

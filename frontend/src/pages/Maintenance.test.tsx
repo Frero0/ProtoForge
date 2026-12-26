@@ -171,8 +171,8 @@ describe('rifiuti non raggiungibili dal modulo e lettura periodica', () => {
     expect(screen.getByRole('status')).toBe(status); expect(status.innerHTML).toBe(html); expect(field('Lavoro svolto')).toHaveFocus();
   });
   it('alla scadenza la lettura si ferma, il testo resta e l’accesso riporta qui', async () => {
-    const { value } = await open(SAW, fakeSession({ expiresAt: Date.now() / 1000 + 60 })); fillStoppage(); await pass(60000); const reads = plant.calls.length; await pass(60000); expect(plant.calls).toHaveLength(reads);
-    expect(alert()).toHaveTextContent('un modulo non ancora inviato va ricompilato'); expect(field('Descrizione')).toHaveValue(report.description); click('Accedi di nuovo'); expect(value.login).toHaveBeenCalledWith(machinePath(SAW));
+    const { value } = await open(SAW, fakeSession({ expiresAt: Date.now() / 1000 + 60, renewal: 'last' })); fillStoppage(); await pass(60000); const reads = plant.calls.length; await pass(60000); expect(plant.calls).toHaveLength(reads);
+    expect(alert()).toHaveTextContent('Se stavi compilando un modulo, copia il testo: dopo l’accesso va ricompilato.'); expect(field('Descrizione')).toHaveValue(report.description); click('Accedi di nuovo'); expect(value.login).toHaveBeenCalledWith(machinePath(SAW));
   });
   it('descrizioni e lavoro svolto non finiscono in console, memoria del browser o indirizzi', async () => {
     const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map(name => vi.spyOn(console, name)); const store = vi.spyOn(Storage.prototype, 'setItem'); await open(); await sendStoppage(); plant.lostBefore('PUT', '/restoration'); await sendRestoration();

@@ -43,7 +43,7 @@ function LotPage({ orderId }: { orderId: string }) {
   const item = (piece: PieceSummary) => <li key={piece.pieceId}><Link to={piecePath(orderId, piece.pieceId)}>{piece.pieceId}</Link> · {statusLabels[piece.status]} · verifiche: {piece.inspectionCount}</li>;
   const again = lot?.pieces.filter(piece => piece.status === 'AWAITING_REINSPECTION') ?? [];
   return <section className={styles.page}><h1>Lotto{lot && ` ${lot.workOrderCode}`}</h1><div className={styles.actions}><Link to={lotsPath}>Tutti i lotti</Link></div>
-    <PageStatus reading={reading} service="Qualità" periodic busy={false} expected={notOpen} />{notOpen && <LotNotOpen />}
+    <PageStatus reading={reading} service="Qualità" busy={false} expected={notOpen} />{notOpen && <LotNotOpen />}
     <LastInspectionLine last={lastInspection(location.state)} />
     {lot && <><p className={styles.meta}>Aperto il {instant(lot.openedAt)} · pezzi da {lot.firstPieceId} a {lot.lastPieceId}</p><LotCountList counts={lot.counts} quantity={lot.quantity} />
       {allAccepted(lot) ? <p className={styles.success}>Tutti i pezzi del lotto sono accettati.</p> : <>

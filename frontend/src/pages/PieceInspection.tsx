@@ -42,7 +42,7 @@ function PiecePage({ orderId, pieceId }: { orderId: string; pieceId: string }) {
   return <section className={styles.page}><h1>Pezzo {pieceId}</h1>
     <div className={styles.actions}><Link to={lotPath(orderId)} state={{ lastInspection: last }}>Torna al lotto</Link></div>
     {!confirmed && <LastInspectionLine last={last} />}
-    <PageStatus reading={reading} service="Qualità" periodic busy={busy} expected={notOpen} />{notOpen && <LotNotOpen />}
+    <PageStatus reading={reading} service="Qualità" busy={busy} expected={notOpen} />{notOpen && <LotNotOpen />}
     <CommandOutcome view={command} service="Qualità">{nextLink && <p>{nextLink}</p>}</CommandOutcome>
     {piece && data && <><p>Stato: <strong>{statusLabels[piece.status]}</strong></p>
       {allAccepted(data.lot) && <p className={styles.success}>Tutti i pezzi del lotto sono accettati.</p>}
