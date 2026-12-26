@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { readMachines } from '../api/maintenance';
 import { useMaintenanceApi } from '../api/useApi';
 import { PageStatus } from '../components/PageStatus';
-import { machineStateLabels } from '../maintenance/model';
+import { instant } from '../components/instants';
+import { machineStateLabels, reasonLabels } from '../maintenance/model';
 import { useReader } from '../reading/useReader';
 import { machinePath } from '../routing';
 import styles from './WorkOrders.module.css';
@@ -13,7 +14,9 @@ export function Machines() {
   const read = useCallback((signal: AbortSignal) => readMachines(api, signal), [api]);
   const reading = useReader({ read, periodic: true, finished: never });
   return <section className={styles.page}><h1>Macchine</h1>
+    <p>Apri una macchina per registrarne il fermo o il ripristino.</p>
     <PageStatus reading={reading} service="Manutenzione" periodic busy={false} />
-    {reading.data?.map(machine => <article key={machine.machineId} className={styles.group} aria-label={`Macchina ${machine.machineId}`}>
-      <h2><Link to={machinePath(machine.machineId)}>{machine.machineId}</Link> · {machineStateLabels[machine.status]}</h2></article>)}</section>;
+    {reading.data?.map(({ machineId, machineName, status, openStoppage }) => <article key={machineId} className={styles.group} aria-label={`Macchina ${machineId}`}>
+      <h2><Link to={machinePath(machineId)}>{machineId}</Link> · {machineStateLabels[status]}</h2><p>{machineName}</p>
+      {openStoppage && <><p>Fermo {openStoppage.number} · {reasonLabels[openStoppage.reason]} · dal {instant(openStoppage.stoppedAt)}</p><p className={styles.verbatim}>{openStoppage.description}</p></>}</article>)}</section>;
 }

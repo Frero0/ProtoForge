@@ -62,3 +62,13 @@ export function isStoppageHistory(value: unknown, machineId: string): value is S
   return value.status === now.status && value.nextStoppageNumber === now.nextStoppageNumber;
 }
 export const sameStoppage = (a: StoppageReport, b: StoppageReport) => a.reason === b.reason && a.description === b.description;
+/** Ciò che si può registrare adesso. Fermo e ripristino hanno lo stesso numero: da solo non li distingue. */
+export interface Expected { kind: 'stoppage' | 'restoration'; number: number }
+export const expectedNow = ({ nextStoppageNumber, stoppages }: StoppageHistory): Expected =>
+  nextStoppageNumber === null ? { kind: 'restoration', number: stoppages.length } : { kind: 'stoppage', number: nextStoppageNumber };
+/** Lo storico dopo una scheda confermata. Se la scheda non lo continua, si attende la rilettura. */
+export function withStoppage(history: StoppageHistory, stoppage: Stoppage): StoppageHistory {
+  const stoppages = [...history.stoppages.slice(0, stoppage.number - 1), stoppage, ...history.stoppages.slice(stoppage.number)];
+  const next = { ...history, stoppages, ...situation(stoppages) };
+  return isStoppageHistory(next, history.machineId) ? next : history;
+}
