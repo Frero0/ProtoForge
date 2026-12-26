@@ -272,7 +272,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 | 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Conclusa; [evidenze](#tappa-3--26-dicembre-2026) |
 | 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Conclusa per la parte I; [evidenze](#tappa-4--26-dicembre-2026) |
 | 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Conclusa per la parte I; [evidenze](#tappa-5--26-dicembre-2026) e [prova nel browser](#prova-nel-browser-dellautore--26-dicembre-2026) |
-| 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | In corso: stack, regressioni e guida [conclusi](#tappa-6-stack-regressioni-e-guida--26-dicembre-2026); [accesso reale](#accesso-reale--26-dicembre-2026) eseguito; mancano giudizio sulle schermate e consegna |
+| 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Conclusa per la parte dell'autore: [regressioni e guida](#tappa-6-stack-regressioni-e-guida--26-dicembre-2026), [accesso reale](#accesso-reale--26-dicembre-2026), [consegna](#consegna--26-dicembre-2026); restano le prove della revisione |
 
 ### Script di prova
 
@@ -588,4 +588,48 @@ Accesso reale di Federico con i propri account Google e GitHub, su Linux, stack 
 - **Differenza dalle istruzioni:** usato un browser integrato, non una finestra privata dichiarata tale, con la console di Keycloak in un'altra scheda. Le uscite hanno separato i casi come previsto.
 - **Avviso nei log di Keycloak:** a ogni uscita compare `LOGOUT_ERROR` con `session_expired`. È l'effetto dell'[ordine dell'uscita](#schede-sospensione-e-uscita): la revoca chiude già la sessione. Verificato con un utente di prova che l'uscita riesce, non resta alcuna sessione e il nuovo accesso chiede la password.
 
-**Prossimo punto:** giudizio di Federico sulle schermate, poi consegna. Lo stack `protoforge-tsk14` contiene provider e utenti reali e va conservato: mai `down`, `up` solo dalla cartella in cui è nato.
+### Giudizio di Federico sulle schermate — 26 dicembre 2026
+
+Viste a larghezza normale e a 320 px, AC14-25.
+
+| Schermata | Giudizio |
+| --- | --- |
+| Pagina di attesa, con il contorno arancione all'apertura | «Sì, confermo tutto»: si capisce che cosa manca e che cosa fare, il contorno va bene, a 320 px è leggibile |
+| Pagina dopo l'uscita | «Sì, si capisce ed è tutto leggibile» |
+| Sessione finita | Chiara e leggibile, a entrambe le larghezze |
+
+**Sessione finita senza attendere 8 ore.** La sessione di `production-demo` è stata chiusa dall'API di amministrazione di Keycloak due minuti dopo l'accesso; la pagina se n'è accorta al rinnovo, circa 4 minuti dopo l'accesso. Il modulo compilato, il menu e il nome sono rimasti, «Esci» no. Dopo «Accedi di nuovo»: stessa pagina, modulo vuoto. Anche questa prova è stata svolta con un browser guidato in automatico; la schermata l'ha guardata Federico.
+
+### Consegna — 26 dicembre 2026
+
+Eseguiti da Federico su Linux, sull'applicativo invariato da `5b3338d`; Node 26.15.0 e npm 12.2.3.
+
+| Comando | Esito |
+| --- | --- |
+| `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` | Riusciti; resta il solo avviso ESLint già presente in `RequireSession.tsx` |
+| `npm test` | 1143 test in 37 file, riusciti |
+| `identity-access.py` | 36 controlli riusciti |
+| `identity-providers-config.py` | 26 controlli riusciti |
+
+I due script hanno usato un Keycloak nuovo nel progetto usa e getta `protoforge-tsk14-prove`, poi eliminato, con `protoforge-tsk14` fermo.
+
+**Criteri per tipo di prova:**
+
+| Prova | Criteri coperti |
+| --- | --- |
+| I, test isolati | AC14-01, 03, 10, 11, 13–20, 24 |
+| S, script con provider simulati | AC14-01, 03–13, 20–23 |
+| Browser automatizzato e chiamate dirette, **dell'autore** | AC14-01, 02, 03, 08, 10, 12, 14, 17, 20, 22, 24, 25 |
+| R, accesso reale | AC14-01, 03, 09, 21 |
+| Giudizio di Federico | AC14-25 |
+| Rilettura e comandi eseguiti | AC14-26, 27 |
+| W, Windows | **Non eseguita** |
+
+**Aperti per la revisione:**
+
+- la parte B di AC14-01, 02, 03, 05, 06, 08, 10, 12, 14, 16, 17, 18, 20, 21, 22, 24 e 25: le prove nel browser dell'autore non la sostituiscono;
+- fra questi l'autore non ha provato nel browser AC14-05, 06, 16, 18 e la parte B di AC14-21;
+- AC14-06 con account reali: non applicabile, perché le email sono diverse;
+- lettore di schermo e altri browser: non provati.
+
+**Prossimo punto:** revisione indipendente della [PR #49](https://github.com/Frero0/ProtoForge/pull/49). Lo stack `protoforge-tsk14` è fermo e contiene provider e utenti reali: mai `down`, `up` solo dalla cartella in cui è nato. Per i casi con provider simulati la revisione usa un Keycloak nuovo in un altro progetto.
