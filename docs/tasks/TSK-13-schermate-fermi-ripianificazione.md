@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: esecuzione
 aggiornato: 2026-12-26
 ---
 # TSK-13 — Schermate di stato macchine e ripianificazione
@@ -22,7 +22,7 @@ Termini usati qui:
 
 Riferimenti: [US03, AC03-01…07](../requirements/US03.md); ADR accettate [0006](../adr/0006-base-frontend-proposta.md) per la base del frontend e [0009](../adr/0009-manutenzione-fermi-proposta.md) per fermi, ripristini e controllo di versione. Contratti: [Manutenzione](../../contracts/maintenance/README.md) (M), [macchine ferme](../../contracts/machine-stoppages/README.md) (F) e [pianificazione](../../contracts/work-planning/README.md#fermi-reali-e-controllo-di-versione) (P). Schermate di partenza: [TSK-11](TSK-11-schermate-lavorazioni-qualita.md).
 
-Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). Prima dell'integrazione di questa preparazione TSK-13 è proposta; con l'integrazione è **Pronta**, senza PR di stato successive.
+Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la [PR #44](https://github.com/Frero0/ProtoForge/pull/44); presa in carico e tappe sono nel [piano](#piano-dellincaricato).
 
 ## Ambito
 
@@ -232,6 +232,7 @@ Verificati sul codice di `96ef9d4`.
 | `test/plant.test.ts` | Otto scenari in più; `incompatible-and-stopped-resources` registra il fermo del proprio `setup` | Trasporto simulato esteso |
 | `components/Layout.test.tsx` | Voci del menu e testo di chi non ha ruoli noti; caso `maintenance` | Decisione 7 |
 | `auth/oidc.test.ts` | Testo di chi non ha ruoli noti | Decisione 7 |
+| `workPlanning/model.test.ts` | Il gruppo «gruppi di macchine e operatori» ferma esplicitamente MC-CNC-02 nel proprio `setup`; le due prove che la attendono ferma, per CUT e per DRILL, conservano il loro significato | La fermata non è più fissa nel trasporto simulato; [rilievo 1 della revisione](https://github.com/Frero0/ProtoForge/pull/44#issuecomment-8089592817) della preparazione |
 
 `api/services.test.ts`, `vite.config.test.ts`, `routing.test.ts` e `reading/Reader.test.ts` ricevono solo casi nuovi. S3, S4 e le attese delle prove sull'esito incerto di TSK-11 restano uguali. Ogni altra modifica a un test esistente si motiva nelle evidenze.
 
@@ -318,7 +319,13 @@ Per F1 e R1, se il cambiamento è già visibile nella rilettura che segue l'esit
 
 ## Piano dell'incaricato
 
-Da sviluppare alla presa in carico. Ogni tappa termina con test verdi, commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
+**Presa in carico:** Federico, 26 dicembre 2026. Branch `feat/tsk-13-schermate` da origin/main `88e5796a08b16a261db34f8be052cbedf99d2107`, squash della PR #44, verificato dopo il fetch. Worktree separato dal clone principale.
+
+Controlli di partenza su Linux, Node 26.15.0 e npm 12.2.3, dopo `npm ci` e prima di scrivere codice: `lint` con il solo avviso noto in `RequireSession.tsx`, `typecheck` e `build` riusciti, `test` con 752 prove riuscite in 29 file. SHA-256 di `frontend/package-lock.json`: `0711c8dcb1c2d40783348c39eef75b50e46b038ddfdad023d4189be6002401c3`, uguale a quello della preparazione.
+
+Recepiti i due rilievi non bloccanti della [revisione della PR #44](https://github.com/Frero0/ProtoForge/pull/44#issuecomment-8089592817): `workPlanning/model.test.ts` fra i [test esistenti che cambiano](#test-esistenti-che-cambiano) e l'ordine del [passo 12](#passi-della-prova-linux-federico). Decisioni e criteri non cambiano.
+
+Ogni tappa termina con test verdi, commit, push e aggiornamento di questa tabella, così il lavoro si può riprendere da qualunque punto.
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
@@ -328,7 +335,7 @@ Da sviluppare alla presa in carico. Ogni tappa termina con test verdi, commit, p
 | 4. Macchine ferme e piano | Stati, alternative, preselezione, «da ripianificare», avviso di rientro | AC13-06, AC13-07, AC13-08, AC13-12, AC13-13 | Da fare |
 | 5. Consegna | Test completi, guida, prova grafica, PR | AC13-01, AC13-15, AC13-16, AC13-17 | Da fare |
 
-Alla presa in carico annotare revisione di partenza, versioni di Node e npm, esito dei quattro comandi e numero delle prove. SHA-256 di `frontend/package-lock.json` su `96ef9d4`: `0711c8dcb1c2d40783348c39eef75b50e46b038ddfdad023d4189be6002401c3`.
+**Punto di ripresa:** tappa 1.
 
 ## Operazioni manuali previste
 
@@ -379,10 +386,12 @@ Colonne: che cosa fare e che cosa si deve vedere. Se il risultato è diverso ci 
 | 9. Broker fermo | Assegnare MILL di C a MC-CNC-01 e OP-05. Fermare RabbitMQ, registrare il fermo 2 di MC-CNC-01, attendere; riavviare RabbitMQ. Infine ripristinare | «Registrato» anche a broker fermo, senza dire che Produzione l'ha ricevuto. Macchine ferme non cambia. Dopo il riavvio, di norma entro un minuto, compare C con alternativa MC-CNC-02, senza ricaricare. Al ripristino C torna valida |
 | 10. Esito incerto | Compilare il fermo 1 di MC-DRL-01, spegnere Manutenzione e inviare; riavviarla, attendere e usare Ripeti. Poi, con Produzione spenta, riassegnare C a MC-CNC-02 e OP-03; riavviarla, Aggiorna e Ripeti. Ripristinare MC-DRL-01 | «Esito incerto» e servizio giusto nominato. Ripeti compare dopo una lettura riuscita; stesso numero e testo, 201, un solo fermo nello storico. Per C le due PUT hanno gli stessi dati e la stessa `If-Match: "1"`; versione 2, una sola nuova voce |
 | 11. Bozza superata | Finestra privata, due schede su MC-SAW-02. Scheda 1: compilare il fermo 1 senza inviare. Scheda 2: registrare il fermo 1. Tornare alla 1. Ripristinare dalla 2 e tornare alla 1 | Il testo resta visibile e l'invio è bloccato; non finisce nel ripristino. Dopo il ripristino si può usare per il fermo 2 o scartare: scartarlo |
-| 12. Database e lettura | Fermare PostgreSQL e guardare le due finestre; riavviarlo. In Network osservare intervallo, scheda nascosta e ritorno su ciascuna pagina nuova | «Il database di Produzione» e «di Manutenzione non è disponibile»; le pagine riprendono da sole. Cinque secondi dalla fine della lettura, pausa e lettura immediata al ritorno. Il piano non si rilegge |
+| 12. Database e lettura | Aprire Macchine ferme nella finestra di Produzione e una pagina di Manutenzione nell'altra; attendere una lettura riuscita in entrambe e controllare che i token siano validi. Solo allora fermare PostgreSQL e guardare le due finestre; riavviarlo. In Network osservare intervallo, scheda nascosta e ritorno su ciascuna pagina nuova. A parte, aprire il piano di C e controllare che non si rilegga da solo | «Il database di Produzione» e «di Manutenzione non è disponibile»; le pagine riprendono da sole. Cinque secondi dalla fine della lettura, pausa e lettura immediata al ritorno. Il piano non si rilegge |
 | 13. Sessione | Compilare un modulo di fermo su MC-SAW-01 e lasciare scadere il token senza inviare. Rientrare | Lettura ferma e avviso prima del 401; dati e testo visibili. Dopo l'accesso stessa pagina, modulo vuoto |
 | 14. Quattro utenti | `production-demo` su `/manutenzione`; `maintenance-demo` su `/macchine-ferme`; `quality-demo` e `viewer-demo` su entrambe, in una nuova finestra privata per ciascuno | Accesso negato e sessione conservata nei sei casi. `viewer-demo` vede tutte le voci del menu |
 | 15. Accessibilità | Sola tastiera sul modulo di fermo fino alla conferma, poi Esc; 320 px sulle tre pagine nuove e sul piano; console, localStorage, sessionStorage e indirizzi | Focus sempre visibile e nel punto giusto; nessuno scorrimento orizzontale; nessun token e nessun testo di fermo |
+
+L'ordine del passo 12 segue il [rilievo 2 della revisione](https://github.com/Frero0/ProtoForge/pull/44#issuecomment-8089592817) della preparazione: il piano non si rilegge da solo, quindi non mostrerebbe l'errore del database.
 
 Alla fine fermare i servizi con Ctrl+C e lo stack con `stop`, conservando i volumi. I completamenti restano in attesa nella coda di Qualità, che è spenta: è previsto.
 
@@ -439,4 +448,4 @@ Su Windows, se Davide è disponibile, i quattro comandi del frontend e la prova 
 
 Solo documenti, dal branch e dalla base indicati [sopra](#branch). Decisioni accettate da Federico; a Davide non viene attribuito alcun accordo, prova o verifica. Nessuna schermata esiste ancora e nessun passo della prova grafica è stato percorso. Verifiche documentali e loro limiti sono nella PR.
 
-**Prossimo punto:** dopo l'integrazione, presa in carico su `feat/tsk-13-schermate` e tappa 1.
+**Prossimo punto alla consegna della preparazione:** dopo l'integrazione, presa in carico su `feat/tsk-13-schermate` e tappa 1.
