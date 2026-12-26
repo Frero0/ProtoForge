@@ -42,6 +42,8 @@ INTERNAL = 'http://localhost:8080'
 A, B = 'prova-a', 'prova-b'
 SHORT = 'prova-durate'
 PREFIX, DOMAIN = 'prova-', '@example.invalid'
+# Client ID dei provider Google e GitHub finti, usati da identity-providers-config.py.
+FAKE = 'credenziale-finta-'
 ROLES = ('production', 'quality', 'maintenance', 'inventory')
 MARK = 'Ruolo creato da identity-access.py'
 # ADR-0010 §4.
@@ -241,12 +243,20 @@ class Lab:
     def other(self, name):
         return Realm(f'{self.base}/realms/{name}')
 
+    def installed(self):
+        """Provider creati dalle prove e altri provider, che non vanno toccati."""
+        found = self.realm.call('GET', '/identity-provider/instances')
+        mine = {p['alias'] for p in found
+                if p['alias'] in (A, B) or p.get('config', {}).get('clientId', '').startswith(FAKE)}
+        return mine, {p['alias'] for p in found} - mine
+
     def check_start(self):
-        present = {p['alias'] for p in self.realm.call('GET', '/identity-provider/instances')} - {A, B}
+        present = self.installed()[1]
         require(not present, f'il realm contiene già provider ({", ".join(sorted(present))}): '
                              'la prova non parte, per non toccare una configurazione reale')
 
-    def prepare(self):
+    def simulate(self):
+        """provider simulati"""
         for alias in (A, B):
             secret = secrets.token_urlsafe(32)
             roles = [dict(name=name) for name in ROLES]
@@ -348,9 +358,8 @@ class Lab:
         for user in self.realm.call('GET', f'/users?search={PREFIX}&max=200'):
             if user['username'].startswith(PREFIX) and user.get('email', '').endswith(DOMAIN):
                 self.realm.call('DELETE', '/users/' + user['id'])
-        for provider in self.realm.call('GET', '/identity-provider/instances'):
-            if provider['alias'] in (A, B):
-                self.realm.call('DELETE', '/identity-provider/instances/' + provider['alias'])
+        for alias in self.installed()[0]:
+            self.realm.call('DELETE', '/identity-provider/instances/' + alias)
         for role in self.realm.call('GET', '/roles?max=200&briefRepresentation=false'):
             if role['name'] in ROLES and role.get('description') == MARK:
                 self.realm.call('DELETE', '/roles/' + role['name'])
@@ -614,17 +623,23 @@ def account_choice(lab):
         ok('AC14-21', f'dopo l\'uscita la sessione presso {alias} è ancora aperta')
 
 
-CASES = [linking_between_providers, refresh_values, first_access, role_assigned, no_role_from_provider,
+CASES = [Lab.simulate, linking_between_providers, refresh_values, first_access, role_assigned, no_role_from_provider,
          linking_with_password, same_username, single_use, two_tabs, maximum_duration, leaving, account_choice]
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    run(__doc__, CASES)
+
+
+def run(description, cases):
+    """Esegue i casi in ordine, si ferma al primo fallimento e rimuove sempre ciò che ha creato."""
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--issuer', default='http://localhost:8180/realms/protoforge-local')
     args = parser.parse_args()
     url = urllib.parse.urlparse(args.issuer)
-    if url.scheme != 'http' or url.hostname not in ('localhost', '127.0.0.1'):
-        parser.error('La prova accetta solo un Keycloak locale su HTTP')
+    # Keycloak costruisce le proprie pagine su localhost: con 127.0.0.1 i cookie non corrisponderebbero.
+    if url.scheme != 'http' or url.hostname != 'localhost' or '/realms/' not in url.path:
+        parser.error('la prova accetta solo un Keycloak locale, indicato come http://localhost:porta/realms/nome')
     lab, current, failed = Lab(args.issuer), 'preparazione', True
     try:
         # Prima di questo controllo non si modifica nulla.
@@ -635,8 +650,7 @@ def main():
     try:
         lab.cleanup()
         before = lab.snapshot()
-        lab.prepare()
-        for case in CASES:
+        for case in cases:
             current = case.__doc__
             case(lab)
         failed = False
@@ -655,8 +669,16 @@ def main():
 
 
 def report(current, error):
-    """Il testo delle eccezioni di libreria può contenere indirizzi con codici: si stampa solo il tipo."""
-    print(f'{current} · FALLITO: {error if isinstance(error, Failed) else type(error).__name__}', flush=True)
+    """Il testo delle eccezioni di libreria può contenere indirizzi con codici: non si stampa."""
+    if isinstance(error, (Failed, providers.Refused)):
+        reason = error
+    elif isinstance(error, urllib.error.HTTPError):
+        reason = f'Keycloak risponde HTTP {error.code}'
+    elif isinstance(error, OSError):
+        reason = f'Keycloak non raggiungibile o connessione interrotta ({type(error).__name__})'
+    else:
+        reason = type(error).__name__
+    print(f'{current} · FALLITO: {reason}', flush=True)
     for frame in traceback.extract_tb(error.__traceback__):
         if Path(frame.filename).is_relative_to(ROOT):
             print(f'  {Path(frame.filename).relative_to(ROOT)}:{frame.lineno} in {frame.name}', flush=True)

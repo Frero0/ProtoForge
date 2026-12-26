@@ -18,6 +18,8 @@ provisioning = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(provisioning)
 
 PROVIDERS = {'google': 'GOOGLE', 'github': 'GITHUB'}
+# Settings that belong to one provider only: Keycloak adds the Google issuer by itself.
+EXTRA = {'google': {'issuer': 'https://accounts.google.com'}, 'github': {}}
 KEYS = [prefix + suffix for prefix in PROVIDERS.values() for suffix in ('_CLIENT_ID', '_CLIENT_SECRET')]
 
 # The only definition of the settings every provider must have, simulated ones included.
@@ -120,10 +122,10 @@ def ensure_provider(realm, alias, provider_id, client_id, client_secret, extra=N
 def configure(credentials, issuer):
     realm = provisioning.Realm(issuer)
     # Both providers are inspected before the first change.
-    present = {alias: inspect(realm, alias, alias, {}) for alias in credentials}
+    present = {alias: inspect(realm, alias, alias, EXTRA[alias]) for alias in credentials}
     for alias in PROVIDERS:
         if alias in present:
-            print(f'Provider {alias}: {ensure_provider(realm, alias, alias, *credentials[alias])}')
+            print(f'Provider {alias}: {ensure_provider(realm, alias, alias, *credentials[alias], EXTRA[alias])}')
             continue
         installed = alias in [p['alias'] for p in realm.call('GET', '/identity-provider/instances')]
         print(f'Provider {alias}: senza credenziali nel file, ' +
