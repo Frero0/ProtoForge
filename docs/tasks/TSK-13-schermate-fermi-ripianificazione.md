@@ -72,8 +72,6 @@ Federico è responsabile e autore. La [revisione indipendente](README.md#revisio
 
 *Motivo:* il task procede anche se una persona non è disponibile, e resta scritto chi ha fatto che cosa.
 
-*Scartata:* attendere la disponibilità di Davide per la revisione, che la procedura non richiede.
-
 ### 2. Pagine di Manutenzione
 
 Due pagine, ruolo `maintenance`: l'elenco e la macchina. La pagina della macchina legge solo lo storico, che contiene già nome, stato e prossimo numero. Se la macchina è disponibile mostra il modulo di fermo; se è ferma, quello di ripristino.
@@ -162,8 +160,6 @@ In ogni altra situazione Ripeti non c'è e la persona decide di nuovo. Ripeti in
 
 *Motivo:* la persona giudica se le schermate si capiscono; la ripetizione automatica controlla con costanza invii, intestazioni e testi. Sono evidenze diverse.
 
-*Scartate:* sola prova manuale, che la revisione non potrebbe ripetere con costanza; sola prova automatica, che non dice se una persona capisce la pagina.
-
 ### Precisazione dell'ADR-0006
 
 L'[ADR-0006](../adr/0006-base-frontend-proposta.md#client-api-proxy-e-navigazione) ammette token e proxy solo per `/api/production/`; la scheda TSK-11 li ha estesi a `/api/quality/`. Qui si estendono a `/api/maintenance/`, con un client separato. Il testo accettato resta invariato e contiene solo un rinvio a questa scheda. Non serve un nuovo ADR.
@@ -237,7 +233,7 @@ Verificati sul codice di `96ef9d4`.
 | `components/Layout.test.tsx` | Voci del menu e testo di chi non ha ruoli noti; caso `maintenance` | Decisione 7 |
 | `auth/oidc.test.ts` | Testo di chi non ha ruoli noti | Decisione 7 |
 
-`api/services.test.ts`, `vite.config.test.ts`, `routing.test.ts` e `reading/Reader.test.ts` ricevono solo casi nuovi. S3, S4 e le prove dell'esito incerto di TSK-11 restano uguali. Ogni altra modifica a un test esistente si motiva nelle evidenze.
+`api/services.test.ts`, `vite.config.test.ts`, `routing.test.ts` e `reading/Reader.test.ts` ricevono solo casi nuovi. S3, S4 e le attese delle prove sull'esito incerto di TSK-11 restano uguali. Ogni altra modifica a un test esistente si motiva nelle evidenze.
 
 ## Messaggi per codice d'errore
 
