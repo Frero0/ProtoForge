@@ -931,28 +931,90 @@ Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk13 -f infra/c
 
 ## Accesso completo — TSK-14
 
-La [scheda TSK-14](tasks/TSK-14-accesso-completo.md) e l'[ADR-0010](adr/0010-accesso-completo-proposta.md) definiscono decisioni e criteri. Sono pronti il realm, lo script dei provider, le prove e le schermate: rinnovo, sessione finita, attesa di abilitazione e uscita. Mancano l'accesso reale e la consegna.
+La [scheda TSK-14](tasks/TSK-14-accesso-completo.md) e l'[ADR-0010](adr/0010-accesso-completo-proposta.md) definiscono decisioni, criteri ed evidenze. Si entra con gli utenti di prova oppure, se configurati, con Google e GitHub. Chi entra per la prima volta non ha ruoli: attende che un amministratore gliene assegni uno.
+
+**Prima di tutto: Keycloak non ha un volume.** Utenti aggiunti, ruoli assegnati, collegamenti e provider vivono nel suo container. Si conservano con `stop` e una nuova accensione; si **perdono** se il container viene ricreato: con `down`, con `--force-recreate`, quando la configurazione in Compose è cambiata oppure quando **`up` parte da una cartella diversa** da quella in cui lo stack è nato, per esempio un altro clone o worktree. In quel caso vanno ripetuti provisioning, provider e ruoli.
+
+### Stack protoforge-tsk14
+
+Comandi eseguiti su Linux il 26 dicembre 2026. Fermare con `stop` lo stack che occupa le porte. Dalla radice, costruire i JAR uno alla volta:
+
+```bash
+(cd backend/services/inventory && ./mvnw -B -DskipTests package)
+(cd backend/services/production && ./mvnw -B -DskipTests package)
+(cd backend/services/quality && ./mvnw -B -DskipTests package)
+(cd backend/services/maintenance && ./mvnw -B -DskipTests package)
+```
+
+Creare lo stack, una volta sola:
+
+```bash
+docker compose -p protoforge-tsk14 -f infra/compose.yaml up -d --wait --wait-timeout 180
+python3 tools/development/provision-inventory.py --project protoforge-tsk14
+python3 tools/development/provision-quality.py --project protoforge-tsk14
+python3 tools/development/provision-maintenance.py --project protoforge-tsk14
+python3 tools/development/run-service.py inventory --seed
+```
+
+Dopo `Started InventoryApplication` attendere qualche secondo e fermare con Ctrl+C. Poi un servizio per terminale, controllando prima la memoria con `free -m` e tenendone accesi al massimo due:
+
+```bash
+python3 tools/development/run-service.py inventory
+python3 tools/development/run-service.py production
+python3 tools/development/run-service.py maintenance
+python3 tools/development/run-service.py quality
+```
+
+Il frontend si avvia con `npm run dev` da `frontend/`, dopo l'[installazione](#installazione-pulita-e-controlli-frontend). Per guardare solo accesso, attesa e uscita bastano Keycloak e il frontend: senza servizi le altre pagine dicono che il servizio non risponde.
+
+Alla fine fermare i servizi con Ctrl+C e lo stack con il primo comando. Il secondo lo riaccende, **dalla stessa cartella in cui è stato creato**: provisioning, `--seed` e provider non si ripetono.
+
+```bash
+docker compose -p protoforge-tsk14 -f infra/compose.yaml stop
+docker compose -p protoforge-tsk14 -f infra/compose.yaml up -d --wait --wait-timeout 180
+```
 
 ### Durate della sessione
 
-Il file del realm fissa: token di accesso 5 minuti, inattività 30 minuti, durata massima 8 ore, refresh token valido una sola volta. Keycloak legge il file **solo quando crea il realm**: uno stack esistente riavviato conserva le durate precedenti. Ricreare il container le applica, ma **cancella utenti aggiunti, ruoli assegnati, collegamenti e provider**: dopo vanno ripetuti i provisioning.
+Il file del realm fissa: token di accesso 5 minuti, inattività 30 minuti, durata massima 8 ore, refresh token valido una sola volta. Keycloak legge il file **solo quando crea il realm**: uno stack nato prima di TSK-14 conserva le durate precedenti anche se riavviato. Ricreare il container le applica, con la perdita di dati descritta sopra.
 
 ### Provider Google e GitHub
 
 Chi non ha le credenziali non deve fare nulla: la pagina di Keycloak non mostra pulsanti di provider e si entra con gli utenti di prova.
 
-Con le credenziali, creare e compilare `infra/.env.identity-providers` come descritto nella [scheda](tasks/TSK-14-accesso-completo.md#3-file-locale), poi dalla radice, con Keycloak avviato:
+1. Creare le applicazioni presso [Google](tasks/TSK-14-accesso-completo.md#1-applicazione-google) e [GitHub](tasks/TSK-14-accesso-completo.md#2-applicazione-github). Basta anche una sola.
+2. Preparare il [file locale](tasks/TSK-14-accesso-completo.md#3-file-locale) `infra/.env.identity-providers` e compilarlo con un editor. Git lo ignora.
+3. Con Keycloak avviato, dalla radice:
 
-```bash
-python3 tools/development/provision-identity-providers.py
-```
+   ```bash
+   python3 tools/development/provision-identity-providers.py
+   ```
 
-- Basta un solo provider: l'altro si lascia vuoto.
-- Si può ripetere: client ID e segreto vengono riscritti dal file. Un provider tolto dal file resta nel realm; si elimina dalla console.
+4. Aprire la pagina di accesso: compaiono i pulsanti dei provider configurati.
+
+- Lo script si può ripetere: client ID e segreto vengono riscritti dal file. Un provider tolto dal file resta nel realm; si elimina dalla console.
 - Se un provider esistente ha altre impostazioni diverse dalle attese, lo script le nomina e si ferma senza modificare nulla.
 - Non stampa segreti e non li accetta come argomenti. `--config` indica un altro file, `--issuer` un'altra porta.
+- Se si lavora in un worktree, tenere il file nel clone principale e indicarlo con `--config <clone>/infra/.env.identity-providers`: eliminando il worktree non si perde.
 
 I comandi sono stati provati su Linux con credenziali finte. L'accesso con i veri Google e GitHub non è ancora stato provato.
+
+### Assegnare un ruolo
+
+I ruoli si assegnano dalla console di Keycloak, `http://localhost:8180/admin/`, con l'[amministratore locale](#keycloak-locale). I passi sono nella [scheda](tasks/TSK-14-accesso-completo.md#6-assegnare-un-ruolo). `production`, `quality` e `maintenance` aprono le rispettive pagine; `inventory` permette solo letture dirette di Magazzino e lascia la persona in attesa.
+
+La persona sceglie poi «Controlla di nuovo» e non rifà il login. Un ruolo tolto smette di valere con il token successivo, al massimo dopo 5 minuti.
+
+### Uso: sessione, rinnovo e uscita
+
+| Situazione | Che cosa succede |
+| --- | --- |
+| Pagina aperta | Il token si rinnova da solo un minuto prima della scadenza. Moduli e letture non cambiano |
+| Rinnovo non riuscito | Un avviso; nuovi tentativi ogni 5 secondi finché il token vale. Le letture si fermano 20 secondi prima della scadenza |
+| Sessione finita: 8 ore, 30 minuti di inattività o 401 | La pagina resta leggibile e copiabile, ma non invia più nulla. «Accedi di nuovo» riporta alla stessa pagina **con il modulo vuoto**: copiare prima ciò che serve |
+| Più schede dello stesso browser | Condividono la sessione: uscire da una chiude anche le altre, che lo scoprono al rinnovo successivo |
+| Uscita | Chiude ProtoForge e Keycloak. L'account Google o GitHub **resta aperto** nel browser: su un PC condiviso va chiuso a parte |
+| Ricaricare la pagina | Il token è solo in memoria: si ripassa da Keycloak, che di norma non chiede la password se la sessione è aperta |
 
 ### Prove con provider simulati
 

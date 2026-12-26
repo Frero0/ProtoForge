@@ -179,7 +179,7 @@ Controllati i quattordici file di test che usano `test/app.tsx`, `test/session.t
 
 La sessione condivisa è in `test/session.ts`, usata anche da `test/app.tsx` quando il test non ne indica una: il ruolo va reso esplicito lì o nei singoli test.
 
-Cambia anche una prova nel browser: **`viewer-demo` non vede più il menu completo né «Accesso negato»**, ma la pagina di attesa. Il 403 dei servizi per questo utente resta provato dagli script e dalla collection. «Accesso negato» si prova con un ruolo che apre altre pagine, per esempio `quality-demo` su `/commesse`.
+Cambia anche una prova nel browser: **`viewer-demo` non vede più il menu completo né «Accesso negato»**, ma la pagina di attesa. Il 403 dei servizi per questo utente resta provato dagli script e dalla collection. «Accesso negato» si prova con un ruolo che apre altre pagine, per esempio `quality-demo` che apre una commessa: la sola `/commesse` è un modulo di ricerca e non chiama il servizio.
 
 ## Testi mostrati alla persona
 
@@ -272,7 +272,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 | 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Conclusa; [evidenze](#tappa-3--26-dicembre-2026) |
 | 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Conclusa per la parte I; [evidenze](#tappa-4--26-dicembre-2026) |
 | 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Conclusa per la parte I; [evidenze](#tappa-5--26-dicembre-2026) e [prova nel browser](#prova-nel-browser-dellautore--26-dicembre-2026) |
-| 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Da iniziare |
+| 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | In corso: stack, regressioni e guida [conclusi](#tappa-6-stack-regressioni-e-guida--26-dicembre-2026); manca l'accesso reale |
 
 ### Script di prova
 
@@ -534,6 +534,35 @@ Nella prima esecuzione il controllo «modulo vuoto dopo l'accesso» è fallito p
 - Un ritorno a token scaduto con Keycloak lento non mostra avvisi finché il primo tentativo non è fallito, al massimo dopo 15 secondi.
 - Negli ultimi 20 secondi della durata massima compare già «Sessione scaduta», mentre un comando può ancora partire.
 - Dopo l'accesso la pagina di attesa riceve il focus e appare con il contorno arancione. È coerente con gli altri avvisi; lo valuta Federico con AC14-25.
-- La [guida](../development.md) ha solo le frasi non più vere corrette: la stesura completa è nella tappa 6.
 
-**Prossimo punto:** tappa 6, consegna. Non è iniziata; `protoforge-tsk14` non esiste ancora e `protoforge-tsk14-prove` è stato eliminato.
+### Tappa 6, stack, regressioni e guida — 26 dicembre 2026
+
+Prove dell'autore su Linux, applicativo all'head `5b3338d`, nel progetto nuovo `protoforge-tsk14`: provisioning di Magazzino, Qualità e Manutenzione, un solo seed, servizi avviati uno alla volta e mai più di due insieme. Durate del realm originali: token di accesso di 5 minuti.
+
+**Chiamate dirette, AC14-02 e AC14-01.** Token ottenuti con il client Postman e PKCE, mai stampati:
+
+| Utente | Produzione | Magazzino | Qualità | Manutenzione |
+| --- | --- | --- | --- | --- |
+| `viewer-demo` | 403 | 403 | 403 | 403 |
+| `inventory-demo` | 403 | 200, giacenza letta | 403 | 403 |
+
+**Browser automatizzato,** Chromium 161 senza finestra, con servizi e dati veri. È distinto dalla revisione e non la sostituisce.
+
+| Caso | Esito |
+| --- | --- |
+| `production-demo`: diagnostica, commessa creata, materiali riservati, lavorazione assegnata, esiti e macchine ferme | Riuscito |
+| Attesa di 5 minuti e mezzo con piano, Macchine ferme e modulo di fermo compilato: un rinnovo per pagina, il primo dopo circa 4 minuti | Riuscito |
+| Nello stesso tempo: nessuna rilettura del piano; 65 letture per ciascuna delle altre due pagine, sempre a 5 secondi; nessun 401, avviso o modulo perso | Riuscito |
+| `maintenance-demo` dopo il rinnovo: fermo e ripristino registrati e visti da Produzione | Riuscito |
+| `production-demo` dopo il rinnovo: completamento, un solo invio | Riuscito |
+| `quality-demo`: lotto aperto dall'evento e verifica registrata | Riuscito |
+| `quality-demo` su commessa, lavorazioni, esiti e macchine ferme: «Accesso negato» dal 403 del servizio, una sola lettura, sessione conservata | Riuscito |
+| `viewer-demo` e `inventory-demo` su `/commesse`: attesa, menu con solo «Inizio», nessuna chiamata ai servizi | Riuscito |
+| Pagina di Keycloak senza credenziali: nessun pulsante di provider | Riuscito |
+| Nessun token in localStorage, sessionStorage, indirizzi e console | Riuscito |
+
+Nelle prime due esecuzioni della prova con `quality-demo` alcuni controlli sono falliti per errori dello script: cercava «Accesso negato» sulla pagina di ricerca, che non chiama il servizio, e contava come chiamate anche i file sorgente del frontend. Corretto lo script, tutto è riuscito. Nessun difetto dell'applicazione.
+
+**Guida, AC14-26.** Comandi dello stack eseguiti, compresi `stop` e riaccensione: stessi container, utenti e commessa. Una simulazione di Compose mostra che `up` da un'altra cartella ricreerebbe i container, quindi si perderebbero utenti, ruoli e provider: l'avvertenza è nella [guida](../development.md#accesso-completo--tsk-14).
+
+**Prossimo punto:** accesso reale di Federico, dalla creazione delle applicazioni Google e GitHub. Lo stack `protoforge-tsk14` esiste, non ha provider e va conservato: mai `down`, `up` solo dalla cartella in cui è nato.
