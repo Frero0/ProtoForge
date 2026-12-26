@@ -1,6 +1,6 @@
 ---
 stato: accettata
-aggiornato: 2026-12-22
+aggiornato: 2026-12-26
 ---
 # ADR-0006 — Base frontend React e login locale
 
@@ -98,6 +98,8 @@ In sviluppo usare un proxy limitato a `/api/production/` verso `http://127.0.0.1
 Il client distingue guasto di rete, 401, 403, altri 4xx e 5xx, compresi gli errori del proxy quando Produzione non risponde. Layout e route mostrano caricamento o errore; callback, URL diretto, refresh e pagina sconosciuta devono avere un risultato leggibile. Le prove di fallback riguardano il server di sviluppo; costruire `dist` non dimostra la configurazione del futuro Nginx.
 
 Rinvio: la [scheda TSK-11](../tasks/TSK-11-schermate-lavorazioni-qualita.md#precisazioni-delladr-0006) precisa due punti. Client e proxy di sviluppo si estendono a `/api/quality/`; alla scadenza del token i dati già letti restano visibili mentre si chiede l’accesso.
+
+Rinvio: la [scheda TSK-13](../tasks/TSK-13-schermate-fermi-ripianificazione.md#precisazione-delladr-0006) estende client e proxy di sviluppo a `/api/maintenance/`.
 
 ## Conseguenze
 

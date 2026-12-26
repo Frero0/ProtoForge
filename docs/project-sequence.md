@@ -53,7 +53,7 @@ Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attivi
 | TSK-10 | Servizio Qualità ed eventi di completamento ed esito | Backend | RabbitMQ e interfaccia di gestione, DLQ, idempotenza, test di contratto degli eventi, H2 | TSK-09; decisioni in [ADR-0008](adr/0008-qualita-eventi-proposta.md); contratti di [eventi](../contracts/events/README.md), [Qualità](../contracts/quality/README.md) e [rilavorazione](../contracts/rework/README.md) |
 | TSK-11 | Schermate di lavorazioni, verifiche e rilavorazione | Frontend | React | Base React; contratti di TSK-09/10; decisioni e criteri nella [scheda](tasks/TSK-11-schermate-lavorazioni-qualita.md) |
 | TSK-12 | Servizio Manutenzione, fermi e ripristini | Backend | RabbitMQ | Contratti US03; anagrafica delle macchine di Produzione, riferita per ID (ADR-0007); decisioni e criteri nella [scheda](tasks/TSK-12-manutenzione-fermi.md) |
-| TSK-13 | Schermate di stato macchine e ripianificazione | Frontend | React | TSK-05; contratti di TSK-12 |
+| TSK-13 | Schermate di stato macchine e ripianificazione | Frontend | React | TSK-05 e TSK-11; contratti di TSK-12; decisioni e criteri nella [scheda](tasks/TSK-13-schermate-fermi-ripianificazione.md) |
 | TSK-14 | Login Google/GitHub tramite Keycloak, rinnovo e uscita | Frontend | OAuth2/OIDC | Accesso locale TSK-05; configurazione dei provider |
 | TSK-15 | Ingresso Nginx e stack completo in Compose production | Piattaforma | Nginx, Docker Compose, immagini versionate dalla pipeline | Quattro servizi, frontend e provider integrabili |
 | TSK-16 | Comunicazione ulteriore, con gRPC candidato | Backend | gRPC, Protobuf, test di contratto | Scambio concreto scelto dal team |
@@ -179,9 +179,9 @@ Gli eventi viaggiano fra servizi. Il browser legge gli stati attraverso le API; 
 
 **TSK-12**: Manutenzione registra il fermo e comunica a Produzione il cambiamento. La macchina non deve ricevere nuove assegnazioni incompatibili; i lavori interessati diventano visibili per la ripianificazione. Il ripristino permette nuove decisioni del responsabile, senza avviare automaticamente le lavorazioni. Le decisioni sono nell'[ADR-0009](adr/0009-manutenzione-fermi-proposta.md); evidenze, limiti e seguiti nella [chiusura della scheda](tasks/TSK-12-manutenzione-fermi.md#chiusura-documentale--26-dicembre-2026).
 
-**TSK-13**: le schermate mostrano lo stato della macchina, il motivo del fermo e i lavori coinvolti secondo il contratto. Offrono segnalazione, ripristino e decisioni consentite al ruolo effettivo. Dopo un evento, la vista deve distinguere fra informazione ricevuta, intervento ancora necessario ed esito finale. Usano anche il controllo di versione aggiunto da TSK-12 ad assegnazione e completamento.
+**TSK-13**: le schermate mostrano lo stato della macchina, il motivo del fermo e i lavori coinvolti secondo il contratto. Offrono segnalazione, ripristino e decisioni consentite al ruolo effettivo. Dopo un evento, la vista deve distinguere fra informazione ricevuta, intervento ancora necessario ed esito finale. Usano anche il controllo di versione aggiunto da TSK-12 ad assegnazione e completamento. Pagine, stati, conferme e trattamento dei conflitti sono nella [scheda](tasks/TSK-13-schermate-fermi-ripianificazione.md).
 
-**Responsabilità.** Per TSK-12 Federico è autore; Davide ha revisionato la preparazione e Federico, in una sessione separata, ha verificato l'applicativo. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato; TSK-13 non è ancora assegnato.
+**Responsabilità.** Per TSK-12 Federico è autore; Davide ha revisionato la preparazione e Federico, in una sessione separata, ha verificato l'applicativo. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato. Per TSK-13 Federico è autore e avvia la revisione in una sessione separata; Davide può subentrare in un ruolo, registrando da quale punto.
 
 **Risultato:** entrambi sanno seguire il percorso dal guasto alla decisione umana e spiegare i casi di eventi duplicati o vecchi. Le prove attraversano API, messaggi, persistenza e schermate coinvolte.
 
