@@ -434,7 +434,7 @@ La CI non avvia lo stack né un browser. Su Windows i tre JAR sono stati costrui
 
 #### Limiti e seguiti
 
-- **Margine alla scadenza del token.** La lettura periodica si ferma 10 secondi prima della scadenza, quanto il tempo massimo di una lettura. La pagina del pezzo ne fa due in sequenza, ciascuna fino a 10 secondi: nel caso peggiore la seconda finisce circa 10 secondi dopo la scadenza, entro i 60 secondi di tolleranza dei servizi. È un'osservazione non bloccante di Davide, senza guasti riprodotti sullo stack: si riprende quando si lavora sulla sessione.
+- **Margine alla scadenza del token.** La lettura periodica si ferma 10 secondi prima della scadenza, quanto il tempo massimo di una lettura. La pagina del pezzo ne fa due in sequenza, ciascuna fino a 10 secondi: nel caso peggiore la seconda finisce circa 10 secondi dopo la scadenza, entro i 60 secondi di tolleranza dei servizi. È un'osservazione non bloccante di Davide, senza guasti riprodotti sullo stack: si riprende quando si lavora sulla sessione. **Chiuso con [TSK-14](TSK-14-accesso-completo.md#chiusura-documentale--26-dicembre-2026)**, che porta il margine a 20 secondi.
 - **Nessun controllo di versione nel servizio** per assegnazione e completamento: l'intervento di un'altra persona si segnala dopo, non si impedisce. Senza un task assegnato; motivo nella [decisione 5](#5-esito-incerto).
 - **Risposta persa dopo la registrazione:** provata solo nei test isolati.
 - **Chiusura della commessa e consumo dei materiali:** senza un task assegnato. «Commessa chiudibile» è un avviso, non un comando.

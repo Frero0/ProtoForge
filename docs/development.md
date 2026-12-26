@@ -100,7 +100,7 @@ Richiede Python 3 con sola libreria standard; su Windows usare l'interprete Pyth
 
 ## Passaggio di consegne
 
-TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. TSK-03 realizza le due API di commessa, con evidenze e limiti nella propria scheda. Il frontend è descritto [più avanti](#base-react-e-login-locale--tsk-05); i login esterni restano successivi. Le prove Windows del 2 dicembre e le conferme manuali del 3 dicembre sono recepite nella scheda TSK-03; l’applicativo e il consolidamento sono approvati e integrati tramite PR #9. La scheda registra il commit effettivo e la verifica dei contenuti; la chiusura documentale è stata approvata e integrata con PR #10 e TSK-03 è Conclusa.
+TSK-02 è conclusa dopo le prove sui due PC, l'approvazione di Davide e l'integrazione della PR #4 su main. La scheda conserva le evidenze e distingue le prove automatiche da quelle grafiche. TSK-03 realizza le due API di commessa, con evidenze e limiti nella propria scheda. Il frontend è descritto [più avanti](#base-react-e-login-locale--tsk-05); i login esterni sono nella sezione [Accesso completo](#accesso-completo--tsk-14). Le prove Windows del 2 dicembre e le conferme manuali del 3 dicembre sono recepite nella scheda TSK-03; l’applicativo e il consolidamento sono approvati e integrati tramite PR #9. La scheda registra il commit effettivo e la verifica dei contenuti; la chiusura documentale è stata approvata e integrata con PR #10 e TSK-03 è Conclusa.
 
 ## PostgreSQL e prima commessa — TSK-03
 
@@ -931,7 +931,7 @@ Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk13 -f infra/c
 
 ## Accesso completo — TSK-14
 
-La [scheda TSK-14](tasks/TSK-14-accesso-completo.md) e l'[ADR-0010](adr/0010-accesso-completo-proposta.md) definiscono decisioni, criteri ed evidenze. Si entra con gli utenti di prova oppure, se configurati, con Google e GitHub. Chi entra per la prima volta non ha ruoli: attende che un amministratore gliene assegni uno.
+La [scheda TSK-14](tasks/TSK-14-accesso-completo.md) e l'[ADR-0010](adr/0010-accesso-completo-proposta.md) definiscono decisioni, criteri ed evidenze; esiti, limiti e seguiti sono nella [chiusura](tasks/TSK-14-accesso-completo.md#chiusura-documentale--26-dicembre-2026). Si entra con gli utenti di prova oppure, se configurati, con Google e GitHub. Chi entra per la prima volta non ha ruoli: attende che un amministratore gliene assegni uno.
 
 **Prima di tutto: Keycloak non ha un volume.** Utenti aggiunti, ruoli assegnati, collegamenti e provider vivono nel suo container. Si conservano con `stop` e una nuova accensione; si **perdono** se il container viene ricreato: con `down`, con `--force-recreate`, quando la configurazione in Compose è cambiata oppure quando **`up` parte da una cartella diversa** da quella in cui lo stack è nato, per esempio un altro clone o worktree. In quel caso vanno ripetuti provisioning, provider e ruoli.
 
