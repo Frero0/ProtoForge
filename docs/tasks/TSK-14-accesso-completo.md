@@ -267,8 +267,8 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 20, 21 | In corso |
-| 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | Da iniziare |
+| 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 20, 21 | Conclusa per la parte S, con AC14-01 e AC14-03; [evidenze](#tappa-1--26-dicembre-2026) |
+| 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | In corso |
 | 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Da iniziare |
 | 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Da iniziare |
 | 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Da iniziare |
@@ -423,3 +423,18 @@ Limiti della consultazione:
 Solo documenti, dal branch e dalla base indicati [sopra](#branch). Decisioni accettate da Federico; a Davide non viene attribuito alcun accordo, prova o verifica. Nessun comportamento descritto esiste ancora: nessuno stack è stato avviato e nessuna prova applicativa eseguita. Verifiche documentali e loro limiti sono nella PR.
 
 **Prossimo punto alla consegna della preparazione:** dopo l'integrazione, presa in carico su `feat/tsk-14-accesso-completo` e tappa 1.
+
+### Tappa 1 — 26 dicembre 2026
+
+Eseguita da Federico su Linux, con Keycloak 26.8.2 appena creato nel progetto `protoforge-tsk14-prove`. Comando: `python3 tools/testing/identity-access.py`, circa 20 secondi, esito 0. Riguarda solo la parte **S** dei criteri; i provider sono simulati.
+
+- **Il caso che poteva fermare il task funziona** con il flusso standard: un utente nato dal provider A, senza password, dà la prova con A e resta un solo utente con due collegamenti. Nella pagina di prova compare solo il provider già collegato.
+- Coperti AC14-01, 03, 04, 05, 06, 07, 10, 11, 12, 13, 20 e 21. Dopo ogni prova fallita o annullata i collegamenti sono controllati dall'API di amministrazione.
+- Le durate ridotte di AC14-13 (token 10 secondi, sessione 15) valgono solo in una copia temporanea del realm, creata dallo stesso file: `protoforge-local` non cambia mai durata, nemmeno se la prova si interrompe.
+- Alla fine lo script confronta realm, ruoli, provider, utenti ed elenco dei realm con lo stato iniziale.
+- Lo script segnala davvero gli errori: con Trust Email attiva fallisce AC14-01, con un altro valore di `prompt` fallisce AC14-21. Le due modifiche erano temporanee.
+
+Comportamenti osservati, da tenere presenti nelle tappe 4 e 5 e nella revisione:
+
+1. **Riusare un refresh token chiude anche le altre schede.** Keycloak rifiuta il token già usato e scollega l'applicazione dalla sessione: smettono di valere anche il refresh token nuovo e quello di un'altra scheda dello stesso browser. Due schede che rinnovano regolarmente non si disturbano; se in una si perde la risposta e si ritenta, come in AC14-15, la sessione finisce in tutte. È una conseguenza del token monouso, più ampia di quella descritta nell'ADR-0010.
+2. **A un utente locale senza collegamenti Keycloak propone, nella prova di possesso, anche gli altri provider.** Nei [punti tecnici](#keycloak-e-provider) era atteso solo l'elenco di quelli già collegati. Non è un varco: un account non collegato viene rifiutato e non nascono utenti o collegamenti. Lo script lo prova sotto AC14-05.

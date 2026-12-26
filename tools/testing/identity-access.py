@@ -43,6 +43,7 @@ A, B = 'prova-a', 'prova-b'
 SHORT = 'prova-durate'
 PREFIX, DOMAIN = 'prova-', '@example.invalid'
 ROLES = ('production', 'quality', 'maintenance', 'inventory')
+MARK = 'Ruolo creato da identity-access.py'
 # ADR-0010 §4.
 LIFETIMES = dict(accessTokenLifespan=300, ssoSessionIdleTimeout=1800, ssoSessionMaxLifespan=28800,
                  revokeRefreshToken=True, refreshTokenMaxReuse=0)
@@ -229,7 +230,7 @@ class Lab:
     def __init__(self, issuer):
         self.issuer, self.base = issuer, issuer.split('/realms/')[0]
         self.realm, self.app = Realm(issuer), App(issuer)
-        self.created_roles, self.simulated, self.people = [], {}, {}
+        self.simulated = {}
 
     def realms(self):
         # Realm.call lavora dentro un realm: per l'elenco basta accorciarne il percorso.
@@ -304,8 +305,31 @@ class Lab:
         require(self.links(user_id) == sorted(links), f'collegamenti attesi {sorted(links)}, trovati {self.links(user_id)}')
         require(self.user_roles(user_id) == sorted(roles), f'ruoli attesi {sorted(roles)}, trovati {self.user_roles(user_id)}')
 
+    def assign(self, user_id, role):
+        self.realm.call('POST', f'/users/{user_id}/role-mappings/realm', [self.realm.call('GET', '/roles/' + role)])
+
+    def ensure_roles(self):
+        """quality, maintenance e inventory nascono dai provisioning: qui si creano solo se mancano."""
+        present = {r['name'] for r in self.realm.call('GET', '/roles?max=200')}
+        for name in ROLES:
+            if name not in present:
+                self.realm.call('POST', '/roles', dict(name=name, description=MARK))
+
+    def declared_roles(self, alias, person):
+        """Ruoli che il provider dichiara nell'ID token di questa persona."""
+        client = self.simulated[alias].call('GET', '/clients?clientId=protoforge')[0]
+        token = self.simulated[alias].call(
+            'GET', f'/clients/{client["id"]}/evaluate-scopes/generate-example-id-token?scope=openid&userId={person["id"]}')
+        return sorted(set(token.get('roles', [])) & set(ROLES))
+
     def browser(self):
         return Browser(self.base)
+
+    def session(self, name):
+        """Un utente locale entrato con la password: finestra, applicazione e token."""
+        user, browser, app = self.local(name), self.browser(), App(self.issuer)
+        page = browser.submit(app.start(browser), 'kc-form-login', username=user['username'], password=user['password'])
+        return browser, app, app.finish(page)
 
     def provider_login(self, browser, page, alias, person, password=None):
         require(isinstance(page, Page) and page.realm == alias, f'attesa la pagina del provider {alias}: {page.describe()}')
@@ -327,35 +351,271 @@ class Lab:
         for provider in self.realm.call('GET', '/identity-provider/instances'):
             if provider['alias'] in (A, B):
                 self.realm.call('DELETE', '/identity-provider/instances/' + provider['alias'])
-        for name in self.created_roles:
-            self.realm.call('DELETE', '/roles/' + name)
-        self.created_roles = []
+        for role in self.realm.call('GET', '/roles?max=200&briefRepresentation=false'):
+            if role['name'] in ROLES and role.get('description') == MARK:
+                self.realm.call('DELETE', '/roles/' + role['name'])
         existing = {r['realm'] for r in self.realms().call('GET', '')}
         for name in (A, B, SHORT):
             if name in existing:
                 self.other(name).call('DELETE', '')
+    def snapshot(self):
+        """Stato che la prova deve lasciare com'era."""
+        return dict(realm=self.realm.call('GET', ''), roles=self.realm.call('GET', '/roles?max=200'),
+                    providers=self.realm.call('GET', '/identity-provider/instances'),
+                    users=self.realm.call('GET', '/users?max=200'),
+                    realms=sorted(r['realm'] for r in self.realms().call('GET', '')))
+
+
+def refresh_values(lab):
+    """AC14-10"""
+    realm = lab.realm.call('GET', '')
+    different = [name for name, value in LIFETIMES.items() if realm.get(name) != value]
+    require(not different, f'valori del realm diversi dall\'ADR-0010 §4: {", ".join(different)}. '
+                           'Un realm importato prima di TSK-14 conserva i precedenti: serve un container nuovo')
+    tokens = lab.session('durate')[2]
+    require(tokens['expires_in'] == LIFETIMES['accessTokenLifespan'], 'durata del token di accesso inattesa')
+    require(0 < tokens['refresh_expires_in'] <= LIFETIMES['ssoSessionIdleTimeout'], 'durata del refresh token inattesa')
+    ok('AC14-10', 'valori del realm nuovo e durate dei token consegnati')
+
+
+def first_access(lab):
+    """AC14-01"""
+    for alias in (A, B):
+        person = lab.person(alias, 'nuova-' + alias[-1])
+        tokens = lab.app.finish(lab.enter(lab.browser(), alias, person))
+        found = lab.users(person['email'])
+        require(len(found) == 1 and lab.links(found[0]['id']) == [alias], 'atteso un utente nuovo con un collegamento')
+        require(lab.user_roles(found[0]['id']) == [] and roles_in(tokens) == [], 'il nuovo utente ha un ruolo applicativo')
+        require(not found[0]['emailVerified'], 'l\'email dichiarata dal provider risulta verificata')
+        ok('AC14-01', f'primo accesso con {alias}, utente nuovo senza ruoli applicativi')
+
+
+def role_assigned(lab):
+    """AC14-03"""
+    person = lab.person(A, 'attesa')
+    tokens = lab.app.renew(lab.app.finish(lab.enter(lab.browser(), A, person)))
+    require(roles_in(tokens) == [], 'ruolo presente prima dell\'assegnazione')
+    ok('AC14-03', 'rinnovo senza ruolo assegnato, il token resta senza ruoli')
+    lab.assign(lab.users(person['email'])[0]['id'], 'production')
+    tokens = lab.app.renew(tokens)
+    require(roles_in(tokens) == ['production'], 'il ruolo assegnato non compare nel token rinnovato')
+    ok('AC14-03', 'ruolo assegnato, il token rinnovato lo contiene senza un nuovo accesso')
+
+
+def no_role_from_provider(lab):
+    """AC14-04"""
+    lab.ensure_roles()
+    default = lab.realm.call('GET', '')['defaultRole']['id']
+    names = {r['name'] for r in lab.realm.call('GET', f'/roles-by-id/{default}/composites')}
+    require(not names & set(ROLES), 'un ruolo applicativo è predefinito')
+    ok('AC14-04', 'nessuno dei quattro ruoli è predefinito')
+    for alias in (A, B):
+        require(not lab.realm.call('GET', f'/identity-provider/instances/{alias}/mappers'), 'mapper presente sul provider')
+        person = lab.person(alias, 'ruoli-' + alias[-1], roles=ROLES)
+        require(lab.declared_roles(alias, person) == sorted(ROLES), 'il provider simulato non dichiara i quattro ruoli')
+        tokens = lab.app.finish(lab.enter(lab.browser(), alias, person))
+        user = lab.users(person['email'])[0]
+        require(lab.user_roles(user['id']) == [] and roles_in(tokens) == [], 'ruolo ricavato dal provider')
+        ok('AC14-04', f'{alias} dichiara i quattro ruoli, l\'utente non ne riceve')
+
+
+def linking_with_password(lab):
+    """AC14-05"""
+    user = lab.local('locale', roles=['production'])
+    person = lab.person(A, 'locale-a', email=user['username'])
+    unchanged = user['email'], user['id'], [], ['production']
+
+    browser = lab.browser()
+    page = lab.enter(browser, A, person)
+    form_of(page, 'kc-register-form')
+    lab.expect_only(*unchanged)
+    require('kc-form-login' in lab.app.start(browser).forms, 'dopo l\'annullamento risulta una sessione aperta')
+    lab.expect_only(*unchanged)
+    ok('AC14-05', 'annullamento alla conferma, nessun collegamento')
+
+    browser = lab.browser()
+    page = lab.confirm(browser, lab.enter(browser, A, person))
+    require(A not in page.buttons, f'la prova offre il provider da collegare: {page.describe()}')
+    require('kc-form-login' in lab.app.start(browser).forms, 'dopo l\'annullamento risulta una sessione aperta')
+    lab.expect_only(*unchanged)
+    ok('AC14-05', 'annullamento alla richiesta della password, nessun collegamento')
+
+    # A un utente senza collegamenti Keycloak propone anche gli altri provider: non devono valere come prova.
+    stranger = lab.person(B, 'locale-b', email=user['username'])
+    browser = lab.browser()
+    page = lab.confirm(browser, lab.enter(browser, A, person))
+    if B in page.buttons:
+        page = lab.provider_login(browser, browser.choose(page, B), B, stranger)
+        require(isinstance(page, Page), 'un provider non collegato ha superato la prova')
+        lab.expect_only(*unchanged)
+        ok('AC14-05', 'prova con un provider non collegato rifiutata, nessun collegamento')
+
+    browser = lab.browser()
+    page = lab.confirm(browser, lab.enter(browser, A, person))
+    page = browser.submit(page, 'kc-form-login', password=secrets.token_urlsafe(18))
+    form_of(page, 'kc-form-login')
+    require(page.realm == lab.realm.name and page.messages, f'password errata senza avviso: {page.describe()}')
+    lab.expect_only(*unchanged)
+    ok('AC14-05', 'password errata, nessun collegamento')
+
+    # Stessa pagina: dopo l'errore la prova si può ancora completare.
+    tokens = lab.app.finish(browser.submit(page, 'kc-form-login', password=user['password']))
+    lab.expect_only(user['email'], user['id'], [A], ['production'])
+    require(roles_in(tokens) == ['production'], 'il token non contiene il ruolo dell\'utente esistente')
+    ok('AC14-05', 'password corretta, un solo utente con il proprio ruolo')
 
 
 def linking_between_providers(lab):
-    """AC14-06: l'account esistente è nato da un provider, quindi non ha password."""
+    """AC14-06"""
     person = lab.person(A, 'anna')
     other = lab.person(B, 'anna-b', email=person['username'])
+    stranger = lab.person(A, 'estranea')
     lab.app.finish(lab.enter(lab.browser(), A, person))
     user = lab.users(person['email'])[0]
-    require(lab.links(user['id']) == [A], 'il primo accesso non ha creato il solo collegamento atteso')
     require(not lab.realm.call('GET', f'/users/{user["id"]}/credentials'), 'l\'utente nato dal provider ha una credenziale locale')
+    lab.assign(user['id'], 'production')
+    unchanged = user['email'], user['id'], [A], ['production']
+    lab.expect_only(*unchanged)
+
+    def proof():
+        browser = lab.browser()
+        page = lab.confirm(browser, lab.enter(browser, B, other))
+        require(page.buttons == [A], f'la prova deve offrire solo il provider già collegato: {page.describe()}')
+        return browser, browser.choose(page, A)
 
     browser = lab.browser()
-    page = lab.enter(browser, B, other)
-    page = lab.confirm(browser, page)
-    print('  prova di possesso:', page.describe())
-    page = lab.provider_login(browser, browser.choose(page, A), A, person)
-    lab.app.finish(page)
-    lab.expect_only(person['email'], user['id'], [A, B], [])
-    ok('AC14-06', 'prova con il provider già collegato, un solo utente e due collegamenti')
+    form_of(lab.enter(browser, B, other), 'kc-register-form')
+    require('kc-form-login' in lab.app.start(browser).forms, 'dopo l\'annullamento risulta una sessione aperta')
+    lab.expect_only(*unchanged)
+    ok('AC14-06', 'annullamento alla conferma, nessun nuovo collegamento')
+
+    # Il provider comunica l'annullamento così: error=access_denied con lo stesso state.
+    browser, page = proof()
+    request = next(r for r in reversed(browser.requests) if f'/realms/{A}/protocol/openid-connect/auth?' in r)
+    state = urllib.parse.parse_qs(urllib.parse.urlparse(request).query)['state'][0]
+    page = browser.open(f'{lab.issuer}/broker/{A}/endpoint?' + urllib.parse.urlencode(dict(error='access_denied', state=state)))
+    require(isinstance(page, Page) and page.status == 200 and page.buttons == [A],
+            f'annullamento presso il provider non riconosciuto: {page.describe()}')
+    lab.expect_only(*unchanged)
+    ok('AC14-06', 'annullamento presso il provider, nessun nuovo collegamento')
+
+    browser, page = proof()
+    page = lab.provider_login(browser, page, A, person, password=secrets.token_urlsafe(18))
+    require(isinstance(page, Page) and page.realm == A, f'password errata accettata: {page.describe()}')
+    lab.expect_only(*unchanged)
+    ok('AC14-06', 'accesso fallito presso il provider, nessun nuovo collegamento')
+
+    browser, page = proof()
+    page = lab.provider_login(browser, page, A, stranger)
+    require(isinstance(page, Page), 'un altro account del provider ha superato la prova')
+    lab.expect_only(*unchanged)
+    require(all(B not in lab.links(u['id']) for u in lab.users(stranger['email'])), 'collegamento finito su un altro utente')
+    ok('AC14-06', 'prova con un altro account dello stesso provider, nessun nuovo collegamento')
+
+    browser, page = proof()
+    tokens = lab.app.finish(lab.provider_login(browser, page, A, person))
+    lab.expect_only(user['email'], user['id'], [A, B], ['production'])
+    require(roles_in(tokens) == ['production'], 'il token non contiene il ruolo dell\'utente esistente')
+    ok('AC14-06', 'prova riuscita con il provider già collegato, un solo utente e due collegamenti')
+
+    lab.app.finish(lab.enter(lab.browser(), B, other))
+    lab.expect_only(user['email'], user['id'], [A, B], ['production'])
+    ok('AC14-06', 'accesso successivo con il secondo provider, stesso utente')
 
 
-CASES = [linking_between_providers]
+def same_username(lab):
+    """AC14-07"""
+    user = lab.local('omonimo', roles=['production'])
+    for alias in (A, B):
+        person = lab.person(alias, 'omonimo', email=f'prova-altra-{alias[-1]}')
+        page = lab.enter(lab.browser(), alias, person)
+        form_of(page, 'kc-register-form')
+        require(not lab.users(person['email']), 'creato un utente senza conferma')
+        lab.expect_only(user['email'], user['id'], [], ['production'])
+        ok('AC14-07', f'stesso nome utente ed email diversa con {alias}, nessun collegamento automatico')
+        require(lab.realm.call('GET', '/identity-provider/instances/' + alias)['trustEmail'] is False, 'Trust Email attiva')
+        ok('AC14-07', f'Trust Email disattivata in {alias}')
+
+
+def single_use(lab):
+    """AC14-11"""
+    _, app, first = lab.session('monouso')
+    app.renew(first)
+    app.refused(first, 'già usato')
+    ok('AC14-11', 'refresh token già usato rifiutato')
+
+
+def two_tabs(lab):
+    """AC14-12"""
+    browser, one, first = lab.session('schede')
+    two = App(lab.issuer)
+    # Stessi cookie: la seconda scheda entra senza credenziali, dalla sessione di Keycloak.
+    second = two.finish(two.start(browser))
+    for _ in range(3):
+        first, second = one.renew(first), two.renew(second)
+    first = one.renew(one.renew(first))
+    two.renew(second)
+    ok('AC14-12', 'due schede della stessa sessione rinnovano più volte senza invalidarsi')
+
+
+def maximum_duration(lab):
+    """AC14-13"""
+    realm = json.loads((ROOT / 'infra/keycloak/protoforge-local-realm.json').read_text(encoding='utf-8'))
+    lab.realms().call('POST', '', dict(realm, realm=SHORT, accessTokenLifespan=SHORT_TOKEN, ssoSessionMaxLifespan=SHORT_MAX))
+    app, browser = App(f'{lab.base}/realms/{SHORT}'), lab.browser()
+    demo = next(u for u in realm['users'] if u['username'] == 'viewer-demo')
+    page = app.start(browser)
+    started = time.monotonic()
+    tokens = app.finish(browser.submit(page, 'kc-form-login', username=demo['username'], password=demo['credentials'][0]['value']))
+    require(tokens['expires_in'] == SHORT_TOKEN, 'durata ridotta non applicata')
+    time.sleep(max(0, started + SHORT_MAX - SHORT_TOKEN + 2 - time.monotonic()))
+    tokens = app.renew(tokens)
+    require(0 < tokens['expires_in'] < SHORT_TOKEN, 'il token supera la durata massima della sessione')
+    ok('AC14-13', 'vicino alla durata massima il token rinnovato è più breve')
+    time.sleep(max(0, started + SHORT_MAX + 2 - time.monotonic()))
+    app.refused(tokens, 'oltre la durata massima')
+    require('kc-form-login' in app.start(browser).forms, 'la sessione di Keycloak è ancora aperta')
+    ok('AC14-13', 'oltre la durata massima il rinnovo è rifiutato e serve un nuovo accesso')
+
+
+def leaving(lab):
+    """AC14-20"""
+    browser, app, tokens = lab.session('revoca')
+    status, body = app.post('revoke', token=tokens['refresh_token'], token_type_hint='refresh_token')
+    require(status == 200, f'revoca rifiutata: HTTP {status}, {body.get("error")}')
+    app.refused(tokens, 'dopo la revoca')
+    ok('AC14-20', 'refresh token rifiutato dopo la revoca')
+    app.logout(browser, tokens)
+    require('kc-form-login' in app.start(browser).forms, 'la sessione di Keycloak è ancora aperta')
+    ok('AC14-20', 'uscita dopo la revoca, sessione di Keycloak chiusa')
+
+    browser, app, tokens = lab.session('uscita')
+    tab = App(lab.issuer)
+    other = tab.finish(tab.start(browser))
+    app.logout(browser, tokens)
+    app.refused(tokens, 'dopo la sola chiusura della sessione')
+    ok('AC14-20', 'refresh token rifiutato dopo la sola chiusura della sessione')
+    tab.refused(other, 'dell\'altra scheda dopo l\'uscita')
+    ok('AC14-20', 'l\'altra scheda scopre l\'uscita al rinnovo successivo')
+    require('kc-form-login' in app.start(browser).forms, 'la sessione di Keycloak è ancora aperta')
+
+
+def account_choice(lab):
+    """AC14-21"""
+    for alias in (A, B):
+        person, browser = lab.person(alias, 'scelta-' + alias[-1]), lab.browser()
+        tokens = lab.app.finish(lab.enter(browser, alias, person))
+        request = next(r for r in browser.requests if f'/realms/{alias}/protocol/openid-connect/auth?' in r)
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(request).query)
+        require(query.get('prompt') == ['select_account'], 'prompt=select_account assente dalla richiesta al provider')
+        ok('AC14-21', f'richiesta a {alias} con prompt=select_account')
+        lab.app.logout(browser, tokens)
+        require(lab.simulated[alias].call('GET', f'/users/{person["id"]}/sessions'), 'l\'uscita ha chiuso anche il provider')
+        ok('AC14-21', f'dopo l\'uscita la sessione presso {alias} è ancora aperta')
+
+
+CASES = [linking_between_providers, refresh_values, first_access, role_assigned, no_role_from_provider,
+         linking_with_password, same_username, single_use, two_tabs, maximum_duration, leaving, account_choice]
 
 
 def main():
@@ -367,17 +627,30 @@ def main():
         parser.error('La prova accetta solo un Keycloak locale su HTTP')
     lab, current, failed = Lab(args.issuer), 'preparazione', True
     try:
+        # Prima di questo controllo non si modifica nulla.
         lab.check_start()
+    except Exception as error:
+        report(current, error)
+        sys.exit(1)
+    try:
         lab.cleanup()
+        before = lab.snapshot()
         lab.prepare()
         for case in CASES:
-            current = case.__doc__.split(':')[0]
+            current = case.__doc__
             case(lab)
         failed = False
     except Exception as error:
         report(current, error)
     finally:
-        lab.cleanup()
+        try:
+            lab.cleanup()
+            require(failed or lab.snapshot() == before, 'il realm non è tornato allo stato iniziale')
+        except Exception as error:
+            failed = True
+            report('pulizia', error)
+    if not failed:
+        print('Realm, provider, ruoli e utenti di prova rimossi; stato iniziale ripristinato.')
     sys.exit(failed)
 
 
