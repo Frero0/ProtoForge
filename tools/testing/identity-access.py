@@ -47,7 +47,7 @@ FAKE = 'credenziale-finta-'
 ROLES = ('production', 'quality', 'maintenance', 'inventory')
 MARK = 'Ruolo creato da identity-access.py'
 # ADR-0010 §4.
-LIFETIMES = dict(accessTokenLifespan=300, ssoSessionIdleTimeout=1800, ssoSessionMaxLifespan=28800,
+LIFETIMES = dict(accessTokenLifespan=301, ssoSessionIdleTimeout=1800, ssoSessionMaxLifespan=28800,
                  revokeRefreshToken=True, refreshTokenMaxReuse=0)
 SHORT_TOKEN, SHORT_MAX = 10, 15
 
