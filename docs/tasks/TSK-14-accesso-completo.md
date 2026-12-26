@@ -89,7 +89,7 @@ Federico è autore. La [revisione indipendente](README.md#revisione-indipendente
 
 Non sono decisioni di Federico: sono proposte della preparazione, da guardare nella revisione.
 
-- **Chi non ha ancora fatto l'accesso** vede il menu di oggi. La regola «solo Inizio» riguarda chi è entrato senza ruolo.
+- **Chi non ha ancora fatto l'accesso** vede il menu di oggi. La regola «solo Inizio» riguarda chi è entrato senza un ruolo che apre pagine.
 - **La pagina di attesa** sostituisce ogni pagina, compresi Inizio, Diagnostica e indirizzi inesistenti o malformati. Mostra il nome utente da comunicare all'amministratore.
 - **Ruolo tolto mentre si lavora:** al rinnovo successivo compare la pagina di attesa e il modulo aperto si perde.
 - **Tentativi:** se Keycloak non risponde si riprova ogni 5 secondi finché il token vale.
@@ -157,17 +157,17 @@ Keycloak importa il file del realm solo quando il realm non esiste ancora: **i n
 
 | File in `frontend/src` | Che cosa cambia |
 | --- | --- |
-| `components/Layout.test.tsx` | Senza un ruolo noto il menu mostra solo «Inizio», non tutte le voci. Il caso di chi non è entrato resta |
-| `auth/oidc.test.ts` | Revoca attiva per il solo refresh token; testo per chi non ha ruoli |
+| `components/Layout.test.tsx` | Senza un ruolo che apre pagine il menu mostra solo «Inizio», non tutte le voci. Il caso di chi non è entrato resta |
+| `auth/oidc.test.ts` | Revoca attiva per il solo refresh token; testo per chi non ha un ruolo che apre pagine |
 | `auth/SessionProvider.test.tsx` | 401 concorrenti, uscita con revoca, rinnovo |
-| `auth/RequireSession.test.tsx` | A sessione finita la pagina già aperta resta; senza ruolo compare l'attesa |
+| `auth/RequireSession.test.tsx` | A sessione finita la pagina già aperta resta; senza un ruolo che apre pagine compare l'attesa |
 | `pages/access.test.tsx` | 401 e scadenza conservano la pagina |
 | `reading/useReader.test.tsx` | Margine a 20 secondi: il caso che scade dopo 32 secondi avvisa dopo 12, non 22. Ritorno da scheda nascosta con rinnovo |
 | `pages/Quality.test.tsx`, `pages/WorkPlanning.test.tsx`, `pages/Maintenance.test.tsx` | Tempi e testi dell'avviso; 401 su un comando |
 | `pages/WorkOrders.test.tsx`, `pages/MaterialReservation.test.tsx`, `App.test.tsx` | Utente di prova senza ruolo: gli va dato quello della pagina, altrimenti compare l'attesa. Casi con 401 |
 | `test/session.ts` | La sessione finta non ha ruoli per impostazione: deve averne uno esplicito |
 
-Cambia anche una prova nel browser: **`viewer-demo` non vede più il menu completo né «Accesso negato»**, ma la pagina di attesa. Il 403 dei servizi per questo utente resta provato dagli script e dalla collection. «Accesso negato» si prova con un ruolo sbagliato, per esempio `quality-demo` su `/commesse`.
+Cambia anche una prova nel browser: **`viewer-demo` non vede più il menu completo né «Accesso negato»**, ma la pagina di attesa. Il 403 dei servizi per questo utente resta provato dagli script e dalla collection. «Accesso negato» si prova con un ruolo che apre altre pagine, per esempio `quality-demo` su `/commesse`.
 
 ## Testi mostrati alla persona
 
@@ -176,8 +176,8 @@ Testi di riferimento: l'esecuzione può migliorarli senza cambiarne il significa
 | Situazione | Testo | Azioni |
 | --- | --- | --- |
 | Pagina iniziale, prima dell'accesso | «Accedi con il tuo account per seguire commesse, lavorazioni, verifiche e fermi delle macchine.» | Accedi con Keycloak |
-| Nessun ruolo noto | **In attesa di abilitazione.** «L'accesso è riuscito, ma il tuo account non ha ancora un ruolo. Comunica all'amministratore il nome utente *nome*. Quando il ruolo è assegnato, usa Controlla di nuovo.» | Controlla di nuovo, Esci |
-| Controllo senza novità | «Nessun ruolo assegnato finora.» | Come sopra |
+| Nessun ruolo che apre pagine | **In attesa di abilitazione.** «L'accesso è riuscito, ma il tuo account non ha ancora un ruolo che apre le pagine di ProtoForge. Comunica all'amministratore il nome utente *nome*. Quando il ruolo è assegnato, usa Controlla di nuovo.» | Controlla di nuovo, Esci |
+| Controllo senza novità | «Il tuo account non ha ancora un ruolo che apre le pagine di ProtoForge.» | Come sopra |
 | Controllo con Keycloak spento | «Keycloak non risponde. Riprova fra poco.» | Come sopra |
 | Rinnovo non riuscito, token negli ultimi 20 secondi | **Rinnovo della sessione in corso.** «Keycloak non risponde. Gli aggiornamenti sono sospesi; nuovo tentativo automatico.» | Nessuna |
 | Sessione finita | **Sessione scaduta.** «I dati già letti restano visibili, ma possono non essere più attuali. Se stavi compilando un modulo, copia il testo: dopo l'accesso va ricompilato.» | Accedi di nuovo |
@@ -185,7 +185,7 @@ Testi di riferimento: l'esecuzione può migliorarli senza cambiarne il significa
 | Sessione finita con comando dall'esito incerto | L'avviso esistente di esito incerto, più: «Dopo l'accesso controlla se risulta registrato prima di ripeterlo.» | Accedi di nuovo |
 | Dopo l'uscita | «Sei uscito da ProtoForge e da Keycloak. Se sei entrato con un account esterno, per esempio Google o GitHub, quell'account resta aperto nel browser.» | Accedi con Keycloak |
 | Uscita con Keycloak spento | «Sessione locale chiusa. Non è stato possibile confermare l'uscita da Keycloak.» | Accedi con Keycloak |
-| Ruolo diverso da quello richiesto | «Accesso negato», come oggi | Invariate |
+| Ruolo che apre altre pagine, ma non quella richiesta | «Accesso negato», come oggi | Invariate |
 
 Le pagine di accesso, conferma e collegamento sono quelle standard di Keycloak.
 
@@ -211,10 +211,10 @@ Tipi di prova, da registrare separatamente:
 
 | ID | Risultato osservabile | Verifica prevista |
 | --- | --- | --- |
-| AC14-01 | Il primo accesso con ciascun provider crea un utente senza ruoli applicativi. Si vede solo «In attesa di abilitazione», anche da link diretto, e il menu mostra solo «Inizio» | I, S, B; R con entrambi i provider |
+| AC14-01 | Il primo accesso con ciascun provider crea un utente senza ruoli applicativi. Si vede solo «In attesa di abilitazione», anche da link diretto, e il menu mostra solo «Inizio». Stessa pagina e stesso menu per chi ha solo il ruolo `inventory`, come `inventory-demo` | I, anche con il solo ruolo `inventory`; S, B; R con entrambi i provider |
 | AC14-02 | Con il token di quell'utente i quattro servizi rispondono 403 sulle API protette da un ruolo | B, con chiamate ai servizi |
-| AC14-03 | Assegnato il ruolo dalla console, «Controlla di nuovo» apre menu e pagine senza un nuovo login. Senza ruolo, o con Keycloak spento, lo dice e resta sulla pagina | I, S per il nuovo token, B; R |
-| AC14-04 | Nessun ruolo applicativo è predefinito e nessun mapper ne ricava dal provider, nemmeno se il provider dichiara un ruolo con lo stesso nome | S, con un ruolo `production` nel provider simulato |
+| AC14-03 | Assegnato dalla console un ruolo che apre pagine, «Controlla di nuovo» apre menu e pagine senza un nuovo login. Se manca ancora, o con Keycloak spento, lo dice e resta sulla pagina | I, S per il nuovo token, B; R |
+| AC14-04 | Nessuno dei quattro ruoli, `production`, `quality`, `maintenance` e `inventory`, è predefinito o ricavato dal provider, nemmeno se il provider dichiara un ruolo con lo stesso nome | S, con i quattro nomi di ruolo nel provider simulato |
 | AC14-05 | Stessa email di un utente locale: Keycloak chiede conferma e la password. Con la prova riuscita l'utente è uno solo, con i propri ruoli; con password errata o annullamento non nasce alcun collegamento | S, B |
 | AC14-06 | Stessa email fra due provider, con account senza password: la prova è l'accesso con il provider già collegato. Riuscita, fallita e annullata come sopra. Se non funziona, il task si ferma | S, B; R se i due account reali hanno la stessa email |
 | AC14-07 | Stesso nome utente ed email diversa: nessun collegamento automatico. Trust Email risulta disattivata in entrambi i provider | S |
@@ -234,7 +234,7 @@ Tipi di prova, da registrare separatamente:
 | AC14-21 | La richiesta al provider contiene `prompt=select_account`. Dopo l'uscita la sessione del provider è ancora aperta e l'interfaccia lo dice | S per il parametro, B; R per la scelta dell'account |
 | AC14-22 | Nessun token in localStorage, sessionStorage, console, indirizzi dell'applicazione o log. Nessun segreto nella repository, nella PR o nell'uscita della CI | S, B, ricerca nel diff e nei log |
 | AC14-23 | Il job nuovo è fra i prerequisiti di `ci`, che è verde sull'head e fallisce se il job fallisce. I provider simulati non compaiono nello stack normale | CI, S |
-| AC14-24 | Regressioni: `lint`, `typecheck`, `test` e `build` riusciti; percorsi dei task precedenti con i ruoli `production`, `quality` e `maintenance`; «Accesso negato» con un ruolo sbagliato; token ottenibile con il client Postman esistente | I, B |
+| AC14-24 | Regressioni: `lint`, `typecheck`, `test` e `build` riusciti; percorsi dei task precedenti con i ruoli `production`, `quality` e `maintenance`; «Accesso negato» con un ruolo che apre altre pagine; token ottenibile con il client Postman esistente | I, B |
 | AC14-25 | Pagina di attesa e avvisi usabili da tastiera, annunciati ai lettori di schermo e senza scorrimento orizzontale a 320 px | B, giudizio di Federico |
 | AC14-26 | Guida aggiornata con comandi provati, creazione delle applicazioni e avvertenza sulla perdita dei dati se Keycloak viene ricreato | Rilettura e comandi eseguiti |
 | AC14-27 | Le prove sono registrate per tipo, con head, sistema e chi le ha eseguite. Windows è eseguita o dichiarata non eseguita | Scheda e PR |

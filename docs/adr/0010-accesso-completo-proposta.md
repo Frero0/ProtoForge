@@ -33,13 +33,15 @@ Termini usati qui:
 
 Un utente nuovo da Google o GitHub entra **senza ruoli applicativi**. Il ruolo lo assegna l'amministratore dalla console di Keycloak. Non esistono ruoli applicativi predefiniti, né mapper, cioè regole di Keycloak che copiano dati del provider, che ricavino un ruolo dal provider.
 
-Chi non ha un ruolo noto, cioè `production`, `quality` o `maintenance`, vede solo la pagina «In attesa di abilitazione», anche aprendo un link diretto. Il menu mostra solo «Inizio». «Controlla di nuovo» rinnova il token: se il ruolo c'è, menu e pagine si aprono senza rifare il login.
+I ruoli che aprono pagine di ProtoForge sono `production`, `quality` e `maintenance`. Il ruolo `inventory` vale solo per le letture dirette di Magazzino, tramite API, e non ha pagine.
 
-I servizi restano l'unica autorizzazione e rispondono 403 a chi non ha il permesso. La pagina di attesa è solo un'informazione. Chi ha un ruolo, ma non quello richiesto, vede ancora «Accesso negato».
+Chi non ha un ruolo che apre pagine vede solo «In attesa di abilitazione», anche da un link diretto. Vale per chi non ha alcun ruolo e per chi ha solo `inventory`. Il menu mostra solo «Inizio». «Controlla di nuovo» rinnova il token: se ora c'è un ruolo che apre pagine, menu e pagine si aprono senza rifare il login.
+
+I servizi restano l'unica autorizzazione e rispondono 403 a chi non ha il permesso. La pagina di attesa è solo un'informazione. Chi ha un ruolo che apre altre pagine, ma non quella richiesta, vede ancora «Accesso negato».
 
 *Motivo.* Distingue autenticazione e autorizzazione: un account esterno non ottiene permessi da solo.
 
-*Scartate.* **Ruolo predefinito ai nuovi utenti**: chiunque abbia un account Google o GitHub potrebbe agire sulla produzione. **Ruolo ricavato dal provider**: affiderebbe a un servizio esterno una decisione dell'azienda. **Menu completo a chi non ha ruoli**, il comportamento precedente: mostra pagine che rispondono tutte con un rifiuto.
+*Scartate.* **Ruolo predefinito ai nuovi utenti**: chiunque abbia un account Google o GitHub potrebbe agire sulla produzione. **Ruolo ricavato dal provider**: affiderebbe a un servizio esterno una decisione dell'azienda. **Menu completo a chi non ha un ruolo che apre pagine**, il comportamento precedente: mostra pagine che rispondono tutte con un rifiuto.
 
 ### 2. Stessa email o stesso nome utente
 
