@@ -14,11 +14,13 @@ Il piano segue il [verbale](meetings/2026-11-27-verbale.md), gli [ADR accettati]
 
 [Apri lo schema a piena dimensione](assets/protoforge-phases.svg).
 
-**Si legge dall'alto in basso.** Ogni riquadro grande è una fase, numerata da 1 a 10 nella colonna di sinistra insieme al suo obiettivo e all'esito da verificare. Dentro la fase ogni task occupa una riga propria: una sola freccia collega i task nell'ordine di lavoro, da TSK-01 alla dimostrazione TSK-20. I numeri crescono scendendo con un'eccezione: TSK-21–TSK-23 sono stati aggiunti dopo la prima stesura, si svolgono nella fase 9 e precedono TSK-20. Gli identificativi esistenti non vengono rinumerati.
+**Si legge dall'alto in basso.** Ogni riquadro grande è una fase, numerata da 1 a 10 nella colonna di sinistra insieme al suo obiettivo e all'esito da verificare. Dentro la fase ogni task occupa una riga propria: una sola freccia collega i task, da TSK-01 alla dimostrazione TSK-20. Fino a TSK-15 la freccia è l'ordine di lavoro.
+
+**Nella fase 9 la freccia non è più l'ordine di lavoro.** Lo schema mostra ancora TSK-16, 17, 18, 19, 21, 22 e 23, l'ordine precedente al 26 dicembre 2026. Dello schema valgono fasi, corsie e tecnologie; per la successione vale l'[ordine di esecuzione](#ordine-di-esecuzione). Gli identificativi non vengono rinumerati.
 
 **La colonna indica dove si lavora.** Backend comprende i servizi Spring e i loro dati; Frontend la webapp usata nel browser; Piattaforma gli ambienti, l'integrazione continua, l'infrastruttura e il deploy. Quando la freccia piega da una colonna all'altra il lavoro passa, per esempio, dall'API alla schermata che la usa. Non sviluppiamo tutto il backend e poi tutto il frontend: ogni interfaccia segue da vicino l'API che le serve.
 
-Ogni task riporta in basso le tecnologie principali che introduce o usa. Il riquadro giallo della fase 1 è materiale condiviso, non un task. Tutti i task stanno sulla freccia: nessuno è facoltativo. Le linee guida classificano l'osservabilità di TSK-19 fra i plus; per il team è lavoro pianificato. Il badge sotto il nome della fase richiama la storia o il requisito interessato.
+Ogni task riporta in basso le tecnologie principali che introduce o usa. Il riquadro giallo della fase 1 è materiale condiviso, non un task. Tutti i task stanno sulla freccia: nessuno è facoltativo. Se il tempo non basta, l'[ordine di esecuzione](#ordine-di-esecuzione) indica quali si riducono. Le linee guida classificano l'osservabilità di TSK-19 fra i plus; per il team è lavoro pianificato. Il badge sotto il nome della fase richiama la storia o il requisito interessato.
 
 Lo schema descrive il percorso completo, non l'avanzamento. Il [registro delle attività](tasks/BOARD.md) e [STATE](../context/STATE.md) conservano stato e assegnazioni; le schede stabiliscono ciò che è autorizzato nel singolo incarico. **I numeri delle fasi non sono i numeri dei task: la fase 4 contiene TSK-04 per coincidenza, la fase 5 contiene TSK-05–08.**
 
@@ -32,10 +34,27 @@ Lo schema descrive il percorso completo, non l'avanzamento. Il [registro delle a
 | 6 · Lavorazioni e Qualità | TSK-09 → TSK-10 → TSK-11 | Backend, Frontend | US02 completa con eventi RabbitMQ |
 | 7 · Fermi e ripristini | TSK-12 → TSK-13 | Backend, Frontend | US03 completa |
 | 8 · Webapp completa | TSK-14 → TSK-15 | Frontend, Piattaforma | Login esterni e stack in Compose production mode |
-| 9 · Addizionali | TSK-16 → TSK-17 → TSK-18 → TSK-19 → TSK-21 → TSK-22 → TSK-23 | Backend, Piattaforma | Evidenze dei tre addizionali, dell'osservabilità e delle altre tecnologie del corso |
+| 9 · Addizionali | TSK-16 → TSK-18 → TSK-17 → TSK-21 → TSK-19 → TSK-23 → TSK-22 | Backend, Piattaforma | Evidenze dei tre addizionali, dell'osservabilità e delle altre tecnologie del corso |
 | 10 · Dimostrazione | TSK-20 | Tutte | Prova finale e documentazione coerente |
 
-Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attività formalizzate. **Gli altri, fino a TSK-23, sono la scomposizione pianificata del lavoro restante**: vanno formalizzati nel registro e nelle rispettive schede prima della presa in carico, e non sono attività già assegnate o Pronte. I numeri seguono l'ordine dello schema, salvo TSK-21–TSK-23 che precedono TSK-20; le dipendenze di ciascuna scheda stabiliscono quando un lavoro può davvero iniziare.
+Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attività formalizzate. **Gli altri, fino a TSK-23, sono la scomposizione pianificata del lavoro restante**: vanno formalizzati nel registro e nelle rispettive schede prima della presa in carico, e non sono attività già assegnate o Pronte. I numeri non indicano l'ordine; le dipendenze di ciascuna scheda stabiliscono quando un lavoro può davvero iniziare.
+
+### Ordine di esecuzione
+
+Deciso da Federico il 26 dicembre 2026, con l'obiettivo della discussione nella sessione di gennaio/febbraio 2027. La data non è fissata.
+
+**TSK-14 → TSK-15 → TSK-16 → TSK-18 → TSK-17 → TSK-21 → TSK-19 → TSK-23 → TSK-22 → TSK-20**
+
+| Posto | Task | Perché qui |
+| --- | --- | --- |
+| 1–2 | TSK-14, TSK-15 | Riguardano i requisiti obbligatori ancora aperti: login esterni e stack completo |
+| 3–5 | TSK-16, TSK-18, TSK-17 | Sono i tre addizionali, richiesti per puntare al 30. TSK-18 precede TSK-17 per non riscrivere i manifest |
+| 6 | TSK-21 | Dopo TSK-17, per confrontare la libreria con il mesh |
+| 7 | TSK-19 | Dopo la lezione che le linee guida annunciano |
+| 8–9 | TSK-23, TSK-22 | Sono i task che si riducono se il tempo non basta, con una decisione registrata in quel momento |
+| 10 | TSK-20 | Dimostrazione finale, con tempo riservato |
+
+Le altre decisioni dello stesso giorno, con i motivi, sono nella [ricognizione del 26 dicembre](course-updates/2026-12-26.md#decisioni-di-federico-del-26-dicembre-2026).
 
 ### I ventitré task in breve
 
@@ -57,11 +76,11 @@ Gli identificativi che hanno una riga nel [registro](tasks/BOARD.md) sono attivi
 | TSK-14 | Login Google/GitHub tramite Keycloak, rinnovo e uscita | Frontend | OAuth2/OIDC | Accesso locale TSK-05; configurazione dei provider |
 | TSK-15 | Ingresso Nginx e stack completo in Compose production | Piattaforma | Nginx, Docker Compose, immagini versionate dalla pipeline | Quattro servizi, frontend e provider integrabili |
 | TSK-16 | Comunicazione ulteriore, con gRPC candidato | Backend | gRPC, Protobuf, test di contratto | Scambio concreto scelto dal team |
-| TSK-17 | Deploy Kubernetes/Minikube con rete, persistenza e rilascio | Piattaforma | Minikube, kubectl, Headlamp; confronto con service mesh/Istio | Immagini riproducibili; verticale stabile |
+| TSK-17 | Deploy Kubernetes/Minikube con rete, persistenza e rilascio | Piattaforma | Minikube, kubectl, Headlamp; Istio come ultima tappa | Immagini riproducibili; verticale stabile; servizio di TSK-18 |
 | TSK-18 | Servizio di terze parti non visto a lezione | Backend | API esterna | Scelta di A03 e relativo contratto |
-| TSK-19 | Osservabilità su un caso concreto | Piattaforma | OpenTelemetry | Servizi e scambi da osservare; caso scelto nella scheda |
-| TSK-20 | Dimostrazione, presentazione e UML coerenti | Tutte | Postman, UML | Percorsi, interfacce, deploy e task della fase 9 verificati |
-| TSK-21 | Resilienza delle chiamate fra servizi | Backend | Resilience4j, WireMock | TSK-10; fallback ed esiti incerti decisi nella scheda |
+| TSK-19 | Osservabilità su un caso concreto | Piattaforma | OpenTelemetry | Servizi e scambi da osservare; caso scelto nella scheda; lezione annunciata dalle linee guida |
+| TSK-20 | Dimostrazione, presentazione, UML, diagramma RabbitMQ e checklist dei requisiti | Tutte | Postman, UML | Percorsi, interfacce, deploy e task della fase 9 verificati |
+| TSK-21 | Resilienza delle chiamate fra servizi | Backend | Resilience4j, WireMock | TSK-10; TSK-17 per il confronto con il mesh; fallback ed esiti incerti decisi nella scheda |
 | TSK-22 | Laboratori Kafka e Redis sugli esempi ufficiali | Backend | Kafka, Redis | Esempi ufficiali con versione citata; Redis con Ordini/Pass in versione Kafka |
 | TSK-23 | Saga, 2PC e streaming gRPC con evidenze | Backend | Saga, 2PC, gRPC streaming | Decisione sull'outbox di TSK-10; canale gRPC di TSK-16 |
 
@@ -201,24 +220,30 @@ Colleghiamo i percorsi delle due storie in una webapp coerente: navigazione, log
 
 ## 9 · Addizionali
 
-**Nello schema: fase 9. TSK-16, TSK-18, TSK-21, TSK-22 e TSK-23 nella corsia Backend; TSK-17 e TSK-19 in Piattaforma.**
+**Nello schema: fase 9. TSK-16, TSK-18, TSK-21, TSK-22 e TSK-23 nella corsia Backend; TSK-17 e TSK-19 in Piattaforma.** L'ordine di lavoro non è quello della freccia: vale l'[ordine di esecuzione](#ordine-di-esecuzione), seguito qui sotto.
 
 **Obiettivo:** le tre estensioni delle linee guida richieste per puntare al voto pieno, poi le tecnologie del corso non ancora usate nelle fasi precedenti. **Esito:** un'evidenza dimostrabile e spiegabile per ciascun task.
 
-Per l'obiettivo di voto pieno realizziamo i tre addizionali delle linee guida, ciascuno con evidenze proprie:
-- **TSK-16 · Comunicazione ulteriore.** RabbitMQ appartiene già al nucleo: gRPC è il candidato ulteriore, da motivare su uno scambio utile.
-- **TSK-17 · Kubernetes e Minikube.** Kubernetes deve conservare le stesse funzioni e gli stessi permessi del verticale, anche se la dimostrazione locale usa il sottoinsieme ammesso dalle linee guida. Prepariamo manifest, configurazione, persistenza e verifiche di sostituzione dei Pod. Minikube è esplicitamente usato nel corso; ispezioniamo il cluster e i Pod con kubectl e con Headlamp. Oltre a Deployment, Service, Ingress, ConfigMap/Secret e volumi persistenti, il task usa StatefulSet per i componenti con stato e almeno un Job o CronJob con uno scopo reale. Dimostra sul cluster le strategie di rilascio mostrate a lezione (blue/green, canary, shadow, feature flag): come realizzarle è decisione della scheda. Documenta inoltre il confronto fra service mesh, con Istio, e la libreria di resilienza di TSK-21: l'adozione del mesh si decide qui.
-- **TSK-18 · Servizio di terze parti.** Un servizio non visto a lezione, esterno o self-hosted, ancora da scegliere; Keycloak non viene contato automaticamente.
+Per l'obiettivo di voto pieno realizziamo i tre addizionali delle linee guida, ciascuno con evidenze proprie, in quest'ordine:
+
+1. **TSK-16 · Comunicazione ulteriore.** RabbitMQ appartiene già al nucleo: gRPC è il candidato ulteriore, da motivare su uno scambio utile.
+2. **TSK-18 · Servizio di terze parti.** Un servizio non visto a lezione, esterno o self-hosted, ancora da scegliere; Keycloak non viene contato automaticamente. Precede TSK-17, così i manifest Kubernetes comprendono già il servizio scelto.
+3. **TSK-17 · Kubernetes e Minikube.** Kubernetes deve conservare le stesse funzioni e gli stessi permessi del verticale, anche se la dimostrazione locale usa il sottoinsieme ammesso dalle linee guida. Prepariamo manifest, configurazione, persistenza e verifiche di sostituzione dei Pod. Minikube è esplicitamente usato nel corso; ispezioniamo il cluster e i Pod con kubectl e con Headlamp. Oltre a Deployment, Service, Ingress, ConfigMap/Secret e volumi persistenti, il task usa StatefulSet per i componenti con stato e almeno un Job o CronJob con uno scopo reale. Dimostra sul cluster le strategie di rilascio mostrate a lezione (blue/green, canary, shadow, feature flag): come realizzarle è decisione della scheda.
+   - **Prima il deploy, poi Istio.** Il deploy è l'addizionale e si chiude per primo. L'ultima tappa installa Istio, un service mesh, cioè uno strato di rete che controlla le chiamate fra servizi senza cambiarne il codice, e dimostra un circuit breaker fra Produzione e Magazzino.
+   - **Se le risorse del PC non bastano** resta il confronto documentato fra mesh e libreria, con il motivo.
 
 Il frontend continua a funzionare dall'indirizzo di ingresso previsto. Gli addizionali non giustificano nuove schermate prive di un caso d'uso: integriamo solo ciò che serve a mostrare l'estensione scelta.
 
-Seguono i task che applicano la [regola del 15 dicembre](#prima-di-ogni-attività-capire-che-cosa-stiamo-per-fare) alle tecnologie del corso non ancora usate:
-- **TSK-19 · Osservabilità.** Log, metriche e tracce con OpenTelemetry su un caso concreto scelto nella scheda. Evidenza attesa: una richiesta seguita fra almeno due servizi, con tracce, log e metriche correlati. Le linee guida classificano l'osservabilità fra i plus; per il team è un task previsto.
-- **TSK-21 · Resilienza.** Quando un servizio rallenta, chi lo chiama non deve restare bloccato né propagare il guasto. Con Resilience4j applichiamo timeout, retry limitati soltanto alle operazioni idempotenti, bulkhead, circuit breaker e fallback, partendo dalla chiamata Produzione→Magazzino e proseguendo con le interazioni introdotte da TSK-10. WireMock simula un Magazzino lento o in errore. Evidenza attesa: prove riproducibili del circuito che si apre, passa a semiaperto e si richiude, e di nessun retry su operazioni non idempotenti. Restano decisioni della scheda: quale fallback è accettabile per il business; se l'esito incerto della riserva diventa uno stato in attesa con risposta 202 e job di ripetizione idempotente, che modificherebbe il contratto di TSK-04; se e come il browser legge l'esito in seguito, modificando l'interfaccia di TSK-08.
-- **TSK-22 · Kafka e Redis.** Laboratori riproducibili sugli esempi ufficiali, in branch o directory dedicati, con la versione dell'esempio citata. Redis si esercita con l'esempio Ordini/Pass in versione Kafka, senza mischiarlo con i branch RabbitMQ. Evidenza attesa: istruzioni di avvio ed esiti osservati, cioè topic, partizioni, offset e consumer group per Kafka, stato e deduplicazione per Redis. Entrano nel flusso principale solo se un requisito concordato lo richiede; la collocazione in branch o directory si decide nella scheda.
-- **TSK-23 · Transazioni distribuite e streaming gRPC.** Saga e 2PC non trovano posto in TSK-10, che introduce già un servizio, gli eventi, la deduplicazione e la decisione sull'outbox: aggiungervi compensazioni ne allargherebbe il perimetro senza che US02 lo richieda. Il 2PC richiede inoltre un coordinatore su più database, mentre ogni servizio possiede i propri dati. Lo streaming gRPC dipende dallo scambio che TSK-16 sceglie per l'addizionale A01: se quello scambio è adatto allo streaming il team può coprirlo già in TSK-16, altrimenti resta qui. Evidenza attesa: una saga con compensazione dimostrata, un 2PC con i suoi limiti e una chiamata gRPC in streaming. Se usare un percorso del verticale o un esempio dedicato è decisione della scheda.
+Seguono, in quest'ordine, i task che applicano la [regola del 15 dicembre](#prima-di-ogni-attività-capire-che-cosa-stiamo-per-fare) alle tecnologie del corso non ancora usate:
 
-Le repliche di Redis e i WebSocket compaiono fra i plus delle linee guida ma non fra i materiali mostrati a lezione censiti: restano da concordare. Citare una tecnologia nel piano non equivale ad averla realizzata.
+4. **TSK-21 · Resilienza.** Quando un servizio rallenta, chi lo chiama non deve restare bloccato né propagare il guasto. Con Resilience4j applichiamo timeout, retry limitati soltanto alle operazioni idempotenti, bulkhead, circuit breaker e fallback, partendo dalla chiamata Produzione→Magazzino e proseguendo con le interazioni introdotte da TSK-10. WireMock simula un Magazzino lento o in errore. Evidenza attesa: prove riproducibili del circuito che si apre, passa a semiaperto e si richiude, e di nessun retry su operazioni non idempotenti. Segue TSK-17 e ne completa il confronto fra libreria e mesh sulla stessa chiamata. Restano decisioni della scheda: quale fallback è accettabile per il business; se l'esito incerto della riserva diventa uno stato in attesa con risposta 202 e job di ripetizione idempotente, che modificherebbe il contratto di TSK-04; se e come il browser legge l'esito in seguito, modificando l'interfaccia di TSK-08.
+5. **TSK-19 · Osservabilità.** Log, metriche e tracce con OpenTelemetry su un caso concreto scelto nella scheda. Evidenza attesa: una richiesta seguita fra almeno due servizi, con tracce, log e metriche correlati. Le linee guida classificano l'osservabilità fra i plus; per il team è un task previsto. Si svolge dopo la lezione che le linee guida annunciano.
+6. **TSK-23 · Transazioni distribuite e streaming gRPC.** Saga e 2PC non trovano posto in TSK-10, che introduce già un servizio, gli eventi, la deduplicazione e la decisione sull'outbox: aggiungervi compensazioni ne allargherebbe il perimetro senza che US02 lo richieda. Il 2PC richiede inoltre un coordinatore su più database, mentre ogni servizio possiede i propri dati. Lo streaming gRPC dipende dallo scambio che TSK-16 sceglie per l'addizionale A01: se quello scambio è adatto allo streaming il team può coprirlo già in TSK-16, altrimenti resta qui. Evidenza attesa: una saga con compensazione dimostrata, un 2PC con i suoi limiti e una chiamata gRPC in streaming. Se usare un percorso del verticale o un esempio dedicato è decisione della scheda.
+7. **TSK-22 · Kafka e Redis.** Laboratori riproducibili sugli esempi ufficiali, in branch o directory dedicati, con la versione dell'esempio citata. Redis si esercita con l'esempio Ordini/Pass in versione Kafka, senza mischiarlo con i branch RabbitMQ. Evidenza attesa: istruzioni di avvio ed esiti osservati, cioè topic, partizioni, offset e consumer group per Kafka, stato e deduplicazione per Redis. Si aggiungono due prove: Redis condiviso fra più repliche e un consumer Kafka scalato con una chiave di partizione. Sono studio ed evidenza di laboratorio: **non si presentano come plus del progetto**. Entrano nel flusso principale solo se un requisito concordato lo richiede; la collocazione in branch o directory si decide nella scheda.
+
+**Plus su cui puntiamo:** outbox, già realizzata in TSK-10; Istio con circuit breaker, in TSK-17; osservabilità, in TSK-19. Non aggiungiamo WebSocket, che rifarebbero la lettura periodica appena realizzata, né un servizio non Spring, per il costo. Citare una tecnologia nel piano non equivale ad averla realizzata.
+
+**Se il tempo non basta** si riducono TSK-22 e TSK-23, con una decisione registrata in quel momento; il tempo di TSK-20 resta riservato.
 
 **Risultato:** evidenze separate dei tre addizionali e di ciascun task successivo.
 
@@ -230,7 +255,15 @@ Le repliche di Redis e i WebSocket compaiono fra i plus delle linee guida ma non
 
 Ripetiamo l'avvio da istruzioni condivise, le due storie, gli errori e i permessi su entrambe le macchine secondo le verifiche assegnate. Dal browser mostriamo il risultato, con Postman isoliamo le API e dagli strumenti infrastrutturali spieghiamo che cosa accade dietro la schermata.
 
-Aggiorniamo presentazione, diagrammi UML, comunicazioni RabbitMQ e istruzioni affinché descrivano l'implementazione reale. Distinguiamo ciò che è completo, simulato o fuori perimetro. La pipeline deve consentire di risalire dal risultato verificato alla versione del codice e dell'immagine usata nella demo.
+Aggiorniamo presentazione, diagrammi UML, comunicazioni RabbitMQ e istruzioni affinché descrivano l'implementazione reale. Distinguiamo ciò che è completo, simulato o fuori perimetro.
+
+Le linee guida chiedono due consegne precise, che TSK-20 comprende in modo esplicito:
+- la **checklist dei requisiti**, da compilare prima della discussione;
+- il **diagramma RabbitMQ** con exchange, code e binding key, cioè le chiavi che indirizzano ogni messaggio alla sua coda.
+
+TSK-20 ha tempo riservato: se il tempo non basta si riducono TSK-22 e TSK-23, non la dimostrazione.
+
+La pipeline deve consentire di risalire dal risultato verificato alla versione del codice e dell'immagine usata nella demo.
 
 **Risultato:** entrambi sanno ripetere e spiegare il percorso, compresi configurazione, guasti e compromessi. Gli slot delle review e le scadenze derivano dagli avvisi ufficiali aggiornati.
 
@@ -270,11 +303,11 @@ Secondo la [regola del 15 dicembre](#prima-di-ogni-attività-capire-che-cosa-sti
 | Streaming gRPC | Fase 9 (TSK-23, oppure TSK-16 se lo scambio scelto lo consente) | Una chiamata in streaming dimostrata |
 | Kubernetes, Minikube, kubectl, Headlamp; StatefulSet, Ingress, Job e CronJob | Fase 9 (TSK-17) | Verticale nel cluster, Pod ispezionati, sostituzione dei Pod senza perdita di dati |
 | Strategie di rilascio: blue/green, canary, shadow, feature flag | Fase 9 (TSK-17) | Rilascio dimostrato sul cluster; modalità decise nella scheda |
-| Service mesh e Istio: sidecar, VirtualService, DestinationRule, outlier detection | Fase 9 (TSK-17) | Confronto documentato con la libreria di TSK-21; adozione decisa nella scheda |
+| Service mesh e Istio: sidecar, VirtualService, DestinationRule, outlier detection | Fase 9 (TSK-17, ultima tappa; confronto completato in TSK-21) | Istio installato e un circuit breaker dimostrato fra Produzione e Magazzino; se le risorse del PC non bastano, confronto documentato e motivato |
 | Log, metriche, tracce e OpenTelemetry | Fase 9 (TSK-19) | Una richiesta seguita fra servizi con tracce, log e metriche correlati |
-| Timeout, retry, bulkhead, circuit breaker, fallback e Resilience4j; esito incerto con stato in attesa e 202 | Fase 9 (TSK-21) | Circuito aperto, semiaperto e richiuso in prove riproducibili; decisioni di business registrate |
-| Kafka | Fase 9 (TSK-22) | Laboratorio sull'esempio ufficiale con versione citata: topic, partizioni, offset e consumer group |
-| Redis | Fase 9 (TSK-22) | Laboratorio su Ordini/Pass in versione Kafka: stato e deduplicazione |
+| Timeout, retry, bulkhead, circuit breaker, fallback e Resilience4j; esito incerto con stato in attesa e 202 | Fase 9 (TSK-21) | Circuito aperto, semiaperto e richiuso in prove riproducibili; decisioni di business registrate; confronto fra libreria e mesh |
+| Kafka | Fase 9 (TSK-22) | Laboratorio sull'esempio ufficiale con versione citata: topic, partizioni, offset e consumer group; consumer scalato con chiave di partizione |
+| Redis | Fase 9 (TSK-22) | Laboratorio su Ordini/Pass in versione Kafka: stato e deduplicazione; Redis condiviso fra più repliche |
 | Saga e 2PC | Fase 9 (TSK-23) | Compensazione di una saga e limiti del 2PC dimostrati |
 | Legacy Architectures: monitor transazionali, RPC, CORBA/RMI, middleware a messaggi, ESB, SOA e Web Services, Java EE/EJB; Agile, lean e DevOps | Studio per l'orale | Collegare l'evoluzione storica alle scelte di ProtoForge |
 
@@ -284,6 +317,6 @@ Questa tabella è un piano, non una certificazione di competenze già dimostrate
 
 Prima di una nuova attività leggiamo STATE, registro e scheda, aggiorniamo il clone e verifichiamo le dipendenze. Si torna al coordinamento quando cambiano un contratto condiviso, il perimetro o una decisione; non serve interrompere ogni normale scelta esecutiva.
 
-Dopo nuove lezioni e prima del task successivo controlliamo Moodle e registriamo data, materiali letti e conseguenze. L'ultima [ricognizione](course-updates/2026-12-15.md) è del 15 dicembre: resta da ricontrollare la sintesi CI/CD promessa dalla docente. Ogni tecnologia nuova va collocata in una fase e in un task successivi, secondo la regola del team. Il monitoraggio non è automatico.
+Dopo nuove lezioni e prima del task successivo controlliamo Moodle e registriamo data, materiali letti e conseguenze. L'ultima [ricognizione](course-updates/2026-12-26.md) è del 26 dicembre: restano da ricontrollare le lezioni di gennaio, la sintesi CI/CD, la lezione sull'osservabilità e le date d'esame. Ogni tecnologia nuova va collocata in una fase e in un task successivi, secondo la regola del team. Il monitoraggio non è automatico.
 
 Lo schema e questo documento non cambiano da soli lo stato dei task: per avviare un'attività fanno fede il registro e la scheda approvata.

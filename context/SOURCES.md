@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-09
+aggiornato: 2026-12-26
 ---
 # Fonti e riferimenti
 
@@ -39,6 +39,17 @@ La [nota datata](../docs/course-updates/2026-12-02.md) documenta metodo, PDF eff
 - [Annuncio del 2/12](https://informatica.i-learn.unito.it/mod/forum/discuss.php?d=48692): lezione 7/12 annullata e termine previsto l'11 gennaio salvo cambiamenti.
 
 Le registrazioni non sono state visionate. La sintesi CI/CD promessa dalla docente non è ancora visibile nella sezione controllata. La copertura del manuale su Drive rimane v6: acquisire una fonte e indicizzarla non significa averne già scritto il capitolo. Gli hash descrivono i PDF scaricati e caricati su Drive in questa verifica.
+
+## Ricognizione del corso del 26 dicembre 2026
+
+La [nota datata](../docs/course-updates/2026-12-26.md) riporta esito, contenuto degli esempi e decisioni. Gli esempi sono stati letti, non eseguiti; i video non sono stati visionati.
+
+| ID | Fonte | Evidenza e limite |
+| --- | --- | --- |
+| SRC-34 | [Moodle TAASS 3771](https://informatica.i-learn.unito.it/course/view.php?id=3771) | Controllo autenticato: sedici sezioni, nessuna nuova; nessun annuncio dopo il 14 dicembre; slide invariate. Linee guida 9 CFU invariate dal 2 novembre, template PR2 dal 31 ottobre. Sintesi CI/CD del 30 novembre non pubblicata |
+| SRC-35 | [GitLab del corso, gruppo `circuit-breaker`](https://gitlab2.educ.di.unito.it/taass/taass2627/circuit-breaker) | Creato l'8 dicembre, non collegato da Moodle. Repository `sf-ordini-cb`, `sf-tavoli-cb` e `kubernetes`; versioni e commit letti sono nella nota. Compatibilità con ProtoForge non verificata |
+| SRC-36 | [GitLab del corso, `rmq/sf-ordini-rmq`](https://gitlab2.educ.di.unito.it/taass/taass2627/rmq/sf-ordini-rmq) | Ramo `pipeline`, commit 3cdadf70 del 2 dicembre: test unitari sulle transizioni di stato |
+| SRC-37 | Foglio organizzativo del corso | Prima sessione di discussione a gennaio/febbraio |
 
 ## Riferimenti agli strumenti
 - [Codex: AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).

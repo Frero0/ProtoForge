@@ -21,17 +21,17 @@ Le fonti sono in [SOURCES](../../context/SOURCES.md).
 | R05 | Separazione coerente con DDD e low coupling | Dati privati, aggregati e confini documentati | Da dettagliare |
 | R06 | Frontend, ingress e deploy completo Compose in production mode | Avvio riproducibile sul portatile del team | Parziale: frontend con accesso ([TSK-05](../tasks/TSK-05-react-base-local-login.md)), commessa ([TSK-06](../tasks/TSK-06-work-order-form-detail.md)), riserva ([TSK-08](../tasks/TSK-08-material-reservation-ui.md)), lavorazioni, verifiche e rilavorazione ([TSK-11](../tasks/TSK-11-schermate-lavorazioni-qualita.md)), fermi, ripristini e ripianificazione ([TSK-13](../tasks/TSK-13-schermate-fermi-ripianificazione.md)); ingress e Compose in production mode da realizzare con TSK-15 |
 | R07 | Spring Security, JWT/OAuth2, due provider e più ruoli | Endpoint protetti, accessi consentiti e negati, login esterni | Parziale: controllo JWT/ruolo in [TSK-02](../tasks/TSK-02-bootstrap-production.md#evidenze); permessi di metodo sulle API della commessa in [TSK-03](../tasks/TSK-03-first-persistent-work-order.md); identità applicativa fra Produzione e Magazzino in [TSK-04](../tasks/TSK-04-material-reservations.md); login locale con PKCE in [TSK-05](../tasks/TSK-05-react-base-local-login.md); ruolo `quality` in [TSK-10](../tasks/TSK-10-qualita-eventi.md) e ruolo `maintenance` in [TSK-12](../tasks/TSK-12-manutenzione-fermi.md). Provider esterni (TSK-14) e ruoli restanti da realizzare |
-| R08 | Presentazione aggiornata, UML essenziale e topologia messaggi | Coerenza fra sistema eseguito e documentazione | PR2 disponibile; allineamento finale da svolgere |
+| R08 | Presentazione aggiornata, UML essenziale e topologia messaggi | Coerenza fra sistema eseguito e documentazione | PR2 disponibile; allineamento finale da svolgere con TSK-20, insieme alla checklist dei requisiti e al diagramma RabbitMQ con exchange, code e binding key |
 
 La copia delle linee guida consultata indica fino a 26 per un nucleo imprescindibile realizzato bene. Per mirare al 30 richiede tutti gli addizionali seguenti, oltre alla qualità del lavoro e alla discussione. Non è una garanzia di voto.
 
 | ID | Addizionale | Proposta da discutere |
 | --- | --- | --- |
-| A01 | Un ulteriore meccanismo di comunicazione fra quelli previsti | Valutare gRPC su un'interazione motivata |
-| A02 | Deploy Kubernetes/Minikube, anche parziale | Pianificare dopo un verticale stabile |
-| A03 | Servizio terzo non visto a lezione, esterno o self-hosted | Scegliere un uso utile; non conteggiare automaticamente Keycloak |
+| A01 | Un ulteriore meccanismo di comunicazione fra quelli previsti | Valutare gRPC su un'interazione motivata, con TSK-16 |
+| A02 | Deploy Kubernetes/Minikube, anche parziale | TSK-17, dopo un verticale stabile e dopo TSK-18; Istio è l'ultima tappa e non serve all'addizionale |
+| A03 | Servizio terzo non visto a lezione, esterno o self-hosted | Scegliere un uso utile, con TSK-18; non conteggiare automaticamente Keycloak |
 
-SAGA/outbox, streaming gRPC, osservabilità e altri plus sono estensioni distinte nelle linee guida. L'outbox è realizzata in [TSK-10](../tasks/TSK-10-qualita-eventi.md); gli altri non si assumono già implementati.
+SAGA/outbox, streaming gRPC, osservabilità e altri plus sono estensioni distinte nelle linee guida. L'outbox è realizzata in [TSK-10](../tasks/TSK-10-qualita-eventi.md); gli altri non si assumono già implementati. I [plus su cui il piano punta](../project-sequence.md#9--addizionali) sono outbox, Istio con circuit breaker e osservabilità; i laboratori Kafka e Redis di TSK-22 non si presentano come plus.
 Tutti i membri devono saper spiegare ciò che il team dichiara completato.
 
 ## Esito della chiamata del 27 novembre
