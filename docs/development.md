@@ -997,7 +997,9 @@ Chi non ha le credenziali non deve fare nulla: la pagina di Keycloak non mostra 
 - Non stampa segreti e non li accetta come argomenti. `--config` indica un altro file, `--issuer` un'altra porta.
 - Se si lavora in un worktree, tenere il file nel clone principale e indicarlo con `--config <clone>/infra/.env.identity-providers`: eliminando il worktree non si perde.
 
-I comandi sono stati provati su Linux con credenziali finte. L'accesso con i veri Google e GitHub non è ancora stato provato.
+Comandi e accesso sono stati provati su Linux il 26 dicembre 2026, prima con credenziali finte e poi con i veri Google e GitHub.
+
+Se dopo la scelta dell'account Keycloak mostra «Unexpected error when authenticating with identity provider», controllare nel file che ID e segreto non siano scambiati o incompleti, poi rieseguire lo script.
 
 ### Assegnare un ruolo
 

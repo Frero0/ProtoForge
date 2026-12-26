@@ -272,7 +272,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 | 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Conclusa; [evidenze](#tappa-3--26-dicembre-2026) |
 | 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Conclusa per la parte I; [evidenze](#tappa-4--26-dicembre-2026) |
 | 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Conclusa per la parte I; [evidenze](#tappa-5--26-dicembre-2026) e [prova nel browser](#prova-nel-browser-dellautore--26-dicembre-2026) |
-| 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | In corso: stack, regressioni e guida [conclusi](#tappa-6-stack-regressioni-e-guida--26-dicembre-2026); manca l'accesso reale |
+| 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | In corso: stack, regressioni e guida [conclusi](#tappa-6-stack-regressioni-e-guida--26-dicembre-2026); [accesso reale](#accesso-reale--26-dicembre-2026) eseguito; mancano giudizio sulle schermate e consegna |
 
 ### Script di prova
 
@@ -300,7 +300,9 @@ I nomi dei comandi a schermo vengono dalla documentazione consultata il 26 dicem
 4. In **Clients** scegliere **Create client**, tipo **Web application**.
 5. Fra gli indirizzi di ritorno autorizzati, **Authorized redirect URIs**, inserire esattamente:
    `http://localhost:8180/realms/protoforge-local/broker/google/endpoint`
-6. Copiare subito client ID e segreto nel [file locale](#3-file-locale): il segreto si vede solo dopo la creazione.
+6. Copiare subito client ID e segreto nel [file locale](#3-file-locale): il segreto si vede solo dopo la creazione. L'ID termina con `.apps.googleusercontent.com`, il segreto comincia con `GOCSPX-`: non vanno scambiati.
+
+Se il segreto non è stato copiato se ne aggiunge uno nuovo dalla pagina del client, nel riquadro **Client secret**. In una finestra stretta il riquadro si apre con l'icona ⓘ in alto a destra.
 
 Le modifiche possono richiedere da 5 minuti ad alcune ore per avere effetto.
 
@@ -367,7 +369,7 @@ Se le email sono diverse, il collegamento resta provato solo con i provider simu
 
 1. Aprire `http://localhost:8180/admin/` ed entrare con l'amministratore locale descritto nella [guida](../development.md).
 2. Scegliere il realm `protoforge-local`, poi **Users** e l'utente con il nome mostrato nella pagina di attesa.
-3. Aprire **Role mappings**, scegliere **Assign role**, selezionare `production`, `quality` o `maintenance` fra i ruoli del realm e confermare con **Assign**.
+3. Aprire **Role mapping**, scegliere **Assign role** e poi i ruoli del realm, **Realm roles**, non quelli dei client; selezionare `production`, `quality` o `maintenance` fra i ruoli del realm e confermare con **Assign**.
 4. Nella pagina di ProtoForge scegliere «Controlla di nuovo».
 
 ### 7. Giudizio sulle schermate
@@ -565,4 +567,25 @@ Nelle prime due esecuzioni della prova con `quality-demo` alcuni controlli sono 
 
 **Guida, AC14-26.** Comandi dello stack eseguiti, compresi `stop` e riaccensione: stessi container, utenti e commessa. Una simulazione di Compose mostra che `up` da un'altra cartella ricreerebbe i container, quindi si perderebbero utenti, ruoli e provider: l'avvertenza è nella [guida](../development.md#accesso-completo--tsk-14).
 
-**Prossimo punto:** accesso reale di Federico, dalla creazione delle applicazioni Google e GitHub. Lo stack `protoforge-tsk14` esiste, non ha provider e va conservato: mai `down`, `up` solo dalla cartella in cui è nato.
+### Accesso reale — 26 dicembre 2026
+
+Accesso reale di Federico con i propri account Google e GitHub, su Linux, stack `protoforge-tsk14`. **Email diverse.** Accessi, scelta degli account, autorizzazioni e segreti sono suoi; il resto della navigazione è stato svolto da un browser guidato in automatico, sotto il suo controllo.
+
+| Passo | Esito |
+| --- | --- |
+| a. GitHub, primo accesso | Riuscito: utente senza ruoli, attesa su Inizio e Commesse, menu con solo «Inizio» |
+| b. Eliminare l'utente di prova | Non applicabile, email diverse |
+| c. Google, primo accesso | Riuscito al secondo tentativo: utente senza ruoli, attesa |
+| d. Ruolo `production` dalla console, «Controlla di nuovo» | Riuscito: menu e ricerca delle commesse senza un nuovo login |
+| e. Uscita e ritorno con Google | Riuscito: avviso sull'account esterno, scelta dell'account, ruolo conservato |
+| f. GitHub di nuovo | Riuscito: scelta dell'account, utente del passo a ancora in attesa |
+| g. Ritorno con GitHub dopo il collegamento | Non applicabile, email diverse |
+| h. Fine | Riuscito: pagina iniziale con l'avviso di uscita |
+
+- **Controllo successivo in Keycloak,** dall'API di amministrazione: due utenti esterni, uno per provider, senza password; `production` solo a quello di Google; nessuna sessione rimasta aperta; Trust Email e conservazione dei token disattivate.
+- **Collegamento fra Google e GitHub con la stessa email, AC14-06:** provato solo con i provider simulati, perché le email sono diverse.
+- **Primo tentativo del passo c fallito:** nel file locale il segreto Google conteneva l'ID del client. Google rispondeva 401 `invalid_client` e Keycloak mostrava un errore generico. Corretto il file e rieseguito lo script dei provider, che ha conservato gli utenti, il passo è riuscito. Non era un difetto del progetto.
+- **Differenza dalle istruzioni:** usato un browser integrato, non una finestra privata dichiarata tale, con la console di Keycloak in un'altra scheda. Le uscite hanno separato i casi come previsto.
+- **Avviso nei log di Keycloak:** a ogni uscita compare `LOGOUT_ERROR` con `session_expired`. È l'effetto dell'[ordine dell'uscita](#schede-sospensione-e-uscita): la revoca chiude già la sessione. Verificato con un utente di prova che l'uscita riesce, non resta alcuna sessione e il nuovo accesso chiede la password.
+
+**Prossimo punto:** giudizio di Federico sulle schermate, poi consegna. Lo stack `protoforge-tsk14` contiene provider e utenti reali e va conservato: mai `down`, `up` solo dalla cartella in cui è nato.
