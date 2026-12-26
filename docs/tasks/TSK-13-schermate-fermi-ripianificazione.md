@@ -452,7 +452,7 @@ Linux, Node 26.15.0 e npm 12.2.3. Le tappe 1–4 e la parte senza browser della 
 | --- | --- | --- |
 | `lint` | Un avviso noto in `RequireSession.tsx` | Lo stesso avviso, nessuno nuovo |
 | `typecheck` e `build` | Riusciti | Riusciti |
-| `test` | 752 prove in 29 file | 1039 prove in 34 file, riuscite in tre esecuzioni complete su tre |
+| `test` | 752 prove in 29 file | 1039 prove in 34 file, riuscite in tre esecuzioni complete su tre; 1045 dopo la [correzione](#correzione-prima-della-prova-grafica--26-dicembre-2026) |
 | SHA-256 di `package-lock.json` | `0711c8dc…2401c3` | Identico |
 | Perimetro | — | Solo `frontend/`, guida di sviluppo e documenti di stato; `package.json` e configurazione ESLint identici alla base |
 
@@ -502,8 +502,16 @@ Linux, Node 26.15.0 e npm 12.2.3. Le tappe 1–4 e la parte senza browser della 
 
 - Il trasporto simulato è confrontato con i dataset ma non prova i servizi reali.
 - Le regole che richiedono l'anagrafica non si controllano: oltre alle due eccezioni di Macchine ferme, nome e ordine delle macchine in Manutenzione.
-- Se la persona modifica il testo dopo un esito incerto e il primo invio risulta registrato, la modifica si perde con la bozza, come per le verifiche di TSK-11.
+- `ReworkTests.decisionAndCompletionRacesHaveOneEffect`, di TSK-10, può fallire su un runner lento perché attende al massimo 900 ms la sovrapposizione di due transazioni. È successo al primo tentativo di CI su `85c246c`; il secondo, sullo stesso commit, è riuscito. Il backend è fuori perimetro: seguito senza un task assegnato.
 - I comandi dello stack `protoforge-tsk13` nella [guida](../development.md#stack-protoforge-tsk13-e-avvio-scaglionato) non sono ancora stati eseguiti.
+
+### Correzione prima della prova grafica — 26 dicembre 2026
+
+**Difetto.** Dopo un esito incerto la persona poteva modificare il testo del fermo o del ripristino. Se poi una lettura mostrava registrato il primo invio, la pagina scartava anche il testo modificato, contro la [decisione 6](#6-fermo-e-ripristino-sono-definitivi).
+
+**Correzione.** La bozza si scarta solo se coincide con ciò che è stato inviato: tipo, numero, motivo e testo. Altrimenti resta come bozza superata, bloccata, e la persona la può scartare. Vale anche per un testo modificato mentre l'invio è in corso.
+
+**Verifica.** Sei prove nuove in `pages/Maintenance.test.tsx`, per fermo e ripristino, con testo modificato e non modificato. Tolto il confronto, almeno una fallisce; poi il codice è stato ripristinato. `lint` senza avvisi nuovi, `typecheck`, `build` e 1045 prove in 34 file riusciti.
 
 ### Preparazione documentale — 26 dicembre 2026
 

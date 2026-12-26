@@ -9,7 +9,7 @@ import { CommandOutcome } from '../components/CommandOutcome';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { Paged } from '../components/Paged';
 import { PageStatus } from '../components/PageStatus';
-import { emptyStoppageDraft, sameTarget, StoppageForm, type StoppageDraft } from '../components/StoppageForm';
+import { emptyStoppageDraft, sameDraft, sameTarget, StoppageForm, type StoppageDraft } from '../components/StoppageForm';
 import { instant } from '../components/instants';
 import { restorationCommand, stoppageCommand } from '../maintenance/commands';
 import { expectedNow, machineStateLabels, reasonLabels, type Expected, type Stoppage, type StoppageHistory } from '../maintenance/model';
@@ -40,20 +40,21 @@ function MachineStoppages({ machineId }: { machineId: string }) {
   const read = useCallback((signal: AbortSignal) => readHistory(api, machineId, signal), [api, machineId]);
   const reading = useReader({ read, periodic: true, finished: never }); const command = useCommand<StoppageHistory, Stoppage>(reading);
   const [draft, setDraft] = useState<StoppageDraft>(); const [confirming, setConfirming] = useState<Expected>();
-  const sent = useRef<Expected | undefined>(undefined); const opener = useRef<HTMLButtonElement | null>(null);
+  const sent = useRef<StoppageDraft | undefined>(undefined); const opener = useRef<HTMLButtonElement | null>(null);
   const { outcome } = command; const confirmed = outcome?.kind === 'confirmed'; const busy = !!command.stage;
-  useEffect(() => { if (confirmed) setDraft(written => sameTarget(written, sent.current) ? undefined : written); }, [confirmed]);
+  // Si scarta solo ciò che è stato registrato: un testo modificato dopo l'invio resta, come bozza superata.
+  useEffect(() => { if (confirmed) setDraft(written => sameDraft(written, sent.current) ? undefined : written); }, [confirmed]);
   const machine = reading.data; const now = machine && expectedNow(machine);
   // Quel numero esiste già con un altro contenuto: inutile inviarlo di nuovo, anche se la rilettura non è riuscita.
   const conflict = outcome?.kind === 'refused' && outcome.error instanceof ApiError && ['STOPPAGE_CONFLICT', 'RESTORATION_CONFLICT'].includes(outcome.error.code ?? '');
-  const live = confirmed && sameTarget(draft, sent.current) ? undefined : draft;
+  const live = confirmed && sameDraft(draft, sent.current) ? undefined : draft;
   const shown = live ?? (now && emptyStoppageDraft(now));
   const blocked = !busy && !!shown && (!sameTarget(shown, now) || (conflict && sameTarget(shown, sent.current)));
   const open = machine?.stoppages.at(-1);
   // La conferma vale per la situazione mostrata: se cambia, la richiesta sparisce.
   const toConfirm = sameTarget(confirming, live) && !busy && !blocked ? live : undefined; const reason = toConfirm?.kind === 'restoration' ? open?.reason : toConfirm?.reason;
-  function send({ kind, number, reason: chosen, text }: StoppageDraft) {
-    setConfirming(undefined); sent.current = { kind, number };
+  function send(written: StoppageDraft) {
+    const { kind, number, reason: chosen, text } = written; setConfirming(undefined); sent.current = written;
     if (kind === 'restoration') void command.run(restorationCommand(api, machineId, number, text));
     else if (chosen) void command.run(stoppageCommand(api, machineId, number, { reason: chosen, description: text }));
   }

@@ -5,6 +5,8 @@ import styles from '../pages/WorkOrders.module.css';
 export interface StoppageDraft extends Expected { reason: StoppageReason | ''; text: string }
 export const emptyStoppageDraft = ({ kind, number }: Expected): StoppageDraft => ({ kind, number, reason: '', text: '' });
 export const sameTarget = (a: Expected | undefined, b: Expected | undefined) => !!a && !!b && a.kind === b.kind && a.number === b.number;
+/** Stessa bozza inviata: basta una differenza perché contenga un testo che la persona non ha ancora registrato. */
+export const sameDraft = (a: StoppageDraft | undefined, b: StoppageDraft | undefined) => sameTarget(a, b) && a?.reason === b?.reason && a?.text === b?.text;
 type Errors = Partial<Record<'reason' | 'text', string>>;
 export function checkStoppageDraft({ kind, reason, text }: StoppageDraft): Errors {
   const problem = textProblem(text);

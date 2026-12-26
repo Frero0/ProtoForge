@@ -140,6 +140,24 @@ describe('sequenze con un’altra persona', () => {
     plant.stop(SAW, other); await pass(5000); click('Usa il testo per il ripristino del fermo 2'); expect(field('Lavoro svolto')).toHaveValue('Lavoro mio'); expect(button('Registra il ripristino del fermo 2')).toBeEnabled();
   });
 });
+describe('testo modificato dopo un esito incerto', () => {
+  // La risposta e la rilettura si perdono: solo Aggiorna mostra che il primo invio era registrato.
+  async function uncertain(kind: string) {
+    if (kind === 'ripristino') plant.stop(SAW); await open(); plant.lostAfter('PUT', '/stoppages/1'); plant.lostBefore('GET', '/stoppages'); if (kind === 'fermo') await sendStoppage(); else await sendRestoration();
+    expect(screen.getByRole('heading', { name: /^Esito incerto/ })).toBeInTheDocument();
+  }
+  const clarified = async () => { click('Aggiorna'); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Risulta registrato'); };
+  it.each([['fermo', 'Descrizione', report.description, /^Registra il fermo 1/, 'Lavoro svolto'], ['ripristino', 'Lavoro svolto', work.workPerformed, /^Registra il ripristino del fermo 1/, 'Descrizione']])(
+    '%s: il testo modificato resta visibile, bloccato e si può scartare', async (kind, label, original, name, next) => {
+      await uncertain(kind); type(label, `${original}, con una precisazione`); await clarified(); expect(field(label)).toHaveValue(`${original}, con una precisazione`); expect(button(name)).toBeDisabled(); expect(alert()).toHaveTextContent('che non si può più registrare');
+      await pass(20000); expect(field(label)).toHaveValue(`${original}, con una precisazione`); expect(sent()).toHaveLength(1); click('Scarta il testo'); expect(field(next)).toHaveValue(''); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+  it('fermo: basta un motivo diverso perché la bozza resti', async () => { await uncertain('fermo'); type('Motivo', 'OTHER'); await clarified(); expect(field('Motivo')).toHaveValue('OTHER'); expect(button(/^Registra il fermo 1/)).toBeDisabled(); });
+  it.each([['fermo', 'Lavoro svolto'], ['ripristino', 'Descrizione']])('%s: il testo non modificato si scarta', async (kind, next) => { await uncertain(kind); await clarified(); expect(field(next)).toHaveValue(''); expect(screen.queryByRole('alert')).not.toBeInTheDocument(); });
+  it('testo modificato mentre l’invio è in corso: resta anche dopo la conferma del servizio', async () => {
+    await open(); fillStoppage(); click('Registra il fermo 1'); click('Conferma fermo'); type('Descrizione', 'Aggiunta'); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Registrato'); expect(field('Descrizione')).toHaveValue('Aggiunta'); expect(button(/^Registra il fermo 1/)).toBeDisabled();
+  });
+});
 describe('rifiuti non raggiungibili dal modulo e lettura periodica', () => {
   it.each([['fermo', 'MACHINE_ALREADY_STOPPED', 'La macchina ha già un fermo aperto: il tuo non è stato registrato.'], ['fermo', 'STOPPAGE_NUMBER_UNEXPECTED', 'ora è atteso il numero'], ['ripristino', 'MACHINE_NOT_STOPPED', 'La macchina non ha un fermo aperto']])(
     '%s rifiutato con %s: messaggio, rilettura, nessun nuovo invio', async (kind, code, message) => {
