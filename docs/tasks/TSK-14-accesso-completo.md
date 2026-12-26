@@ -74,6 +74,8 @@ Federico è autore. La [revisione indipendente](README.md#revisione-indipendente
 
 *Motivo:* il task procede anche se una persona non è disponibile, e resta scritto chi ha fatto che cosa.
 
+**Subentro, 26 dicembre 2026:** Davide è il revisore dell'applicativo, a partire dalla [PR #49](https://github.com/Frero0/ProtoForge/pull/49). La preparazione, PR #48, resta rivista da Federico in una sessione separata.
+
 ### 9. Prove
 
 - Progetto Compose nuovo, **`protoforge-tsk14`**, separato dagli altri.
@@ -596,9 +598,9 @@ Viste a larghezza normale e a 320 px, AC14-25.
 | --- | --- |
 | Pagina di attesa, con il contorno arancione all'apertura | «Sì, confermo tutto»: si capisce che cosa manca e che cosa fare, il contorno va bene, a 320 px è leggibile |
 | Pagina dopo l'uscita | «Sì, si capisce ed è tutto leggibile» |
-| Sessione finita | Chiara e leggibile, a entrambe le larghezze |
+| Sessione finita | «Si capisce ed è leggibile», a entrambe le larghezze |
 
-**Sessione finita senza attendere 8 ore.** La sessione di `production-demo` è stata chiusa dall'API di amministrazione di Keycloak due minuti dopo l'accesso; la pagina se n'è accorta al rinnovo, circa 4 minuti dopo l'accesso. Il modulo compilato, il menu e il nome sono rimasti, «Esci» no. Dopo «Accedi di nuovo»: stessa pagina, modulo vuoto. Anche questa prova è stata svolta con un browser guidato in automatico; la schermata l'ha guardata Federico.
+**Sessione finita senza attendere 8 ore.** La sessione di `production-demo` è stata chiusa dall'API di amministrazione di Keycloak due minuti dopo l'accesso; la pagina se n'è accorta al rinnovo, circa 4 minuti dopo l'accesso. Il modulo compilato, il menu e il nome sono rimasti, «Esci» no. Dopo «Accedi di nuovo»: stessa pagina, modulo vuoto. Anche questa prova è stata svolta con un browser guidato in automatico. Il primo giudizio registrato veniva dal rapporto di quella prova; Federico ha poi confermato di aver guardato di persona l'avviso, anche a 320 px, e il giudizio in tabella è il suo.
 
 ### Consegna — 26 dicembre 2026
 
@@ -632,4 +634,45 @@ I due script hanno usato un Keycloak nuovo nel progetto usa e getta `protoforge-
 - AC14-06 con account reali: non applicabile, perché le email sono diverse;
 - lettore di schermo e altri browser: non provati.
 
-**Prossimo punto:** revisione indipendente della [PR #49](https://github.com/Frero0/ProtoForge/pull/49). Lo stack `protoforge-tsk14` è fermo e contiene provider e utenti reali: mai `down`, `up` solo dalla cartella in cui è nato. Per i casi con provider simulati la revisione usa un Keycloak nuovo in un altro progetto.
+Lo stack `protoforge-tsk14` è fermo e contiene provider e utenti reali: mai `down`, `up` solo dalla cartella in cui è nato. Per i casi con provider simulati la revisione usa un Keycloak nuovo in un altro progetto.
+
+### Revisione di Davide su `8861a5f` — 26 dicembre 2026
+
+Esito: **modifiche richieste**. Prove, limiti ed esito di ogni criterio sono nel [commento di revisione](https://github.com/Frero0/ProtoForge/pull/49#issuecomment-8100757477); valgono per quell'head.
+
+- **Prove Windows riuscite:** `npm ci`, lint, typecheck, build e 1143 test; i due script di accesso, 36 e 26 controlli; stack, provisioning e browser automatizzato con provider simulati.
+- **AC14-16 non superato:** se il PC si sospende con un rinnovo già cominciato, in corso o fallito, al ritorno la sessione finisce subito, senza riprovare.
+- **Non eseguiti:** accessi reali con Google e GitHub, lettore di schermo, altri browser, sospensione fisica del PC, attese vere di 30 minuti e 8 ore.
+
+### Correzione dopo la revisione — 26 dicembre 2026
+
+Eseguita da Federico su Linux, con Node 26.15.0 e npm 12.2.3, nel commit `1873bfe`. Cambia solo `auth/Renewal.ts`; decisioni e criteri sono invariati.
+
+**Causa.** Il termine oltre il quale la sessione finisce si calcolava una volta sola, all'inizio del rinnovo. Al ritorno era già passato.
+
+**Ora.** Un controllo che scatta con più di 2 secondi di ritardo rivela la sospensione, sia al ritorno sulla scheda sia con la scheda sempre visibile. Se il termine è passato, si concedono 30 secondi da quel momento. Una richiesta ancora in corso si attende, senza inviarne un'altra. Il rifiuto resta definitivo e senza sospensione la sessione finisce alla scadenza del token, come prima.
+
+- **Scheda nascosta:** anche il browser ritarda i timer, fino a un minuto. I 30 secondi si concedono quindi una volta sola per token, così i tentativi finiscono.
+- **Durata massima:** nessuna tolleranza. Corretto anche un caso vicino, non segnalato: «Controlla di nuovo» fallito nell'ultimo minuto faceva ripartire i tentativi e poteva superare la scadenza.
+
+**Test nuovi: 22,** nessuno di quelli esistenti è cambiato. Scritti prima della correzione: 16 falliscono sul codice di `8861a5f`; gli altri proteggono comportamenti che dovevano restare uguali.
+
+| Caso | File |
+| --- | --- |
+| Sospensione con il rinnovo in corso, che poi riesce, fallisce o non risponde | `Renewal.test.ts` |
+| Sospensione con tentativi falliti: riprende; oppure finisce a 30 secondi esatti, non un millisecondo prima; rifiuto definitivo | `Renewal.test.ts` |
+| Seconda sospensione durante i 30 secondi; cambio di scheda senza sospensione | `Renewal.test.ts` |
+| Scheda nascosta: ripresa del PC; timer a un minuto con Keycloak spento, la sessione finisce | `Renewal.test.ts` |
+| Ultima fase: nessuna tolleranza, anche dopo un controllo fallito | `Renewal.test.ts` |
+| Comando dato al ritorno: parte una sola volta se il rinnovo riesce, non parte se fallisce | `Renewal.test.ts`, `session.test.tsx` |
+
+Alterazioni temporanee della correzione, fra cui i 30 secondi spostati di un millisecondo: tutte rilevate dai test, tranne un'istruzione superflua, tolta.
+
+| Comando | Esito |
+| --- | --- |
+| `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` | Riusciti; resta il solo avviso ESLint già presente. Manifest e lockfile invariati |
+| `npm test` | 1165 test in 37 file, riusciti |
+
+**Limiti.** La sospensione è simulata spostando l'orologio: il PC non è stato sospeso davvero e la correzione non è stata provata nel browser. Una sospensione di meno di 2 secondi a cavallo della scadenza non è riconosciuta. A scheda nascosta, con i timer rallentati e Keycloak spento, la sessione può finire poco più di un minuto dopo la scadenza del token.
+
+**Prossimo punto:** verifica di Davide sul nuovo head, a partire da AC14-16 e dal subentro registrato per AC14-27. Fino ad allora AC14-16 resta non superato.
