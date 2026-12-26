@@ -271,7 +271,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 | 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | Conclusa per la parte S; [evidenze](#tappa-2--26-dicembre-2026) |
 | 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Conclusa; [evidenze](#tappa-3--26-dicembre-2026) |
 | 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Conclusa per la parte I; [evidenze](#tappa-4--26-dicembre-2026) |
-| 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Da iniziare |
+| 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Conclusa per la parte I; [evidenze](#tappa-5--26-dicembre-2026) e [prova nel browser](#prova-nel-browser-dellautore--26-dicembre-2026) |
 | 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Da iniziare |
 
 ### Script di prova
@@ -484,4 +484,56 @@ Eseguita da Federico su Linux, con Node 26.15.0 e npm 12.2.3, da `frontend`: `np
 - **Durata massima:** un token appena rinnovato che vale meno di circa un minuto arriva alla fine della sessione e non si rinnova più.
 - Coperti AC14-10, 11, 13, 14, 15, 16 e 19, con le soglie di 60 e 20 secondi provate un millisecondo prima e all'istante esatto.
 
-**Prossimo punto:** tappa 5, sessione finita, pagina di attesa e uscita, da questo branch.
+### Tappa 5 — 26 dicembre 2026
+
+Eseguita da Federico su Linux, stessi strumenti e comandi della tappa 4. Dopo la tappa 1143 test riusciti in 37 file.
+
+- **Sessione finita:** la pagina già aperta resta montata, con un solo avviso sopra. Menu e nome restano, «Esci» no; «Aggiorna» e «Ripeti» non sono disponibili. Un'altra pagina mostra la richiesta di accesso. Se Keycloak è spento, «Accedi di nuovo» lo dice e il modulo resta.
+- **Comandi:** un invio senza sessione non parte e la pagina lo dice. L'unico che attende è quello dato con il token scaduto e il rinnovo in corso. Se è un «Ripeti» che non parte, il primo invio resta incerto.
+- **Risposte arrivate a sessione finita:** una commessa creata o una riserva confermata si mostrano nella pagina in cui si è, con il collegamento. Prima la pagina si spostava sul dettaglio, che ora chiederebbe l'accesso.
+- **Attesa:** sostituisce ogni pagina, anche per chi ha solo `inventory`. Il ritorno dal login si completa prima. «Esci» è quello dell'intestazione, sempre visibile.
+- **Uscita:** revoca del refresh token, controllo che Keycloak risponda, chiusura della sessione con l'ID token. L'avviso «Sei uscito…» compare solo dopo un ritorno da Keycloak confermato dalla libreria.
+- Coperti AC14-01, 03, 17, 18 e 20 per la parte I. Dodici alterazioni temporanee del codice, fatte in una copia, fra cui le due soglie spostate di un millisecondo: dieci rilevate subito, una dopo aver aggiunto un test; l'ultima riguardava un'istruzione superflua, tolta.
+
+**Test esistenti cambiati,** solo per i motivi dell'[elenco](#test-esistenti-che-cambiano):
+
+| File | Modifica |
+| --- | --- |
+| `Layout`, `oidc` | Menu e testo di chi non ha un ruolo che apre pagine; revoca del solo refresh token |
+| `access`, `useReader`, `Quality`, `Maintenance`, `WorkPlanning` | Margine a 20 secondi, testo dell'avviso, ruolo nella sessione finta |
+| `StoppedMachines`, `App`, `WorkOrders`, `MaterialReservation` | Solo la sessione finta: ruolo e campi nuovi del tipo. Attese invariate |
+| `SessionProvider`, `RequireSession` | Solo la sessione o il gestore finto; casi nuovi aggiunti |
+
+`WorkOrderOutcomes` e `uncertain` non cambiano: il ruolo viene da `test/app.tsx`. In `main`, `client` e `Reader` ci sono soltanto casi aggiunti.
+
+### Prova nel browser dell'autore — 26 dicembre 2026
+
+Prova **automatizzata dell'autore**, distinta dalla revisione: non chiude la parte B dei criteri. Linux, Chromium 161 senza finestra, frontend in sviluppo, Keycloak 26.8.2 nel progetto `protoforge-tsk14-prove`, servizi spenti. Token di accesso ridotto a 90 secondi solo in quel container.
+
+| Caso | Esito |
+| --- | --- |
+| `viewer-demo` da `/commesse` e da Inizio: solo l'attesa, menu con «Inizio», nome utente | Riuscito |
+| «Controlla di nuovo» da tastiera senza novità; poi ruolo `production` assegnato tramite API: si apre `/commesse` senza login | Riuscito |
+| Modulo di una commessa compilato durante due rinnovi: stesso campo, testo e focus | Riuscito |
+| 401 simulato dal browser su un comando: avviso, modulo conservato, nessun altro rinnovo; dopo l'accesso stessa pagina e modulo vuoto | Riuscito |
+| Due schede: tre rinnovi ciascuna senza rifiuti. Uscita in una: l'altra lo scopre al rinnovo, conserva il modulo e non insiste | Riuscito |
+| Uscita: avviso, indirizzo pulito, una revoca; al nuovo accesso Keycloak chiede la password | Riuscito |
+| Keycloak spento e riacceso durante il rinnovo: riprende da solo al terzo tentativo, modulo conservato | Riuscito |
+| Keycloak spento fino alla scadenza: avviso di rinnovo dopo 69 secondi, sessione scaduta dopo 90, poi nessun tentativo | Riuscito |
+| Uscita con Keycloak spento: chiusura locale e avviso | Riuscito |
+| localStorage, sessionStorage, indirizzi dell'applicazione e console senza token | Riuscito |
+| Attesa, rinnovo non riuscito, sessione finita e pagina dopo l'uscita a 320 px, senza scorrimento orizzontale | Riuscito |
+
+Nella prima esecuzione il controllo «modulo vuoto dopo l'accesso» è fallito per un errore dello script, che leggeva la pagina prima del ritorno da Keycloak; corretto e riuscito nella seconda.
+
+**Non provati nel browser:** scheda nascosta e PC sospeso, comando in attesa del rinnovo, pagine con dati dei servizi, 401 reale di un servizio, provider simulati, lettore di schermo, altri browser.
+
+### Limiti e dubbi delle tappe 4 e 5
+
+- Al ritorno con più di 20 secondi di validità la lettura parte subito, insieme all'eventuale rinnovo: il token è ancora valido. Sotto i 20 secondi, o a token scaduto, prima si rinnova.
+- Un ritorno a token scaduto con Keycloak lento non mostra avvisi finché il primo tentativo non è fallito, al massimo dopo 15 secondi.
+- Negli ultimi 20 secondi della durata massima compare già «Sessione scaduta», mentre un comando può ancora partire.
+- Dopo l'accesso la pagina di attesa riceve il focus e appare con il contorno arancione. È coerente con gli altri avvisi; lo valuta Federico con AC14-25.
+- La [guida](../development.md) ha solo le frasi non più vere corrette: la stesura completa è nella tappa 6.
+
+**Prossimo punto:** tappa 6, consegna. Non è iniziata; `protoforge-tsk14` non esiste ancora e `protoforge-tsk14-prove` è stato eliminato.

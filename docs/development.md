@@ -420,9 +420,9 @@ python tools/testing/work-orders-smoke.py --receipt "$receipt" --read
 
 Su Linux usare `python3`, con ricevuta nuova fuori dal repository, ad esempio un percorso generato con `mktemp -u /tmp/protoforge-tsk05-XXXXXX.json`. La ricevuta contiene solo ID/snapshot demo; gli smoke mantengono i token in memoria. Sono regressioni API reali, non conferme del frontend o di Postman grafico.
 
-Nel browser eseguire il piano AC05-03–10 della scheda, guidando la persona un gruppo alla volta: login production-demo e diagnostica 200, link/refresh/pagina sconosciuta, uscita con sessione Keycloak chiusa e nuovo login viewer-demo (403), cambio inverso, token realmente scaduto oltre la tolleranza del servizio (401 senza loop), storage, PKCE e guasti separati. Gli account demo usano la password locale documentata sopra. Il nome e il ruolo mostrati sono informativi: l’autorizzazione è verificata dal backend.
+Nel browser eseguire il piano AC05-03–10 della scheda, guidando la persona un gruppo alla volta: login production-demo e diagnostica 200, link/refresh/pagina sconosciuta, uscita con sessione Keycloak chiusa e nuovo login viewer-demo (da TSK-14 la pagina «In attesa di abilitazione», prima 403), cambio inverso, token realmente scaduto oltre la tolleranza del servizio (401 senza loop), storage, PKCE e guasti separati. Gli account demo usano la password locale documentata sopra. Il nome e il ruolo mostrati sono informativi: l’autorizzazione è verificata dal backend.
 
-User/token sono soltanto in memoria e si perdono al refresh. Lo stato temporaneo del redirect usa il default della libreria con pulizia; non confonderlo con User. Non c’è rinnovo automatico. Il logout acquisisce l’ID token prima della pulizia e lo usa solo come hint all’end-session, poi torna alla pagina pubblica. Keycloak non raggiungibile prima del login produce un messaggio nell’app; un’uscita remota fallita non viene mostrata come riuscita. Nessun token, codice o verificatore deve essere copiato in log, HAR, screenshot, PR o evidenze. Registrare un esito manuale solo dopo la conferma personale; la PR resta in bozza fino a tali conferme.
+User/token sono soltanto in memoria e si perdono al refresh. Lo stato temporaneo del redirect usa il default della libreria con pulizia; non confonderlo con User. Il rinnovo è automatico, un minuto prima della scadenza ([ADR-0010](adr/0010-accesso-completo-proposta.md#4-rinnovo)). Il logout acquisisce l’ID token prima della pulizia, revoca il refresh token e usa l’ID token solo come hint all’end-session, poi torna alla pagina pubblica. Keycloak non raggiungibile prima del login produce un messaggio nell’app; un’uscita remota fallita non viene mostrata come riuscita. Nessun token, codice o verificatore deve essere copiato in log, HAR, screenshot, PR o evidenze. Registrare un esito manuale solo dopo la conferma personale; la PR resta in bozza fino a tali conferme.
 
 
 ## Commesse nel browser — TSK-06
@@ -706,7 +706,7 @@ La [scheda TSK-11](tasks/TSK-11-schermate-lavorazioni-qualita.md) definisce deci
 - **Esiti, lotti, lotto e pezzo** si rileggono ogni 5 secondi dalla fine della lettura precedente. Se il servizio non risponde l'attesa sale a 10, 20 e 30 secondi. A scheda nascosta la lettura si ferma e riprende al ritorno. Si ferma del tutto quando il lotto è accettato o la commessa è chiudibile.
 - **Esito incerto.** Se un comando non riceve una risposta certa, la pagina rilegge lo stato. Compare «Risulta registrato» se il comando era arrivato, Ripeti se la situazione è quella di partenza, nessuno dei due se è cambiata. Nessun comando si ripete da solo.
 - **Intervento di un'altra persona.** Da [TSK-13](#fermi-e-ripianificazione-nel-browser--tsk-13) assegnazione e completamento inviano la versione mostrata: se nel frattempo la lavorazione è cambiata, il servizio non registra nulla e la pagina dice che cosa è cambiato. L'avviso «un'altra persona è intervenuta» resta quando il risultato c'era già.
-- **Sessione.** Il token dura 5 minuti e non si rinnova. Prima della scadenza la lettura periodica si ferma e compare l'invito ad accedere di nuovo: i dati restano visibili, ma un modulo non inviato va ricompilato.
+- **Sessione.** Il token dura 5 minuti e si rinnova da solo. Se il rinnovo non riesce, le letture si fermano 20 secondi prima della scadenza; a sessione finita la pagina e il modulo restano leggibili, e dopo l'accesso il modulo va ricompilato.
 
 ### Proxy di sviluppo
 
@@ -931,7 +931,7 @@ Alla fine, Ctrl+C sui terminali e `docker compose -p protoforge-tsk13 -f infra/c
 
 ## Accesso completo — TSK-14
 
-La [scheda TSK-14](tasks/TSK-14-accesso-completo.md) e l'[ADR-0010](adr/0010-accesso-completo-proposta.md) definiscono decisioni e criteri. Per ora sono pronti il realm, lo script dei provider e le prove; le schermate usano ancora l'accesso di TSK-05, senza rinnovo.
+La [scheda TSK-14](tasks/TSK-14-accesso-completo.md) e l'[ADR-0010](adr/0010-accesso-completo-proposta.md) definiscono decisioni e criteri. Sono pronti il realm, lo script dei provider, le prove e le schermate: rinnovo, sessione finita, attesa di abilitazione e uscita. Mancano l'accesso reale e la consegna.
 
 ### Durate della sessione
 
