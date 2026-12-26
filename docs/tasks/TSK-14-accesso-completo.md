@@ -155,7 +155,11 @@ Keycloak importa il file del realm solo quando il realm non esiste ancora: **i n
 
 ### Test esistenti che cambiano
 
-| File in `frontend/src` | Che cosa cambia |
+Controllati i quattordici file di test che usano `test/app.tsx`, `test/session.ts` o una sessione propria, più `auth/oidc.test.ts`. Percorsi in `frontend/src`.
+
+**Cambia il comportamento atteso.** Quelli che aprono l'applicazione intera o la guardia delle pagine richiedono anche un ruolo nella sessione finta.
+
+| File | Che cosa cambia |
 | --- | --- |
 | `components/Layout.test.tsx` | Senza un ruolo che apre pagine il menu mostra solo «Inizio», non tutte le voci. Il caso di chi non è entrato resta |
 | `auth/oidc.test.ts` | Revoca attiva per il solo refresh token; testo per chi non ha un ruolo che apre pagine |
@@ -163,9 +167,17 @@ Keycloak importa il file del realm solo quando il realm non esiste ancora: **i n
 | `auth/RequireSession.test.tsx` | A sessione finita la pagina già aperta resta; senza un ruolo che apre pagine compare l'attesa |
 | `pages/access.test.tsx` | 401 e scadenza conservano la pagina |
 | `reading/useReader.test.tsx` | Margine a 20 secondi: il caso che scade dopo 32 secondi avvisa dopo 12, non 22. Ritorno da scheda nascosta con rinnovo |
-| `pages/Quality.test.tsx`, `pages/WorkPlanning.test.tsx`, `pages/Maintenance.test.tsx` | Tempi e testi dell'avviso; 401 su un comando |
-| `pages/WorkOrders.test.tsx`, `pages/MaterialReservation.test.tsx`, `App.test.tsx` | Utente di prova senza ruolo: gli va dato quello della pagina, altrimenti compare l'attesa. Casi con 401 |
-| `test/session.ts` | La sessione finta non ha ruoli per impostazione: deve averne uno esplicito |
+| `pages/Quality.test.tsx`, `pages/WorkPlanning.test.tsx`, `pages/Maintenance.test.tsx` | Tempi e testi dell'avviso di scadenza |
+
+**Serve solo un ruolo nella sessione finta.** Oggi non ne ha: senza, comparirebbe la pagina di attesa. Le attese esistenti restano.
+
+| File | Sessione usata |
+| --- | --- |
+| `pages/WorkOrderOutcomes.test.tsx`, `pages/StoppedMachines.test.tsx` | Condivisa: `production` |
+| `commands/uncertain.test.tsx` | Condivisa: `production`, `quality` o `maintenance`, secondo il comando |
+| `App.test.tsx`, `pages/WorkOrders.test.tsx`, `pages/MaterialReservation.test.tsx` | Propria: `production`. I casi con 401 controllano il messaggio e la fine della sessione; la conservazione della pagina va provata in più |
+
+La sessione condivisa è in `test/session.ts`, usata anche da `test/app.tsx` quando il test non ne indica una: il ruolo va reso esplicito lì o nei singoli test.
 
 Cambia anche una prova nel browser: **`viewer-demo` non vede più il menu completo né «Accesso negato»**, ma la pagina di attesa. Il 403 dei servizi per questo utente resta provato dagli script e dalla collection. «Accesso negato» si prova con un ruolo che apre altre pagine, per esempio `quality-demo` su `/commesse`.
 
@@ -211,8 +223,8 @@ Tipi di prova, da registrare separatamente:
 
 | ID | Risultato osservabile | Verifica prevista |
 | --- | --- | --- |
-| AC14-01 | Il primo accesso con ciascun provider crea un utente senza ruoli applicativi. Si vede solo «In attesa di abilitazione», anche da link diretto, e il menu mostra solo «Inizio». Stessa pagina e stesso menu per chi ha solo il ruolo `inventory`, come `inventory-demo` | I, anche con il solo ruolo `inventory`; S, B; R con entrambi i provider |
-| AC14-02 | Con il token di quell'utente i quattro servizi rispondono 403 sulle API protette da un ruolo | B, con chiamate ai servizi |
+| AC14-01 | Se nessun utente esistente ha la stessa email o lo stesso nome utente, il primo accesso con ciascun provider crea un utente senza ruoli applicativi. Si vede solo «In attesa di abilitazione», anche da link diretto, e il menu mostra solo «Inizio». Se invece l'utente esiste, valgono AC14-05, AC14-06 e AC14-07, e dopo il collegamento restano i ruoli dell'utente esistente. Chi ha solo il ruolo `inventory`, come `inventory-demo`, vede la stessa pagina e lo stesso menu, ma conserva le letture dirette di Magazzino | I, anche con il solo ruolo `inventory`; S; B, con una lettura diretta di Magazzino per `inventory-demo`; R con entrambi i provider |
+| AC14-02 | Un utente senza alcun ruolo applicativo riceve 403 dai quattro servizi sulle API protette da un ruolo. Non riguarda chi ha `inventory`, che può leggere Magazzino | B, con chiamate ai servizi e token del [client Postman](#token-per-le-chiamate-dirette) |
 | AC14-03 | Assegnato dalla console un ruolo che apre pagine, «Controlla di nuovo» apre menu e pagine senza un nuovo login. Se manca ancora, o con Keycloak spento, lo dice e resta sulla pagina | I, S per il nuovo token, B; R |
 | AC14-04 | Nessuno dei quattro ruoli, `production`, `quality`, `maintenance` e `inventory`, è predefinito o ricavato dal provider, nemmeno se il provider dichiara un ruolo con lo stesso nome | S, con i quattro nomi di ruolo nel provider simulato |
 | AC14-05 | Stessa email di un utente locale: Keycloak chiede conferma e la password. Con la prova riuscita l'utente è uno solo, con i propri ruoli; con password errata o annullamento non nasce alcun collegamento | S, B |
@@ -220,17 +232,17 @@ Tipi di prova, da registrare separatamente:
 | AC14-07 | Stesso nome utente ed email diversa: nessun collegamento automatico. Trust Email risulta disattivata in entrambi i provider | S |
 | AC14-08 | Senza credenziali lo stack si avvia, il login con gli utenti di prova funziona e la pagina di Keycloak non mostra pulsanti di provider | S, B |
 | AC14-09 | Lo script dei provider accetta uno o due provider, si può ripetere, si ferma su impostazioni diverse dalle attese e non mostra segreti in uscita, errori o argomenti | S, con credenziali fittizie; R |
-| AC14-10 | Il realm nuovo ha i valori dell'[ADR-0010 §4](../adr/0010-accesso-completo-proposta.md#4-rinnovo). Una pagina resta in uso oltre i 5 minuti senza login, perdita del modulo o riletture non previste | S, I, B |
+| AC14-10 | Il realm nuovo ha i valori dell'[ADR-0010 §4](../adr/0010-accesso-completo-proposta.md#4-rinnovo). Una pagina resta in uso oltre i 5 minuti senza login, perdita del modulo o riletture non previste. Il rinnovo automatico parte quando mancano 60 secondi alla scadenza, non prima | S per i valori; I, anche per la soglia; B |
 | AC14-11 | Un refresh token già usato è rifiutato. Rinnovo automatico e «Controlla di nuovo» insieme producono una sola richiesta | S, I |
 | AC14-12 | Due schede dello stesso utente rinnovano più volte senza invalidarsi | S, B |
 | AC14-13 | Alla durata massima il rinnovo è rifiutato e la sessione finisce con l'avviso, senza richieste ripetute nell'ultimo minuto. Valori ridotti solo nell'ambiente di prova | S, I |
 | AC14-14 | Keycloak spento durante il rinnovo: nuovi tentativi finché il token vale. Se torna in tempo il lavoro prosegue; se non torna la sessione finisce con l'avviso | I, B |
 | AC14-15 | Risposta del rinnovo persa: sessione finita con avviso, senza ripetizioni continue | I |
 | AC14-16 | Scheda nascosta o PC sospeso oltre la scadenza: al ritorno prima il rinnovo, poi la lettura. Oltre i 30 minuti, sessione finita con il modulo visibile | I; B con valori ridotti |
-| AC14-17 | Sessione finita, anche per un 401: pagina e modulo restano leggibili e copiabili, nulla è salvato nel browser. Dopo l'accesso stessa pagina, modulo vuoto | I, B |
-| AC14-18 | Sessione finita con un comando in corso: l'esito noto si mostra, quello incerto resta incerto, nessun comando parte o si ripete da solo | I, B |
-| AC14-19 | Due letture in sequenza iniziate appena prima del margine finiscono entro la scadenza, anche se il rinnovo fallisce, nella pagina del pezzo e nel piano | I |
-| AC14-20 | L'uscita chiude ProtoForge e Keycloak e revoca il refresh token, che poi è rifiutato. L'altra scheda lo scopre al rinnovo successivo | I, S, B |
+| AC14-17 | Sessione finita, anche per un 401: pagina e modulo restano leggibili e copiabili, nulla è salvato nel browser. Un rinnovo che termina dopo il 401 non ripristina la sessione. Dopo l'accesso stessa pagina, modulo vuoto | I, anche per il rinnovo tardivo; B |
+| AC14-18 | Sessione finita con un comando in corso: l'esito noto si mostra, quello incerto resta incerto e nessun comando parte o si ripete da solo. Con il token scaduto, un comando inviato mentre il rinnovo è in corso lo attende: parte una sola volta se il rinnovo riesce; se fallisce non parte e la pagina lo dice. Con il token ancora valido il comando parte subito | I, anche per il comando in attesa, con rinnovo riuscito e fallito; B |
+| AC14-19 | Se il token non è stato rinnovato, le letture si sospendono quando mancano 20 secondi alla scadenza, non prima. Due letture in sequenza iniziate appena prima del margine finiscono entro la scadenza, anche se il rinnovo fallisce, nella pagina del pezzo e nel piano | I, per la soglia e per le due pagine |
+| AC14-20 | Con Keycloak raggiungibile l'uscita chiude ProtoForge e la sessione di Keycloak e revoca il refresh token, che poi è rifiutato; l'altra scheda lo scopre al rinnovo successivo. Se la revoca fallisce, la sessione di Keycloak si chiude comunque e il refresh token è rifiutato. Se Keycloak è irraggiungibile, la sessione locale si chiude e la pagina dice che l'uscita remota non è confermata. Un rinnovo che termina dopo l'uscita non ripristina la sessione | I per revoca fallita, Keycloak irraggiungibile e rinnovo tardivo; S per il refresh token rifiutato, dopo la revoca e dopo la sola chiusura della sessione; B per uscita, altra scheda e Keycloak spento |
 | AC14-21 | La richiesta al provider contiene `prompt=select_account`. Dopo l'uscita la sessione del provider è ancora aperta e l'interfaccia lo dice | S per il parametro, B; R per la scelta dell'account |
 | AC14-22 | Nessun token in localStorage, sessionStorage, console, indirizzi dell'applicazione o log. Nessun segreto nella repository, nella PR o nell'uscita della CI | S, B, ricerca nel diff e nei log |
 | AC14-23 | Il job nuovo è fra i prerequisiti di `ci`, che è verde sull'head e fallisce se il job fallisce. I provider simulati non compaiono nello stack normale | CI, S |
@@ -241,17 +253,21 @@ Tipi di prova, da registrare separatamente:
 
 Un provider simulato è di tipo OIDC generico: **S e B non dimostrano i collegamenti veri con Google e GitHub**, che dipendono solo da R.
 
+### Token per le chiamate dirette
+
+Un servizio accetta solo i token che lo indicano fra i destinatari, l'audience. Il client del frontend non ha quella di Magazzino, perché il browser non lo chiama: con il suo token Magazzino risponderebbe 401, non 403. Il client Postman le ha tutte e quattro dopo i provisioning. Le chiamate dirette di AC14-01 e AC14-02 usano quindi un token ottenuto con quel client, senza modificarlo.
+
 ## Piano dell'incaricato
 
 Presa in carico da registrare qui: data, revisione di main, versioni degli strumenti ed esito dei controlli di partenza. Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 21 | Da iniziare |
+| 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 20, 21 | Da iniziare |
 | 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | Da iniziare |
 | 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Da iniziare |
-| 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine | AC14-10, 11, 13, 14, 15, 16, 19 | Da iniziare |
-| 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, pagina di attesa, menu, revoca | AC14-01, 03, 17, 18, 20 | Da iniziare |
+| 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Da iniziare |
+| 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Da iniziare |
 | 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Da iniziare |
 
 ### Script di prova
@@ -325,18 +341,23 @@ Da qui in poi non ricreare il container di Keycloak: si perderebbero utenti, ruo
 
 ### 5. Accesso reale
 
-Usare una finestra privata per ogni prova, così resta aperta una sola sessione.
+Usare **una sola finestra privata per tutta la prova**. Le finestre private aperte insieme [condividono la sessione](https://support.google.com/chrome/answer/95464?hl=en): aprirne un'altra non isola i casi. Li separa «Esci», che chiude la sessione di Keycloak e lascia aperta quella del provider. La console di amministrazione si usa in una finestra normale, separata.
 
-| Passo | Che cosa fare | Risultato atteso |
-| --- | --- | --- |
-| 1. Google | Accedi con Keycloak, poi Google; scegliere l'account | «In attesa di abilitazione» e menu con solo «Inizio», anche aprendo `/commesse` |
-| 2. Ruolo | Assegnarlo dalla console, come [sotto](#6-assegnare-un-ruolo), poi «Controlla di nuovo» | Menu e pagine del ruolo, senza nuovo login |
-| 3. Uscita | Esci, poi di nuovo Google | L'interfaccia dice che l'account esterno resta aperto. Google fa scegliere l'account |
-| 4. GitHub | In un'altra finestra privata, accesso con GitHub; completare il profilo se Keycloak lo chiede | Con un'email diversa: nuovo utente senza ruoli. Con la stessa email: richiesta di conferma e prova con Google |
-| 5. Collegamento | Solo con la stessa email: annullare, poi ripetere e completare la prova | Annullando nessun collegamento; completando, un solo utente con due provider e il ruolo già assegnato |
-| 6. Uscita da GitHub | Esci, poi di nuovo GitHub | GitHub fa scegliere l'account |
+Prima di cominciare controllare nelle impostazioni di GitHub se l'email principale è uguale a quella dell'account Google. Nelle evidenze si scrive solo «stessa email» o «email diverse», mai l'indirizzo.
 
-Se i due account hanno email diverse il passo 5 resta provato solo con i provider simulati: va dichiarato.
+| Passo | Quando | Che cosa fare | Risultato atteso |
+| --- | --- | --- | --- |
+| a. GitHub, primo accesso | Sempre | Accedi con Keycloak, poi GitHub; completare il profilo se Keycloak lo chiede. Aprire anche `/commesse`. Poi Esci | Nuovo utente senza ruoli, «In attesa di abilitazione» su entrambe le pagine, menu con solo «Inizio» |
+| b. Eliminare l'utente di prova | Solo stessa email | Nella console, realm `protoforge-local`, **Users**: controllare che il nome sia quello mostrato al passo a, poi eliminare quell'utente | L'utente non c'è più. È **definitivo** e riguarda solo l'utente di prova dello stack `protoforge-tsk14`; l'account GitHub non cambia |
+| c. Google, primo accesso | Sempre | Accedi con Keycloak, poi Google; scegliere l'account | Nuovo utente senza ruoli, «In attesa di abilitazione» |
+| d. Ruolo | Sempre | Assegnarlo dalla console, come [sotto](#6-assegnare-un-ruolo), poi «Controlla di nuovo» | Menu e pagine del ruolo, senza nuovo login |
+| e. Uscita e ritorno con Google | Sempre | Esci, poi di nuovo Google. Infine Esci | L'interfaccia dice che l'account esterno resta aperto. Compare la scelta dell'account e il ruolo c'è ancora |
+| f. GitHub di nuovo | Email diverse | Accedi con Keycloak, poi GitHub | Scelta dell'account e rientro nell'utente del passo a, ancora in attesa |
+| f. GitHub di nuovo | Stessa email | Accedi con Keycloak, poi GitHub. Alla richiesta di conferma non proseguire e tornare alla pagina iniziale di ProtoForge; controllare nella console, scheda **Identity provider links** dell'utente. Poi ripetere, confermare e completare la prova con Google | Dopo l'annullamento c'è solo il collegamento con Google. Dopo la prova: un solo utente, due provider, ruolo conservato |
+| g. Ritorno con GitHub | Solo stessa email | Esci, poi di nuovo GitHub | Scelta dell'account e ruolo presente |
+| h. Fine | Sempre | Esci | Pagina iniziale con l'avviso di uscita |
+
+Se le email sono diverse, il collegamento resta provato solo con i provider simulati: va dichiarato.
 
 ### 6. Assegnare un ruolo
 
@@ -357,7 +378,10 @@ Fermare lo stack con `stop`, conservando container e volumi. Se le applicazioni 
 
 - **Risposta del rinnovo persa** dopo che Keycloak l'ha elaborato.
 - **Due letture di 10 secondi in sequenza** a ridosso della scadenza.
-- **Rinnovo che termina dopo l'uscita.**
+- **Rinnovo che termina dopo l'uscita o dopo un 401.**
+- **Soglie esatte:** rinnovo a 60 secondi dalla scadenza e sospensione delle letture a 20, non prima.
+- **Comando in attesa del rinnovo** con il token scaduto, con rinnovo riuscito e fallito.
+- **Revoca fallita con Keycloak raggiungibile,** dal lato del browser. Lo script prova con Keycloak vero che la sola chiusura della sessione rende inutilizzabile il refresh token.
 
 La durata massima vera, 8 ore, e l'inattività vera, 30 minuti, non si attendono: si provano con valori ridotti.
 
