@@ -269,7 +269,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
 | --- | --- | --- | --- |
 | 1. Keycloak e provider simulati | Valori del realm, script di prova, riaccesso con provider già collegato. Per prima, perché può fermare il task | AC14-04, 05, 06, 07, 10, 11, 12, 13, 20, 21 | Conclusa per la parte S, con AC14-01 e AC14-03; [evidenze](#tappa-1--26-dicembre-2026) |
 | 2. Script dei provider | File di esempio, script, prove con credenziali fittizie | AC14-08, 09 | Conclusa per la parte S; [evidenze](#tappa-2--26-dicembre-2026) |
-| 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | In corso |
+| 3. CI | Job nuovo e prerequisito di `ci` | AC14-23 | Conclusa; [evidenze](#tappa-3--26-dicembre-2026) |
 | 4. Rinnovo e margine | Rinnovo unico, tentativi, lettura stabile, margine, soglie di 60 e 20 secondi | AC14-10, 11, 13, 14, 15, 16, 19 | Da iniziare |
 | 5. Sessione finita, attesa e uscita | Pagina conservata, comandi, anche in attesa del rinnovo, pagina di attesa, menu, uscita e revoca con i casi di errore | AC14-01, 03, 17, 18, 20 | Da iniziare |
 | 6. Consegna | Regressioni, guida, accesso reale, PR e prove della revisione | AC14-02, 22, 24, 25, 26, 27 | Da iniziare |
@@ -451,3 +451,27 @@ Eseguita da Federico su Linux, stesso progetto usa e getta. Comando: `python3 to
 - Con il container di Keycloak spento, lo script dei provider e la prova di accesso si fermano con un messaggio chiaro ed esito 1.
 
 Scelta d'autore in più: `syncMode` è `IMPORT`, cioè i dati del provider si copiano solo alla creazione dell'utente. Un successivo cambio di nome o email presso il provider non modifica l'utente di ProtoForge.
+
+### Tappa 3 — 26 dicembre 2026
+
+Il job `identity` avvia solo Keycloak da `infra/compose.yaml`, esegue le due prove ed è fra i prerequisiti di `ci`. Applicativo nella [PR #49](https://github.com/Frero0/ProtoForge/pull/49), in bozza.
+
+| Run | Head | Che cosa dimostra | Esito |
+| --- | --- | --- | --- |
+| [51957215851](https://github.com/Frero0/ProtoForge/actions/runs/51957215851) | `d049149` | Commit temporaneo che altera solo un valore atteso della prova | `identity` e `ci` rossi, gli altri cinque job verdi |
+| [51957533003](https://github.com/Frero0/ProtoForge/actions/runs/51957533003) | `4ed4144` | Commit che lo annulla | Tutti i job verdi |
+
+Nel run rosso il log indica criterio, motivo, file e riga. Nei log di `identity` di un run verde e di quello rosso non risultano token, codici o segreti.
+
+**Prova completa finale:** su Linux, con un container di Keycloak appena creato, i due script eseguiti due volte di seguito: esito 0 e uscite identiche. Provati anche l'arresto forzato a metà, seguito da un'esecuzione riuscita, e il rifiuto di partire con un provider già presente.
+
+### Limiti e dubbi delle tappe 1–3
+
+- I provider simulati sono di tipo OIDC generico: non dimostrano i collegamenti veri con Google e GitHub.
+- L'annullamento presso il provider è simulato inviando a Keycloak la risposta che il provider manderebbe, `access_denied`; non è premuto un pulsante.
+- Per AC14-08 è stato avviato solo Keycloak, non l'intero stack: resta la parte **B**.
+- Windows non provato. Il controllo degli argomenti dei processi vale solo su Linux.
+- Keycloak segnala come deprecata l'impostazione «Full scope allowed» dei client. Non incide oggi; la configurazione dei client è rimasta invariata.
+- **Da valutare prima della tappa 4:** il riuso di un refresh token chiude anche le altre schede, come descritto nella [tappa 1](#tappa-1--26-dicembre-2026). Un nuovo tentativo dopo una risposta persa ha quindi effetto oltre la scheda che lo compie.
+
+**Prossimo punto:** tappa 4, rinnovo e margine nel frontend, da questo branch. Le tappe 4, 5 e 6 non sono iniziate; `protoforge-tsk14` non esiste ancora e il progetto usa e getta `protoforge-tsk14-prove` è stato eliminato.
