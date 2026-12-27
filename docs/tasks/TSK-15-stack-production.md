@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: esecuzione
 aggiornato: 2026-12-27
 ---
 # TSK-15 — Nginx e stack completo in Compose production
@@ -22,7 +22,7 @@ Termini usati qui:
 
 Riferimenti: [ADR-0011](../adr/0011-stack-production-proposta.md) per questo task; [ADR-0010](../adr/0010-accesso-completo-proposta.md) per accesso, durate e provider; [ADR-0008](../adr/0008-qualita-eventi-proposta.md) per il broker; [seguiti di TSK-14](TSK-14-accesso-completo.md#seguiti).
 
-Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). **Pronta** decorre dall'integrazione di questa preparazione in main; prima è una registrazione proposta.
+Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la PR #51: TSK-15 è **In corso** dalla [presa in carico](#piano-dellincaricato) della PR A e lo resta finché non sono integrate la PR B e la chiusura.
 
 ## Ambito
 
@@ -321,7 +321,11 @@ La CI usa utenti creati dalla prova e nessun account reale: **C e B non dimostra
 
 ## Piano dell'incaricato
 
-Presa in carico da registrare qui: data, revisione di main, versioni degli strumenti ed esito dei controlli di partenza. Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B8, che segue il merge, si registra nella chiusura.
+**Presa in carico della PR A:** Federico, 27 dicembre 2026. Branch `feat/tsk-15-immagini` da origin/main `47d4d7885c4b9f19a743f9c03b520b39a3b5a42c`, squash della PR #51, verificato dopo il fetch: unico genitore `1a29db2e707135cf4bf371e735174ebe34caf4ab`, albero `d61c4ea6ffe535694dd1aa9410d313aa11b134a5`, `ci` verde. Worktree separato dal clone principale.
+
+**Strumenti sul PC Linux:** Ubuntu 26.04, Docker 29.1.3 senza buildx, Compose 2.40.3, Temurin 25.0.4.1+1, Maven 3.10.2 dal Wrapper, Node 26.15.0 e npm 12.2.3 tramite fnm, Python 3.14.4, Chrome 159. PC alla corrente. La patch di Java differisce da quella della CI, 25.0.5.1+2, come [già registrato](../development.md#riprodurre-un-job-in-locale).
+
+Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B8, che segue il merge, si registra nella chiusura.
 
 | PR | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- | --- |
