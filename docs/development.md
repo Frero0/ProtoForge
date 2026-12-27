@@ -395,7 +395,7 @@ cd frontend
 npm run dev
 ```
 
-Aprire **http://localhost:5173/**, usando localhost come negli URI concordati. Vite usa porta 5173 con strictPort: se occupata fallisce, senza cambiare porta. `/api/production/` passa al proxy `http://127.0.0.1:8080`, mantenendo il percorso; da TSK-11 il proxy inoltra anche [`/api/quality/`](#proxy-di-sviluppo); non viene aggiunto CORS a Spring. Il frontend non chiama Magazzino. `npm run preview` serve soltanto a ispezionare la build: il proxy di sviluppo e l’integrazione OIDC/API sono verificati con `npm run dev`, non costituiscono l’ingresso production di TSK-15.
+Aprire **http://localhost:5173/**, usando localhost come negli URI concordati. Vite usa porta 5173 con strictPort: se occupata fallisce, senza cambiare porta. `/api/production/` passa al proxy `http://127.0.0.1:8080`, mantenendo il percorso; da TSK-11 il proxy inoltra anche [`/api/quality/`](#proxy-di-sviluppo); non viene aggiunto CORS a Spring. Il frontend non chiama Magazzino. `npm run preview` serve soltanto a ispezionare la build: pagine e proxy delle API rispondono, ma da TSK-15 [**il login non funziona**](#indirizzi-del-frontend). Per usare l’applicazione in locale resta `npm run dev`.
 
 ### Reimport del realm su un container nuovo
 
@@ -1035,3 +1035,18 @@ docker compose -p protoforge-tsk14-prove -f infra/compose.yaml down
 | `identity-providers-config.py` | Script dei provider e accesso senza credenziali | Circa 5 secondi |
 
 Vanno eseguiti uno dopo l'altro, non insieme: lavorano sullo stesso realm. Ogni riga riporta il criterio e l'esito; al primo fallimento lo script si ferma, pulisce ed esce con errore. Se viene interrotto bruscamente, l'esecuzione successiva rimuove prima i resti. `down` riguarda soltanto questo progetto, che contiene il solo Keycloak: non usarlo sugli altri stack.
+
+## Immagini e configurazione production — TSK-15
+
+La [scheda TSK-15](tasks/TSK-15-stack-production.md) e l'[ADR-0011](adr/0011-stack-production-proposta.md) definiscono decisioni, criteri ed evidenze. Un'**immagine** è un pacchetto pronto da eseguire, con il programma e tutto ciò che gli serve. Questa sezione descrive le sei immagini e la loro configurazione; il comando che accende lo stack completo arriva con la seconda PR applicativa.
+
+### Indirizzi del frontend
+
+| Come si avvia | Applicazione | Keycloak | Client |
+| --- | --- | --- | --- |
+| `npm run dev` | `http://localhost:5173` | `http://localhost:8180/realms/protoforge-local` | `protoforge-frontend-local` |
+| File compilati da `npm run build` | Origine della pagina aperta | Stessa origine, percorso `/identity/realms/protoforge` | `protoforge-frontend` |
+
+I file compilati non contengono indirizzi: la stessa immagine funziona ovunque la si apra.
+
+`npm run preview` serve i file compilati su `http://localhost:5173`, quindi cerca Keycloak sotto `/identity` di quell'indirizzo, dove non c'è. Premendo «Accedi con Keycloak» compare «Keycloak non è raggiungibile oppure il login non è riuscito». È il comportamento atteso: per usare l'applicazione serve `npm run dev`.

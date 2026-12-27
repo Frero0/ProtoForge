@@ -329,7 +329,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 
 | PR | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- | --- |
-| A | A1. Frontend | Indirizzi ricavati dalla pagina, sviluppo invariato | AC15-05 | Da iniziare |
+| A | A1. Frontend | Indirizzi ricavati dalla pagina, sviluppo invariato | AC15-05 | Test isolati e login in sviluppo riusciti; la prova con due indirizzi è nella tappa A4 |
 | A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Da iniziare |
 | A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Da iniziare |
 | A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Da iniziare |
