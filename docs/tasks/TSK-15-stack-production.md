@@ -8,7 +8,7 @@ aggiornato: 2026-12-27
 
 TSK-15 completa la fase 8 «Webapp completa» della [sequenza](../project-sequence.md#8--webapp-completa). Porta avanti [R06](../requirements/README.md), che chiede frontend, ingresso e servizi in Compose in modalità production, e la parte production di [R07](../requirements/README.md).
 
-Al termine, su un PC preparato una volta, **un solo comando** avvia tutto ProtoForge. La persona apre `https://localhost`, entra con Google o GitHub e percorre [US02](../requirements/US02.md) e [US03](../requirements/US03.md) dal browser. Dopo un riavvio ritrova dati, utenti e ruoli. Se un segreto manca o è rimasto quello di prova, lo stack si rifiuta di partire e dice quale.
+Al termine, su un PC preparato una volta, **un solo comando** avvia tutto ProtoForge. La persona apre `https://localhost`, entra con Google o GitHub e percorre [US02](../requirements/US02.md) e [US03](../requirements/US03.md) dal browser. Dopo un riavvio ritrova dati, utenti e ruoli. Se un segreto necessario manca o è rimasto quello di prova, lo stack si rifiuta di partire e dice quale. Google e GitHub sono facoltativi.
 
 Termini usati qui:
 
@@ -54,9 +54,9 @@ Le undici decisioni sono accettate da Federico il 27 dicembre 2026, con decorren
 | --- | --- | --- | --- |
 | 1 | Ruoli | Federico autore, Davide revisore; se manca, Federico in sessione separata, registrata come tale | [ADR-0011 §1](../adr/0011-stack-production-proposta.md#1-ruoli) |
 | 2 | Indirizzo e HTTPS | `https://localhost`, certificato mkcert per ciascun PC, applicazioni dei provider nuove | [§2](../adr/0011-stack-production-proposta.md#2-indirizzo-e-https) |
-| 3 | Ingresso | Solo Nginx; login sotto `/identity`; console su porta locale separata | [§3](../adr/0011-stack-production-proposta.md#3-ingresso) |
+| 3 | Ingresso | Solo Nginx; login sotto `/identity`, con due soli percorsi aperti; console su porta locale separata | [§3](../adr/0011-stack-production-proposta.md#3-ingresso) |
 | 4 | Keycloak | `start`, database proprio, realm `protoforge` senza utenti, amministratore iniziale temporaneo | [§4](../adr/0011-stack-production-proposta.md#4-keycloak) |
-| 5 | Segreti | File ignorati da Git, generati da uno script, con controllo preliminare | [§5](../adr/0011-stack-production-proposta.md#5-segreti) |
+| 5 | Segreti | File ignorati da Git, generati da uno script, con controllo preliminare; credenziali dei provider facoltative | [§5](../adr/0011-stack-production-proposta.md#5-segreti) |
 | 6 | Immagini | Sei, dal JAR provato, non root, etichetta uguale al commit, pubblicate solo da `main` | [§6](../adr/0011-stack-production-proposta.md#6-immagini) |
 | 7 | Compose | File separato e completo; stack locale invariato | [§7](../adr/0011-stack-production-proposta.md#7-compose) |
 | 8 | Memoria | [Limiti di partenza](#limiti-di-partenza) dalla misura; prova definitiva nella PR B; nessun servizio si toglie senza Federico | [§8](../adr/0011-stack-production-proposta.md#8-memoria) |
@@ -71,6 +71,7 @@ Non sono decisioni di Federico: sono proposte della preparazione, da guardare ne
 - **Porte:** ingresso su 443, la porta normale di HTTPS, così l'indirizzo resta `https://localhost`; console su 9443. Entrambe solo su `127.0.0.1`.
 - **Nomi:** progetto Compose `protoforge-production`, file in `infra/production/`, client del frontend `protoforge-frontend`, immagini `ghcr.io/frero0/protoforge-<componente>`.
 - **Versione da avviare:** il commit si indica in modo esplicito. Se manca, lo stack non parte: non esiste un valore predefinito.
+- **Immagini prima del merge della PR B:** per prove e revisione si costruiscono **in locale dal branch**, con gli stessi Dockerfile e l'etichetta del commit del branch. Non si pubblicano mai e non valgono come prova definitiva. I passi sono in [Revisione e Windows](#revisione-e-windows).
 - **HTTP sulla porta 80:** non si apre. Chi scrive `http://localhost` non trova ProtoForge.
 - **API sconosciute:** l'ingresso risponde 404 a ogni `/api/` diversa dalle tre previste, Magazzino compreso, invece di restituire la pagina del frontend.
 
@@ -114,7 +115,8 @@ Tre livelli di certezza, da non confondere:
 - **Immagine ottimizzata.** *Provato nella misura.* Database, salute e percorso si fissano costruendo l'immagine con `kc.sh build`; poi `start --optimized`. Indirizzi e credenziali restano impostazioni di avvio e non entrano nell'immagine.
 - **Realm importato solo se manca.** *Letto nella documentazione.* Keycloak salta l'importazione se il realm esiste. È il comportamento voluto, ma significa che modificare il file non aggiorna uno stack esistente.
 - **Uscita verso Internet.** *Letto.* Per completare un accesso Keycloak contatta Google e GitHub: non può stare soltanto su una rete senza uscita. I servizi e i database sì.
-- **Amministrazione chiusa dall'ingresso.** *Letto nella documentazione.* Vanno negati `/identity/admin`, `/identity/realms/master`, metriche e salute. Dichiarare un indirizzo separato per la console non blocca le stesse API sull'indirizzo pubblico.
+- **Due soli percorsi aperti.** L'ingresso inoltra soltanto `/identity/realms/protoforge/` e `/identity/resources/`, e risponde 404 a ogni altro percorso sotto `/identity`. *Letto nella documentazione:* dichiarare un indirizzo separato per la console non blocca le stesse API sull'indirizzo pubblico. *Da provare:* che i due percorsi bastino per accesso, provider, rinnovo e uscita. Se ne serve un altro, si aggiunge con il motivo.
+- **Forme diverse dello stesso indirizzo.** *Da provare.* `admin`, `realms/master`, `health` e `metrics` vanno provati con e senza barra finale e con caratteri codificati, per esempio `%61dmin` o `..%2f`. Nginx sceglie la regola sull'indirizzo decodificato, ma può inoltrare quello originale: i due programmi non devono leggerlo in modo diverso.
 
 #### Console di amministrazione
 
@@ -123,7 +125,8 @@ La console sta su una porta locale separata, tramite `hostname-admin`. La prova 
 - **Senza altra impostazione.** *Provato nella misura.* La pagina della console si apre sulla sua porta, ma il login del realm `master` passa dall'indirizzo pubblico. Con `master` chiuso dall'ingresso la console resta **vuota**.
 - **Con l'indirizzo del realm `master` sulla porta della console.** *Provato nella misura.* L'attributo `frontendUrl` di `master` sposta lì tutto il login: la console si apre con un browser vero e nessuna richiesta arriva all'ingresso. L'emittente del realm dell'applicazione non cambia.
 - **Automatico alla prima accensione.** *Da provare.* L'impostazione deve esserci **prima** che Federico apra la console, perché senza di essa non può entrare a farla. Il modo si sceglie nella PR B: per esempio il comando di avvio può scriverla tramite l'API di amministrazione sulla porta locale, che nella misura rispondeva già prima della modifica, oppure si può importare la configurazione del realm.
-- **Percorsi da chiudere.** L'ingresso nega `/identity/realms/master` e `/identity/admin`, **con e senza barra finale**. *Provato nella misura:* una regola scritta solo con la barra lasciava passare `/identity/realms/master`.
+- **Senza l'amministratore iniziale.** *Da provare.* Dopo la prima accensione indirizzo di `master` e rimozione di HSTS dallo stesso realm restano nel database di Keycloak e **non dipendono più da quell'amministratore**. Gli avvii successivi possono controllarli dall'esterno, senza credenziali, ma non devono averne bisogno per riscriverli. Un avvio che usasse ogni volta la password iniziale fallirebbe appena l'account viene eliminato.
+- **Perché un elenco di percorsi aperti.** *Provato nella misura:* con un elenco di divieti, una regola scritta solo con la barra finale lasciava passare `/identity/realms/master`. Aprendo soltanto i [due percorsi necessari](#keycloak), una dimenticanza chiude invece di aprire.
 
 Nella prova il browser ha aperto la console e l'elenco utenti di `master`. La gestione del realm dell'applicazione dalla console resta da provare: è in AC15-25.
 
@@ -134,7 +137,9 @@ Nella prova il browser ha aperto la console e l'elenco utenti di `master`. La ge
 - **Keycloak non legge segreti da file.** *Letto nella documentazione,* che offre variabili, file di configurazione o un archivio di chiavi Java. *Da provare:* un piccolo avvio che legge i file e passa i valori al solo processo, così non compaiono in `docker inspect`.
 - **Permessi su Linux.** *Provato nella misura.* Compose monta i file dei segreti così come sono e **ignora** proprietario e permessi scritti nel file Compose, avvisando. Un file leggibile solo dal proprietario è negato all'utente non root del container; uno leggibile da tutti funziona. Si può tenere il file leggibile dentro una **cartella accessibile solo al proprietario**: sul PC gli altri utenti non vi entrano, il container sì. *Da provare* con le immagini definitive.
 - **Permessi su Windows.** *Da provare.* Docker Desktop presenta i file con permessi propri: la prova Linux non dice nulla su Windows.
-- **Controllo preliminare.** Elenca ogni segreto richiesto, rifiuta file mancanti, vuoti o uguali a un valore pubblico della repository, controlla certificato e porte, e nomina **tutto** ciò che non va senza mostrare valori.
+- **Controllo preliminare.** Blocca l'avvio per i segreti interni, il certificato con la sua chiave e, **solo alla prima accensione**, la password dell'amministratore iniziale: file mancanti, vuoti o uguali a un valore pubblico della repository. Controlla anche che le porte siano libere e nomina **tutto** ciò che non va, senza mostrare valori. Non guarda Google e GitHub.
+- **Riconoscere la prima accensione.** *Da provare.* Il controllo deve distinguere uno stack nuovo da uno con dati, per esempio dall'esistenza del volume dei database.
+- **File che può mancare.** *Da provare.* Compose può rifiutare un segreto il cui file non esiste: dopo la prima accensione la password iniziale non deve essere necessaria nemmeno per lui.
 
 ### RabbitMQ
 
@@ -152,6 +157,7 @@ Nella prova il browser ha aperto la console e l'elenco utenti di `master`. La ge
 ### Provider esterni
 
 - **Script attuale.** *Letto.* `provision-identity-providers.py` accetta solo realm locali in HTTP. Va esteso all'indirizzo HTTPS della console, conservando il rifiuto di indirizzi non locali.
+- **Facoltativi.** Senza credenziali lo stack parte e la pagina di accesso non mostra pulsanti, come nell'[ADR-0010](../adr/0010-accesso-completo-proposta.md#3-credenziali-dei-provider). *Letto:* lo script accetta un solo provider e rifiuta già una coppia incompleta, cioè un client ID senza segreto o viceversa.
 - **Fuori dal file del realm.** I provider restano una configurazione separata, come vuole l'[ADR-0010](../adr/0010-accesso-completo-proposta.md#3-credenziali-dei-provider).
 - **Amministratore usato.** Eliminato quello iniziale, lo script deve poter usare quello personale, senza password negli argomenti.
 - **Certificato e Python.** *Da provare* su entrambi i sistemi: lo script deve fidarsi dell'autorità locale, non disattivare il controllo.
@@ -159,7 +165,7 @@ Nella prova il browser ha aperto la console e l'elenco utenti di `master`. La ge
 ### Backup
 
 - **Quando.** Prima si controlla che non ci siano eventi in attesa: outbox senza righe da pubblicare e code vuote. Un messaggio in una DLQ blocca il backup e viene segnalato, perché il broker non fa parte della copia. Poi si fermano i servizi, si ricontrolla e si copiano i **cinque** database.
-- **Ripristino.** Solo in un **progetto nuovo**, mai sopra uno esistente. Servono gli **stessi segreti**: il database di Keycloak contiene quello del client di Produzione.
+- **Ripristino.** Solo in un **progetto nuovo**, mai sopra uno esistente. Usa le **stesse porte**, perché indirizzo e provider restano `https://localhost`: prima di avviarlo l'originale si ferma con `stop`, e resta invariato. Per tornare all'originale si ferma il ripristinato. Servono gli **stessi segreti**: il database di Keycloak contiene quello del client di Produzione.
 - **Contenuto riservato.** La copia contiene email, segreti dei provider e chiavi di firma: file privato, ignorato da Git, mai allegato a una PR.
 
 ### CI e immagini
@@ -221,11 +227,11 @@ Che la crescita dipenda dalle altre applicazioni è **un'interpretazione, non un
 - tutti i container sani;
 - nessun container chiuso per memoria o riavviato;
 - almeno 1,5 GiB disponibili sul PC sotto carico;
-- swap di **ogni container** misurato **durante il carico** e pari a zero o trascurabile.
+- **nessun evento di memoria esaurita** nei contatori di ogni container durante il carico.
 
-Lo swap del PC si registra, ma non decide. La prova definitiva è [AC15-33](#pr-b--stack-completo).
+Si registrano anche il margine fra picco e limite di ogni container e lo swap del PC, che però non decidono. La prova definitiva è [AC15-33](#pr-b--stack-completo).
 
-Se il file production vieta lo swap ai container, come nella misura, il quarto punto vale zero **per costruzione** e non dimostra nulla: contano allora gli altri tre. La PR B dichiara quale configurazione usa.
+**Perché il quarto punto non è lo swap dei container.** Lo stack production lo **vieta**, come la misura: un container che supera il limite si interrompe subito e si vede, invece di rallentare tutto il PC. Uno swap pari a zero sarebbe quindi soddisfatto **per costruzione** e non dimostrerebbe nulla. I contatori del sistema, `oom` e `oom_kill` nel file `memory.events` di ogni container, registrano invece la memoria esaurita e i processi chiusi per questo. Servono anche quando il container resta acceso: in PostgreSQL o Nginx il sistema può chiudere un solo processo. Si leggono **prima e dopo il carico**, perché un container riavviato riparte da zero. Nella misura è stato letto `oom_kill`: zero in tutti i container, in entrambi i giri.
 
 ### Limiti di partenza
 
@@ -280,10 +286,10 @@ Tipi di prova, da registrare separatamente:
 | ID | Risultato osservabile | Verifica prevista |
 | --- | --- | --- |
 | AC15-10 | Su un PC preparato, un comando avvia tutto e termina quando ogni container è sano | C, S, W |
-| AC15-11 | L'avvio è rifiutato, senza accendere container, per **ciascun** segreto mancante, vuoto o con un valore pubblico della repository. Il messaggio nomina il segreto e non ne mostra il valore | I, un caso per ogni segreto; C |
+| AC15-11 | L'avvio è rifiutato, senza accendere container, per **ciascun** segreto interno mancante, vuoto o con un valore pubblico della repository, per il certificato o la chiave mancanti e, alla prima accensione, per la password dell'amministratore iniziale. Il messaggio nomina ciò che manca e non mostra valori. Le credenziali Google e GitHub non bloccano l'avvio: una coppia incompleta la rifiuta lo script dei provider | I, un caso per ogni voce; C |
 | AC15-12 | Lo script genera i segreti interni senza mostrarli. Ripetuto, non sostituisce quelli esistenti | I, S |
 | AC15-13 | Le sole porte aperte sul PC sono ingresso e console, entrambe su `127.0.0.1` | C e S, con elenco delle porte |
-| AC15-14 | Dall'ingresso non si raggiungono Magazzino, console, API di amministrazione, realm `master`, salute, metriche e interfaccia del broker | C, una richiesta per ciascun percorso |
+| AC15-14 | Dall'ingresso non si raggiungono Magazzino e interfaccia del broker. Sotto `/identity` rispondono solo `/identity/realms/protoforge/` e `/identity/resources/`, più eventuali aggiunte motivate; ogni altro percorso dà 404. Sono provati `admin`, `realms/master`, `health` e `metrics`, con e senza barra finale e con caratteri codificati | C, una richiesta per ciascun caso |
 | AC15-15 | US02 si completa attraverso Nginx: commessa, riserva, assegnazione, completamento, evento verso Qualità, verifica e rilavorazione | C fino all'evento; B per intero |
 | AC15-16 | US03 si completa attraverso Nginx: fermo, blocco, ripianificazione, ripristino | B; S |
 | AC15-17 | Un collegamento diretto a una pagina e il ricaricamento funzionano. Un file o un'API inesistente dà 404, non la pagina | C, B |
@@ -291,18 +297,18 @@ Tipi di prova, da registrare separatamente:
 | AC15-19 | Nginx non ripete mai una richiesta: un comando interrotto arriva al servizio una volta sola | C o S, contando le richieste ricevute |
 | AC15-20 | Un servizio ricreato, anche con un altro indirizzo interno, è di nuovo raggiungibile senza riavviare Nginx | C o S |
 | AC15-21 | Nessuna risposta dell'ingresso o della console contiene `Strict-Transport-Security`, e i realm `master` e `protoforge` non lo impostano. Dopo l'uso dello stack, lo sviluppo in HTTP su `localhost` funziona ancora **nello stesso browser** | C per intestazioni e realm; B e R, con certificato riconosciuto |
-| AC15-22 | Accesso, rinnovo oltre i 5 minuti, uscita e revoca funzionano in HTTPS con le durate dell'[ADR-0010](../adr/0010-accesso-completo-proposta.md#4-rinnovo) | C per accesso e valori; B |
-| AC15-23 | Google e GitHub reali funzionano con le applicazioni nuove. Il nuovo utente vede «In attesa di abilitazione»; dopo l'assegnazione del ruolo entra senza rifare il login | R |
-| AC15-24 | Il realm `protoforge` nasce senza persone, senza client Postman e senza provider. Nessuna password di prova vi permette l'accesso | C |
-| AC15-25 | Dalla **prima accensione**, senza interventi, la console si apre e si usa dalla sola porta locale, login compreso, e vi si gestisce il realm `protoforge`. L'ingresso nega `/identity/realms/master` e `/identity/admin`, con e senza barra finale | C per percorsi e indirizzo di `master`; S, B |
-| AC15-26 | Creato l'amministratore personale ed eliminato quello iniziale, la vecchia credenziale è rifiutata, anche dopo un riavvio | R; S con un amministratore di prova |
+| AC15-22 | Accesso, rinnovo oltre i 5 minuti, uscita e revoca funzionano in HTTPS, con i soli percorsi aperti dall'ingresso e con le durate dell'[ADR-0010](../adr/0010-accesso-completo-proposta.md#4-rinnovo) | C per accesso e valori; B |
+| AC15-23 | Google e GitHub reali funzionano con le applicazioni nuove e con i soli percorsi aperti dall'ingresso. Il nuovo utente vede «In attesa di abilitazione»; dopo l'assegnazione del ruolo entra senza rifare il login | R |
+| AC15-24 | Il realm `protoforge` nasce senza persone, senza client Postman e senza provider. Nessuna password di prova vi permette l'accesso. Senza credenziali dei provider lo stack parte e la pagina di accesso non mostra i loro pulsanti | C |
+| AC15-25 | Dalla **prima accensione**, senza interventi, la console si apre e si usa dalla sola porta locale, login compreso, e vi si gestisce il realm `protoforge`. Dall'ingresso la stessa console e il login di `master` danno 404, nei casi di AC15-14 | C per percorsi e indirizzo di `master`; S, B |
+| AC15-26 | Creato l'amministratore personale ed eliminato quello iniziale, la vecchia credenziale è rifiutata. Lo stack si ferma, si riavvia e si ricrea con gli stessi volumi, senza la password iniziale: torna sano, la console funziona, HSTS resta assente e l'amministratore iniziale **non ricompare** | C e S con un amministratore di prova; R |
 | AC15-27 | Produzione riserva materiali al primo avvio senza che qualcuno copi segreti o identificativi | C |
 | AC15-28 | Topologia, permessi e utenti del broker coincidono con il contratto; gli hash derivano dai segreti generati e quelli pubblici sono rifiutati | I, C |
 | AC15-29 | Le scorte si caricano con un comando esplicito. Un secondo tentativo è rifiutato e non cambia nulla | C |
 | AC15-30 | Dopo un riavvio, e dopo la ricreazione dei container con gli stessi volumi, restano commesse, scorte, utenti, ruoli e provider. Un messaggio in attesa nel broker viene consegnato | C; S |
 | AC15-31 | Un container che si interrompe riparte da solo | S |
-| AC15-32 | Il backup rifiuta di partire con eventi in attesa. Ripristinato in un progetto nuovo restituisce gli stessi dati, utenti e ruoli, e l'originale resta invariato. Il ripristino su un progetto esistente è rifiutato | C con dati di prova; S |
-| AC15-33 | Prova definitiva della memoria, con le immagini pubblicate, PC appena riavviato e aperti solo VS Code e browser: limiti applicati, tutti i container sani, nessuno chiuso per memoria o riavviato, almeno 1,5 GiB disponibili sotto carico, swap di ogni container misurato **durante il carico** e pari a zero o trascurabile. Lo swap del PC si registra | S; W svolta da Davide, oppure Windows dichiarato non eseguito |
+| AC15-32 | Il backup rifiuta di partire con eventi in attesa. Ripristinato in un progetto nuovo restituisce gli stessi dati, utenti e ruoli. L'originale, fermato prima con `stop` perché le porte sono le stesse, resta invariato e si riaccende. Il ripristino su un progetto esistente è rifiutato | C con dati di prova; S |
+| AC15-33 | Prova definitiva della memoria, con le immagini pubblicate, PC appena riavviato e aperti solo VS Code e browser: limiti applicati, tutti i container sani, nessuno chiuso per memoria o riavviato, almeno 1,5 GiB disponibili sotto carico, nessun evento di memoria esaurita nei contatori `oom` e `oom_kill` di ogni container **durante il carico**. Lo swap è vietato ai container. Si registrano margine fra picco e limite e swap del PC. Si svolge dopo il merge della PR B e prima della chiusura | S; W svolta da Davide, oppure Windows dichiarato non eseguito |
 | AC15-34 | Le versioni di PostgreSQL, RabbitMQ e Keycloak coincidono con lo stack locale; una differenza fa fallire la CI | I, con una differenza simulata; C |
 | AC15-35 | `infra/compose.yaml` e il realm locale sono invariati; stack di sviluppo e prove esistenti funzionano ancora | C; S |
 | AC15-36 | Nessun segreto, certificato o copia di backup nella repository, nella PR, nei log o in `docker inspect` | C, S; ricerca nel diff e nei log |
@@ -315,7 +321,7 @@ La CI usa utenti creati dalla prova e nessun account reale: **C e B non dimostra
 
 ## Piano dell'incaricato
 
-Presa in carico da registrare qui: data, revisione di main, versioni degli strumenti ed esito dei controlli di partenza. Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
+Presa in carico da registrare qui: data, revisione di main, versioni degli strumenti ed esito dei controlli di partenza. Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B8, che segue il merge, si registra nella chiusura.
 
 | PR | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- | --- |
@@ -326,14 +332,15 @@ Presa in carico da registrare qui: data, revisione di main, versioni degli strum
 | B | B1. Segreti e permessi | Generazione, controllo preliminare, lettura da utenti non root. Per prima, perché tutto il resto ne dipende | AC15-11, 12, 28 | Da iniziare |
 | B | B2. Keycloak e identità | Realm, database, console, service account, script dei provider | AC15-24, 25, 26, 27 | Da iniziare |
 | B | B3. Nginx | Percorsi, errori, nessuna ripetizione, nomi risolti di nuovo, HSTS | AC15-14, 17, 18, 19, 20, 21 | Da iniziare |
-| B | B4. Compose production | Reti, porte, salute, riavvio, limiti, volumi, versioni | AC15-10, 13, 30, 31, 33, 34 | Da iniziare |
+| B | B4. Compose production | Reti, porte, salute, riavvio, limiti senza swap, volumi, versioni. Prima lettura della memoria con immagini locali, non definitiva | AC15-10, 13, 30, 31, 34 | Da iniziare |
 | B | B5. Prova completa in CI | Stack da zero con segreti usa e getta | AC15-15, 22, 29, 35, 36 | Da iniziare |
 | B | B6. Backup e guida | Copia, ripristino in un progetto nuovo, istruzioni | AC15-32, 37 | Da iniziare |
 | B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Da iniziare |
+| B | B8. Prova definitiva, **dopo il merge** della PR B e prima della chiusura | Memoria con le immagini pubblicate; l'esito entra nella PR di chiusura | AC15-33 | Da iniziare |
 
-**Fra le due PR.** Dopo il merge della PR A, `main` pubblica le prime immagini e Federico [le rende pubbliche](#4-pacchetti-pubblici). La PR B usa in CI immagini costruite nella propria esecuzione, quindi non dipende da questo passo; i due PC sì.
+**Fra le due PR.** Dopo il merge della PR A, `main` pubblica le prime immagini e Federico [le rende pubbliche](#4-pacchetti-pubblici). La PR B usa in CI immagini costruite nella propria esecuzione, quindi non dipende da questo passo. Sui PC, prima del merge, si usano [immagini costruite in locale](#immagini-locali-dal-branch); quelle pubblicate servono per AC15-33 e per la dimostrazione.
 
-**Prova della memoria e immagini pubblicate.** Solo `main` pubblica. Se la PR B cambia un'immagine, per esempio la configurazione di Nginx, la versione definitiva esiste sul registro **solo dopo il suo merge**. AC15-33 si prova allora subito dopo, prima della chiusura documentale: finché non è riuscito, TSK-15 non è Conclusa.
+**Prova della memoria e immagini pubblicate.** Solo `main` pubblica. Le immagini definitive dello stack esistono quindi sul registro **solo dopo il merge della PR B**. AC15-33 si prova subito dopo, prima della chiusura documentale: finché non è riuscito, TSK-15 non è Conclusa.
 
 **Quando fermarsi.** Se un punto «da provare» fallisce e nessuna alternativa scritta qui funziona, l'esecuzione si ferma e la decisione si riprende con Federico.
 
@@ -363,7 +370,7 @@ Firefox usa un archivio di certificati proprio e su Ubuntu può essere installat
 
 ### 2. Applicazioni Google e GitHub nuove
 
-Seguire i passi già provati per [Google](TSK-14-accesso-completo.md#1-applicazione-google) e [GitHub](TSK-14-accesso-completo.md#2-applicazione-github), creando applicazioni **nuove** e lasciando invariate quelle locali. Cambiano solo gli indirizzi, da copiare esattamente:
+Servono per l'accesso reale, non per avviare lo stack. Seguire i passi già provati per [Google](TSK-14-accesso-completo.md#1-applicazione-google) e [GitHub](TSK-14-accesso-completo.md#2-applicazione-github), creando applicazioni **nuove** e lasciando invariate quelle locali. Cambiano solo gli indirizzi, da copiare esattamente:
 
 | Campo | Valore |
 | --- | --- |
@@ -376,7 +383,7 @@ Protocollo, maiuscole e barra finale contano. Il segreto va copiato subito nel f
 ### 3. Segreti
 
 1. Eseguire lo script che genera i segreti interni: dice quali file ha creato, non che cosa contengono.
-2. Con un editor, senza passarli in un comando, compilare i file riservati a Federico: password dell'amministratore iniziale, client ID e segreto di Google e di GitHub.
+2. Con un editor, senza passarli in un comando, compilare la password dell'amministratore iniziale: serve per la **prima accensione**. Client ID e segreto di Google e GitHub sono **facoltativi** e si possono aggiungere dopo; per ciascun provider servono entrambi, oppure nessuno dei due.
 3. Controllare con `git status --short --ignored` che la cartella compaia come ignorata, preceduta da `!!`.
 4. Conservare una copia della cartella in un posto privato: senza quei segreti i database esistenti e i backup non si aprono.
 
@@ -400,12 +407,13 @@ Una volta sola, dopo che `main` ha pubblicato le prime immagini con la PR A.
 4. Uscire e **rientrare con il proprio utente**. Controllare di poter aprire il realm `protoforge` e modificare un utente.
 5. Solo adesso eliminare l'amministratore iniziale, controllando bene il nome.
 6. Uscire e verificare che la vecchia credenziale sia rifiutata.
+7. Fermare e riavviare lo stack: deve tornare sano, con la console funzionante e senza l'amministratore iniziale. La sua password non serve più.
 
 L'ordine conta: eliminare il primo amministratore prima di aver provato il secondo può lasciare Keycloak senza nessuno che lo amministri.
 
 ### 6. Provider, accesso e ruoli
 
-1. Eseguire lo script dei provider: compaiono i pulsanti nella pagina di accesso.
+1. Eseguire lo script dei provider: compaiono i pulsanti nella pagina di accesso. Se una coppia è incompleta lo script si ferma e lo dice.
 2. Da `https://localhost` entrare con GitHub, poi uscire ed entrare con Google. Un utente nuovo vede «In attesa di abilitazione». Se le due email sono uguali vale il percorso di [TSK-14](TSK-14-accesso-completo.md#5-accesso-reale).
 3. Nella console scegliere il realm **`protoforge`**, **Users**, l'utente con il nome mostrato nella pagina di attesa, poi **Role mapping** e **Assign role**: `production`, `quality` o `maintenance`.
 4. In ProtoForge scegliere «Controlla di nuovo»: si entra senza rifare il login.
@@ -414,7 +422,7 @@ L'ordine conta: eliminare il primo amministratore prima di aver provato il secon
 
 1. Caricare le scorte con il comando esplicito, una volta sola.
 2. Preparare le commesse dal browser.
-3. Eseguire il backup e provarne il ripristino in un progetto nuovo.
+3. Eseguire il backup e provarne il ripristino in un progetto nuovo. Le porte sono le stesse: **prima** fermare l'originale con `stop`, mai con `down -v`; poi avviare il ripristinato.
 
 ### 8. Giudizio sulle schermate
 
@@ -426,9 +434,22 @@ Fermare con `stop`, conservando container e volumi. Non usare `down -v` sullo st
 
 ## Revisione e Windows
 
+### Immagini locali dal branch
+
+Prima del merge della PR B il registro non contiene ancora le immagini di quella versione. Chi prova o rivede, autore o revisore, Linux o Windows, se le costruisce:
+
+1. Aprire un worktree sul commit esatto da provare, senza modifiche locali: altrimenti l'etichetta indicherebbe un codice diverso.
+2. Costruire i quattro JAR e il frontend da quel commit, con i comandi della [guida](../development.md).
+3. Costruire le sei immagini con **gli stessi Dockerfile** della CI ed etichettarle con il commit completo del branch.
+4. Avviare lo stack indicando quel commit. Non pubblicare le immagini.
+
+Il comando unico, se nascerà, lo indicherà la guida con la PR B. La garanzia «stesso JAR provato» di AC15-03 riguarda **solo la CI**: qui il JAR viene dalla costruzione locale dello stesso commit. Nelle evidenze si scrive «immagini locali» con il commit. Non sostituiscono la [prova definitiva della memoria](#pr-b--stack-completo), AC15-33, che si fa dopo il merge con le immagini pubblicate e prima della chiusura.
+
+### Prove
+
 La revisione svolge con un browser automatizzato i casi **B** su uno stack proprio, con segreti e utenti di prova creati per l'occasione e senza gli account reali di Federico. Riporta head, sistema, browser, casi eseguiti e non eseguiti.
 
-Su Windows, se Davide è disponibile: certificato, avvio, permessi dei file, memoria, riavvio e backup. Altrimenti la prova si dichiara **non eseguita**: la misura di questa scheda vale solo per il PC Linux.
+Su Windows, se Davide è disponibile: immagini locali dal branch, certificato, avvio, permessi dei file, memoria, riavvio e backup. Altrimenti la prova si dichiara **non eseguita**: la misura di questa scheda vale solo per il PC Linux.
 
 ## Fonti consultate
 
