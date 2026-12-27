@@ -47,7 +47,7 @@ I contratti degli eventi devono esplicitare identificativo evento, identificativ
 
 Il design prevede frontend web, ingresso alle API e servizi Spring con Spring Security. Keycloak gestisce il login OAuth2/OIDC mediante Authorization Code con PKCE, con Google e GitHub come provider esterni.
 
-Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre ai ruoli e ai permessi sulla risorsa. I ruoli previsti riguardano produzione, operatore, qualità, manutenzione e magazzino.
+Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre ai ruoli e ai permessi sulla risorsa. I ruoli sono quattro: `production`, `quality`, `maintenance` e `inventory`. L'operatore non è un ruolo di accesso: è una persona dell'anagrafica di Produzione, assegnata a una lavorazione ([ADR-0011](adr/0011-stack-production-proposta.md#11-ruolo-operatore)).
 
 ## Bootstrap tecnico realizzato
 
@@ -65,7 +65,7 @@ PostgreSQL 18.7 conserva il database di Produzione su volume. Il ruolo applicati
 
 ## Avvio e decisioni da dettagliare
 
-Oggi Compose avvia solo l'infrastruttura locale; servizi e frontend si avviano dai comandi della [guida](development.md). Nel deploy completo dovrà avviare frontend, Nginx come ingresso alle API, quattro servizi di dominio, PostgreSQL con quattro database/utenti distinti, RabbitMQ e Keycloak. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
+Oggi Compose avvia solo l'infrastruttura locale; servizi e frontend si avviano dai comandi della [guida](development.md). Il deploy completo, deciso nell'[ADR-0011](adr/0011-stack-production-proposta.md) e da realizzare con [TSK-15](tasks/TSK-15-stack-production.md), avrà un file Compose proprio con Nginx, che serve il frontend ed è l'unico ingresso degli utenti, i quattro servizi di dominio, PostgreSQL, RabbitMQ e Keycloak. PostgreSQL avrà cinque database con utenti distinti: uno per servizio e uno per Keycloak. Magazzino, database e broker resteranno interni; la console di Keycloak starà su una porta locale separata. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
 
 Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Per la prima commessa sono accettati [ADR-0004](adr/0004-persistenza-prima-commessa-proposta.md) e [contratto](../contracts/production/README.md), applicati e verificati in TSK-03. La base del frontend è decisa in [ADR-0006](adr/0006-base-frontend-proposta.md); i contratti di riserva, pianificazione, eventi, Qualità, rilavorazione, Manutenzione e macchine ferme sono in `contracts/`. L'outbox è realizzata con TSK-10. Gli addizionali gRPC/Kubernetes e la SAGA restano successivi al nucleo; A03 è ancora da selezionare.
 

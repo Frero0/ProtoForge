@@ -1,6 +1,6 @@
 ---
 stato: piano-operativo
-aggiornato: 2026-12-26
+aggiornato: 2026-12-27
 ---
 # Come costruiremo ProtoForge
 
@@ -72,7 +72,7 @@ Le altre decisioni dello stesso giorno, con i motivi, sono nella [ricognizione d
 | TSK-12 | Servizio Manutenzione, fermi e ripristini | Backend | RabbitMQ | Contratti US03; anagrafica delle macchine di Produzione, riferita per ID (ADR-0007); decisioni e criteri nella [scheda](tasks/TSK-12-manutenzione-fermi.md) |
 | TSK-13 | Schermate di stato macchine e ripianificazione | Frontend | React | TSK-05 e TSK-11; contratti di TSK-12; decisioni e criteri nella [scheda](tasks/TSK-13-schermate-fermi-ripianificazione.md) |
 | TSK-14 | Login Google/GitHub tramite Keycloak, rinnovo e uscita | Frontend | OAuth2/OIDC | Accesso locale TSK-05; decisioni nell'[ADR-0010](adr/0010-accesso-completo-proposta.md), criteri e configurazione dei provider nella [scheda](tasks/TSK-14-accesso-completo.md) |
-| TSK-15 | Ingresso Nginx e stack completo in Compose production | Piattaforma | Nginx, Docker Compose, immagini versionate dalla pipeline | Quattro servizi, frontend e provider integrabili |
+| TSK-15 | Ingresso Nginx e stack completo in Compose production | Piattaforma | Nginx, Docker Compose, immagini versionate dalla pipeline | Quattro servizi, frontend e provider integrabili; decisioni nell'[ADR-0011](adr/0011-stack-production-proposta.md), criteri e operazioni manuali nella [scheda](tasks/TSK-15-stack-production.md) |
 | TSK-16 | Comunicazione ulteriore, con gRPC candidato | Backend | gRPC, Protobuf, test di contratto | Scambio concreto scelto dal team |
 | TSK-17 | Deploy Kubernetes/Minikube con rete, persistenza e rilascio | Piattaforma | Minikube, kubectl, Headlamp; Istio come ultima tappa | Immagini riproducibili; verticale stabile; servizio di TSK-18 |
 | TSK-18 | Servizio di terze parti non visto a lezione | Backend | API esterna | Scelta di A03 e relativo contratto |
@@ -212,11 +212,11 @@ Colleghiamo i percorsi delle due storie in una webapp coerente: navigazione, log
 
 **TSK-14 · Accesso completo.** Il disegno finale prevede Keycloak con Google e GitHub come provider esterni. Definiamo e proviamo scadenza del token, uscita e rinnovo della sessione applicativa. Il browser non custodisce segreti di client riservati; utente e token restano in memoria. Primo accesso senza ruoli, collegamento degli account, rinnovo, sessione finita e uscita sono decisi nell'[ADR-0010](adr/0010-accesso-completo-proposta.md); criteri e operazioni manuali sono nella [scheda](tasks/TSK-14-accesso-completo.md); evidenze, limiti e seguiti nella sua [chiusura](tasks/TSK-14-accesso-completo.md#chiusura-documentale--26-dicembre-2026). La configurazione production dell'autenticazione passa a TSK-15. TSK-14 completa l'accesso locale di TSK-05: non introduce per la prima volta l'autenticazione.
 
-**TSK-15 · Nginx e stack completo.** Nginx fornisce l'ingresso HTTP e il frontend; Compose descrive l'avvio completo in modalità production. Gli indirizzi loopback e Keycloak start-dev del bootstrap sono comodità locali da adattare al deploy. Configurazioni, reti e dati persistenti devono sopravvivere ai riavvii previsti. I primi collegamenti e le build delle immagini disponibili vanno verificati già nelle fasi precedenti: TSK-15 chiude lo stack, non lo inizia. Riceve anche i [seguiti di TSK-14](tasks/TSK-14-accesso-completo.md#seguiti) su Keycloak, indirizzi, HTTPS, client dei provider e utenti di prova.
+**TSK-15 · Nginx e stack completo.** Nginx fornisce l'ingresso in HTTPS su `https://localhost` e il frontend; Compose descrive l'avvio completo in modalità production. Gli indirizzi loopback e Keycloak start-dev del bootstrap sono comodità locali da adattare al deploy. Configurazioni, reti e dati persistenti devono sopravvivere ai riavvii previsti. I primi collegamenti e le build delle immagini disponibili vanno verificati già nelle fasi precedenti: TSK-15 chiude lo stack, non lo inizia. Riceve anche i [seguiti di TSK-14](tasks/TSK-14-accesso-completo.md#seguiti) su Keycloak, indirizzi, HTTPS, client dei provider e utenti di prova. Le scelte sono nell'[ADR-0011](adr/0011-stack-production-proposta.md); la [scheda](tasks/TSK-15-stack-production.md) divide il lavoro in due PR, prima le immagini e poi lo stack, e contiene memoria misurata, criteri e operazioni manuali.
 
 **Risultato:** il team avvia il verticale completo e percorre le due storie dal browser, compresi conflitti e accessi negati. I test end-to-end verificano l'intero percorso; build delle immagini, versioni e istruzioni di arresto sono riproducibili.
 
-**Responsabilità.** Per TSK-14 Federico è autore e ha verificato la preparazione in una sessione separata; Davide ha revisionato l'applicativo, dalla PR #49. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato.
+**Responsabilità.** Per TSK-14 Federico è autore e ha verificato la preparazione in una sessione separata; Davide ha revisionato l'applicativo, dalla PR #49. Per TSK-15 Federico è autore e Davide revisore; se Davide non è disponibile, rivede Federico in una sessione separata, registrata come tale. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato.
 
 ## 9 · Addizionali
 

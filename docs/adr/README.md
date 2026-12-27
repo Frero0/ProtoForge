@@ -20,5 +20,6 @@ Il modello non rappresenta una decisione adottata.
 | [0008](0008-qualita-eventi-proposta.md) | Servizio Qualità, eventi con RabbitMQ, outbox e inbox, rilavorazione, test di contratto | Accettata il 19 dicembre 2026 da Federico e Davide; accordo di Davide nella [review](https://github.com/Frero0/ProtoForge/pull/35#pullrequestreview-6423394727) APPROVED della PR #35 sull'head `0ab39e6` |
 | [0009](0009-manutenzione-fermi-proposta.md) | Servizio Manutenzione, fermi e ripristini, disponibilità reale delle macchine, controllo di versione facoltativo | Accettata il 23 dicembre 2026 da Federico |
 | [0010](0010-accesso-completo-proposta.md) | Accesso con Google e GitHub, primo accesso senza ruoli, rinnovo, sessione finita e uscita | Accettata il 26 dicembre 2026 da Federico |
+| [0011](0011-stack-production-proposta.md) | Ingresso Nginx, HTTPS locale, Keycloak e segreti production, immagini, Compose, memoria, dati e prove; ruolo «operatore» tolto dal disegno | Accettata il 27 dicembre 2026 da Federico |
 
 La data e lo stato nel documento sono autorevoli. Il verbale registra gli esiti; le decisioni tecniche consolidate appartengono agli ADR. Non accettare automaticamente un ADR al termine di un task documentale.
