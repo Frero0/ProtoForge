@@ -6,7 +6,7 @@ le veci del registro e annota ogni richiesta: così si vede che, nel dubbio, nes
 
 Con Docker Desktop il motore sta in una macchina virtuale e non raggiunge un registro aperto solo su questo PC: i casi con
 un invio non si eseguono e il riepilogo lo dice. --complete, usato dalla CI, considera un errore ogni caso non eseguito.
---simulate-desktop prova questo ramo su Linux, con un comando docker che si dichiara Docker Desktop.
+--simulate-desktop prova la scelta su Linux, con un comando docker che si dichiara Docker Desktop oppure un motore Linux.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -239,12 +239,16 @@ CASES = (
     ('Accesso richiesto con credenziali errate: fallisce senza inviare nulla', False, refused(protected=True, REGISTRY_USER='prova', REGISTRY_TOKEN='errata')),
 )
 INCOMPLETE = 'FALLITO: qui ogni caso deve essere eseguito.'
+DESKTOP = 'Ramo Docker Desktop: i casi con un invio non si eseguono.'
+COMPLETE = 'Ramo completo: si eseguono tutti i casi.'
 SKIPPED = 'non eseguito con Docker Desktop: si prova su Linux e in CI'
 
 
 def run_cases(complete):
     # Lo dichiara il motore: conta dove gira lui, non il sistema da cui si lancia la prova. Dopo il nome può esserci una variante.
-    desktop = docker('info', '--format', '{{.OperatingSystem}}').startswith('Docker Desktop')
+    declared = docker('info', '--format', '{{.OperatingSystem}}')
+    desktop = declared.lower().startswith('docker desktop')
+    print(f'Motore Docker: «{declared}». {DESKTOP if desktop else COMPLETE}', flush=True)
     done = 0
     try:
         for name, sends, case in CASES:
@@ -269,10 +273,12 @@ def run_cases(complete):
         sys.exit(INCOMPLETE)
 
 
-def simulate(declared, options):
+def simulate(declared, options, desktop):
     """Una prova con un comando docker che dichiara il motore indicato e annota come viene usato."""
     sending = [name for name, sends, _ in CASES if sends]
-    what = f'simulazione di «{declared}» {" ".join(options)}'
+    skipped = len(sending) if desktop else 0
+    expected = 1 if skipped and options else 0
+    what = f'«{declared}» simulato{" con --complete" if options else ""}'
     with tempfile.TemporaryDirectory() as folder:
         calls, command = Path(folder, 'calls'), Path(folder, 'docker')
         command.write_text(f'#!/bin/sh\necho "$1" >> "{calls}"\nif [ "$1" = info ]; then echo "{declared}"; else exec "{shutil.which("docker")}" "$@"; fi\n')
@@ -281,20 +287,25 @@ def simulate(declared, options):
         result = subprocess.run([sys.executable, __file__, *options], env=environment, capture_output=True, text=True, encoding='utf-8')
         used = set(calls.read_text().split())
     output = f'\n{result.stdout}{result.stderr}'
-    require(result.returncode == (1 if options else 0), f'{what}: uscita {result.returncode}{output}')
-    require(all(f'{name}: {SKIPPED}\n' in result.stdout for name in sending) and result.stdout.count(SKIPPED) == len(sending),
-            f'{what}: casi non eseguiti non dichiarati{output}')
-    require(f'Casi riusciti: {len(CASES) - len(sending)}. Non eseguiti: {len(sending)}. PROVA NON COMPLETA.' in result.stdout, f'{what}: riepilogo errato{output}')
+    require(result.returncode == expected, f'{what}: uscita {result.returncode}{output}')
+    require(result.stdout.startswith(f'Motore Docker: «{declared}». {DESKTOP if desktop else COMPLETE}\n'), f'{what}: ramo non dichiarato{output}')
+    require(result.stdout.count(SKIPPED) == skipped and all((f'{name}: {SKIPPED}\n' in result.stdout) == desktop for name in sending),
+            f'{what}: casi non eseguiti diversi da quelli attesi{output}')
+    require(f'Casi riusciti: {len(CASES) - skipped}. Non eseguiti: {skipped}. {"PROVA NON COMPLETA." if skipped else "Prova completa."}' in result.stdout,
+            f'{what}: riepilogo errato{output}')
     # Con --complete deve fallire per i casi mancanti, non per un altro errore.
-    require(result.stderr.strip() == (INCOMPLETE if options else ''), f'{what}: motivo dell\'uscita inatteso{output}')
-    require('info' in used and not used & {'push', 'run'}, f'{what}: comandi inattesi {sorted(used)}')
-    return f'«{declared}» simulato{" con --complete" if options else ""}: {len(CASES) - len(sending)} casi riusciti, {len(sending)} non eseguiti, nessun invio, nessun registro acceso, uscita {result.returncode}: riuscito'
+    require(result.stderr.strip() == (INCOMPLETE if expected else ''), f'{what}: motivo dell\'uscita inatteso{output}')
+    require('info' in used and used & {'push', 'run'} == (set() if desktop else {'push', 'run'}), f'{what}: comandi inattesi {sorted(used)}')
+    return (f'{what}: {len(CASES) - skipped} casi riusciti, {skipped} non eseguiti, '
+            f'{"nessun invio, nessun registro acceso" if desktop else "invii eseguiti"}, uscita {result.returncode}: riuscito')
 
 
-def simulate_desktop():
-    # La seconda è la dichiarazione letta sul PC Windows di Davide.
-    runs = [(declared, options) for declared in ('Docker Desktop', 'Docker Desktop (containerized)') for options in ([], ['--complete'])]
-    with ThreadPoolExecutor(2) as pool:
+def simulate_engines():
+    # La seconda è la dichiarazione letta sul PC Windows di Davide; l'ultima è un motore Linux, dove si deve eseguire tutto.
+    runs = [('Docker Desktop', [], True), ('Docker Desktop', ['--complete'], True),
+            ('Docker Desktop (containerized)', [], True), ('Docker Desktop (containerized)', ['--complete'], True),
+            ('docker desktop', [], True), ('Ubuntu 26.04.1 LTS', ['--complete'], False)]
+    with ThreadPoolExecutor(3) as pool:
         for line in pool.map(lambda run: simulate(*run), runs):
             print(line, flush=True)
 
@@ -303,10 +314,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--complete', action='store_true', help='fallisce se anche un solo caso non viene eseguito')
-    mode.add_argument('--simulate-desktop', action='store_true', help='prova il ramo di Docker Desktop; solo su Linux')
+    mode.add_argument('--simulate-desktop', action='store_true', help='prova la scelta fra i due rami; solo su Linux')
     arguments = parser.parse_args()
     if arguments.simulate_desktop:
-        simulate_desktop()
+        simulate_engines()
     else:
         run_cases(arguments.complete)
 

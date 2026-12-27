@@ -529,7 +529,7 @@ Il job `images` dura da 2 a 3 minuti. In locale le prove durano circa 50 secondi
 | Permesso negato o errore del registro su una sola immagine; 404 che non viene da un registro; accesso senza credenziali o con credenziali errate: cinque casi | Eseguiti | Il comando fallisce, nulla è inviato: neppure le altre immagini |
 | Immagine diversa da quella provata | Eseguito | Il comando fallisce, nulla è inviato |
 
-Il comportamento con Docker Desktop è provato su Linux e in CI con una **simulazione**: un comando `docker` che si dichiara Docker Desktop, nelle due forme `Docker Desktop` e `Docker Desktop (containerized)`. In entrambe risultano nove casi riusciti, tre dichiarati non eseguiti, nessun invio e nessun registro acceso; con `--complete` la prova fallisce, quindi la CI non può ridursi senza accorgersene.
+Il comportamento con Docker Desktop è provato su Linux e in CI con una **simulazione**: un comando `docker` che si dichiara Docker Desktop, nelle forme `Docker Desktop` e `Docker Desktop (containerized)`. In entrambe risultano nove casi riusciti, tre dichiarati non eseguiti, nessun invio e nessun registro acceso; con `--complete` la prova fallisce, quindi la CI non può ridursi senza accorgersene. Se invece il comando dichiara un motore Linux, `Ubuntu 26.04.1 LTS`, i dodici casi si eseguono tutti.
 
 **Impronte delle basi**, lette dai registri ufficiali il 27 dicembre 2026. Tutte e tre indicano un **indice**, cioè l'elenco delle varianti per architettura, e contengono `linux/amd64`.
 
@@ -572,7 +572,7 @@ Su `a961f1c0fda3a16f4a992f217458f03992b1c1f9`, stesso PC Windows. Esito: **modif
 | Costruzione delle sei immagini | Riuscita, 128 secondi |
 | `images.py --only login` | Riuscito, senza più errori `ConnectionResetError` |
 
-**Difetto e correzione.** Il motore di quel PC si dichiara `Docker Desktop (containerized)`, mentre lo script cercava esattamente `Docker Desktop`: non lo riconosceva e tentava gli invii. La simulazione usava la stessa forma esatta e non poteva accorgersene. Ora conta l'inizio della dichiarazione; la simulazione prova entrambe le forme e controlla che con `--complete` l'errore dipenda dai casi non eseguiti. La prova vera spetta a Davide.
+**Difetto e correzione.** Il motore di quel PC si dichiara `Docker Desktop (containerized)`, mentre lo script cercava esattamente `Docker Desktop`: non lo riconosceva e tentava gli invii. La simulazione usava la stessa forma esatta e non poteva accorgersene. Ora conta l'inizio della dichiarazione, senza distinguere maiuscole e minuscole, e la prova comincia scrivendo che cosa dichiara il motore e quale ramo segue. La simulazione copre entrambe le forme e un motore Linux, e controlla che con `--complete` l'errore dipenda dai casi non eseguiti.
 
 #### Scelte d'autore
 
@@ -593,7 +593,7 @@ Da guardare nella revisione; il motivo è accanto.
 
 #### Limiti e prove non eseguite
 
-- **Windows, `publish-images.py` dopo la correzione: non ancora eseguito.** Il ramo di Docker Desktop è provato solo con la simulazione; la prova vera spetta a Davide. I tre casi con un invio non si eseguono lì per scelta.
+- **Windows, ramo Docker Desktop di `publish-images.py`:** l'autore lo ha provato solo con la simulazione; le prove su un Windows vero sono quelle delle revisioni di Davide. I tre casi con un invio non si eseguono lì per scelta.
 - **Windows, suite complete dei servizi:** non ripetute, vale la CI.
 - **Pubblicazione sul registro vero: non eseguita.** Provati il trasferimento fra i job, su un branch usa e getta, e le regole di pubblicazione, con un registro locale su Linux. Accesso a GitHub Container Registry e primo invio avvengono dopo il merge.
 - Il login con il client `protoforge-frontend` si ferma alla richiesta inviata: il realm `protoforge` nasce con la PR B. L'uscita dalla build è provata solo con test isolati.
@@ -603,4 +603,4 @@ Da guardare nella revisione; il motivo è accanto.
 
 **Fondo pagina: decisione di Federico, 27 dicembre 2026.** In sviluppo resta «ProtoForge · Ambiente locale di sviluppo»; nella build compilata si legge soltanto «ProtoForge». Provato con test isolati nei due casi e con la ricerca del testo nei file dell'immagine.
 
-**Prossimo punto:** nuova revisione di Davide sulla PR A. Dopo il merge, controllo di AC15-02 e [pacchetti pubblici](#4-pacchetti-pubblici); poi PR B su `feat/tsk-15-stack`.
+**Prossimo punto, dopo il merge della PR A:** controllo di AC15-02 e [pacchetti pubblici](#4-pacchetti-pubblici); poi PR B su `feat/tsk-15-stack`.

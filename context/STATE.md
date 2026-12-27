@@ -53,5 +53,5 @@ Postman accompagna le API effettive secondo le [convenzioni](../docs/testing/pos
 - Decisioni rimandate alle schede: streaming gRPC in TSK-16 o TSK-23; strategie di rilascio, scopo di Job/CronJob e fattibilità di Istio sulle risorse del PC (TSK-17); fallback, stato in attesa con 202 sulla riserva e lettura dal browser (TSK-21); collocazione dei laboratori (TSK-22); verticale o esempio dedicato per saga e 2PC (TSK-23).
 
 ## Prossima azione
-[TSK-15](../docs/tasks/TSK-15-stack-production.md) prosegue secondo la scheda e il [registro](../docs/tasks/BOARD.md). La PR #52 attende la nuova revisione di Davide dopo le modifiche richieste; dopo il suo merge si controllano le immagini pubblicate da `main` (AC15-02), Federico rende pubblici i pacchetti e la seconda PR applicativa parte da main aggiornato.
+[TSK-15](../docs/tasks/TSK-15-stack-production.md) prosegue secondo la scheda e il [registro](../docs/tasks/BOARD.md). Dopo il merge della PR #52 si controllano le immagini pubblicate da `main` (AC15-02), Federico rende pubblici i pacchetti e la seconda PR applicativa parte da main aggiornato.
 Ricognizione del corso del 26 dicembre registrata; il controllo successivo segue le lezioni di gennaio.
