@@ -463,9 +463,9 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
 | `quality`, `maintenance` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
 | `identity` | Avvia solo Keycloak da `infra/compose.yaml` ed esegue le due [prove dell'accesso](#accesso-completo--tsk-14), con provider simulati e credenziali finte | `python3 tools/testing/identity-access.py`, poi `python3 tools/testing/identity-providers-config.py` |
-| `images` | Riceve JAR e frontend provati dai job precedenti, costruisce le sei immagini production senza ricompilare e le [prova](#costruire-e-provare-le-immagini) | `python3 tools/development/build-images.py --compiled`, poi `python3 tools/testing/images.py` per gruppi |
+| `images` | Riceve JAR e frontend provati dai job precedenti, costruisce le sei immagini production senza ricompilare e le [prova](#costruire-e-provare-le-immagini) | `python3 tools/development/build-images.py --compiled`, poi `python3 tools/testing/images.py` per gruppi e `python3 tools/testing/publish-images.py` |
 | `ci` | Gira sempre dopo gli altri sette e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
-| `publish` | Solo per i push su `main` e solo dopo `ci` verde: pubblica le immagini appena provate. Nelle PR è saltato | `docker load`, `docker push` |
+| `publish` | Solo per i push su `main` e solo dopo `ci` verde: pubblica le immagini appena provate, senza mai [sovrascrivere un'etichetta](#pubblicazione). Nelle PR è saltato | `python3 tools/development/publish-images.py` |
 
 `ci` è l’unico check da richiedere per integrare in `main`. Sulle PR un nuovo push annulla il run precedente della stessa PR; sui push a `main` ogni run resta indipendente. Le cache conservano soltanto i download npm e, per ciascun servizio, le dipendenze Maven e la distribuzione del Wrapper: chiavi dal lockfile, dal POM e da `maven-wrapper.properties`. `node_modules`, JDK e immagini Docker non vengono messi in cache.
 
@@ -1050,7 +1050,7 @@ La [scheda TSK-15](tasks/TSK-15-stack-production.md) e l'[ADR-0011](adr/0011-sta
 | `npm run dev` | `http://localhost:5173` | `http://localhost:8180/realms/protoforge-local` | `protoforge-frontend-local` |
 | File compilati da `npm run build` | Origine della pagina aperta | Stessa origine, percorso `/identity/realms/protoforge` | `protoforge-frontend` |
 
-I file compilati non contengono indirizzi: la stessa immagine funziona ovunque la si apra.
+I file compilati non contengono indirizzi: la stessa immagine funziona ovunque la si apra. Con lo stesso criterio il fondo pagina scrive «Ambiente locale di sviluppo» soltanto con `npm run dev`.
 
 `npm run preview` serve i file compilati su `http://localhost:5173`, quindi cerca Keycloak sotto `/identity` di quell'indirizzo, dove non c'è. Premendo «Accedi con Keycloak» compare «Keycloak non è raggiungibile oppure il login non è riuscito». È il comportamento atteso: per usare l'applicazione serve `npm run dev`.
 
@@ -1100,3 +1100,17 @@ In PowerShell il primo comando è `python tools/development/build-images.py`. **
 - L'avviso «legacy builder is deprecated» compare se Docker non ha buildx: la costruzione funziona lo stesso.
 
 La CI prova le immagini con JAR che hanno superato i test nella stessa esecuzione; qui i JAR vengono dalla costruzione locale dello stesso commit. Le immagini locali servono per provare e rivedere, non per pubblicare. Per eliminarle: `docker image rm` con i nomi stampati alla fine.
+
+### Pubblicazione
+
+La fa soltanto il job `publish`, dopo un push su `main`. A mano non si pubblica.
+
+Un'etichetta già presente nel registro **non si sovrascrive mai**. Il job chiede prima al registro quali delle sei esistono, poi invia solo le mancanti; nel log si leggono «Pubblicata» oppure «Esisteva già, non modificata» e, alla fine, l'impronta di ciascuna. Se una risposta non è certa, per un errore di rete, di accesso o di permesso, il job fallisce prima di inviare qualcosa.
+
+Se il job si interrompe a metà, dalla pagina Actions scegliere **Re-run failed jobs**: completa ciò che manca con le stesse immagini, conservate per un giorno.
+
+Le regole si provano con un registro locale, creato e rimosso dalla prova, in circa dieci secondi:
+
+```bash
+python3 tools/testing/publish-images.py
+```

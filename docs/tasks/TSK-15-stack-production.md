@@ -496,9 +496,9 @@ Autore Federico, PC Linux e versioni della [presa in carico](#piano-dellincarica
 | ID | Esito | Prova |
 | --- | --- | --- |
 | AC15-01 | Riuscito | C e locale: sei immagini, utente letto dal processo in esecuzione: 10001 per i servizi, 101 per il frontend, 1000 per Keycloak. Basi con versione precisa e digest |
-| AC15-02 | **Non ancora eseguito** | Si controlla dopo il merge, quando `main` pubblica. Provati prima: etichette interne e nome uguali al commit, su ogni immagine |
+| AC15-02 | **Non ancora eseguito** | Si controlla dopo il merge, quando `main` pubblica: il log di `publish` termina con l'impronta delle sei immagini nel registro. Provati prima: etichette interne e nome uguali al commit, su ogni immagine |
 | AC15-03 | Riuscito | C: impronta calcolata nel job che ha eseguito `verify`, confrontata con il JAR estratto dall'immagine. Lo stesso per il frontend. Un'impronta diversa fa fallire la prova |
-| AC15-04 | Riuscito | C, sulla PR della consegna: `publish` saltato. Lettura del workflow: `packages: write` compare solo lì |
+| AC15-04 | Riuscito | C, sulla PR della consegna: `publish` saltato. Lettura del workflow: `packages: write` compare solo lì, insieme a `contents: read`, che serve a leggere lo script di pubblicazione |
 | AC15-05 | Riuscito | I: sviluppo, build su HTTPS e build a un altro indirizzo, con uscita e controllo dell'emittente. C e locale: la stessa immagine aperta con Chrome da `localhost` e da `127.0.0.1` manda il login all'indirizzo da cui è aperta. In sviluppo, login e uscita con Keycloak vero in un browser automatizzato |
 | AC15-06 | Riuscito | C e locale, sui quattro servizi: 200 con il token giusto; 401 con altro emittente e stessa chiave; 401 con altra audience. Il motivo del rifiuto è letto nella risposta |
 | AC15-07 | Riuscito | I: `127.0.0.1` e indirizzo del database invariati senza profilo; stessi tre tempi massimi con il profilo, in tutti e quattro. C e locale: ogni servizio risponde a un altro container |
@@ -517,7 +517,30 @@ Il job `images` dura da 2 a 3 minuti. In locale le prove durano circa 50 secondi
 
 **Prove della CI su un branch usa e getta**, con la [PR #53](https://github.com/Frero0/ProtoForge/pull/53), chiusa senza integrarla e senza pubblicare nulla. [Primo run](https://github.com/Frero0/ProtoForge/actions/runs/52091466114): le immagini passano da un job all'altro e gli identificativi coincidono. [Secondo run](https://github.com/Frero0/ProtoForge/actions/runs/52092243120): con l'immagine del frontend modificata per girare come root, `images` fallisce, `ci` diventa rossa e il job che pubblica non parte.
 
-**Regressione.** Suite complete dei quattro servizi in locale, una alla volta: Produzione 149 test, Magazzino 13, Qualità 50, Manutenzione 42, tutti riusciti al primo tentativo. Frontend: lint con il solo avviso già noto, controllo dei tipi, 1181 test e build. Script `identity-access.py` e `identity-providers-config.py` riusciti su un Keycloak nuovo; definizioni di RabbitMQ uguali al contratto. `infra/compose.yaml`, realm locale, contratti e client Postman sono invariati; nessuna dipendenza applicativa nuova.
+**Etichette immutabili**, provate con un registro locale usa e getta, in locale e nel job `images`. `tools/testing/publish-images.py` usa immagini minuscole e, per rendere visibile una sovrascrittura, mette nel registro contenuti diversi da quelli locali con la stessa etichetta.
+
+| Caso | Esito |
+| --- | --- |
+| Nessuna etichetta presente | Sei pubblicate, sei impronte nel log |
+| Due presenti, come dopo un run interrotto | Quattro pubblicate; le due conservano la propria impronta |
+| Tutte presenti | Nessun invio, impronte invariate |
+| Registro non raggiungibile | Il comando fallisce, nulla è inviato |
+| Permesso negato o errore del registro su una sola immagine; 404 che non viene da un registro; accesso senza credenziali o con credenziali errate | Il comando fallisce, nulla è inviato: neppure le altre immagini |
+| Immagine diversa da quella provata | Il comando fallisce, nulla è inviato |
+
+Permessi, errori e accesso con token sono provati con un server che fa le veci del registro.
+
+**Impronte delle basi**, lette dai registri ufficiali il 27 dicembre 2026. Tutte e tre indicano un **indice**, cioè l'elenco delle varianti per architettura, e contengono `linux/amd64`.
+
+| Base | Indice usato | Variante `linux/amd64` |
+| --- | --- | --- |
+| `eclipse-temurin:25.0.5.1_2-jre-noble` | `sha256:e1f57368…` | `sha256:24dd15ea…` |
+| `nginx:1.30.9-alpine` | `sha256:83cc137b…` | `sha256:e34b30a4…` |
+| `keycloak:26.8.2` | `sha256:8671e6d0…` | `sha256:0b4b4b81…`, creata il 14 dicembre 2026 |
+
+**Keycloak 26.8.2 è stata ricostruita** dopo le registrazioni di [TSK-02](TSK-02-bootstrap-production.md) e delle [fonti](../../context/SOURCES.md), che riportano `sha256:7e66a96e…`. Anche quello è un indice valido, con `linux/amd64` creata il 19 novembre 2026. Le due dichiarano la stessa versione e lo stesso commit di origine, ma tutti e quattro gli strati sono diversi. Il registro conserva traccia di un'altra ricostruzione, del 7 dicembre. L'immagine production usa la più recente, a cui oggi punta l'etichetta.
+
+**Regressione.** Suite complete dei quattro servizi in locale, una alla volta: Produzione 149 test, Magazzino 13, Qualità 50, Manutenzione 42, tutti riusciti al primo tentativo. Frontend: lint con il solo avviso già noto, controllo dei tipi, 1183 test e build. Script `identity-access.py` e `identity-providers-config.py` riusciti su un Keycloak nuovo; definizioni di RabbitMQ uguali al contratto. `infra/compose.yaml`, realm locale, contratti e client Postman sono invariati; nessuna dipendenza applicativa nuova.
 
 #### Scelte d'autore
 
@@ -534,14 +557,17 @@ Da guardare nella revisione; il motivo è accanto.
 - **Il log di Nginx non riporta i parametri** degli indirizzi: quello di ritorno dal login contiene un codice riservato.
 - **Protocollo nelle risposte 401: non corretto.** Correggerlo significa fidarsi delle intestazioni `X-Forwarded-*` in tutti i servizi, per un'informazione che il frontend non legge.
 - **Passaggio delle immagini fra i job come file**, con confronto degli identificativi prima di pubblicare. Avviene solo su `main`.
+- **Pubblicazione in uno script**, `tools/development/publish-images.py`, e non nel workflow: così le regole si provano con un registro locale. Considera assente un'etichetta solo se il registro risponde 404 con il proprio codice di errore; ogni altra risposta ferma tutto prima del primo invio.
 
 #### Limiti e prove non eseguite
 
 - **Windows: non eseguito**, compreso il comando di costruzione.
-- **Pubblicazione: non eseguita.** Provati su un branch usa e getta il trasferimento e il confronto degli identificativi; accesso al registro e invio avvengono per la prima volta dopo il merge.
+- **Pubblicazione sul registro vero: non eseguita.** Provati il trasferimento fra i job, su un branch usa e getta, e le regole di pubblicazione, con un registro locale. Accesso a GitHub Container Registry e primo invio avvengono dopo il merge.
 - Il login con il client `protoforge-frontend` si ferma alla richiesta inviata: il realm `protoforge` nasce con la PR B. L'uscita dalla build è provata solo con test isolati.
 - La ricerca di segreti riconosce forme note, nomi di file e le password della repository: non può dimostrare l'assenza di un segreto di forma sconosciuta.
-- Rieseguire su `main` un run già riuscito ricostruisce e sostituisce le immagini con la stessa etichetta.
-- In fondo alla pagina il frontend scrive «Ambiente locale di sviluppo» anche nell'immagine production. Non è corretto qui perché le schermate sono fuori dall'ambito: serve una decisione prima di [AC15-39](#pr-b--stack-completo).
+- Dopo un'interruzione conviene rilanciare **i soli job falliti**: riusano le immagini già provate, conservate per un giorno. Rilanciando tutto il run le immagini si ricostruiscono: quelle già pubblicate restano, le mancanti vengono dalla nuova costruzione dello stesso commit.
+- **Lo stack locale può avere un Keycloak diverso** da quello production, pur con la stessa versione: `infra/compose.yaml` usa l'etichetta senza impronta, quindi ogni PC conserva la ricostruzione scaricata la prima volta. Il controllo delle versioni di [AC15-34](#pr-b--stack-completo), se confronta solo l'etichetta, non lo rileva.
+
+**Fondo pagina: decisione di Federico, 27 dicembre 2026.** In sviluppo resta «ProtoForge · Ambiente locale di sviluppo»; nella build compilata si legge soltanto «ProtoForge». Provato con test isolati nei due casi e con la ricerca del testo nei file dell'immagine.
 
 **Prossimo punto:** revisione indipendente della PR A. Dopo il merge, controllo di AC15-02 e [pacchetti pubblici](#4-pacchetti-pubblici); poi PR B su `feat/tsk-15-stack`.

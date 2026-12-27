@@ -281,13 +281,14 @@ def pages(stand):
     status, headers, body = get(port, script)
     require(status == 200 and 'javascript' in headers['content-type'] and 'immutable' in headers['cache-control'], 'script non servito')
     require(not re.search(rb'5173|8180|protoforge-local|frontend-local|https://localhost', body), 'indirizzi di sviluppo o production nel file compilato')
+    require('Ambiente locale'.encode() not in body, 'il fondo pagina di sviluppo è nel file compilato')
     require(get(port, '/favicon.svg')[0] == 200, 'icona non servita')
     for path in ('/assets/manca.js', '/manca.svg', '/assets/', '/api', '/api/production/resources', '/api/inventory/x.json', '/%61pi/quality/lots',
                  '/identity', '/identity/realms/protoforge', '/.env', '/nginx.conf'):
         status, _, body = get(port, path)
         require(status == 404 and body != index, f'{path} risponde {status} invece di 404')
     require('riservato-di-prova' not in stand.logs(name), 'il codice di accesso è finito nel log')
-    ok('Frontend', 'pagine con index.html, 404 per file mancanti e API, nessun indirizzo nei file, nessun codice nel log')
+    ok('Frontend', 'pagine con index.html, 404 per file mancanti e API, nessun indirizzo o testo di sviluppo nei file, nessun codice nel log')
     stand.remove(name)
 
 

@@ -20,6 +20,6 @@ export function Layout({ children }: { children: ReactNode }) {
         {session.status === 'authenticated' && <button className={styles.secondary} onClick={() => void session.logout()}>Esci</button>}</div>}
     </header>
     <main id="contenuto" className={styles.main} tabIndex={-1}>{children}</main>
-    <footer className={styles.footer}>ProtoForge · Ambiente locale di sviluppo</footer>
+    <footer className={styles.footer}>{import.meta.env.DEV ? 'ProtoForge · Ambiente locale di sviluppo' : 'ProtoForge'}</footer>
   </div>;
 }

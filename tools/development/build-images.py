@@ -22,8 +22,8 @@ def jar(service):
     return ROOT / f'backend/services/{service}/target/{service}-0.0.1-SNAPSHOT.jar'
 
 
-def image(component, revision):
-    return f'ghcr.io/frero0/protoforge-{component}:{revision}'
+def image(component, revision, registry='ghcr.io/frero0'):
+    return f'{registry}/protoforge-{component}:{revision}'
 
 
 def tree_digest(folder):
