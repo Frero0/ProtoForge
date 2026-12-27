@@ -9,6 +9,7 @@ un invio non si eseguono e il riepilogo lo dice. --complete, usato dalla CI, con
 --simulate-desktop prova questo ramo su Linux, con un comando docker che si dichiara Docker Desktop.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import http.server
 import importlib.util
@@ -237,12 +238,13 @@ CASES = (
     ('Accesso richiesto senza credenziali: fallisce senza inviare nulla', False, refused(protected=True)),
     ('Accesso richiesto con credenziali errate: fallisce senza inviare nulla', False, refused(protected=True, REGISTRY_USER='prova', REGISTRY_TOKEN='errata')),
 )
+INCOMPLETE = 'FALLITO: qui ogni caso deve essere eseguito.'
 SKIPPED = 'non eseguito con Docker Desktop: si prova su Linux e in CI'
 
 
 def run_cases(complete):
-    # Lo dichiara il motore: conta dove gira lui, non il sistema da cui si lancia la prova.
-    desktop = docker('info', '--format', '{{.OperatingSystem}}') == 'Docker Desktop'
+    # Lo dichiara il motore: conta dove gira lui, non il sistema da cui si lancia la prova. Dopo il nome può esserci una variante.
+    desktop = docker('info', '--format', '{{.OperatingSystem}}').startswith('Docker Desktop')
     done = 0
     try:
         for name, sends, case in CASES:
@@ -264,28 +266,37 @@ def run_cases(complete):
     missing = len(CASES) - done
     print(f'\nCasi riusciti: {done}. Non eseguiti: {missing}. ' + ('PROVA NON COMPLETA.' if missing else 'Prova completa.'), flush=True)
     if missing and complete:
-        sys.exit('FALLITO: qui ogni caso deve essere eseguito.')
+        sys.exit(INCOMPLETE)
+
+
+def simulate(declared, options):
+    """Una prova con un comando docker che dichiara il motore indicato e annota come viene usato."""
+    sending = [name for name, sends, _ in CASES if sends]
+    what = f'simulazione di «{declared}» {" ".join(options)}'
+    with tempfile.TemporaryDirectory() as folder:
+        calls, command = Path(folder, 'calls'), Path(folder, 'docker')
+        command.write_text(f'#!/bin/sh\necho "$1" >> "{calls}"\nif [ "$1" = info ]; then echo "{declared}"; else exec "{shutil.which("docker")}" "$@"; fi\n')
+        command.chmod(0o755)
+        environment = {**os.environ, 'PATH': f'{folder}{os.pathsep}{os.environ["PATH"]}', 'PYTHONIOENCODING': 'utf-8'}
+        result = subprocess.run([sys.executable, __file__, *options], env=environment, capture_output=True, text=True, encoding='utf-8')
+        used = set(calls.read_text().split())
+    output = f'\n{result.stdout}{result.stderr}'
+    require(result.returncode == (1 if options else 0), f'{what}: uscita {result.returncode}{output}')
+    require(all(f'{name}: {SKIPPED}\n' in result.stdout for name in sending) and result.stdout.count(SKIPPED) == len(sending),
+            f'{what}: casi non eseguiti non dichiarati{output}')
+    require(f'Casi riusciti: {len(CASES) - len(sending)}. Non eseguiti: {len(sending)}. PROVA NON COMPLETA.' in result.stdout, f'{what}: riepilogo errato{output}')
+    # Con --complete deve fallire per i casi mancanti, non per un altro errore.
+    require(result.stderr.strip() == (INCOMPLETE if options else ''), f'{what}: motivo dell\'uscita inatteso{output}')
+    require('info' in used and not used & {'push', 'run'}, f'{what}: comandi inattesi {sorted(used)}')
+    return f'«{declared}» simulato{" con --complete" if options else ""}: {len(CASES) - len(sending)} casi riusciti, {len(sending)} non eseguiti, nessun invio, nessun registro acceso, uscita {result.returncode}: riuscito'
 
 
 def simulate_desktop():
-    """Ripete la prova con un comando docker che si dichiara Docker Desktop e annota come viene usato."""
-    sending = [name for name, sends, _ in CASES if sends]
-    with tempfile.TemporaryDirectory() as folder:
-        calls, command = Path(folder, 'calls'), Path(folder, 'docker')
-        command.write_text(f'#!/bin/sh\necho "$1" >> "{calls}"\nif [ "$1" = info ]; then echo "Docker Desktop"; else exec "{shutil.which("docker")}" "$@"; fi\n')
-        command.chmod(0o755)
-        environment = {**os.environ, 'PATH': f'{folder}{os.pathsep}{os.environ["PATH"]}', 'PYTHONIOENCODING': 'utf-8'}
-        for options, expected in (([], 0), (['--complete'], 1)):
-            calls.write_text('')
-            result = subprocess.run([sys.executable, __file__, *options], env=environment, capture_output=True, text=True, encoding='utf-8')
-            used = set(calls.read_text().split())
-            require(result.returncode == expected, f'simulazione {options}: uscita {result.returncode}\n{result.stdout}{result.stderr}')
-            require(all(f'{name}: {SKIPPED}\n' in result.stdout for name in sending) and result.stdout.count(SKIPPED) == len(sending),
-                    'simulazione: casi non eseguiti non dichiarati')
-            require(f'Casi riusciti: {len(CASES) - len(sending)}. Non eseguiti: {len(sending)}. PROVA NON COMPLETA.' in result.stdout, 'simulazione: riepilogo errato')
-            require('info' in used and not used & {'push', 'run'}, f'simulazione: comandi inattesi {sorted(used)}')
-    print(f'Docker Desktop simulato: {len(CASES) - len(sending)} casi riusciti, {len(sending)} dichiarati non eseguiti, nessun invio e nessun registro acceso; '
-          'con --complete la prova fallisce: riuscito')
+    # La seconda è la dichiarazione letta sul PC Windows di Davide.
+    runs = [(declared, options) for declared in ('Docker Desktop', 'Docker Desktop (containerized)') for options in ([], ['--complete'])]
+    with ThreadPoolExecutor(2) as pool:
+        for line in pool.map(lambda run: simulate(*run), runs):
+            print(line, flush=True)
 
 
 def main():

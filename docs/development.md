@@ -1127,4 +1127,4 @@ I casi sono dodici. Tre inviano davvero le immagini a un registro usa e getta, c
 
 **Con Docker Desktop i tre casi con un invio non si eseguono.** Lì il motore di Docker lavora in una macchina virtuale, dove `127.0.0.1` non è quello del PC: non raggiunge il registro di prova. Per ciascuno si legge «non eseguito con Docker Desktop: si prova su Linux e in CI» e il riepilogo finale dice `Casi riusciti: 9. Non eseguiti: 3. PROVA NON COMPLETA.` Il comando termina comunque senza errore. Non serve cambiare la configurazione di Docker né aprire il registro alla rete.
 
-Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con `--simulate-desktop`, solo su Linux, si prova questo comportamento facendo dichiarare a Docker di essere Docker Desktop: è una simulazione e non sostituisce la prova su Windows.
+Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con `--simulate-desktop`, solo su Linux, si prova questo comportamento facendo dichiarare a Docker di essere Docker Desktop, nelle due forme conosciute: è una simulazione e non sostituisce la prova su Windows.

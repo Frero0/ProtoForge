@@ -529,7 +529,7 @@ Il job `images` dura da 2 a 3 minuti. In locale le prove durano circa 50 secondi
 | Permesso negato o errore del registro su una sola immagine; 404 che non viene da un registro; accesso senza credenziali o con credenziali errate: cinque casi | Eseguiti | Il comando fallisce, nulla è inviato: neppure le altre immagini |
 | Immagine diversa da quella provata | Eseguito | Il comando fallisce, nulla è inviato |
 
-Il comportamento con Docker Desktop è provato su Linux e in CI con una **simulazione**: un comando `docker` che si dichiara Docker Desktop. Risultano nove casi riusciti, tre dichiarati non eseguiti, nessun invio e nessun registro acceso; con `--complete` la prova fallisce, quindi la CI non può ridursi senza accorgersene.
+Il comportamento con Docker Desktop è provato su Linux e in CI con una **simulazione**: un comando `docker` che si dichiara Docker Desktop, nelle due forme `Docker Desktop` e `Docker Desktop (containerized)`. In entrambe risultano nove casi riusciti, tre dichiarati non eseguiti, nessun invio e nessun registro acceso; con `--complete` la prova fallisce, quindi la CI non può ridursi senza accorgersene.
 
 **Impronte delle basi**, lette dai registri ufficiali il 27 dicembre 2026. Tutte e tre indicano un **indice**, cioè l'elenco delle varianti per architettura, e contengono `linux/amd64`.
 
@@ -545,7 +545,7 @@ Il comportamento con Docker Desktop è provato su Linux e in CI con una **simula
 
 #### Prima revisione di Davide — 27 dicembre 2026
 
-[Revisione](https://github.com/Frero0/ProtoForge/pull/52) su `5cfa63d1d964a4da2f713b5694f80b0a2a20f3f0`, Windows 11 Home build 26300, Docker 28.3.2 con Docker Desktop. Esito: **modifiche richieste**, per un solo problema bloccante. La seconda revisione, sul nuovo head, spetta a Davide.
+[Revisione](https://github.com/Frero0/ProtoForge/pull/52) su `5cfa63d1d964a4da2f713b5694f80b0a2a20f3f0`, Windows 11 Home build 26300, Docker 28.3.2 con Docker Desktop. Esito: **modifiche richieste**, per un solo problema bloccante. La [seconda](#seconda-revisione-di-davide--27-dicembre-2026) è più sotto.
 
 | Prova su Windows | Esito |
 | --- | --- |
@@ -561,6 +561,18 @@ Il comportamento con Docker Desktop è provato su Linux e in CI con una **simula
 **Nota non bloccante, corretta.** In `images.py` la chiusura del browser lasciava due errori `ConnectionResetError` nel log. Ora si ignora solo l'interruzione della connessione da parte del browser; gli altri errori restano visibili.
 
 **Memoria su Windows.** Minimo di 842 MiB liberi durante la prima costruzione, partendo da 3318. È un'indicazione per la PR B e **non è AC15-33**, che misura lo stack completo.
+
+#### Seconda revisione di Davide — 27 dicembre 2026
+
+Su `a961f1c0fda3a16f4a992f217458f03992b1c1f9`, stesso PC Windows. Esito: **modifiche richieste**, per un solo problema bloccante.
+
+| Prova su Windows | Esito |
+| --- | --- |
+| `publish-images.py`, senza opzioni e con `--complete` | **Falliti** al primo invio, con il registro di prova acceso |
+| Costruzione delle sei immagini | Riuscita, 128 secondi |
+| `images.py --only login` | Riuscito, senza più errori `ConnectionResetError` |
+
+**Difetto e correzione.** Il motore di quel PC si dichiara `Docker Desktop (containerized)`, mentre lo script cercava esattamente `Docker Desktop`: non lo riconosceva e tentava gli invii. La simulazione usava la stessa forma esatta e non poteva accorgersene. Ora conta l'inizio della dichiarazione; la simulazione prova entrambe le forme e controlla che con `--complete` l'errore dipenda dai casi non eseguiti. La prova vera spetta a Davide.
 
 #### Scelte d'autore
 
