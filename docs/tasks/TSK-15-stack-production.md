@@ -330,8 +330,8 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 | PR | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- | --- |
 | A | A1. Frontend | Indirizzi ricavati dalla pagina, sviluppo invariato | AC15-05 | Test isolati e login in sviluppo riusciti; la prova con due indirizzi è nella tappa A4 |
-| A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Da iniziare |
-| A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Da iniziare |
+| A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Riuscita in locale, su immagini vere; in CI con la tappa A4 |
+| A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Riuscita in locale; in CI con la tappa A4 |
 | A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Da iniziare |
 | B | B1. Segreti e permessi | Generazione, controllo preliminare, lettura da utenti non root. Per prima, perché tutto il resto ne dipende | AC15-11, 12, 28 | Da iniziare |
 | B | B2. Keycloak e identità | Realm, database, console, service account, script dei provider | AC15-24, 25, 26, 27 | Da iniziare |
