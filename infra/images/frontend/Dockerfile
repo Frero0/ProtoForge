@@ -3,7 +3,7 @@ FROM nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c0
 COPY infra/images/frontend/nginx.conf /etc/nginx/nginx.conf
 COPY frontend/dist/ /srv/protoforge/
 # Utente nginx dell'immagine ufficiale. Senza il suo script di avvio, che modifica file di root.
-USER 101:101
+USER 0:0
 EXPOSE 8080
 ENTRYPOINT ["nginx", "-g", "daemon off;"]
 ARG REVISION
