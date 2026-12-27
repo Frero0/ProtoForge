@@ -294,6 +294,13 @@ def pages(stand):
 
 # -- login da due indirizzi --------------------------------------------------------------------------------------
 
+class BrowserServer(http.server.ThreadingHTTPServer):
+    """Chiudendosi, il browser interrompe le connessioni aperte: solo questo non è un errore da mostrare."""
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exception(), (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
+            super().handle_error(request, client_address)
+
+
 def login(stand):
     browser = next(filter(None, map(shutil.which, ('google-chrome', 'google-chrome-stable', 'chrome', 'chromium', 'chromium-browser'))), None)
     require(browser, 'serve Chrome o Chromium')
@@ -313,7 +320,11 @@ def login(stand):
                 found = url.path.endswith('/.well-known/openid-configuration')
                 self.answer(200, 'application/json' if found else 'text/plain', json.dumps(metadata).encode() if found else b'login')
             else:
-                status, headers, body = get(port, self.path)
+                try:
+                    status, headers, body = get(port, self.path)
+                except OSError as error:
+                    # Un'interruzione dal lato dell'immagine non va confusa con quella del browser.
+                    raise RuntimeError('immagine del frontend non raggiungibile') from error
                 self.answer(status, headers.get('content-type', 'text/plain'), body)
 
         def answer(self, status, kind, body):
@@ -326,7 +337,7 @@ def login(stand):
         def log_message(self, *_):
             pass
 
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Entrance)
+    server = BrowserServer(('127.0.0.1', 0), Entrance)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         for host in ('localhost', '127.0.0.1'):

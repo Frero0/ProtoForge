@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Prova tools/development/publish-images.py con un registro usa e getta, senza toccare quello vero.
+"""Prova tools/development/publish-images.py senza toccare il registro vero.
 
-Usa sei immagini minuscole create qui. Per accesso, permessi e risposte ambigue un piccolo server fa le veci del registro
-e annota ogni richiesta: così si vede anche che, nel dubbio, nessuna immagine parte. Alla fine rimuove tutto.
+Usa sei immagini minuscole create qui. I casi con un invio usano un registro usa e getta; negli altri un piccolo server fa
+le veci del registro e annota ogni richiesta: così si vede che, nel dubbio, nessuna immagine parte. Alla fine rimuove tutto.
+
+Con Docker Desktop il motore sta in una macchina virtuale e non raggiunge un registro aperto solo su questo PC: i casi con
+un invio non si eseguono e il riepilogo lo dice. --complete, usato dalla CI, considera un errore ogni caso non eseguito.
+--simulate-desktop prova questo ramo su Linux, con un comando docker che si dichiara Docker Desktop.
 """
+import argparse
 import hashlib
 import http.server
 import importlib.util
@@ -12,9 +17,12 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
+import socket
 import subprocess
 import sys
 import tarfile
+import tempfile
 import threading
 import time
 import urllib.request
@@ -70,18 +78,59 @@ class Case:
         return {i: publisher.published(i) for i in self.images}
 
 
-def check(case, existing, what):
+def check(case, existing):
+    """Pubblica davvero: le etichette in `existing` devono restare com'erano, le altre comparire."""
     before = case.digests()
-    require({i for i in case.images if before[i]} == set(existing), f'{what}: preparazione errata')
+    require({i for i in case.images if before[i]} == set(existing), 'preparazione errata')
     code, output = case.publish()
     after = case.digests()
-    require(code == 0 and all(after.values()), f'{what}: pubblicazione non completa\n{output}')
-    require(all(after[i] == before[i] for i in existing), f'{what}: un\'etichetta esistente è cambiata')
+    require(code == 0 and all(after.values()), f'pubblicazione non completa\n{output}')
+    require(all(after[i] == before[i] for i in existing), 'un\'etichetta esistente è cambiata')
     for image in case.images:
         verb = 'Esisteva già, non modificata' if image in existing else 'Pubblicata'
-        require(f'{verb}: {image}\n' in output and f'  {image} {after[image]}\n' in output, f'{what}: il log non descrive {image}')
-    print(f'{what}: {6 - len(existing)} pubblicate, {len(existing)} intatte, sei impronte nel log: riuscito', flush=True)
+        require(f'{verb}: {image}\n' in output and f'  {image} {after[image]}\n' in output, f'il log non descrive {image}')
 
+
+# -- casi con un invio: registro usa e getta ---------------------------------------------------------------------
+
+def registry():
+    """Porta del registro usa e getta, acceso alla prima richiesta."""
+    if not subprocess.run(['docker', 'ps', '-q', '--filter', f'name={NAME}'], capture_output=True, check=True).stdout:
+        docker('run', '-d', '--name', NAME, '-p', '127.0.0.1::5000', 'registry:3.1.5')
+    port = docker('port', NAME, '5000/tcp').rsplit(':', 1)[1]
+    for _ in range(60):
+        try:
+            urllib.request.urlopen(f'http://127.0.0.1:{port}/v2/', timeout=2).close()
+            return port
+        except OSError:
+            time.sleep(.25)
+    sys.exit('FALLITO: il registro usa e getta non risponde')
+
+
+def send_first(images):
+    """Invia le immagini e poi le sostituisce in locale: inviarle di nuovo cambierebbe l'etichetta pubblicata."""
+    for image in images:
+        docker('push', image)
+        make(image)
+
+
+def none_present():
+    check(Case(registry()), [])
+
+
+def some_present():
+    case = Case(registry())
+    send_first(case.images[1:3])
+    check(case, case.images[1:3])
+
+
+def all_present():
+    case = Case(registry())
+    send_first(case.images)
+    check(case, case.images)
+
+
+# -- casi senza invio: server che fa le veci del registro --------------------------------------------------------
 
 class Pretender(http.server.BaseHTTPRequestHandler):
     """Registro finto: `answers` associa a ogni componente la risposta, `requests` conserva ciò che arriva."""
@@ -113,77 +162,142 @@ class Pretender(http.server.BaseHTTPRequestHandler):
         pass
 
 
-def pretend(case, what, answers, protected=False, **credentials):
-    Pretender.answers, Pretender.requests, Pretender.protected = answers, [], protected
-    code, output = case.publish(**credentials)
-    require(code and REFUSAL in output and 'Pubblicata' not in output, f'{what}: non rifiutato\n{output}')
-    require(set(Pretender.requests) == {'GET'}, f'{what}: è partito un invio')
-    require(Pretender.password not in output and Pretender.token not in output, f'{what}: credenziale nel log')
-    print(f'{what}: il comando fallisce senza inviare nulla: riuscito', flush=True)
+def start_pretender(answers=None, protected=False):
+    Pretender.answers, Pretender.requests, Pretender.protected = answers or {}, [], protected
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Pretender)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def refused(answers=None, protected=False, **credentials):
+    def run():
+        server = start_pretender(answers, protected)
+        try:
+            code, output = Case(server.server_port).publish(**credentials)
+        finally:
+            server.shutdown()
+            server.server_close()
+        require(code and REFUSAL in output and 'Pubblicata' not in output, f'non rifiutato\n{output}')
+        require(set(Pretender.requests) == {'GET'}, 'è partito un invio')
+        require(Pretender.password not in output and Pretender.token not in output, 'credenziale nel log')
+    return run
+
+
+def untouched(protected=False, **credentials):
+    """Tutte presenti, con un contenuto che non è quello locale: si legge soltanto."""
+    def run():
+        manifest = b'{"schemaVersion":2}'
+        server = start_pretender({c: (200, manifest) for c in COMPONENTS}, protected)
+        try:
+            code, output = Case(server.server_port).publish(**credentials)
+        finally:
+            server.shutdown()
+            server.server_close()
+        require(code == 0 and output.count('Esisteva già, non modificata') == 6 and output.count(hashlib.sha256(manifest).hexdigest()) == 6,
+                f'pubblicazione non riconosciuta come completa\n{output}')
+        require(set(Pretender.requests) == {'GET'}, 'è partito un invio')
+        require(Pretender.password not in output and Pretender.token not in output, 'credenziale nel log')
+    return run
+
+
+def not_tested():
+    server = start_pretender()
+    try:
+        case = Case(server.server_port)
+        tested = {i: docker('image', 'inspect', '--format', '{{.Id}}', i) for i in case.images}
+        make(case.images[0])
+        code, output = case.publish(tested=tested)
+    finally:
+        server.shutdown()
+        server.server_close()
+    require(code and REFUSAL in output and not Pretender.requests, f'non rifiutata prima di contattare il registro\n{output}')
+
+
+def unreachable():
+    # La porta è occupata ma nessuno vi ascolta: ogni connessione è rifiutata.
+    with socket.socket() as closed:
+        closed.bind(('127.0.0.1', 0))
+        code, output = Case(closed.getsockname()[1]).publish()
+    require(code and REFUSAL in output and output.count('registro non raggiungibile') == 6 and 'Pubblicata' not in output, f'non rifiutato\n{output}')
+
+
+GOOD = dict(REGISTRY_USER=Pretender.user, REGISTRY_TOKEN=Pretender.password)
+# Descrizione, se richiede un invio vero, prova.
+CASES = (
+    ('Nessuna etichetta presente: sei pubblicate', True, none_present),
+    ('Due presenti con contenuto diverso da quello locale: quattro pubblicate, due intatte', True, some_present),
+    ('Tutte presenti nel registro usa e getta, con contenuto diverso da quello locale: nessuna cambia', True, all_present),
+    ('Tutte presenti: nessun invio, sei impronte nel log', False, untouched()),
+    ('Tutte presenti, accesso con token: nessun invio, sei impronte nel log', False, untouched(True, **GOOD)),
+    ('Immagine diversa da quella provata: fallisce senza inviare nulla', False, not_tested),
+    ('Registro non raggiungibile: fallisce senza inviare nulla', False, unreachable),
+    ('Cinque assenti e una negata per permesso: fallisce senza inviare nulla', False, refused({'quality': (403, b'{"errors":[{"code":"DENIED"}]}')})),
+    ('Cinque assenti e un errore del registro: fallisce senza inviare nulla', False, refused({'keycloak': (500,)})),
+    ('Cinque assenti e un 404 che non viene da un registro: fallisce senza inviare nulla', False, refused({'frontend': (404, b'<h1>Not Found</h1>')})),
+    ('Accesso richiesto senza credenziali: fallisce senza inviare nulla', False, refused(protected=True)),
+    ('Accesso richiesto con credenziali errate: fallisce senza inviare nulla', False, refused(protected=True, REGISTRY_USER='prova', REGISTRY_TOKEN='errata')),
+)
+SKIPPED = 'non eseguito con Docker Desktop: si prova su Linux e in CI'
+
+
+def run_cases(complete):
+    # Lo dichiara il motore: conta dove gira lui, non il sistema da cui si lancia la prova.
+    desktop = docker('info', '--format', '{{.OperatingSystem}}') == 'Docker Desktop'
+    done = 0
+    try:
+        for name, sends, case in CASES:
+            if sends and desktop:
+                print(f'{name}: {SKIPPED}', flush=True)
+                continue
+            try:
+                case()
+            except SystemExit as failure:
+                sys.exit(f'{name}: {failure}')
+            done += 1
+            print(f'{name}: riuscito', flush=True)
+    finally:
+        subprocess.run(['docker', 'rm', '-f', '-v', NAME], capture_output=True)
+        # Prima i nomi, poi ciò che è rimasto senza nome.
+        for group in (sorted(i for i in created if '/' in i), sorted(i for i in created if '/' not in i)):
+            if group:
+                subprocess.run(['docker', 'rmi', '-f', *group], capture_output=True)
+    missing = len(CASES) - done
+    print(f'\nCasi riusciti: {done}. Non eseguiti: {missing}. ' + ('PROVA NON COMPLETA.' if missing else 'Prova completa.'), flush=True)
+    if missing and complete:
+        sys.exit('FALLITO: qui ogni caso deve essere eseguito.')
+
+
+def simulate_desktop():
+    """Ripete la prova con un comando docker che si dichiara Docker Desktop e annota come viene usato."""
+    sending = [name for name, sends, _ in CASES if sends]
+    with tempfile.TemporaryDirectory() as folder:
+        calls, command = Path(folder, 'calls'), Path(folder, 'docker')
+        command.write_text(f'#!/bin/sh\necho "$1" >> "{calls}"\nif [ "$1" = info ]; then echo "Docker Desktop"; else exec "{shutil.which("docker")}" "$@"; fi\n')
+        command.chmod(0o755)
+        environment = {**os.environ, 'PATH': f'{folder}{os.pathsep}{os.environ["PATH"]}', 'PYTHONIOENCODING': 'utf-8'}
+        for options, expected in (([], 0), (['--complete'], 1)):
+            calls.write_text('')
+            result = subprocess.run([sys.executable, __file__, *options], env=environment, capture_output=True, text=True, encoding='utf-8')
+            used = set(calls.read_text().split())
+            require(result.returncode == expected, f'simulazione {options}: uscita {result.returncode}\n{result.stdout}{result.stderr}')
+            require(all(f'{name}: {SKIPPED}\n' in result.stdout for name in sending) and result.stdout.count(SKIPPED) == len(sending),
+                    'simulazione: casi non eseguiti non dichiarati')
+            require(f'Casi riusciti: {len(CASES) - len(sending)}. Non eseguiti: {len(sending)}. PROVA NON COMPLETA.' in result.stdout, 'simulazione: riepilogo errato')
+            require('info' in used and not used & {'push', 'run'}, f'simulazione: comandi inattesi {sorted(used)}')
+    print(f'Docker Desktop simulato: {len(CASES) - len(sending)} casi riusciti, {len(sending)} dichiarati non eseguiti, nessun invio e nessun registro acceso; '
+          'con --complete la prova fallisce: riuscito')
 
 
 def main():
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Pretender)
-    try:
-        docker('run', '-d', '--name', NAME, '-p', '127.0.0.1::5000', 'registry:3.1.5')
-        port = docker('port', NAME, '5000/tcp').rsplit(':', 1)[1]
-        for _ in range(60):
-            try:
-                urllib.request.urlopen(f'http://127.0.0.1:{port}/v2/', timeout=2).close()
-                break
-            except OSError:
-                time.sleep(.25)
-
-        check(Case(port), [], 'Nessuna etichetta presente')
-        case = Case(port)
-        partial = case.images[1:3]
-        for image in partial:
-            docker('push', image)
-            # In locale la stessa etichetta indica ora un contenuto diverso: inviarla cambierebbe quella pubblicata.
-            make(image)
-        check(case, partial, 'Alcune presenti, con contenuto diverso da quello locale')
-        for image in case.images:
-            make(image)
-        check(case, case.images, 'Tutte presenti, con contenuto diverso da quello locale')
-
-        case = Case(port)
-        wrong = {i: docker('image', 'inspect', '--format', '{{.Id}}', i) for i in case.images}
-        make(case.images[0])
-        code, output = case.publish(tested=wrong)
-        require(code and REFUSAL in output and not any(case.digests().values()), 'immagine diversa da quella provata: non rifiutata')
-        print('Immagine diversa da quella provata: il comando fallisce senza inviare nulla: riuscito')
-
-        docker('stop', NAME)
-        code, output = case.publish()
-        require(code and REFUSAL in output and 'registro non raggiungibile' in output, f'registro spento: non rifiutato\n{output}')
-        docker('start', NAME)
-        # Alla riaccensione Docker può assegnare un'altra porta: si guarda direttamente nei dati del registro.
-        stored = docker('exec', NAME, 'find', '/var/lib/registry', '-type', 'd', '-name', case.revision)
-        require(not stored, 'registro spento: un\'etichetta è stata inviata')
-        print('Registro non raggiungibile: il comando fallisce senza inviare nulla: riuscito', flush=True)
-
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        case = Case(server.server_port)
-        good = dict(REGISTRY_USER=Pretender.user, REGISTRY_TOKEN=Pretender.password)
-        pretend(case, 'Cinque assenti e una negata per permesso', {'quality': (403, b'{"errors":[{"code":"DENIED"}]}')})
-        pretend(case, 'Cinque assenti e un errore del registro', {'keycloak': (500,)})
-        pretend(case, 'Cinque assenti e un 404 che non viene da un registro', {'frontend': (404, b'<h1>Not Found</h1>')})
-        pretend(case, 'Accesso richiesto senza credenziali', {}, True)
-        pretend(case, 'Accesso richiesto con credenziali errate', {}, True, REGISTRY_USER='prova', REGISTRY_TOKEN='errata')
-
-        manifest = b'{"schemaVersion":2}'
-        Pretender.answers, Pretender.requests, Pretender.protected = {c: (200, manifest) for c in COMPONENTS}, [], True
-        code, output = case.publish(**good)
-        require(code == 0 and output.count(hashlib.sha256(manifest).hexdigest()) == 6 and set(Pretender.requests) == {'GET'}
-                and Pretender.password not in output, f'accesso con token: non riuscito\n{output}')
-        print('Accesso con token, tutte presenti: nessun invio, sei impronte nel log: riuscito')
-    finally:
-        server.server_close()
-        subprocess.run(['docker', 'rm', '-f', '-v', NAME], capture_output=True)
-        if created:
-            # Prima i nomi, poi ciò che è rimasto senza nome.
-            for group in (sorted(i for i in created if '/' in i), sorted(i for i in created if '/' not in i)):
-                subprocess.run(['docker', 'rmi', '-f', *group], capture_output=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--complete', action='store_true', help='fallisce se anche un solo caso non viene eseguito')
+    mode.add_argument('--simulate-desktop', action='store_true', help='prova il ramo di Docker Desktop; solo su Linux')
+    arguments = parser.parse_args()
+    if arguments.simulate_desktop:
+        simulate_desktop()
+    else:
+        run_cases(arguments.complete)
 
 
 if __name__ == '__main__':

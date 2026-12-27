@@ -321,7 +321,10 @@ jobs:
       - name: Keycloak
         run: python3 tools/testing/images.py --only keycloak
       - name: Regole di pubblicazione, con un registro usa e getta
-        run: python3 tools/testing/publish-images.py
+        # --complete: un caso non eseguito è un errore. Poi il ramo di Docker Desktop, simulato.
+        run: |
+          python3 tools/testing/publish-images.py --complete
+          python3 tools/testing/publish-images.py --simulate-desktop
       # Solo su main: le immagini provate passano al job che pubblica come file, con i loro identificativi.
       - name: Immagini provate in un file
         id: ids

@@ -517,18 +517,19 @@ Il job `images` dura da 2 a 3 minuti. In locale le prove durano circa 50 secondi
 
 **Prove della CI su un branch usa e getta**, con la [PR #53](https://github.com/Frero0/ProtoForge/pull/53), chiusa senza integrarla e senza pubblicare nulla. [Primo run](https://github.com/Frero0/ProtoForge/actions/runs/52091466114): le immagini passano da un job all'altro e gli identificativi coincidono. [Secondo run](https://github.com/Frero0/ProtoForge/actions/runs/52092243120): con l'immagine del frontend modificata per girare come root, `images` fallisce, `ci` diventa rossa e il job che pubblica non parte.
 
-**Etichette immutabili**, provate con un registro locale usa e getta, in locale e nel job `images`. `tools/testing/publish-images.py` usa immagini minuscole e, per rendere visibile una sovrascrittura, mette nel registro contenuti diversi da quelli locali con la stessa etichetta.
+**Etichette immutabili**, provate su Linux in locale e nel job `images` con `tools/testing/publish-images.py`, che usa immagini minuscole. I casi sono dodici: tre inviano davvero a un registro usa e getta, nove usano un server che ne fa le veci e annota le richieste. Per rendere visibile una sovrascrittura, nel registro ci sono contenuti diversi da quelli locali con la stessa etichetta.
 
-| Caso | Esito |
-| --- | --- |
-| Nessuna etichetta presente | Sei pubblicate, sei impronte nel log |
-| Due presenti, come dopo un run interrotto | Quattro pubblicate; le due conservano la propria impronta |
-| Tutte presenti | Nessun invio, impronte invariate |
-| Registro non raggiungibile | Il comando fallisce, nulla è inviato |
-| Permesso negato o errore del registro su una sola immagine; 404 che non viene da un registro; accesso senza credenziali o con credenziali errate | Il comando fallisce, nulla è inviato: neppure le altre immagini |
-| Immagine diversa da quella provata | Il comando fallisce, nulla è inviato |
+| Caso | Con Docker Desktop | Esito |
+| --- | --- | --- |
+| Nessuna etichetta presente | Non eseguito | Sei pubblicate, sei impronte nel log |
+| Due presenti, come dopo un run interrotto | Non eseguito | Quattro pubblicate; le due conservano la propria impronta |
+| Tutte presenti nel registro usa e getta | Non eseguito | Impronte invariate |
+| Tutte presenti, senza accesso e con accesso tramite token: due casi | Eseguiti | Nessun invio, sei impronte nel log |
+| Registro non raggiungibile | Eseguito | Il comando fallisce, nulla è inviato |
+| Permesso negato o errore del registro su una sola immagine; 404 che non viene da un registro; accesso senza credenziali o con credenziali errate: cinque casi | Eseguiti | Il comando fallisce, nulla è inviato: neppure le altre immagini |
+| Immagine diversa da quella provata | Eseguito | Il comando fallisce, nulla è inviato |
 
-Permessi, errori e accesso con token sono provati con un server che fa le veci del registro.
+Il comportamento con Docker Desktop è provato su Linux e in CI con una **simulazione**: un comando `docker` che si dichiara Docker Desktop. Risultano nove casi riusciti, tre dichiarati non eseguiti, nessun invio e nessun registro acceso; con `--complete` la prova fallisce, quindi la CI non può ridursi senza accorgersene.
 
 **Impronte delle basi**, lette dai registri ufficiali il 27 dicembre 2026. Tutte e tre indicano un **indice**, cioè l'elenco delle varianti per architettura, e contengono `linux/amd64`.
 
@@ -541,6 +542,25 @@ Permessi, errori e accesso con token sono provati con un server che fa le veci d
 **Keycloak 26.8.2 è stata ricostruita** dopo le registrazioni di [TSK-02](TSK-02-bootstrap-production.md) e delle [fonti](../../context/SOURCES.md), che riportano `sha256:7e66a96e…`. Anche quello è un indice valido, con `linux/amd64` creata il 19 novembre 2026. Le due dichiarano la stessa versione e lo stesso commit di origine, ma tutti e quattro gli strati sono diversi. Il registro conserva traccia di un'altra ricostruzione, del 7 dicembre. L'immagine production usa la più recente, a cui oggi punta l'etichetta.
 
 **Regressione.** Suite complete dei quattro servizi in locale, una alla volta: Produzione 149 test, Magazzino 13, Qualità 50, Manutenzione 42, tutti riusciti al primo tentativo. Frontend: lint con il solo avviso già noto, controllo dei tipi, 1183 test e build. Script `identity-access.py` e `identity-providers-config.py` riusciti su un Keycloak nuovo; definizioni di RabbitMQ uguali al contratto. `infra/compose.yaml`, realm locale, contratti e client Postman sono invariati; nessuna dipendenza applicativa nuova.
+
+#### Prima revisione di Davide — 27 dicembre 2026
+
+[Revisione](https://github.com/Frero0/ProtoForge/pull/52) su `5cfa63d1d964a4da2f713b5694f80b0a2a20f3f0`, Windows 11 Home build 26300, Docker 28.3.2 con Docker Desktop. Esito: **modifiche richieste**, per un solo problema bloccante. La seconda revisione, sul nuovo head, spetta a Davide.
+
+| Prova su Windows | Esito |
+| --- | --- |
+| Costruzione delle sei immagini | Riuscita, 238 secondi |
+| `images.py`, tutti i gruppi | Riuscito, 202 secondi, dopo un primo tentativo con Docker spento |
+| Frontend: lint, controllo dei tipi, 1183 test, build | Riusciti |
+| `ProductionProfileTest` nei quattro servizi | 42 test riusciti |
+| Browser automatizzato: login e uscita in sviluppo, fondo pagina nei due casi, larghezza di 320 px | Riuscito |
+| `publish-images.py` | **Fallito** al primo caso |
+
+**Difetto e correzione.** Con Docker Desktop il motore è in una macchina virtuale e non raggiunge una porta aperta solo sul `127.0.0.1` di Windows: Python vedeva il registro di prova, `docker push` no. **Decisione di Federico, 27 dicembre 2026:** il registro di prova non si apre ad altre interfacce e la configurazione di Docker non si cambia, perché la pubblicazione avviene solo in CI, su Linux. Lo script riconosce Docker Desktop da ciò che dichiara il motore, esegue i nove casi senza invio e dichiara non eseguiti gli altri tre.
+
+**Nota non bloccante, corretta.** In `images.py` la chiusura del browser lasciava due errori `ConnectionResetError` nel log. Ora si ignora solo l'interruzione della connessione da parte del browser; gli altri errori restano visibili.
+
+**Memoria su Windows.** Minimo di 842 MiB liberi durante la prima costruzione, partendo da 3318. È un'indicazione per la PR B e **non è AC15-33**, che misura lo stack completo.
 
 #### Scelte d'autore
 
@@ -561,8 +581,9 @@ Da guardare nella revisione; il motivo è accanto.
 
 #### Limiti e prove non eseguite
 
-- **Windows: non eseguito**, compreso il comando di costruzione.
-- **Pubblicazione sul registro vero: non eseguita.** Provati il trasferimento fra i job, su un branch usa e getta, e le regole di pubblicazione, con un registro locale. Accesso a GitHub Container Registry e primo invio avvengono dopo il merge.
+- **Windows, `publish-images.py` dopo la correzione: non ancora eseguito.** Il ramo di Docker Desktop è provato solo con la simulazione; la prova vera spetta a Davide. I tre casi con un invio non si eseguono lì per scelta.
+- **Windows, suite complete dei servizi:** non ripetute, vale la CI.
+- **Pubblicazione sul registro vero: non eseguita.** Provati il trasferimento fra i job, su un branch usa e getta, e le regole di pubblicazione, con un registro locale su Linux. Accesso a GitHub Container Registry e primo invio avvengono dopo il merge.
 - Il login con il client `protoforge-frontend` si ferma alla richiesta inviata: il realm `protoforge` nasce con la PR B. L'uscita dalla build è provata solo con test isolati.
 - La ricerca di segreti riconosce forme note, nomi di file e le password della repository: non può dimostrare l'assenza di un segreto di forma sconosciuta.
 - Dopo un'interruzione conviene rilanciare **i soli job falliti**: riusano le immagini già provate, conservate per un giorno. Rilanciando tutto il run le immagini si ricostruiscono: quelle già pubblicate restano, le mancanti vengono dalla nuova costruzione dello stesso commit.
@@ -570,4 +591,4 @@ Da guardare nella revisione; il motivo è accanto.
 
 **Fondo pagina: decisione di Federico, 27 dicembre 2026.** In sviluppo resta «ProtoForge · Ambiente locale di sviluppo»; nella build compilata si legge soltanto «ProtoForge». Provato con test isolati nei due casi e con la ricerca del testo nei file dell'immagine.
 
-**Prossimo punto:** revisione indipendente della PR A. Dopo il merge, controllo di AC15-02 e [pacchetti pubblici](#4-pacchetti-pubblici); poi PR B su `feat/tsk-15-stack`.
+**Prossimo punto:** nuova revisione di Davide sulla PR A. Dopo il merge, controllo di AC15-02 e [pacchetti pubblici](#4-pacchetti-pubblici); poi PR B su `feat/tsk-15-stack`.

@@ -463,7 +463,7 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
 | `quality`, `maintenance` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
 | `identity` | Avvia solo Keycloak da `infra/compose.yaml` ed esegue le due [prove dell'accesso](#accesso-completo--tsk-14), con provider simulati e credenziali finte | `python3 tools/testing/identity-access.py`, poi `python3 tools/testing/identity-providers-config.py` |
-| `images` | Riceve JAR e frontend provati dai job precedenti, costruisce le sei immagini production senza ricompilare e le [prova](#costruire-e-provare-le-immagini) | `python3 tools/development/build-images.py --compiled`, poi `python3 tools/testing/images.py` per gruppi e `python3 tools/testing/publish-images.py` |
+| `images` | Riceve JAR e frontend provati dai job precedenti, costruisce le sei immagini production senza ricompilare e le [prova](#costruire-e-provare-le-immagini) | `python3 tools/development/build-images.py --compiled`, poi `python3 tools/testing/images.py` per gruppi e `python3 tools/testing/publish-images.py`, con `--complete` e con `--simulate-desktop` |
 | `ci` | Gira sempre dopo gli altri sette e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
 | `publish` | Solo per i push su `main` e solo dopo `ci` verde: pubblica le immagini appena provate, senza mai [sovrascrivere un'etichetta](#pubblicazione). Nelle PR è saltato | `python3 tools/development/publish-images.py` |
 
@@ -1093,7 +1093,15 @@ python3 tools/development/build-images.py
 python3 tools/testing/images.py
 ```
 
-In PowerShell il primo comando è `python tools/development/build-images.py`. **Su Windows non è ancora stato eseguito**; la prova delle immagini richiede anche `openssl` e Chrome o Chromium ed è stata svolta soltanto su Linux.
+La seconda prova richiede anche `openssl` e Chrome o Chromium raggiungibili dal PATH. In PowerShell si scrive `python` al posto di `python3`. Con Docker Desktop:
+
+| Comando | Che cosa esegue su Windows |
+| --- | --- |
+| `python tools/development/build-images.py` | Tutto: le sei immagini |
+| `python tools/testing/images.py` | Tutti i gruppi |
+| `python tools/testing/publish-images.py` | Nove casi su dodici. I tre che inviano davvero a un registro si provano su Linux e in CI: vedere [Pubblicazione](#pubblicazione) |
+
+Sul PC di Davide la costruzione è durata circa 4 minuti e la prova delle immagini 3 e mezzo. La costruzione ha lasciato liberi 842 MiB partendo da 3318: chiudere prima i programmi non necessari.
 
 - Il primo comando **rifiuta un albero con modifiche**, anche solo con file nuovi: l'etichetta indicherebbe un codice diverso. Compila i quattro JAR senza eseguirne i test e il frontend, uno alla volta, poi costruisce le immagini. Non pubblica nulla. Con `--compiled` riusa i file già compilati.
 - Il secondo prova le immagini del commit corrente. Crea rete e container con un nome proprio, ne accende al massimo un servizio Java alla volta e alla fine rimuove tutto. Con `--only` si sceglie un gruppo: `contenuto`, `pagine`, `login`, `servizi`, `keycloak`.
@@ -1109,8 +1117,14 @@ Un'etichetta già presente nel registro **non si sovrascrive mai**. Il job chied
 
 Se il job si interrompe a metà, dalla pagina Actions scegliere **Re-run failed jobs**: completa ciò che manca con le stesse immagini, conservate per un giorno.
 
-Le regole si provano con un registro locale, creato e rimosso dalla prova, in circa dieci secondi:
+Le regole si provano in circa quindici secondi, senza toccare il registro vero:
 
 ```bash
 python3 tools/testing/publish-images.py
 ```
+
+I casi sono dodici. Tre inviano davvero le immagini a un registro usa e getta, creato e rimosso dalla prova e aperto solo su `127.0.0.1`. Gli altri nove usano un piccolo server che fa le veci del registro e annota le richieste.
+
+**Con Docker Desktop i tre casi con un invio non si eseguono.** Lì il motore di Docker lavora in una macchina virtuale, dove `127.0.0.1` non è quello del PC: non raggiunge il registro di prova. Per ciascuno si legge «non eseguito con Docker Desktop: si prova su Linux e in CI» e il riepilogo finale dice `Casi riusciti: 9. Non eseguiti: 3. PROVA NON COMPLETA.` Il comando termina comunque senza errore. Non serve cambiare la configurazione di Docker né aprire il registro alla rete.
+
+Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con `--simulate-desktop`, solo su Linux, si prova questo comportamento facendo dichiarare a Docker di essere Docker Desktop: è una simulazione e non sostituisce la prova su Windows.
