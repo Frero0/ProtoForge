@@ -58,9 +58,11 @@ Restano interni Magazzino, database, broker, salute e metriche. La console di Ke
 
 *Motivo.* Una sola origine per pagina, API e login evita permessi fra siti diversi, e una sola porta da controllare riduce ciò che si può raggiungere per errore. Il percorso non è `/auth` perché il frontend usa già `/auth/callback` per il ritorno dal login. Magazzino resta interno perché il browser non lo chiama mai: lo chiama solo Produzione.
 
-*Scartate.* **Console sull'ingresso**: metterebbe l'amministrazione alla portata di chiunque raggiunga l'applicazione. **Keycloak su porta propria**: aggiunge una seconda origine e un secondo ingresso per gli utenti.
+*Scartate.* **Chiudere solo i percorsi noti di amministrazione**: basta una forma non prevista dell'indirizzo per aggirare il divieto. **Console sull'ingresso**: metterebbe l'amministrazione alla portata di chiunque raggiunga l'applicazione. **Keycloak su porta propria**: aggiunge una seconda origine e un secondo ingresso per gli utenti.
 
-*Conseguenze.* Le letture dirette di Magazzino con il ruolo `inventory` non sono raggiungibili dall'ingresso: restano una funzione dello stack di sviluppo. L'ingresso chiude `/identity/admin` e `/identity/realms/master`, perché dichiarare un indirizzo separato per la console **non basta** a chiudere quello pubblico. Di conseguenza l'indirizzo del realm `master`, quello degli amministratori, deve puntare alla porta della console: altrimenti il suo login passerebbe dall'ingresso, che lo nega, e la console non si aprirebbe. L'impostazione deve essere **automatica alla prima accensione**; il modo si sceglie e si prova nella PR B, secondo i [punti tecnici](../tasks/TSK-15-stack-production.md#console-di-amministrazione).
+Di Keycloak l'ingresso apre **soltanto** `/identity/realms/protoforge/` e `/identity/resources/`, cioè le pagine di accesso e i loro file. A ogni altro percorso sotto `/identity` risponde 404.
+
+*Conseguenze.* Le letture dirette di Magazzino con il ruolo `inventory` non sono raggiungibili dall'ingresso: restano una funzione dello stack di sviluppo. Un elenco di ciò che è aperto protegge anche dai percorsi a cui non si è pensato, mentre un elenco di divieti lascia passare ciò che dimentica. Che quei due percorsi bastino per accesso, provider, rinnovo e uscita **è da provare**: se ne serve un altro, si aggiunge scrivendone il motivo. Restano quindi chiusi la console e il realm `master`, quello degli amministratori. Di conseguenza l'indirizzo di `master` deve puntare alla porta della console: altrimenti il suo login passerebbe dall'ingresso, che lo nega, e la console non si aprirebbe. L'impostazione deve essere **automatica alla prima accensione** e, da lì in poi, **non dipendere dall'amministratore iniziale**, che viene eliminato; il modo si sceglie e si prova nella PR B, secondo i [punti tecnici](../tasks/TSK-15-stack-production.md#console-di-amministrazione).
 
 ### 4. Keycloak
 
@@ -72,17 +74,23 @@ L'amministratore iniziale è **temporaneo**: Federico crea il proprio, elimina i
 
 *Scartate.* **Amministratore iniziale fisso**: una credenziale che nasce in un file resterebbe valida per sempre. **Utenti dimostrativi**: riporterebbero in production le password pubbliche.
 
-*Conseguenze.* Al primo avvio nessuno può lavorare: Federico entra, poi si assegna i ruoli. Una modifica al file del realm non raggiunge uno stack già avviato: si applica dalla console o con uno script. I database diventano cinque sullo stesso server, ciascuno con il proprio ruolo.
+*Conseguenze.* Eliminato l'amministratore iniziale, lo stack deve potersi fermare, riavviare e ricreare con gli stessi volumi senza la sua password e senza farlo ricomparire. Vale anche per le impostazioni automatiche del realm `master`: indirizzo della console e rimozione di HSTS. Al primo avvio nessuno può lavorare: Federico entra, poi si assegna i ruoli. Una modifica al file del realm non raggiunge uno stack già avviato: si applica dalla console o con uno script. I database diventano cinque sullo stesso server, ciascuno con il proprio ruolo.
 
 ### 5. Segreti
 
-I segreti stanno in **file ignorati da Git**, che i container leggono **come file**. Uno script genera quelli interni, cioè password di database e broker e segreto fra Produzione e Magazzino, **senza mostrarli**. Federico inserisce amministratore iniziale, Google e GitHub.
+I segreti stanno in **file ignorati da Git**, che i container leggono **come file**. Uno script genera quelli interni, cioè password di database e broker e segreto fra Produzione e Magazzino, **senza mostrarli**. Federico inserisce la password dell'amministratore iniziale e, se vuole i provider, le credenziali Google e GitHub.
 
-Un **controllo preliminare** impedisce l'avvio se un segreto manca o ha un valore di prova.
+Un **controllo preliminare** impedisce l'avvio se manca o ha un valore di prova:
+
+- un segreto interno;
+- il certificato, con la sua chiave;
+- **alla prima accensione**, la password dell'amministratore iniziale. Dopo non serve più.
+
+Le credenziali **Google e GitHub sono facoltative**. Senza, lo stack parte e la pagina di accesso non mostra i pulsanti, come nell'[ADR-0010](0010-accesso-completo-proposta.md#3-credenziali-dei-provider). Le controlla lo script dei provider, che rifiuta una coppia incompleta.
 
 *Motivo.* Una variabile d'ambiente si legge con un semplice `docker inspect`; un file montato no. Generare i segreti interni toglie la tentazione di sceglierne di facili. Il controllo trasforma una dimenticanza in un rifiuto immediato e spiegato, invece che in uno stack acceso con password pubbliche.
 
-*Scartate.* **Tutto a mano**: lungo e facile da sbagliare. **Un solo file di variabili**: ogni container riceverebbe anche i segreti degli altri.
+*Scartate.* **Provider obbligatori per l'avvio**: chi verifica lo stack senza quelle credenziali, compresa la CI, non potrebbe accenderlo. **Tutto a mano**: lungo e facile da sbagliare. **Un solo file di variabili**: ogni container riceverebbe anche i segreti degli altri.
 
 *Conseguenze.* Perdere i file significa non poter più aprire i database esistenti: fanno parte di ciò che va conservato. Keycloak non legge i segreti da file da solo: serve un adattamento, descritto nei [punti tecnici](../tasks/TSK-15-stack-production.md#segreti-e-file).
 
@@ -132,13 +140,15 @@ Prima di decidere, i componenti sono stati avviati insieme sul PC Linux in una p
 
 La somma è **4 GiB**. È un tetto, non il consumo. Nei servizi Java la memoria dei dati, lo heap, è al massimo metà del limite: `-XX:MaxRAMPercentage=50`.
 
-Il criterio per lo stack definitivo è: tutti i container sani, nessuno chiuso per memoria o riavviato, almeno 1,5 GiB disponibili sul PC sotto carico, swap **di ogni container** pari a zero o trascurabile durante il carico. Lo swap del PC si registra ma non decide.
+Lo stack production **vieta lo swap ai container**.
+
+Il criterio per lo stack definitivo è: tutti i container sani; nessuno chiuso per memoria o riavviato; almeno 1,5 GiB disponibili sul PC sotto carico; **nessun evento di memoria esaurita** nei contatori di ogni container durante il carico. Si registrano anche il margine fra picco e limite e lo swap del PC, che però non decidono.
 
 Se un PC non regge, si procede **in quest'ordine**: ridurre la memoria di Java, chiudere altre applicazioni, usare l'altro PC. **Nessun servizio si toglie senza una decisione di Federico.** Ridurre la memoria di Java significa provare un valore intermedio o una percentuale più bassa e misurare di nuovo: 384 MiB è già scartato.
 
-*Motivo.* I quattro servizi sono un requisito obbligatorio: la memoria si trova altrove. Un limite per container impedisce che un componente che consuma troppo fermi tutto il PC. Lo swap si guarda per container perché quello del PC comprende ogni altra applicazione aperta e non dice se lo stack ha memoria a sufficienza.
+*Motivo.* I quattro servizi sono un requisito obbligatorio: la memoria si trova altrove. Un limite per container impedisce che un componente che consuma troppo fermi tutto il PC. Senza swap, un container che supera il limite si interrompe subito e si vede, invece di rallentare tutto il PC. Il criterio guarda i container perché lo swap del PC comprende ogni altra applicazione aperta e non dice se lo stack ha memoria a sufficienza.
 
-*Scartate.* **Nessun limite**: un errore in un servizio diventerebbe un blocco del portatile. **Limiti stimati senza misura**: il primo superamento chiuderebbe un container durante la dimostrazione. **384 MiB per i servizi Java**: Produzione è arrivata a 373.
+*Scartate.* **Swap dei container pari a zero come criterio**: con lo swap vietato sarebbe soddisfatto per costruzione e non dimostrerebbe nulla; lo sostituiscono i contatori di memoria esaurita. **Nessun limite**: un errore in un servizio diventerebbe un blocco del portatile. **Limiti stimati senza misura**: il primo superamento chiuderebbe un container durante la dimostrazione. **384 MiB per i servizi Java**: Produzione è arrivata a 373.
 
 *Limiti della misura.* JAR montati in un'immagine Java generica, non le immagini definitive; un solo PC, Linux; carico leggero; altre applicazioni aperte. La prova che conta è quella dello stack definitivo, un [criterio della PR B](../tasks/TSK-15-stack-production.md#pr-b--stack-completo). Windows non è stato misurato.
 
@@ -150,7 +160,7 @@ Un **comando esplicito** carica le scorte una sola volta. Le commesse si prepara
 
 *Scartate.* **Script che crea le commesse**: dimostrerebbe lo script, non l'applicazione, e avrebbe bisogno di un utente con password. **Partenza da zero**: la discussione comincerebbe da un sistema vuoto.
 
-*Conseguenza.* Ogni prova generale può ripartire dallo stesso punto, ripristinando il backup in un progetto nuovo.
+*Conseguenza.* Ogni prova generale può ripartire dallo stesso punto, ripristinando il backup in un progetto nuovo. Il progetto ripristinato usa le **stesse porte**: prima di avviarlo l'originale si ferma con `stop`, e resta invariato.
 
 ### 10. Prove
 
@@ -178,7 +188,7 @@ Il ruolo «operatore» **si toglie dal disegno**. L'operatore è una **persona d
 
 - Lo stack di sviluppo e quello production convivono con progetti, porte, volumi, realm e applicazioni dei provider distinti. Con la memoria di questi PC conviene tenerne acceso uno solo.
 - Il frontend non può più avere indirizzi fissi: li ricava dalla pagina, così la stessa immagine vale anche a un altro indirizzo.
-- Nascono operazioni manuali da fare una volta per PC: certificato, segreti, amministratore, provider.
+- Nascono operazioni manuali da fare una volta per PC: certificato, segreti, amministratore e, se si vogliono Google e GitHub, provider.
 - Servizi, API e contratti non cambiano comportamento: cambia la configurazione.
 - La decisione non certifica l'implementazione, che è l'esecuzione di TSK-15.
 
