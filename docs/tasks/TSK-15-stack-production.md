@@ -491,7 +491,7 @@ La misura usa e getta ha usato soltanto file fuori dalla repository, in un proge
 
 ### PR A — immagini e configurazione — 27 dicembre 2026
 
-Autore Federico, PC Linux e versioni della [presa in carico](#piano-dellincaricato). La revisione indipendente è successiva a questa registrazione.
+Autore Federico, PC Linux e versioni della [presa in carico](#piano-dellincaricato). Le revisioni di Davide sono registrate [più sotto](#prima-revisione-di-davide--27-dicembre-2026).
 
 | ID | Esito | Prova |
 | --- | --- | --- |
@@ -573,6 +573,8 @@ Su `a961f1c0fda3a16f4a992f217458f03992b1c1f9`, stesso PC Windows. Esito: **modif
 | `images.py --only login` | Riuscito, senza più errori `ConnectionResetError` |
 
 **Difetto e correzione.** Il motore di quel PC si dichiara `Docker Desktop (containerized)`, mentre lo script cercava esattamente `Docker Desktop`: non lo riconosceva e tentava gli invii. La simulazione usava la stessa forma esatta e non poteva accorgersene. Ora conta l'inizio della dichiarazione, senza distinguere maiuscole e minuscole, e la prova comincia scrivendo che cosa dichiara il motore e quale ramo segue. La simulazione copre entrambe le forme e un motore Linux, e controlla che con `--complete` l'errore dipenda dai casi non eseguiti.
+
+**Memoria.** Minimo osservato di 5567 MiB liberi durante i quattro comandi, partendo da 6973. Anche questa lettura non è AC15-33.
 
 #### Scelte d'autore
 
