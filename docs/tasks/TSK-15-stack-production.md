@@ -1,0 +1,463 @@
+---
+stato_documento: preparazione
+aggiornato: 2026-12-27
+---
+# TSK-15 — Nginx e stack completo in Compose production
+
+## Risultato e riferimenti
+
+TSK-15 completa la fase 8 «Webapp completa» della [sequenza](../project-sequence.md#8--webapp-completa). Porta avanti [R06](../requirements/README.md), che chiede frontend, ingresso e servizi in Compose in modalità production, e la parte production di [R07](../requirements/README.md).
+
+Al termine, su un PC preparato una volta, **un solo comando** avvia tutto ProtoForge. La persona apre `https://localhost`, entra con Google o GitHub e percorre [US02](../requirements/US02.md) e [US03](../requirements/US03.md) dal browser. Dopo un riavvio ritrova dati, utenti e ruoli. Se un segreto manca o è rimasto quello di prova, lo stack si rifiuta di partire e dice quale.
+
+Termini usati qui:
+
+- **Ingresso, immagine, container, certificato, segreto, emittente, console:** come nell'[ADR-0011](../adr/0011-stack-production-proposta.md#contesto).
+- **Volume:** spazio su disco che Docker conserva anche quando il container viene eliminato e ricreato.
+- **Rete interna:** rete di Docker raggiungibile solo dai container che ne fanno parte.
+- **Controllo di salute:** domanda che Docker ripete a un container per sapere se è pronto. Un container **sano** ha risposto.
+- **Service account:** identità con cui un programma, e non una persona, chiede un token a Keycloak. Produzione ne usa una per chiamare Magazzino. Il **soggetto** è il suo identificativo nel token.
+- **HSTS:** intestazione con cui un sito dice al browser «d'ora in poi usa solo HTTPS con me».
+- **Outbox, DLQ:** come nell'[ADR-0008](../adr/0008-qualita-eventi-proposta.md): eventi salvati e non ancora pubblicati; coda dei messaggi non elaborabili.
+
+Riferimenti: [ADR-0011](../adr/0011-stack-production-proposta.md) per questo task; [ADR-0010](../adr/0010-accesso-completo-proposta.md) per accesso, durate e provider; [ADR-0008](../adr/0008-qualita-eventi-proposta.md) per il broker; [seguiti di TSK-14](TSK-14-accesso-completo.md#seguiti).
+
+Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). **Pronta** decorre dall'integrazione di questa preparazione in main; prima è una registrazione proposta.
+
+## Ambito
+
+L'esecuzione, dopo l'integrazione della preparazione, è divisa in **due PR applicative**.
+
+| PR | Contenuto |
+| --- | --- |
+| **A** | Immagini dei quattro servizi, di Nginx con il frontend e di Keycloak; configurazione production di servizi e frontend; costruzione in CI e pubblicazione da `main` |
+| **B** | Configurazione completa di Nginx e di Keycloak, realm `protoforge`, segreti e controllo preliminare, file Compose production, prova completa in CI, backup e ripristino, guida |
+
+Segue la chiusura documentale. Le PR aggiornano anche la [guida di sviluppo](../development.md) e i documenti di stato.
+
+## Esclusioni
+
+La preparazione modifica soltanto documenti. L'esecuzione esclude:
+
+- quanto l'ADR-0011 lascia [fuori dal perimetro](../adr/0011-stack-production-proposta.md#perimetro-escluso): Kubernetes, deploy automatico, osservabilità, resilienza, nuove API e contratti;
+- modifiche a `infra/compose.yaml`, al realm locale e al client Postman;
+- utenti dimostrativi e collection Postman sullo stack production;
+- schermate nuove, compresa la gestione di utenti, ruoli o scorte.
+
+## Dipendenze e decisioni
+
+TSK-07 e TSK-09–TSK-14 sono Concluse: CI, quattro servizi, schermate e accesso con provider sono disponibili. Gli accessi reali richiedono le applicazioni che crea Federico; il resto procede anche senza.
+
+Le undici decisioni sono accettate da Federico il 27 dicembre 2026, con decorrenza dall'integrazione di questa preparazione. Davide non vi ha partecipato: ne è informato nella PR e può proporre modifiche anche dopo il merge, secondo la [procedura](README.md#revisione-indipendente). Motivi, alternative scartate e conseguenze sono nell'ADR.
+
+| N. | Tema | In breve | Dettaglio |
+| --- | --- | --- | --- |
+| 1 | Ruoli | Federico autore, Davide revisore; se manca, Federico in sessione separata, registrata come tale | [ADR-0011 §1](../adr/0011-stack-production-proposta.md#1-ruoli) |
+| 2 | Indirizzo e HTTPS | `https://localhost`, certificato mkcert per ciascun PC, applicazioni dei provider nuove | [§2](../adr/0011-stack-production-proposta.md#2-indirizzo-e-https) |
+| 3 | Ingresso | Solo Nginx; login sotto `/identity`; console su porta locale separata | [§3](../adr/0011-stack-production-proposta.md#3-ingresso) |
+| 4 | Keycloak | `start`, database proprio, realm `protoforge` senza utenti, amministratore iniziale temporaneo | [§4](../adr/0011-stack-production-proposta.md#4-keycloak) |
+| 5 | Segreti | File ignorati da Git, generati da uno script, con controllo preliminare | [§5](../adr/0011-stack-production-proposta.md#5-segreti) |
+| 6 | Immagini | Sei, dal JAR provato, non root, etichetta uguale al commit, pubblicate solo da `main` | [§6](../adr/0011-stack-production-proposta.md#6-immagini) |
+| 7 | Compose | File separato e completo; stack locale invariato | [§7](../adr/0011-stack-production-proposta.md#7-compose) |
+| 8 | Memoria | [Limiti di partenza](#limiti-di-partenza) dalla misura; prova definitiva nella PR B; nessun servizio si toglie senza Federico | [§8](../adr/0011-stack-production-proposta.md#8-memoria) |
+| 9 | Dati | Scorte con un comando, commesse dal browser, poi backup | [§9](../adr/0011-stack-production-proposta.md#9-dati) |
+| 10 | Prove | Stack completo in CI; due PC; accessi reali a Federico | [§10](../adr/0011-stack-production-proposta.md#10-prove) |
+| 11 | Ruolo «operatore» | Tolto dal disegno: è una persona dell'anagrafica, non un utente | [§11](../adr/0011-stack-production-proposta.md#11-ruolo-operatore) |
+
+### Scelte d'autore
+
+Non sono decisioni di Federico: sono proposte della preparazione, da guardare nella revisione. L'esecuzione può cambiarle annotando il motivo.
+
+- **Porte:** ingresso su 443, la porta normale di HTTPS, così l'indirizzo resta `https://localhost`; console su 9443. Entrambe solo su `127.0.0.1`.
+- **Nomi:** progetto Compose `protoforge-production`, file in `infra/production/`, client del frontend `protoforge-frontend`, immagini `ghcr.io/frero0/protoforge-<componente>`.
+- **Versione da avviare:** il commit si indica in modo esplicito. Se manca, lo stack non parte: non esiste un valore predefinito.
+- **HTTP sulla porta 80:** non si apre. Chi scrive `http://localhost` non trova ProtoForge.
+- **API sconosciute:** l'ingresso risponde 404 a ogni `/api/` diversa dalle tre previste, Magazzino compreso, invece di restituire la pagina del frontend.
+
+## Punti tecnici
+
+Tre livelli di certezza, da non confondere:
+
+- **Letto:** visto nel codice di `1a29db2` o nella documentazione ufficiale.
+- **Provato nella misura:** osservato il 27 dicembre 2026 nella [prova usa e getta](#preparazione-documentale--27-dicembre-2026), con JAR montati e configurazione provvisoria. Non è una prova dello stack definitivo.
+- **Da provare:** l'esecuzione lo dimostra o si ferma.
+
+### Frontend
+
+- **Indirizzi fissi.** *Letto.* `frontend/src/auth/oidc.ts` contiene `http://localhost:5173`, `http://localhost:8180/realms/protoforge-local` e il client `protoforge-frontend-local`. In production origine ed emittente si ricavano dall'indirizzo della pagina, con percorso `/identity` e realm `protoforge`; in sviluppo restano quelli attuali.
+- **Stessa immagine, altro indirizzo.** *Da provare.* Nessun indirizzo deve entrare nei file compilati: la prova apre la stessa immagine a un'origine diversa e controlla dove manda il login.
+- **Le API usano già l'origine della pagina.** *Letto.* `api/client.ts` rifiuta altre origini: l'ingresso unico non richiede modifiche.
+- **Collegamenti diretti e ricaricamento.** *Letto.* Le pagine esistono solo nel browser: per un percorso come `/commesse/…` Nginx deve restituire `index.html`. Per un file mancante o un'API sconosciuta deve invece rispondere 404.
+
+### Servizi
+
+- **Ascolto.** *Provato nella misura.* I servizi ascoltano su `127.0.0.1`, che in un container non è raggiungibile dagli altri. Le variabili `PRODUCTION_ADDRESS`, `INVENTORY_ADDRESS`, `QUALITY_ADDRESS` e `MAINTENANCE_ADDRESS` esistono già: con `0.0.0.0` funzionano senza modifiche al codice. Il valore predefinito resta quello di oggi.
+- **Emittente pubblico, chiavi dalla rete interna.** *Provato nella misura.* Il servizio verifica l'emittente pubblico, ma scarica le chiavi di Keycloak dall'indirizzo interno: basta impostare insieme `issuer-uri` e `jwk-set-uri`, senza toccare il codice. Su **Produzione** il token giusto è accettato con 200; uno firmato con la **stessa chiave** ma con altro emittente è rifiutato con 401, «The iss claim is not valid». Dal container l'indirizzo pubblico non era raggiungibile, quindi le chiavi arrivavano dalla rete interna. *Da provare* il rifiuto su Magazzino, Qualità e Manutenzione: è AC15-06.
+- **Protocollo nelle risposte 401.** *Provato nella misura.* L'intestazione `WWW-Authenticate` riporta un indirizzo con `http://` anche se la richiesta è arrivata in HTTPS, perché il servizio non conosce il protocollo dell'ingresso. Il frontend non la usa; l'esecuzione decide se correggerla e lo annota.
+- **Token fra Produzione e Magazzino.** *Provato nella misura.* Produzione lo chiede a Keycloak sull'indirizzo interno; il token porta comunque l'emittente pubblico, perché l'indirizzo di Keycloak è fissato, e Magazzino lo accetta.
+- **Timeout del database.** *Letto.* `connectTimeout`, `socketTimeout` e `cancelSignalTimeout` stanno **dentro** l'indirizzo JDBC predefinito. Chi cambia `PRODUCTION_DB_URL` e simili li perde senza alcun avviso: vanno riscritti nel nuovo indirizzo e controllati.
+- **Valori di prova come predefiniti.** *Letto.* In `application.properties` ogni password mancante diventa quella pubblica dello sviluppo. In production il servizio non si collegherebbe, ma l'errore sarebbe oscuro: per questo il controllo preliminare viene prima.
+
+### Nginx
+
+- **Servizio non raggiungibile.** *Letto.* Il frontend riconosce il caso dall'intestazione `X-ProtoForge-Proxy-Error: unavailable`. Il proxy di sviluppo risponde 502 con questa intestazione e con `PRODUCTION_UNAVAILABLE`, `QUALITY_UNAVAILABLE` o `MAINTENANCE_UNAVAILABLE` nel corpo. Nginx deve fare lo stesso quando l'errore è **suo**: servizio spento, connessione caduta, risposta non arrivata.
+- **Errori dei servizi invariati.** *Da provare.* Un 503 `DATABASE_UNAVAILABLE` prodotto dal servizio deve passare com'è, con corpo e tipo originali e **senza** l'intestazione. Nginx non deve quindi intercettare gli errori che riceve.
+- **Nessuna ripetizione.** *Letto nella documentazione.* Nginx può riprovare da solo una richiesta su un altro indirizzo del servizio, e considera ripetibili anche i PUT. I comandi di ProtoForge hanno già regole proprie sull'esito incerto: la ripetizione va disattivata.
+- **Container ricreati.** *Da provare.* Un container ricreato può cambiare indirizzo interno. Nginx, di norma, risolve i nomi solo all'avvio: deve chiederli di nuovo al DNS di Docker, altrimenti resterebbe collegato a un indirizzo morto.
+- **HSTS.** Non basta non aggiungerlo: **Keycloak lo invia da solo**, con durata di un anno e sottodomini compresi, anche attraverso Nginx. L'invio è *provato nella misura*; l'effetto nel browser no. HSTS vale per il nome, qualunque sia la porta: può quindi rompere lo sviluppo su `http://localhost:5173`. Va tolto in **entrambi i realm**, `master` e `protoforge`, e Nginx non deve farlo passare, né dall'ingresso né dalla porta della console. La prova deve controllare **le risposte di `/identity`**, non solo quelle del frontend.
+- **Intestazioni verso Keycloak.** *Letto nella documentazione.* Nginx deve **sovrascrivere** le `X-Forwarded-*` ricevute dal browser, non aggiungersi: altrimenti chiunque potrebbe dichiarare un indirizzo falso.
+- **Utente non root.** *Da provare.* L'immagine ufficiale parte come root: servono porte interne alte e cartelle scrivibili adatte.
+
+### Keycloak
+
+- **Percorso e salute.** *Provato nella misura.* Con `/identity` anche il controllo di salute sulla porta 9000 cambia: risponde `/identity/health/ready`, mentre `/health/ready` dà 404.
+- **Immagine ottimizzata.** *Provato nella misura.* Database, salute e percorso si fissano costruendo l'immagine con `kc.sh build`; poi `start --optimized`. Indirizzi e credenziali restano impostazioni di avvio e non entrano nell'immagine.
+- **Realm importato solo se manca.** *Letto nella documentazione.* Keycloak salta l'importazione se il realm esiste. È il comportamento voluto, ma significa che modificare il file non aggiorna uno stack esistente.
+- **Uscita verso Internet.** *Letto.* Per completare un accesso Keycloak contatta Google e GitHub: non può stare soltanto su una rete senza uscita. I servizi e i database sì.
+- **Amministrazione chiusa dall'ingresso.** *Letto nella documentazione.* Vanno negati `/identity/admin`, `/identity/realms/master`, metriche e salute. Dichiarare un indirizzo separato per la console non blocca le stesse API sull'indirizzo pubblico.
+
+#### Console di amministrazione
+
+La console sta su una porta locale separata, tramite `hostname-admin`. La prova ha mostrato che **da solo non basta**.
+
+- **Senza altra impostazione.** *Provato nella misura.* La pagina della console si apre sulla sua porta, ma il login del realm `master` passa dall'indirizzo pubblico. Con `master` chiuso dall'ingresso la console resta **vuota**.
+- **Con l'indirizzo del realm `master` sulla porta della console.** *Provato nella misura.* L'attributo `frontendUrl` di `master` sposta lì tutto il login: la console si apre con un browser vero e nessuna richiesta arriva all'ingresso. L'emittente del realm dell'applicazione non cambia.
+- **Automatico alla prima accensione.** *Da provare.* L'impostazione deve esserci **prima** che Federico apra la console, perché senza di essa non può entrare a farla. Il modo si sceglie nella PR B: per esempio il comando di avvio può scriverla tramite l'API di amministrazione sulla porta locale, che nella misura rispondeva già prima della modifica, oppure si può importare la configurazione del realm.
+- **Percorsi da chiudere.** L'ingresso nega `/identity/realms/master` e `/identity/admin`, **con e senza barra finale**. *Provato nella misura:* una regola scritta solo con la barra lasciava passare `/identity/realms/master`.
+
+Nella prova il browser ha aperto la console e l'elenco utenti di `master`. La gestione del realm dell'applicazione dalla console resta da provare: è in AC15-25.
+
+### Segreti e file
+
+- **Chi legge i file da solo.** *Da provare.* Spring può caricare una cartella di file come proprietà e l'immagine di PostgreSQL accetta un file per la password dell'amministratore.
+- **Script dei database.** *Letto.* Quelli in `infra/postgres/` ricevono le password dei ruoli applicativi da variabili: servono versioni production, più una per Keycloak.
+- **Keycloak non legge segreti da file.** *Letto nella documentazione,* che offre variabili, file di configurazione o un archivio di chiavi Java. *Da provare:* un piccolo avvio che legge i file e passa i valori al solo processo, così non compaiono in `docker inspect`.
+- **Permessi su Linux.** *Provato nella misura.* Compose monta i file dei segreti così come sono e **ignora** proprietario e permessi scritti nel file Compose, avvisando. Un file leggibile solo dal proprietario è negato all'utente non root del container; uno leggibile da tutti funziona. Si può tenere il file leggibile dentro una **cartella accessibile solo al proprietario**: sul PC gli altri utenti non vi entrano, il container sì. *Da provare* con le immagini definitive.
+- **Permessi su Windows.** *Da provare.* Docker Desktop presenta i file con permessi propri: la prova Linux non dice nulla su Windows.
+- **Controllo preliminare.** Elenca ogni segreto richiesto, rifiuta file mancanti, vuoti o uguali a un valore pubblico della repository, controlla certificato e porte, e nomina **tutto** ciò che non va senza mostrare valori.
+
+### RabbitMQ
+
+- **Definizioni production.** *Letto.* `tools/development/rabbitmq-definitions.py` ricava dal contratto degli eventi utenti, permessi, code e collegamenti, ma con password pubbliche e sale fisso. Serve una variante che calcoli gli hash dai segreti generati, con sale casuale, e lasci identica la topologia. Il file che ne deriva è privato e ignorato da Git.
+- **Controllo della topologia.** Va confrontata con il contratto, esclusi gli hash, come fa oggi `--check`.
+- **Nome del nodo.** *Letto.* La cartella dei dati dipende dal nome della macchina: `hostname` resta fisso, altrimenti un container ricreato ripartirebbe vuoto pur avendo lo stesso volume.
+- **Interfaccia di gestione.** Resta interna. Lo stato delle code si legge dall'interno del container.
+
+### Identità fra Produzione e Magazzino
+
+- **Situazione attuale.** *Letto.* Magazzino accetta Produzione solo se il token arriva dal client `protoforge-production-service` **e** ha il soggetto atteso, `INVENTORY_SERVICE_SUBJECT`. Oggi lo conosce soltanto dopo che lo script di preparazione ha creato il client in Keycloak e lo ha riletto.
+- **Senza passaggi manuali.** *Da provare.* Lo script dei segreti genera in anticipo sia il segreto del client sia l'identificativo del service account, e il file del realm li riceve all'importazione. Servizi e Keycloak conoscono così gli stessi valori dal primo avvio. *Alternativa,* se l'importazione non conserva l'identificativo: leggerlo dopo il primo avvio, dentro lo stesso comando.
+- **«Senza utenti».** Il service account è un'identità tecnica: il realm nasce comunque senza persone.
+
+### Provider esterni
+
+- **Script attuale.** *Letto.* `provision-identity-providers.py` accetta solo realm locali in HTTP. Va esteso all'indirizzo HTTPS della console, conservando il rifiuto di indirizzi non locali.
+- **Fuori dal file del realm.** I provider restano una configurazione separata, come vuole l'[ADR-0010](../adr/0010-accesso-completo-proposta.md#3-credenziali-dei-provider).
+- **Amministratore usato.** Eliminato quello iniziale, lo script deve poter usare quello personale, senza password negli argomenti.
+- **Certificato e Python.** *Da provare* su entrambi i sistemi: lo script deve fidarsi dell'autorità locale, non disattivare il controllo.
+
+### Backup
+
+- **Quando.** Prima si controlla che non ci siano eventi in attesa: outbox senza righe da pubblicare e code vuote. Un messaggio in una DLQ blocca il backup e viene segnalato, perché il broker non fa parte della copia. Poi si fermano i servizi, si ricontrolla e si copiano i **cinque** database.
+- **Ripristino.** Solo in un **progetto nuovo**, mai sopra uno esistente. Servono gli **stessi segreti**: il database di Keycloak contiene quello del client di Produzione.
+- **Contenuto riservato.** La copia contiene email, segreti dei provider e chiavi di firma: file privato, ignorato da Git, mai allegato a una PR.
+
+### CI e immagini
+
+- **Stesso JAR.** Il job che esegue `verify` consegna il JAR; quello dell'immagine lo riceve e ne confronta l'impronta. Nessuna ricompilazione.
+- **Permesso di pubblicare.** *Letto.* Oggi la CI ha solo lettura. La scrittura sui pacchetti va data **soltanto** al job che pubblica, che parte solo su `main` e solo se tutto il resto è verde.
+- **Collegamento alla repository.** *Letto nella documentazione.* Le etichette standard `org.opencontainers.image.source` e `revision` indicano repository e commit.
+- **Versioni coincidenti.** Un controllo confronta PostgreSQL, RabbitMQ e Keycloak fra `infra/compose.yaml`, file production e immagine di Keycloak.
+
+## Memoria misurata
+
+Prova usa e getta del 27 dicembre 2026: quattro servizi Java, Keycloak, PostgreSQL, RabbitMQ e Nginx accesi insieme sul PC Linux, due volte.
+
+**Condizioni.** PC con circa 14,3 GiB di memoria e 4 GiB di swap, alla corrente. Servizi con `-XX:MaxRAMPercentage=50`, JAR di `1a29db2` montati in `eclipse-temurin:25-jre-noble`; Keycloak 26.8.2 ottimizzato in modalità `start` su PostgreSQL 18.7; RabbitMQ 4.4.2; Nginx 1.30.9. Swap vietato ai container. Carico: accesso con PKCE attraverso Nginx, commessa, riserva, assegnazione, completamento, evento ricevuto da Qualità, fermo ricevuto da Produzione, poi 10 minuti di letture da quattro lettori.
+
+**Applicazioni aperte.**
+
+- *Primo giro:* VS Code, altre applicazioni desktop non necessarie all'esame e un Chrome vuoto aperto per la prova, perché all'avvio non c'era un browser. Durante le letture è stato aperto anche Firefox: l'istante non è registrato, ma la memoria disponibile inizia a scendere dopo circa sette minuti dall'avvio.
+- *Secondo giro:* VS Code, Firefox e le altre applicazioni desktop; alla fine era aperto anche Obsidian. Chrome era stato chiuso.
+
+### Esito rispetto alla soglia iniziale
+
+| Verifica | Soglia iniziale | Servizi a 512 MiB | Servizi a 384 MiB |
+| --- | --- | --- | --- |
+| Container sani | Tutti | 8 su 8 | 8 su 8 |
+| Chiusi per memoria o riavviati | Nessuno | Nessuno | Nessuno |
+| Memoria disponibile minima sul PC | Almeno 1536 MiB | 2480 MiB | 2972 MiB |
+| **Crescita massima dello swap del PC** | Meno di 512 MiB | **1059 MiB**, da 0 | **1073 MiB**, da 1390 |
+| Avvio completo | Da registrare | 33 s | 28 s |
+| Letture eseguite, errori | Da registrare | 22.803, nessuno | 22.833, nessuno |
+
+**La soglia iniziale non è stata superata, in nessuno dei due giri, per il solo swap.**
+
+### Memoria per container
+
+Valori in MiB. *Riposo* e *carico* sono mediane; il *picco* è il massimo registrato dal sistema, compresa la memoria usata per i file.
+
+| Container | Limite nei due giri | Primo giro: riposo, carico, picco | Secondo giro: riposo, carico, picco |
+| --- | --- | --- | --- |
+| Produzione | 512; 384 | 270, 355, 393 | 241, 335, 373 |
+| Qualità | 512; 384 | 256, 338, 366 | 246, 299, 332 |
+| Manutenzione | 512; 384 | 243, 304, 360 | 220, 285, 313 |
+| Magazzino | 512; 384 | 247, 272, 294 | 212, 228, 279 |
+| Keycloak | 1024 | 677, 712, 770 | 589, 614, 714 |
+| PostgreSQL | 256 | 163, 174, 228 | 123, 142, 172 |
+| RabbitMQ | 512 | 144, 145, 246 | 146, 147, 222 |
+| Nginx | 64 | 38, 46, 56 | 34, 45, 58 |
+
+Sotto carico i container occupavano insieme al massimo circa 2,3 GiB nel primo giro e 2,1 nel secondo.
+
+### Perché il criterio cambia dopo la misura
+
+Cambiare un criterio dopo averlo mancato va spiegato. La soglia guardava lo swap **dell'intero PC**, che comprende ogni applicazione aperta, mentre la domanda era se lo **stack** ha memoria a sufficienza. Nel primo giro lo swap è rimasto sotto 200 MiB per circa sette minuti, con i container già a regime; poi è salito mentre il loro consumo restava stabile.
+
+Che la crescita dipenda dalle altre applicazioni è **un'interpretazione, non una prova**: lo swap dei container è stato controllato **solo a fine prova**, quando era zero, e la configurazione usata lo vietava comunque. La misura non esclude nemmeno che lo stack, occupando memoria, abbia spinto le altre applicazioni nello swap.
+
+**Criterio nuovo**, deciso da Federico il 27 dicembre 2026 per lo stack definitivo:
+
+- tutti i container sani;
+- nessun container chiuso per memoria o riavviato;
+- almeno 1,5 GiB disponibili sul PC sotto carico;
+- swap di **ogni container** misurato **durante il carico** e pari a zero o trascurabile.
+
+Lo swap del PC si registra, ma non decide. La prova definitiva è [AC15-33](#pr-b--stack-completo).
+
+Se il file production vieta lo swap ai container, come nella misura, il quarto punto vale zero **per costruzione** e non dimostra nulla: contano allora gli altri tre. La PR B dichiara quale configurazione usa.
+
+### Limiti di partenza
+
+| Container | Limite | Provato |
+| --- | --- | --- |
+| Quattro servizi Java | 512 MiB ciascuno, `MaxRAMPercentage=50` | Sì. 384 è scartato: Produzione è arrivata a 373 |
+| Keycloak | 1024 MiB | Sì |
+| RabbitMQ | 512 MiB | Sì |
+| PostgreSQL | 384 MiB, invece di 256 | **No**: con 256 il picco è stato 228 |
+| Nginx | 128 MiB, invece di 64 | **No**: con 64 il picco è stato 58 |
+
+La somma è 4 GiB: è un tetto, non il consumo.
+
+## Branch
+
+| Uso | Branch e base | Destinazione |
+| --- | --- | --- |
+| Preparazione documentale | `docs/tsk-15-preparazione`, da origin/main `1a29db2e707135cf4bf371e735174ebe34caf4ab`, verificato con fetch il 27 dicembre 2026 | PR verso main, revisione indipendente; Pronta decorre dall'integrazione |
+| PR A | `feat/tsk-15-immagini`, da main aggiornato dopo l'integrazione della preparazione; annotare la revisione alla presa in carico | PR verso main con revisione indipendente, `ci` verde e branch aggiornato |
+| PR B | `feat/tsk-15-stack`, da main aggiornato dopo l'integrazione della PR A | Come sopra |
+| Chiusura documentale | `docs/tsk-15-chiusura`, da main aggiornato dopo il merge della PR B verificato | PR verso main, revisione indipendente; Conclusa decorre dall'integrazione della chiusura |
+
+Worktree separato dal clone principale. Chi verifica segue la [procedura](README.md#revisione-indipendente), in un altro worktree, e non modifica il branch dell'autore.
+
+## Criteri di accettazione
+
+Tipi di prova, da registrare separatamente:
+
+- **I**, test isolati, senza lo stack;
+- **C**, CI, con segreti e certificato usa e getta;
+- **S**, stack locale su Linux;
+- **B**, browser automatizzato durante la revisione;
+- **R**, accesso reale e giudizio di Federico;
+- **W**, Windows, eseguita o dichiarata non eseguita.
+
+### PR A — immagini e configurazione
+
+| ID | Risultato osservabile | Verifica prevista |
+| --- | --- | --- |
+| AC15-01 | Le sei immagini esistono e girano con un utente non root. Nessuna usa `latest`, né come etichetta né come base | C, con lettura dell'utente effettivo di ogni immagine |
+| AC15-02 | L'etichetta di ogni immagine pubblicata è il commit completo di `main`, e le etichette interne indicano lo stesso commit e la repository | C; controllo dopo il merge |
+| AC15-03 | Il JAR dentro l'immagine ha la stessa impronta di quello che ha superato `verify` nella stessa esecuzione | C |
+| AC15-04 | Una PR costruisce le immagini e non pubblica nulla: il permesso di scrittura esiste solo nel job di `main` | C, su una PR reale; lettura del workflow |
+| AC15-05 | Il frontend compilato ricava origine, emittente e ritorno dal login dall'indirizzo della pagina. La stessa immagine, aperta a un altro indirizzo, usa quello. In sviluppo gli indirizzi restano quelli di oggi | I; C con due indirizzi |
+| AC15-06 | Con emittente pubblico e chiavi dalla rete interna ogni servizio accetta un token giusto e rifiuta con 401 un token firmato con la stessa chiave ma con altro emittente. Nella misura è provato solo su Produzione | C, sui **quattro** servizi, uno per uno |
+| AC15-07 | Nei container i servizi rispondono agli altri container; fuori dai container l'ascolto predefinito resta `127.0.0.1`. I timeout JDBC sono gli stessi di oggi | I per i valori predefiniti; C |
+| AC15-08 | Nessun segreto nelle immagini, nei loro strati o nei log della costruzione | C, ricerca nei file e nella storia delle immagini |
+| AC15-09 | I job esistenti restano verdi e quelli nuovi sono fra i prerequisiti di `ci`, che fallisce se uno fallisce | C |
+
+### PR B — stack completo
+
+| ID | Risultato osservabile | Verifica prevista |
+| --- | --- | --- |
+| AC15-10 | Su un PC preparato, un comando avvia tutto e termina quando ogni container è sano | C, S, W |
+| AC15-11 | L'avvio è rifiutato, senza accendere container, per **ciascun** segreto mancante, vuoto o con un valore pubblico della repository. Il messaggio nomina il segreto e non ne mostra il valore | I, un caso per ogni segreto; C |
+| AC15-12 | Lo script genera i segreti interni senza mostrarli. Ripetuto, non sostituisce quelli esistenti | I, S |
+| AC15-13 | Le sole porte aperte sul PC sono ingresso e console, entrambe su `127.0.0.1` | C e S, con elenco delle porte |
+| AC15-14 | Dall'ingresso non si raggiungono Magazzino, console, API di amministrazione, realm `master`, salute, metriche e interfaccia del broker | C, una richiesta per ciascun percorso |
+| AC15-15 | US02 si completa attraverso Nginx: commessa, riserva, assegnazione, completamento, evento verso Qualità, verifica e rilavorazione | C fino all'evento; B per intero |
+| AC15-16 | US03 si completa attraverso Nginx: fermo, blocco, ripianificazione, ripristino | B; S |
+| AC15-17 | Un collegamento diretto a una pagina e il ricaricamento funzionano. Un file o un'API inesistente dà 404, non la pagina | C, B |
+| AC15-18 | Con un servizio spento la risposta ha l'intestazione e il codice del proxy di sviluppo e il frontend dice quale servizio non è raggiungibile. Un errore prodotto dal servizio arriva invariato, senza quell'intestazione | C per le risposte; B per la pagina |
+| AC15-19 | Nginx non ripete mai una richiesta: un comando interrotto arriva al servizio una volta sola | C o S, contando le richieste ricevute |
+| AC15-20 | Un servizio ricreato, anche con un altro indirizzo interno, è di nuovo raggiungibile senza riavviare Nginx | C o S |
+| AC15-21 | Nessuna risposta dell'ingresso o della console contiene `Strict-Transport-Security`, e i realm `master` e `protoforge` non lo impostano. Dopo l'uso dello stack, lo sviluppo in HTTP su `localhost` funziona ancora **nello stesso browser** | C per intestazioni e realm; B e R, con certificato riconosciuto |
+| AC15-22 | Accesso, rinnovo oltre i 5 minuti, uscita e revoca funzionano in HTTPS con le durate dell'[ADR-0010](../adr/0010-accesso-completo-proposta.md#4-rinnovo) | C per accesso e valori; B |
+| AC15-23 | Google e GitHub reali funzionano con le applicazioni nuove. Il nuovo utente vede «In attesa di abilitazione»; dopo l'assegnazione del ruolo entra senza rifare il login | R |
+| AC15-24 | Il realm `protoforge` nasce senza persone, senza client Postman e senza provider. Nessuna password di prova vi permette l'accesso | C |
+| AC15-25 | Dalla **prima accensione**, senza interventi, la console si apre e si usa dalla sola porta locale, login compreso, e vi si gestisce il realm `protoforge`. L'ingresso nega `/identity/realms/master` e `/identity/admin`, con e senza barra finale | C per percorsi e indirizzo di `master`; S, B |
+| AC15-26 | Creato l'amministratore personale ed eliminato quello iniziale, la vecchia credenziale è rifiutata, anche dopo un riavvio | R; S con un amministratore di prova |
+| AC15-27 | Produzione riserva materiali al primo avvio senza che qualcuno copi segreti o identificativi | C |
+| AC15-28 | Topologia, permessi e utenti del broker coincidono con il contratto; gli hash derivano dai segreti generati e quelli pubblici sono rifiutati | I, C |
+| AC15-29 | Le scorte si caricano con un comando esplicito. Un secondo tentativo è rifiutato e non cambia nulla | C |
+| AC15-30 | Dopo un riavvio, e dopo la ricreazione dei container con gli stessi volumi, restano commesse, scorte, utenti, ruoli e provider. Un messaggio in attesa nel broker viene consegnato | C; S |
+| AC15-31 | Un container che si interrompe riparte da solo | S |
+| AC15-32 | Il backup rifiuta di partire con eventi in attesa. Ripristinato in un progetto nuovo restituisce gli stessi dati, utenti e ruoli, e l'originale resta invariato. Il ripristino su un progetto esistente è rifiutato | C con dati di prova; S |
+| AC15-33 | Prova definitiva della memoria, con le immagini pubblicate, PC appena riavviato e aperti solo VS Code e browser: limiti applicati, tutti i container sani, nessuno chiuso per memoria o riavviato, almeno 1,5 GiB disponibili sotto carico, swap di ogni container misurato **durante il carico** e pari a zero o trascurabile. Lo swap del PC si registra | S; W svolta da Davide, oppure Windows dichiarato non eseguito |
+| AC15-34 | Le versioni di PostgreSQL, RabbitMQ e Keycloak coincidono con lo stack locale; una differenza fa fallire la CI | I, con una differenza simulata; C |
+| AC15-35 | `infra/compose.yaml` e il realm locale sono invariati; stack di sviluppo e prove esistenti funzionano ancora | C; S |
+| AC15-36 | Nessun segreto, certificato o copia di backup nella repository, nella PR, nei log o in `docker inspect` | C, S; ricerca nel diff e nei log |
+| AC15-37 | La guida porta una persona da un PC senza configurazione allo stack acceso, con comandi provati, arresto, backup e problemi comuni | Rilettura e comandi eseguiti; W |
+| AC15-38 | Certificato riconosciuto senza avvisi in **ogni browser usato**, compreso Firefox su Ubuntu, che può essere installato come snap e avere un archivio di certificati proprio | R, un esito per browser; W |
+| AC15-39 | Federico giudica chiare le schermate sullo stack production | R |
+| AC15-40 | Le prove sono registrate per tipo, con head, sistema e chi le ha eseguite. Windows è eseguita o dichiarata non eseguita | Scheda e PR |
+
+La CI usa utenti creati dalla prova e nessun account reale: **C e B non dimostrano gli accessi veri con Google e GitHub**, che dipendono solo da R.
+
+## Piano dell'incaricato
+
+Presa in carico da registrare qui: data, revisione di main, versioni degli strumenti ed esito dei controlli di partenza. Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella.
+
+| PR | Tappa | Contenuto | Criteri | Stato |
+| --- | --- | --- | --- | --- |
+| A | A1. Frontend | Indirizzi ricavati dalla pagina, sviluppo invariato | AC15-05 | Da iniziare |
+| A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Da iniziare |
+| A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Da iniziare |
+| A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Da iniziare |
+| B | B1. Segreti e permessi | Generazione, controllo preliminare, lettura da utenti non root. Per prima, perché tutto il resto ne dipende | AC15-11, 12, 28 | Da iniziare |
+| B | B2. Keycloak e identità | Realm, database, console, service account, script dei provider | AC15-24, 25, 26, 27 | Da iniziare |
+| B | B3. Nginx | Percorsi, errori, nessuna ripetizione, nomi risolti di nuovo, HSTS | AC15-14, 17, 18, 19, 20, 21 | Da iniziare |
+| B | B4. Compose production | Reti, porte, salute, riavvio, limiti, volumi, versioni | AC15-10, 13, 30, 31, 33, 34 | Da iniziare |
+| B | B5. Prova completa in CI | Stack da zero con segreti usa e getta | AC15-15, 22, 29, 35, 36 | Da iniziare |
+| B | B6. Backup e guida | Copia, ripristino in un progetto nuovo, istruzioni | AC15-32, 37 | Da iniziare |
+| B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Da iniziare |
+
+**Fra le due PR.** Dopo il merge della PR A, `main` pubblica le prime immagini e Federico [le rende pubbliche](#4-pacchetti-pubblici). La PR B usa in CI immagini costruite nella propria esecuzione, quindi non dipende da questo passo; i due PC sì.
+
+**Prova della memoria e immagini pubblicate.** Solo `main` pubblica. Se la PR B cambia un'immagine, per esempio la configurazione di Nginx, la versione definitiva esiste sul registro **solo dopo il suo merge**. AC15-33 si prova allora subito dopo, prima della chiusura documentale: finché non è riuscito, TSK-15 non è Conclusa.
+
+**Quando fermarsi.** Se un punto «da provare» fallisce e nessuna alternativa scritta qui funziona, l'esecuzione si ferma e la decisione si riprende con Federico.
+
+## Operazioni manuali di Federico
+
+**Email, nomi reali, segreti, chiavi, token e schermate che li mostrano non vanno mai nella repository o nella PR: sono pubbliche.** Nelle evidenze si scrive solo l'esito.
+
+I nomi esatti dei comandi di ProtoForge li fisserà la guida con la PR B. I nomi delle schermate vengono dalla documentazione [consultata](#fonti-consultate): se una schermata è diversa, seguirla e annotarlo.
+
+### 1. Certificato, una volta per PC
+
+1. Installare **mkcert** seguendo la [pagina ufficiale](https://github.com/FiloSottile/mkcert). Su Linux serve anche `certutil`, dal pacchetto `libnss3-tools`; su Windows si può usare Chocolatey o Scoop.
+2. Creare l'autorità locale e farla riconoscere al PC: `mkcert -install`. Può chiedere la password di amministratore.
+3. Creare il certificato nella cartella ignorata da Git che la guida indicherà:
+
+   ```bash
+   mkcert -cert-file localhost.pem -key-file localhost-key.pem localhost
+   ```
+
+4. Chiudere e riaprire il browser.
+
+La cartella mostrata da `mkcert -CAROOT` contiene `rootCA-key.pem`: chi lo possiede può intercettare le connessioni sicure di quel PC. **Non copiarlo, non inviarlo, non portarlo sull'altro PC.** Sull'altro PC si ripetono tutti i passi.
+
+5. Aprire `https://localhost` in **ogni browser che si userà** e controllare che non compaiano avvisi. Prima che lo stack esista il controllo non si può fare: si ripete al primo avvio.
+
+Firefox usa un archivio di certificati proprio e su Ubuntu può essere installato come **snap**, cioè un pacchetto isolato dal resto del sistema: l'autorità locale può non arrivarci. Lo stesso vale per Chromium installato come snap. Se compare un avviso non va scavalcato: si aggiunge l'autorità dalle impostazioni dei certificati di quel browser, oppure se ne usa un altro, e si annota.
+
+### 2. Applicazioni Google e GitHub nuove
+
+Seguire i passi già provati per [Google](TSK-14-accesso-completo.md#1-applicazione-google) e [GitHub](TSK-14-accesso-completo.md#2-applicazione-github), creando applicazioni **nuove** e lasciando invariate quelle locali. Cambiano solo gli indirizzi, da copiare esattamente:
+
+| Campo | Valore |
+| --- | --- |
+| Google, **Authorized redirect URIs** | `https://localhost/identity/realms/protoforge/broker/google/endpoint` |
+| GitHub, **Homepage URL** | `https://localhost` |
+| GitHub, **Authorization callback URL** | `https://localhost/identity/realms/protoforge/broker/github/endpoint` |
+
+Protocollo, maiuscole e barra finale contano. Il segreto va copiato subito nel file indicato al passo 3. Per Google le modifiche possono richiedere da 5 minuti ad alcune ore.
+
+### 3. Segreti
+
+1. Eseguire lo script che genera i segreti interni: dice quali file ha creato, non che cosa contengono.
+2. Con un editor, senza passarli in un comando, compilare i file riservati a Federico: password dell'amministratore iniziale, client ID e segreto di Google e di GitHub.
+3. Controllare con `git status --short --ignored` che la cartella compaia come ignorata, preceduta da `!!`.
+4. Conservare una copia della cartella in un posto privato: senza quei segreti i database esistenti e i backup non si aprono.
+
+Se un segreto finisce in un commit, in una schermata o in un messaggio va **sostituito**: cancellarlo non basta.
+
+### 4. Pacchetti pubblici
+
+Una volta sola, dopo che `main` ha pubblicato le prime immagini con la PR A.
+
+1. **Prima** controllare che AC15-08 sia riuscito: il passo **non è reversibile**.
+2. Su GitHub aprire il proprio profilo, **Packages**, e uno dei sei pacchetti.
+3. Aprire **Package settings**, poi in **Danger Zone** scegliere **Change visibility** e **Public**; confermare scrivendo il nome del pacchetto.
+4. Ripetere per gli altri cinque.
+5. Dai due PC, senza accesso a GitHub, scaricare un'immagine con l'etichetta di un commit.
+
+### 5. Primo avvio e amministratore personale
+
+1. Avviare lo stack con il comando della guida e attendere che tutto sia sano.
+2. Aprire la console sulla porta locale ed entrare con l'amministratore iniziale.
+3. Nel realm **`master`**, in **Users**, creare il proprio utente. In **Credentials** impostare una password non temporanea. In **Role mapping** assegnare il ruolo di realm **admin**.
+4. Uscire e **rientrare con il proprio utente**. Controllare di poter aprire il realm `protoforge` e modificare un utente.
+5. Solo adesso eliminare l'amministratore iniziale, controllando bene il nome.
+6. Uscire e verificare che la vecchia credenziale sia rifiutata.
+
+L'ordine conta: eliminare il primo amministratore prima di aver provato il secondo può lasciare Keycloak senza nessuno che lo amministri.
+
+### 6. Provider, accesso e ruoli
+
+1. Eseguire lo script dei provider: compaiono i pulsanti nella pagina di accesso.
+2. Da `https://localhost` entrare con GitHub, poi uscire ed entrare con Google. Un utente nuovo vede «In attesa di abilitazione». Se le due email sono uguali vale il percorso di [TSK-14](TSK-14-accesso-completo.md#5-accesso-reale).
+3. Nella console scegliere il realm **`protoforge`**, **Users**, l'utente con il nome mostrato nella pagina di attesa, poi **Role mapping** e **Assign role**: `production`, `quality` o `maintenance`.
+4. In ProtoForge scegliere «Controlla di nuovo»: si entra senza rifare il login.
+
+### 7. Dati della dimostrazione
+
+1. Caricare le scorte con il comando esplicito, una volta sola.
+2. Preparare le commesse dal browser.
+3. Eseguire il backup e provarne il ripristino in un progetto nuovo.
+
+### 8. Giudizio sulle schermate
+
+Federico percorre US02 e US03 su `https://localhost` e registra se le schermate sono chiare. È un giudizio distinto dalle prove automatizzate.
+
+### Alla fine
+
+Fermare con `stop`, conservando container e volumi. Non usare `down -v` sullo stack production: cancella i volumi, quindi dati, utenti e ruoli.
+
+## Revisione e Windows
+
+La revisione svolge con un browser automatizzato i casi **B** su uno stack proprio, con segreti e utenti di prova creati per l'occasione e senza gli account reali di Federico. Riporta head, sistema, browser, casi eseguiti e non eseguiti.
+
+Su Windows, se Davide è disponibile: certificato, avvio, permessi dei file, memoria, riavvio e backup. Altrimenti la prova si dichiara **non eseguita**: la misura di questa scheda vale solo per il PC Linux.
+
+## Fonti consultate
+
+Lette il 27 dicembre 2026. Le pagine possono cambiare: ricontrollarle all'esecuzione.
+
+| Fonte | Che cosa conferma |
+| --- | --- |
+| Google: [OAuth 2.0 per applicazioni web](https://developers.google.com/identity/protocols/oauth2/web-server) | HTTPS obbligatorio salvo `localhost`; nomi con dominio pubblico; corrispondenza esatta di protocollo, maiuscole e barra finale |
+| GitHub: [creare un'applicazione OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app), [autorizzazione](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) | Indirizzo di ritorno e regole di corrispondenza |
+| GitHub: [Container registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry), [visibilità dei pacchetti](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility) | Pacchetti privati alla prima pubblicazione, scaricamento anonimo di quelli pubblici, visibilità pubblica non reversibile |
+| [mkcert](https://github.com/FiloSottile/mkcert) | Installazione, comandi, avvertenza su `rootCA-key.pem` |
+| Keycloak: [indirizzi](https://www.keycloak.org/server/hostname), [proxy](https://www.keycloak.org/server/reverseproxy), [interfaccia di gestione](https://www.keycloak.org/server/management-interface), [container](https://www.keycloak.org/server/containers), [importazione](https://www.keycloak.org/server/importExport), [amministratore iniziale](https://www.keycloak.org/server/bootstrap-admin-recovery), [configurazione](https://www.keycloak.org/server/configuration) | Console su altro indirizzo, percorsi da non esporre, percorso ereditato dal controllo di salute, importazione saltata se il realm esiste, amministratore iniziale temporaneo, assenza di segreti letti direttamente da file |
+| Docker: [segreti in Compose](https://docs.docker.com/reference/compose-file/secrets/), [uso dei segreti](https://docs.docker.com/compose/how-tos/use-secrets/) | Segreti da file montati in `/run/secrets` |
+| Nginx: [modulo proxy](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) | Ripetizione verso un altro indirizzo e modo di disattivarla |
+
+Limiti della consultazione:
+
+- le pagine sono state lette nelle sole parti pertinenti, alcune attraverso un riassunto: le regole di Google sugli indirizzi e la visibilità non reversibile dei pacchetti vanno rilette alla fonte prima di eseguire il passo;
+- la documentazione di Keycloak consiglia 2 GB per le installazioni piccole e almeno 750 MB: il limite di questa scheda viene dalla misura, non da quel consiglio;
+- nessuna applicazione, pacchetto o certificato mkcert è stato creato.
+
+## Evidenze e passaggio di consegne
+
+### Preparazione documentale — 27 dicembre 2026
+
+Solo documenti, dal branch e dalla base indicati [sopra](#branch). Decisioni accettate da Federico; a Davide non viene attribuito alcun accordo, prova o verifica.
+
+La misura usa e getta ha usato soltanto file fuori dalla repository, in un progetto Compose dedicato, eliminato alla fine con i suoi volumi. Container, volumi e reti degli altri stack sono risultati invariati. Esiti nella [memoria misurata](#memoria-misurata) e nei punti segnati «provato nella misura».
+
+**Non provato:** immagini definitive, realm `protoforge`, certificato mkcert, applicazioni nuove di Google e GitHub, lettura dei segreti da file nei servizi, backup, i nuovi limiti di PostgreSQL e Nginx, rifiuto dell'altro emittente su tre servizi, Windows. Verifiche documentali e loro limiti sono nella PR.
+
+**Prossimo punto alla consegna della preparazione:** dopo l'integrazione, presa in carico su `feat/tsk-15-immagini` e tappa A1.
