@@ -281,6 +281,8 @@ Tipi di prova, da registrare separatamente:
 | AC15-08 | Nessun segreto nelle immagini, nei loro strati o nei log della costruzione | C, ricerca nei file e nella storia delle immagini |
 | AC15-09 | I job esistenti restano verdi e quelli nuovi sono fra i prerequisiti di `ci`, che fallisce se uno fallisce | C |
 
+**Precisazione su AC15-09, dall'esecuzione.** Fra i prerequisiti di `ci` c'è il job nuovo `images`, che costruisce e prova. Il job `publish` **non può** esserlo: nelle PR viene saltato e `ci` considera un errore ogni job saltato. È `publish`, al contrario, a dipendere da `ci`.
+
 ### PR B — stack completo
 
 | ID | Risultato osservabile | Verifica prevista |
@@ -329,10 +331,10 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 
 | PR | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- | --- |
-| A | A1. Frontend | Indirizzi ricavati dalla pagina, sviluppo invariato | AC15-05 | Test isolati e login in sviluppo riusciti; la prova con due indirizzi è nella tappa A4 |
-| A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Riuscita in locale, su immagini vere; in CI con la tappa A4 |
-| A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Riuscita in locale; in CI con la tappa A4 |
-| A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Da iniziare |
+| A | A1. Frontend | Indirizzi ricavati dalla pagina, sviluppo invariato | AC15-05 | Svolta |
+| A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Svolta |
+| A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Svolta |
+| A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Svolta; AC15-02 si controlla dopo il merge |
 | B | B1. Segreti e permessi | Generazione, controllo preliminare, lettura da utenti non root. Per prima, perché tutto il resto ne dipende | AC15-11, 12, 28 | Da iniziare |
 | B | B2. Keycloak e identità | Realm, database, console, service account, script dei provider | AC15-24, 25, 26, 27 | Da iniziare |
 | B | B3. Nginx | Percorsi, errori, nessuna ripetizione, nomi risolti di nuovo, HSTS | AC15-14, 17, 18, 19, 20, 21 | Da iniziare |
@@ -447,7 +449,7 @@ Prima del merge della PR B il registro non contiene ancora le immagini di quella
 3. Costruire le sei immagini con **gli stessi Dockerfile** della CI ed etichettarle con il commit completo del branch.
 4. Avviare lo stack indicando quel commit. Non pubblicare le immagini.
 
-Il comando unico, se nascerà, lo indicherà la guida con la PR B. La garanzia «stesso JAR provato» di AC15-03 riguarda **solo la CI**: qui il JAR viene dalla costruzione locale dello stesso commit. Nelle evidenze si scrive «immagini locali» con il commit. Non sostituiscono la [prova definitiva della memoria](#pr-b--stack-completo), AC15-33, che si fa dopo il merge con le immagini pubblicate e prima della chiusura.
+I passi 2 e 3 sono un [comando unico](../development.md#costruire-e-provare-le-immagini), nato con la PR A; il passo 4 arriva con la PR B. La garanzia «stesso JAR provato» di AC15-03 riguarda **solo la CI**: qui il JAR viene dalla costruzione locale dello stesso commit. Nelle evidenze si scrive «immagini locali» con il commit. Non sostituiscono la [prova definitiva della memoria](#pr-b--stack-completo), AC15-33, che si fa dopo il merge con le immagini pubblicate e prima della chiusura.
 
 ### Prove
 
@@ -486,3 +488,60 @@ La misura usa e getta ha usato soltanto file fuori dalla repository, in un proge
 **Non provato:** immagini definitive, realm `protoforge`, certificato mkcert, applicazioni nuove di Google e GitHub, lettura dei segreti da file nei servizi, backup, i nuovi limiti di PostgreSQL e Nginx, rifiuto dell'altro emittente su tre servizi, Windows. Verifiche documentali e loro limiti sono nella PR.
 
 **Prossimo punto alla consegna della preparazione:** dopo l'integrazione, presa in carico su `feat/tsk-15-immagini` e tappa A1.
+
+### PR A — immagini e configurazione — 27 dicembre 2026
+
+Autore Federico, PC Linux e versioni della [presa in carico](#piano-dellincaricato). La revisione indipendente è successiva a questa registrazione.
+
+| ID | Esito | Prova |
+| --- | --- | --- |
+| AC15-01 | Riuscito | C e locale: sei immagini, utente letto dal processo in esecuzione: 10001 per i servizi, 101 per il frontend, 1000 per Keycloak. Basi con versione precisa e digest |
+| AC15-02 | **Non ancora eseguito** | Si controlla dopo il merge, quando `main` pubblica. Provati prima: etichette interne e nome uguali al commit, su ogni immagine |
+| AC15-03 | Riuscito | C: impronta calcolata nel job che ha eseguito `verify`, confrontata con il JAR estratto dall'immagine. Lo stesso per il frontend. Un'impronta diversa fa fallire la prova |
+| AC15-04 | Riuscito | C, sulla PR della consegna: `publish` saltato. Lettura del workflow: `packages: write` compare solo lì |
+| AC15-05 | Riuscito | I: sviluppo, build su HTTPS e build a un altro indirizzo, con uscita e controllo dell'emittente. C e locale: la stessa immagine aperta con Chrome da `localhost` e da `127.0.0.1` manda il login all'indirizzo da cui è aperta. In sviluppo, login e uscita con Keycloak vero in un browser automatizzato |
+| AC15-06 | Riuscito | C e locale, sui quattro servizi: 200 con il token giusto; 401 con altro emittente e stessa chiave; 401 con altra audience. Il motivo del rifiuto è letto nella risposta |
+| AC15-07 | Riuscito | I: `127.0.0.1` e indirizzo del database invariati senza profilo; stessi tre tempi massimi con il profilo, in tutti e quattro. C e locale: ogni servizio risponde a un altro container |
+| AC15-08 | Riuscito | C e locale: file di ogni strato, anche dentro i JAR, storia, variabili e log della costruzione. La ricerca riconosce segreti messi apposta in un file, in uno strato poi cancellato e in una variabile |
+| AC15-09 | Riuscito | C: job esistenti verdi; su un branch usa e getta un'immagine guasta fa fallire `images` e quindi `ci` |
+
+**Password pubbliche nei JAR.** `application.properties` contiene i valori predefiniti di sviluppo, che restano nel JAR perché non viene modificato: `production-local-only`, `production-broker-local-only`, `inventory-local-only`, `quality-local-only`, `quality-broker-local-only`, `maintenance-local-only`, `maintenance-broker-local-only`. La prova ammette solo questi, in quel solo file. Il profilo production li sostituisce tutti: se manca il valore vero, il servizio non parte. La ricerca trova anche sette chiavi private **dimostrative e pubbliche** dentro librerie di terzi, sei in GnuTLS e una in Netty, ammesse una per una con la loro impronta.
+
+**Dimensioni e tempi.** Spazio occupato sul disco e, fra parentesi, dimensione compressa, cioè quella da scaricare. Gli strati comuni ai quattro servizi si scaricano una volta sola.
+
+| Produzione | Magazzino | Qualità | Manutenzione | Frontend | Keycloak |
+| --- | --- | --- | --- | --- | --- |
+| 551 MB (161) | 540 MB (157) | 550 MB (161) | 550 MB (161) | 102 MB (29) | 756 MB (268) |
+
+Il job `images` dura da 2 a 3 minuti. In locale le prove durano circa 50 secondi a immagini costruite. Per il passaggio al job che pubblica, le sei immagini occupano insieme 593 MB.
+
+**Prove della CI su un branch usa e getta**, con la [PR #53](https://github.com/Frero0/ProtoForge/pull/53), chiusa senza integrarla e senza pubblicare nulla. [Primo run](https://github.com/Frero0/ProtoForge/actions/runs/52091466114): le immagini passano da un job all'altro e gli identificativi coincidono. [Secondo run](https://github.com/Frero0/ProtoForge/actions/runs/52092243120): con l'immagine del frontend modificata per girare come root, `images` fallisce, `ci` diventa rossa e il job che pubblica non parte.
+
+**Regressione.** Suite complete dei quattro servizi in locale, una alla volta: Produzione 149 test, Magazzino 13, Qualità 50, Manutenzione 42, tutti riusciti al primo tentativo. Frontend: lint con il solo avviso già noto, controllo dei tipi, 1181 test e build. Script `identity-access.py` e `identity-providers-config.py` riusciti su un Keycloak nuovo; definizioni di RabbitMQ uguali al contratto. `infra/compose.yaml`, realm locale, contratti e client Postman sono invariati; nessuna dipendenza applicativa nuova.
+
+#### Scelte d'autore
+
+Da guardare nella revisione; il motivo è accanto.
+
+- **Dockerfile in `infra/images/`**, uno per componente, e costruzione dalla radice con un elenco di ciò che può entrare. Un file nuovo resta fuori anche se nessuno ci pensa.
+- **Solo il nome della macchina del database è configurabile.** Porta, database e tempi massimi sono nel profilo: non si possono perdere riscrivendo l'indirizzo, che era il rischio segnalato [qui sopra](#servizi).
+- **Obbligatori anche gli indirizzi interni**, non solo le password: un valore di sviluppo rimasto per errore darebbe un errore oscuro.
+- **Un controllo proprio dei valori mancanti**, uguale nei quattro servizi e senza codice condiviso. Spring, da solo, userebbe come password il testo del segnaposto non risolto.
+- **Lettura dei segreti da file predisposta e provata** con il meccanismo di Spring: un file in `/run/secrets/` con il nome del valore. I criteri sui segreti restano della PR B.
+- **`MaxRAMPercentage=50` nell'immagine**, come variabile che Compose può cambiare se servisse [ridurre la memoria](../adr/0011-stack-production-proposta.md#8-memoria).
+- **Nginx nella variante Alpine**, più piccola. La misura della memoria aveva usato quella Debian: la prova definitiva resta AC15-33.
+- **`/identity` risponde 404** finché la PR B non lo inoltra: con la pagina al suo posto il frontend crederebbe Keycloak raggiungibile.
+- **Il log di Nginx non riporta i parametri** degli indirizzi: quello di ritorno dal login contiene un codice riservato.
+- **Protocollo nelle risposte 401: non corretto.** Correggerlo significa fidarsi delle intestazioni `X-Forwarded-*` in tutti i servizi, per un'informazione che il frontend non legge.
+- **Passaggio delle immagini fra i job come file**, con confronto degli identificativi prima di pubblicare. Avviene solo su `main`.
+
+#### Limiti e prove non eseguite
+
+- **Windows: non eseguito**, compreso il comando di costruzione.
+- **Pubblicazione: non eseguita.** Provati su un branch usa e getta il trasferimento e il confronto degli identificativi; accesso al registro e invio avvengono per la prima volta dopo il merge.
+- Il login con il client `protoforge-frontend` si ferma alla richiesta inviata: il realm `protoforge` nasce con la PR B. L'uscita dalla build è provata solo con test isolati.
+- La ricerca di segreti riconosce forme note, nomi di file e le password della repository: non può dimostrare l'assenza di un segreto di forma sconosciuta.
+- Rieseguire su `main` un run già riuscito ricostruisce e sostituisce le immagini con la stessa etichetta.
+- In fondo alla pagina il frontend scrive «Ambiente locale di sviluppo» anche nell'immagine production. Non è corretto qui perché le schermate sono fuori dall'ambito: serve una decisione prima di [AC15-39](#pr-b--stack-completo).
+
+**Prossimo punto:** revisione indipendente della PR A. Dopo il merge, controllo di AC15-02 e [pacchetti pubblici](#4-pacchetti-pubblici); poi PR B su `feat/tsk-15-stack`.
