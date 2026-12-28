@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+echo "Guasto voluto: Keycloak non parte." >&2; exit 1
 # Keycloak non legge segreti da file: qui si leggono e si passano al solo processo. Non compaiono così né in
 # docker inspect né fra gli argomenti. Il file del realm riceve gli ultimi due al posto dei segnaposto ${...}.
 set -Eeuo pipefail
