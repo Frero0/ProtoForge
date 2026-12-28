@@ -1227,7 +1227,7 @@ Serve una volta sola, per entrare nella **console**, la pagina da cui si gestisc
 
 #### 6. Creare il proprio amministratore
 
-Il primo amministratore è provvisorio. L'ordine conta: eliminarlo solo dopo aver provato il proprio. **[Provato: tutto questo punto]** a mano nella console
+Il primo amministratore è provvisorio. L'ordine conta: eliminarlo solo dopo aver provato il proprio. **[Provato: tutto questo punto]** nella console, con un browser guidato in automatico
 
 1. Aprire `https://localhost:9443`. Entrare con utente `primo-amministratore` e la password del punto 4. *Risultato:* la console di Keycloak, realm `master`.
 2. Aprire **Users**, poi **Add user**. Scrivere un nome utente e scegliere **Create**.

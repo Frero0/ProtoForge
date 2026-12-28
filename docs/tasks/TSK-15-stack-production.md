@@ -815,7 +815,7 @@ Scelte d'autore:
 | ID | Esito | Prova |
 | --- | --- | --- |
 | AC15-32 | Riuscito | C, S, con dati di prova: vedere sotto |
-| AC15-37 | Guida scritta e riletta; provati su Linux i comandi segnati | S. mkcert, accessi reali e passi a mano nella console sono provati in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri); resta tutto Windows |
+| AC15-37 | Guida scritta e riletta; provati su Linux i comandi segnati | S. mkcert, accessi reali e passi nella console sono provati in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri); resta tutto Windows |
 
 Casi di AC15-32, tutti riusciti:
 
@@ -849,24 +849,26 @@ Tutte le prove sono del **28 dicembre 2026**, sul codice `ca19e16`. *Linux* è i
 
 **Chi ha eseguito che cosa.** Le tre voci non si equivalgono:
 
-- **Federico**: di persona, a mano.
-- **Browser guidato**: un browser comandato in automatico durante l'esecuzione dell'autore. Non è una prova manuale e non è una prova **B**, che spetta alla revisione.
+- **Federico**: di persona. Password, accessi ai provider, scelta degli account, autorizzazioni e segreti; conferma prima di eliminare `primo-amministratore` e prima di assegnare i ruoli; controllo del certificato in Chrome e Firefox; giudizio sulle schermate.
+- **Browser guidato**: un browser comandato in automatico, sotto il controllo di Federico. Ha svolto il resto della navigazione: creazione ed eliminazione degli amministratori, assegnazione dei ruoli, controlli delle pagine, US02 e US03. Non è una prova manuale e non è una prova **B**, che spetta alla revisione.
 - **Autore, programmi**: comandi e prove automatizzate sul PC Linux.
+
+AC15-23, AC15-25 e AC15-26 restano prove di tipo **R** anche se la navigazione era guidata: usano gli account reali, con accessi e autorizzazioni di Federico. Le due prove su uno stack usa e getta, più sotto, usano invece un utente di prova.
 
 Sullo stack definitivo `protoforge-production`:
 
 | Prova | Esito | Chi |
 | --- | --- | --- |
 | Certificato mkcert | `https://localhost` e `https://localhost:9443` senza avvisi in Chrome e Firefox, installato come snap; nessun avviso nemmeno nel browser guidato | Federico; browser guidato |
-| Amministratore | Personale creato e provato; `primo-amministratore` eliminato e rifiutato; file della password tolto; arresto e riavvio riusciti | Federico; riavvio con programmi |
-| Accesso con GitHub e con Google | Applicazioni nuove, email diverse. L'utente nuovo vede «In attesa di abilitazione», anche aprendo `/commesse` | Federico |
-| Ruoli | Assegnati `production`, `quality` e `maintenance` all'utente Google: «Controlla di nuovo» apre l'applicazione senza rifare l'accesso. L'utente GitHub resta senza ruoli | Federico |
+| Amministratore | Personale creato e provato; `primo-amministratore` eliminato e rifiutato; file della password tolto; arresto e riavvio riusciti | Browser guidato per creazione, prova ed eliminazione; Federico per le password e la conferma prima di eliminare; programmi per file e riavvio |
+| Accesso con GitHub e con Google | Applicazioni nuove, email diverse. L'utente nuovo vede «In attesa di abilitazione», anche aprendo `/commesse` | Federico per accessi, scelta degli account e autorizzazioni; browser guidato per il resto della navigazione e i controlli |
+| Ruoli | Assegnati `production`, `quality` e `maintenance` all'utente Google: «Controlla di nuovo» apre l'applicazione senza rifare l'accesso. L'utente GitHub resta senza ruoli | Browser guidato, dopo la conferma di Federico |
 | US02 | 5 pezzi, 1 respinto; **lo stesso pezzo** rilavorato e accettato; totale rimasto 5; commessa chiudibile | Browser guidato, con l'account reale di Federico: accesso e autorizzazione sono suoi |
 | US03 | Macchina `MC-CNC-02` ferma, completamento rifiutato; alternativa `MC-CNC-01` scelta e riassegnata; ripristino senza effetti automatici; lavorazione completata. Dopo «Esci», `/commesse` richiede l'accesso | Come sopra |
 | Schermate | Giudicate **chiare** | Federico |
 | Backup e ripristino | Copia con commesse, utenti e provider reali, ripristinata in un progetto nuovo in 25 secondi: vedere sotto | Autore, programmi |
 
-**Ripristino dei dati reali.** Nello stack ripristinato utenti, amministratore, credenziali, ruoli, provider, collegamenti, commesse e scorte sono uguali all'originale, confrontati con conteggi e impronte senza mostrare valori. L'unica tabella diversa su cinque database è `jgroups_ping`, dove Keycloak registra il proprio processo acceso. Riacceso l'originale: stessi container e stessi dati, tranne quella tabella e `server_config`, che Keycloak riscrive a ogni avvio. La pagina di accesso mostra Google e GitHub in entrambi; l'accesso reale **non** è stato ripetuto sul ripristinato.
+**Ripristino dei dati reali.** Nello stack ripristinato utenti, amministratore, credenziali, ruoli, provider, collegamenti, commesse e scorte sono uguali all'originale, confrontati con conteggi e impronte senza mostrare valori. L'unica tabella diversa su cinque database è `jgroups_ping`, dove Keycloak registra il proprio processo acceso. Riacceso l'originale: stessi container e stessi dati, tranne quella tabella e `server_config`, che Keycloak riscrive a ogni avvio. La pagina di accesso mostra Google e GitHub in entrambi; l'accesso reale **non** è stato ripetuto sul ripristinato, poi eliminato con i suoi volumi dopo la conferma di Federico.
 
 **Rinnovo con attesa vera, AC15-22.** Chrome guidato, stack usa e getta, utente di prova, certificato mkcert riconosciuto. La pagina `/manutenzione` è rimasta aperta **390 secondi** senza interventi né ricariche. Dopo 237 secondi il frontend ha rinnovato il token da solo, con una sola richiesta `refresh_token` conclusa con 200. «Aggiorna», premuto alla fine, ha funzionato senza nuovo accesso e con un token diverso da quello iniziale. Intanto la pagina rileggeva i dati ogni cinque secondi, come fa sempre: «ferma» significa senza azioni della persona. Con lo stack definitivo l'attesa era stata di circa tre minuti e non dimostrava il rinnovo.
 
@@ -887,12 +889,12 @@ Sullo stack definitivo `protoforge-production`:
 | AC15-18 | Riuscito | C; S nel browser | CI; browser guidato |
 | AC15-19 | Riuscito | C; S | CI; autore, programmi |
 | AC15-20 | Riuscito | C; S | CI; autore, programmi |
-| AC15-21 | Riuscito | C; S; S nel browser con certificato riconosciuto. R non svolta a mano | CI; browser guidato |
+| AC15-21 | Riuscito | C; S; S nel browser con certificato riconosciuto. **R non svolta**: nessuna prova di persona | CI; browser guidato |
 | AC15-22 | Riuscito; **B alla revisione** | C; S nel browser, con attesa vera | CI; browser guidato |
-| AC15-23 | Riuscito | R | Federico |
+| AC15-23 | Riuscito | R, con navigazione guidata | Federico; browser guidato |
 | AC15-24 | Riuscito | C; S | CI; autore, programmi |
-| AC15-25 | Riuscito | C; S; R per l'uso della console | CI; autore, programmi; Federico |
-| AC15-26 | Riuscito | C e S con un amministratore di prova; R con quello reale. Ricreazione dei container provata solo con quello di prova | CI; autore, programmi; Federico |
+| AC15-25 | Riuscito | C; S; R per l'uso della console, con navigazione guidata | CI; autore, programmi; Federico; browser guidato |
+| AC15-26 | Riuscito | C e S con un amministratore di prova; R con quello reale, con navigazione guidata. Ricreazione dei container provata solo con quello di prova | CI; autore, programmi; Federico; browser guidato |
 | AC15-27 | Riuscito | C; S | CI; autore, programmi |
 | AC15-28 | Riuscito | I; C | CI; autore, programmi |
 | AC15-29 | Riuscito | C; S. Sullo stack definitivo un solo caricamento | CI; autore, programmi |
@@ -903,7 +905,7 @@ Sullo stack definitivo `protoforge-production`:
 | AC15-34 | Riuscito | I; C | CI; autore, programmi |
 | AC15-35 | Riuscito | C; S | CI; autore, programmi |
 | AC15-36 | Riuscito | C; S; ricerca nel diff | CI; autore, programmi |
-| AC15-37 | Riuscito su Linux; **Windows non eseguito** | Comandi eseguiti; i passi non provati sono segnati nella guida | Federico; autore, programmi |
+| AC15-37 | Riuscito su Linux; **Windows non eseguito** | Comandi eseguiti; i passi non provati sono segnati nella guida | Federico; browser guidato; autore, programmi |
 | AC15-38 | Riuscito su Linux; **Windows non eseguito** | R: Chrome e Firefox snap. Chromium snap non provato | Federico |
 | AC15-39 | Riuscito | R | Federico |
 | AC15-40 | Riuscito | Questa scheda e la PR; Windows dichiarato non eseguito fino alla revisione | Autore |
@@ -917,7 +919,7 @@ Sullo stack definitivo `protoforge-production`:
 
 ### Passi di Federico per B7
 
-**Svolti il 28 dicembre 2026**, in parte con un browser guidato e con programmi: esiti in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri). I passi restano per chi deve ripeterli.
+**Svolti il 28 dicembre 2026** da Federico, da un browser guidato sotto il suo controllo e da programmi: chi ha fatto che cosa, con gli esiti, è in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri). I passi restano per chi deve ripeterli.
 
 **Da dove lavorare:** dal clone principale, non da un worktree temporaneo. Segreti e copie restano nella cartella da cui si lavora: eliminandola si perderebbero. Prima del merge, nel clone principale senza modifiche in corso:
 
