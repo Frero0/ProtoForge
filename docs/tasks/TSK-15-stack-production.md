@@ -1,6 +1,6 @@
 ---
 stato_documento: esecuzione
-aggiornato: 2026-12-27
+aggiornato: 2026-12-28
 ---
 # TSK-15 — Nginx e stack completo in Compose production
 
@@ -74,6 +74,19 @@ Non sono decisioni di Federico: sono proposte della preparazione, da guardare ne
 - **Immagini prima del merge della PR B:** per prove e revisione si costruiscono **in locale dal branch**, con gli stessi Dockerfile e l'etichetta del commit del branch. Non si pubblicano mai e non valgono come prova definitiva. I passi sono in [Revisione e Windows](#revisione-e-windows).
 - **HTTP sulla porta 80:** non si apre. Chi scrive `http://localhost` non trova ProtoForge.
 - **API sconosciute:** l'ingresso risponde 404 a ogni `/api/` diversa dalle tre previste, Magazzino compreso, invece di restituire la pagina del frontend.
+
+### Scelte confermate da Federico per la PR B — 28 dicembre 2026
+
+Confermate alla [presa in carico](#piano-dellincaricato). Precisano l'ADR-0011 senza cambiarlo.
+
+| N. | Scelta | Motivo |
+| --- | --- | --- |
+| 1 | **Un solo programma** in Python, senza librerie esterne, uguale su Linux e Windows. Comandi per preparare i segreti, controllare, avviare, vedere lo stato, fermare e caricare le scorte; backup e ripristino si aggiungono in B6. L'avvio esegue **sempre** prima il controllo | Python serve già per gli altri strumenti della repository. Un programma solo evita due script, uno per sistema, che col tempo si comportano diversamente, e toglie la possibilità di avviare saltando il controllo |
+| 2 | Lo stack definitivo si chiama `protoforge-production`; il nome si può cambiare per prove e ripristini | Il nome decide container e volumi: con un nome diverso una prova non può toccare i dati veri, e un ripristino nasce accanto all'originale |
+| 3 | Il commit delle immagini si indica in modo **esplicito** e resta registrato per gli avvii successivi. Nessun valore predefinito come `latest` | Si sa sempre quale codice gira. Registrarlo evita di ricopiarlo a ogni avvio e di accendere per errore una versione diversa sugli stessi dati |
+| 4 | Console su `https://localhost:9443`, attraverso Nginx, con lo stesso certificato dell'ingresso. La porta 80 non si apre | Un solo programma riceve le connessioni del browser: intestazioni, HSTS e percorsi si controllano in un punto solo, e basta un certificato. Senza la porta 80 nessuno usa per errore la versione non protetta |
+| 5 | La configurazione di `master` si riconosce dal suo **stato reale**, non dall'esistenza di un volume. A ogni avvio si controlla dall'esterno, senza credenziali, se l'indirizzo della console è impostato e HSTS è assente. Se manca si applica con l'amministratore iniziale; se manca e la sua password non c'è, l'avvio fallisce e lo spiega | Un volume può esistere anche dopo una prima accensione interrotta a metà. Guardando lo stato reale basta ripetere il comando, e dopo l'eliminazione dell'amministratore iniziale nessun avvio ne ha più bisogno |
+| 6 | [AC15-34](#pr-b--stack-completo): la CI confronta le **versioni** di PostgreSQL, RabbitMQ e Keycloak. L'impronta di Keycloak è fissata solo nell'immagine production, perché `infra/compose.yaml` non cambia. La [differenza di ricostruzione](#limiti-e-prove-non-eseguite) resta documentata e non fa fallire la CI | La stessa versione può essere ricostruita con aggiornamenti del sistema di base. Pretendere la stessa impronta obbligherebbe a cambiare lo stack di sviluppo, che la [decisione 7](../adr/0011-stack-production-proposta.md#7-compose) lascia invariato |
 
 ## Punti tecnici
 
@@ -327,6 +340,8 @@ La CI usa utenti creati dalla prova e nessun account reale: **C e B non dimostra
 
 **Strumenti sul PC Linux:** Ubuntu 26.04, Docker 29.1.3 senza buildx, Compose 2.40.3, Temurin 25.0.4.1+1, Maven 3.10.2 dal Wrapper, Node 26.15.0 e npm 12.2.3 tramite fnm, Python 3.14.4, Chrome 159. PC alla corrente. La patch di Java differisce da quella della CI, 25.0.5.1+2, come [già registrato](../development.md#riprodurre-un-job-in-locale).
 
+**Presa in carico della PR B:** Federico, 28 dicembre 2026. Branch `feat/tsk-15-stack` da origin/main `5575915a3dcac17a677114a774ab9eca1996247f`, squash della PR #52, verificato dopo il fetch: unico genitore `47d4d7885c4b9f19a743f9c03b520b39a3b5a42c`, `ci` verde. Worktree separato dal clone principale. Strumenti e PC come sopra, con OpenSSL 3.5.5; PC alla corrente. La prima sessione copre B1–B4, le successive B5–B7 sullo stesso branch.
+
 Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B8, che segue il merge, si registra nella chiusura.
 
 | PR | Tappa | Contenuto | Criteri | Stato |
@@ -334,7 +349,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 | A | A1. Frontend | Indirizzi ricavati dalla pagina, sviluppo invariato | AC15-05 | Svolta |
 | A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Svolta |
 | A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Svolta |
-| A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Svolta; AC15-02 si controlla dopo il merge |
+| A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Svolta |
 | B | B1. Segreti e permessi | Generazione, controllo preliminare, lettura da utenti non root. Per prima, perché tutto il resto ne dipende | AC15-11, 12, 28 | Da iniziare |
 | B | B2. Keycloak e identità | Realm, database, console, service account, script dei provider | AC15-24, 25, 26, 27 | Da iniziare |
 | B | B3. Nginx | Percorsi, errori, nessuna ripetizione, nomi risolti di nuovo, HSTS | AC15-14, 17, 18, 19, 20, 21 | Da iniziare |
@@ -344,7 +359,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 | B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Da iniziare |
 | B | B8. Prova definitiva, **dopo il merge** della PR B e prima della chiusura | Memoria con le immagini pubblicate; l'esito entra nella PR di chiusura | AC15-33 | Da iniziare |
 
-**Fra le due PR.** Dopo il merge della PR A, `main` pubblica le prime immagini e Federico [le rende pubbliche](#4-pacchetti-pubblici). La PR B usa in CI immagini costruite nella propria esecuzione, quindi non dipende da questo passo. Sui PC, prima del merge, si usano [immagini costruite in locale](#immagini-locali-dal-branch); quelle pubblicate servono per AC15-33 e per la dimostrazione.
+**Fra le due PR.** Dopo il merge della PR A, `main` ha pubblicato le prime immagini, risultate [già pubbliche](#4-pacchetti-pubblici). La PR B usa in CI immagini costruite nella propria esecuzione, quindi non ne dipende. Sui PC, prima del merge, si usano [immagini costruite in locale](#immagini-locali-dal-branch); quelle pubblicate servono per AC15-33 e per la dimostrazione.
 
 **Prova della memoria e immagini pubblicate.** Solo `main` pubblica. Le immagini definitive dello stack esistono quindi sul registro **solo dopo il merge della PR B**. AC15-33 si prova subito dopo, prima della chiusura documentale: finché non è riuscito, TSK-15 non è Conclusa.
 
@@ -397,13 +412,11 @@ Se un segreto finisce in un commit, in una schermata o in un messaggio va **sost
 
 ### 4. Pacchetti pubblici
 
-Una volta sola, dopo che `main` ha pubblicato le prime immagini con la PR A.
+**Nessuna operazione da svolgere.** La preparazione prevedeva di rendere pubblici a mano i sei pacchetti; il 28 dicembre 2026, dopo la prima pubblicazione, erano **già pubblici**. Un pacchetto creato da un workflow con il suo token [eredita la visibilità della repository](https://docs.github.com/en/packages/managing-github-packages-using-github-actions-workflows/publishing-and-installing-a-package-with-github-actions#default-permissions-and-access-settings-for-packages-modified-through-workflows), che è pubblica.
 
-1. **Prima** controllare che AC15-08 sia riuscito: il passo **non è reversibile**.
-2. Su GitHub aprire il proprio profilo, **Packages**, e uno dei sei pacchetti.
-3. Aprire **Package settings**, poi in **Danger Zone** scegliere **Change visibility** e **Public**; confermare scrivendo il nome del pacchetto.
-4. Ripetere per gli altri cinque.
-5. Dai due PC, senza accesso a GitHub, scaricare un'immagine con l'etichetta di un commit.
+Quindi non c'è un momento, dopo la pubblicazione, in cui ricontrollare prima che gli altri vedano: il controllo dei segreti, AC15-08, va fatto **sempre prima**, come fa già la CI. Una visibilità pubblica non si può revocare.
+
+Lo scaricamento senza accesso a GitHub è riuscito sul PC Linux; su Windows non è stato eseguito.
 
 ### 5. Primo avvio e amministratore personale
 
@@ -465,7 +478,8 @@ Lette il 27 dicembre 2026. Le pagine possono cambiare: ricontrollarle all'esecuz
 | --- | --- |
 | Google: [OAuth 2.0 per applicazioni web](https://developers.google.com/identity/protocols/oauth2/web-server) | HTTPS obbligatorio salvo `localhost`; nomi con dominio pubblico; corrispondenza esatta di protocollo, maiuscole e barra finale |
 | GitHub: [creare un'applicazione OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app), [autorizzazione](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) | Indirizzo di ritorno e regole di corrispondenza |
-| GitHub: [Container registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry), [visibilità dei pacchetti](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility) | Pacchetti privati alla prima pubblicazione, scaricamento anonimo di quelli pubblici, visibilità pubblica non reversibile |
+| GitHub: [Container registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry), [visibilità dei pacchetti](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility) | Scaricamento anonimo dei pacchetti pubblici, visibilità pubblica non reversibile. Queste pagine dicono anche che un pacchetto nasce privato: **non è ciò che si è osservato**, vedere la riga seguente |
+| GitHub: [pubblicare da un workflow](https://docs.github.com/en/packages/managing-github-packages-using-github-actions-workflows/publishing-and-installing-a-package-with-github-actions), letta il 28 dicembre 2026 | Un pacchetto creato da un workflow con `GITHUB_TOKEN` eredita la visibilità della repository. Concorda con l'osservato: i sei pacchetti erano pubblici dalla prima pubblicazione |
 | [mkcert](https://github.com/FiloSottile/mkcert) | Installazione, comandi, avvertenza su `rootCA-key.pem` |
 | Keycloak: [indirizzi](https://www.keycloak.org/server/hostname), [proxy](https://www.keycloak.org/server/reverseproxy), [interfaccia di gestione](https://www.keycloak.org/server/management-interface), [container](https://www.keycloak.org/server/containers), [importazione](https://www.keycloak.org/server/importExport), [amministratore iniziale](https://www.keycloak.org/server/bootstrap-admin-recovery), [configurazione](https://www.keycloak.org/server/configuration) | Console su altro indirizzo, percorsi da non esporre, percorso ereditato dal controllo di salute, importazione saltata se il realm esiste, amministratore iniziale temporaneo, assenza di segreti letti direttamente da file |
 | Docker: [segreti in Compose](https://docs.docker.com/reference/compose-file/secrets/), [uso dei segreti](https://docs.docker.com/compose/how-tos/use-secrets/) | Segreti da file montati in `/run/secrets` |
@@ -496,7 +510,7 @@ Autore Federico, PC Linux e versioni della [presa in carico](#piano-dellincarica
 | ID | Esito | Prova |
 | --- | --- | --- |
 | AC15-01 | Riuscito | C e locale: sei immagini, utente letto dal processo in esecuzione: 10001 per i servizi, 101 per il frontend, 1000 per Keycloak. Basi con versione precisa e digest |
-| AC15-02 | **Non ancora eseguito** | Si controlla dopo il merge, quando `main` pubblica: il log di `publish` termina con l'impronta delle sei immagini nel registro. Provati prima: etichette interne e nome uguali al commit, su ogni immagine |
+| AC15-02 | Riuscito il 28 dicembre 2026, dopo il merge | C: run di `main` [52279861794](https://github.com/Frero0/ProtoForge/actions/runs/52279861794), sei immagini con etichetta `5575915a3dcac17a677114a774ab9eca1996247f`. [Impronte](#immagini-pubblicate--28-dicembre-2026) |
 | AC15-03 | Riuscito | C: impronta calcolata nel job che ha eseguito `verify`, confrontata con il JAR estratto dall'immagine. Lo stesso per il frontend. Un'impronta diversa fa fallire la prova |
 | AC15-04 | Riuscito | C, sulla PR della consegna: `publish` saltato. Lettura del workflow: `packages: write` compare solo lì, insieme a `contents: read`, che serve a leggere lo script di pubblicazione |
 | AC15-05 | Riuscito | I: sviluppo, build su HTTPS e build a un altro indirizzo, con uscita e controllo dell'emittente. C e locale: la stessa immagine aperta con Chrome da `localhost` e da `127.0.0.1` manda il login all'indirizzo da cui è aperta. In sviluppo, login e uscita con Keycloak vero in un browser automatizzato |
@@ -597,7 +611,7 @@ Da guardare nella revisione; il motivo è accanto.
 
 - **Windows, ramo Docker Desktop di `publish-images.py`:** l'autore lo ha provato solo con la simulazione; le prove su un Windows vero sono quelle delle revisioni di Davide. I tre casi con un invio non si eseguono lì per scelta.
 - **Windows, suite complete dei servizi:** non ripetute, vale la CI.
-- **Pubblicazione sul registro vero: non eseguita.** Provati il trasferimento fra i job, su un branch usa e getta, e le regole di pubblicazione, con un registro locale su Linux. Accesso a GitHub Container Registry e primo invio avvengono dopo il merge.
+- **Pubblicazione sul registro vero:** non eseguibile nella PR, è avvenuta [dopo il merge](#immagini-pubblicate--28-dicembre-2026).
 - Il login con il client `protoforge-frontend` si ferma alla richiesta inviata: il realm `protoforge` nasce con la PR B. L'uscita dalla build è provata solo con test isolati.
 - La ricerca di segreti riconosce forme note, nomi di file e le password della repository: non può dimostrare l'assenza di un segreto di forma sconosciuta.
 - Dopo un'interruzione conviene rilanciare **i soli job falliti**: riusano le immagini già provate, conservate per un giorno. Rilanciando tutto il run le immagini si ricostruiscono: quelle già pubblicate restano, le mancanti vengono dalla nuova costruzione dello stesso commit.
@@ -605,4 +619,17 @@ Da guardare nella revisione; il motivo è accanto.
 
 **Fondo pagina: decisione di Federico, 27 dicembre 2026.** In sviluppo resta «ProtoForge · Ambiente locale di sviluppo»; nella build compilata si legge soltanto «ProtoForge». Provato con test isolati nei due casi e con la ricerca del testo nei file dell'immagine.
 
-**Prossimo punto, dopo il merge della PR A:** controllo di AC15-02 e [pacchetti pubblici](#4-pacchetti-pubblici); poi PR B su `feat/tsk-15-stack`.
+#### Immagini pubblicate — 28 dicembre 2026
+
+Dopo il merge della PR A, il [run di `main`](https://github.com/Frero0/ProtoForge/actions/runs/52279861794) ha pubblicato le sei immagini, tutte con etichetta `5575915a3dcac17a677114a774ab9eca1996247f`. Impronte dal log di `publish`:
+
+| Immagine | Impronta nel registro |
+| --- | --- |
+| `protoforge-production` | `sha256:8dcc11fe96899ac1bfe019e216c06d31ad04319546e0962c1c135e3e29e1e02c` |
+| `protoforge-inventory` | `sha256:9828a7b97181f210bc8d610c51b92da6e46db7143db1744246cc26181d027ec9` |
+| `protoforge-quality` | `sha256:bf411e35e62d1253fbd222f60629e09821ae77a226d5f046b30f1243f55a5cc1` |
+| `protoforge-maintenance` | `sha256:a3cedb36bb14f134cda46ba9dad0d67cef513060ce7fca9f4bf1dbb50b166401` |
+| `protoforge-frontend` | `sha256:558b308601d2078f2b1e6478e45130788794be9f8831d78c9885323ae4975b59` |
+| `protoforge-keycloak` | `sha256:171647ce0bd669641737f8048d340d9ea1330ecbb705d5090f4c2d2afe594e50` |
+
+Lo stesso giorno le sei immagini sono state scaricate **senza accesso a GitHub** sul PC Linux: impronte ed etichette interne sono uguali a quelle del log. Su Windows lo scaricamento **non è stato eseguito**. I pacchetti erano [già pubblici](#4-pacchetti-pubblici).

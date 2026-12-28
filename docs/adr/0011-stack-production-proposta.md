@@ -1,6 +1,6 @@
 ---
 stato: accettata
-aggiornato: 2026-12-27
+aggiornato: 2026-12-28
 ---
 # ADR-0011 — Nginx e stack completo in Compose production
 
@@ -103,13 +103,13 @@ Le immagini sono **sei**: i quattro servizi, Nginx con il frontend, Keycloak.
 - L'etichetta è il **commit completo**; non si usa mai `latest`.
 - Le PR **costruiscono senza pubblicare**. Solo `main` pubblica, su GitHub Container Registry, il registro di immagini di GitHub.
 
-I pacchetti nascono privati: **Federico li rende pubblici**. È una scelta **non reversibile**.
+I pacchetti sono **pubblici**, e la scelta **non è reversibile**. *Corretto il 28 dicembre 2026:* il testo iniziale diceva che nascono privati e che Federico li rende pubblici. Alla prima pubblicazione sono risultati **già pubblici**, senza passaggi manuali. La [documentazione di GitHub](https://docs.github.com/en/packages/managing-github-packages-using-github-actions-workflows/publishing-and-installing-a-package-with-github-actions#default-permissions-and-access-settings-for-packages-modified-through-workflows) lo spiega: un pacchetto creato da un workflow con il suo token eredita la visibilità della repository, che qui è pubblica.
 
 *Motivo.* Dall'etichetta si risale al codice esatto, e ciò che si prova è ciò che si esegue. Le immagini pubbliche si scaricano sui due PC senza credenziali; il codice è già pubblico e le immagini non contengono segreti.
 
 *Scartate.* **Compilazione nel Dockerfile**: produrrebbe un secondo JAR, diverso da quello provato. **Immagini solo locali**: non sarebbero riconducibili alla CI e ogni PC dovrebbe costruirle.
 
-*Conseguenze.* Un segreto finito per errore in un'immagine pubblica va considerato compromesso: si sostituisce, cancellare l'immagine non basta. PostgreSQL e RabbitMQ non sono fra le sei: si usano le immagini ufficiali, con versione fissata.
+*Conseguenze.* Un'immagine è pubblica **nel momento in cui viene pubblicata**: nessun passaggio manuale separa le due cose. Il controllo dei segreti va quindi fatto sempre **prima**, come fa già la CI, dove `publish` parte solo dopo la prova delle immagini. Un segreto finito per errore in un'immagine pubblica va considerato compromesso: si sostituisce, cancellare l'immagine non basta. PostgreSQL e RabbitMQ non sono fra le sei: si usano le immagini ufficiali, con versione fissata.
 
 ### 7. Compose
 
