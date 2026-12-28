@@ -1111,7 +1111,7 @@ La CI prova le immagini con JAR che hanno superato i test nella stessa esecuzion
 
 ### Stack production completo
 
-Un solo programma, uguale su Linux e Windows, prepara e accende gli otto container di `infra/production/compose.yaml`. Compose non si usa direttamente: il programma sceglie immagini, cartella dei segreti e reti. Backup, ripristino e guida passo per passo arrivano con le tappe successive della [scheda](tasks/TSK-15-stack-production.md#piano-dellincaricato).
+Un solo programma, uguale su Linux e Windows, prepara e accende gli otto container di `infra/production/compose.yaml`. Compose non si usa direttamente: il programma sceglie immagini, cartella dei segreti e reti. Chi parte da zero segue la [guida passo per passo](#guida-dal-pc-vuoto-allo-stack-acceso); qui c'è il riepilogo.
 
 | Comando | Che cosa fa |
 | --- | --- |
@@ -1121,8 +1121,10 @@ Un solo programma, uguale su Linux e Windows, prepara e accende gli otto contain
 | `… stato` | Mostra commit delle immagini e salute di ogni container |
 | `… scorte` | Carica le scorte iniziali, una volta sola, con lo stack acceso |
 | `… ferma` | Ferma i container; dati, utenti e ruoli restano |
+| `… backup` | Copia i cinque database in `infra/production/backups/`. Lo stack si ferma per meno di un minuto e riparte da solo |
+| `… ripristina --copia <cartella> --progetto <nome nuovo>` | Crea uno stack nuovo da una copia. Non tocca mai uno stack esistente |
 
-Tre opzioni valgono per tutti i comandi: `--progetto` cambia il nome dello stack, `--segreti` la cartella, `--autorita` indica il certificato di un'autorità locale che il PC non riconosce già. Servono le porte 443 e 9443 libere e circa 4 GiB di memoria disponibile. L'applicazione è su `https://localhost`, la console su `https://localhost:9443`.
+`--progetto` cambia il nome dello stack e `--segreti` la cartella dei segreti: valgono per tutti i comandi. Per `avvia` e `ripristina`, `--autorita` indica il certificato di un'autorità locale che il PC non riconosce già e `--rete` cambia l'intervallo delle reti interne. Per `backup`, `--destinazione` indica un'altra cartella. Servono le porte 443 e 9443 libere e circa 4 GiB di memoria disponibile. L'applicazione è su `https://localhost`, la console su `https://localhost:9443`.
 
 I provider di accesso si configurano con lo stesso script dello sviluppo, che chiede la password dell'amministratore senza mostrarla:
 
@@ -1134,9 +1136,203 @@ Le prove non toccano lo stack definitivo:
 
 | Comando | Che cosa prova | Durata su Linux |
 | --- | --- | --- |
-| `python3 tools/testing/production-checks.py` | Segreti, controllo preliminare e versioni uguali allo stack locale, senza Docker | 3 secondi |
-| `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, scorte, riserva, riavvio, ricreazione, guasti, memoria | Circa 3 minuti |
+| `python3 tools/testing/production-checks.py` | Segreti, controllo preliminare, avviso sulla memoria e versioni uguali allo stack locale, senza Docker | 3 secondi |
+| `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, US02, US03, riavvio, guasti, memoria, backup e ripristino | Circa 6 minuti; con `--part operation` o `--part copies` circa 3 |
 | `python3 tools/testing/realm-parity.py --project <progetto>` | Realm production uguale a quello dello stack locale acceso, salvo le differenze elencate nel file. Aggiunge al realm locale ruoli e utenti degli script di sviluppo | Pochi secondi |
+
+### Guida: dal PC vuoto allo stack acceso
+
+Lo **stack** è l'insieme degli otto programmi di ProtoForge, ciascuno in un **container**, cioè un ambiente isolato gestito da Docker. Alla fine l'applicazione si apre su `https://localhost`, solo da questo PC.
+
+**Come leggere i comandi.** Si scrivono in un terminale aperto nella cartella della repository. Su Windows, in PowerShell, scrivere `python` al posto di `python3`. Le parti fra `<` e `>` si sostituiscono con il proprio valore, senza quei segni. Se un comando dice che cosa non va, correggere e ripeterlo: ripetere non fa danni.
+
+**Che cosa è già stato provato.** Accanto a ogni passo c'è uno di questi segni:
+
+- **[Provato]**: eseguito su Linux, su stack di prova con un altro nome, segreti e certificato usa e getta.
+- **[Non provato]**: da eseguire nella tappa B7. **Su Windows nessun passo è ancora stato provato.**
+
+#### 1. Installare ciò che serve
+
+1. Installare Git, Docker e Python 3.12 o più recente. Su Windows Docker si installa con Docker Desktop. **[Non provato]**
+2. Avviare Docker.
+3. Controllare: `git --version`, `docker compose version`, `python3 --version`. *Risultato:* tre numeri di versione. **[Provato]**
+4. Chiudere i programmi che non servono: lo stack richiede circa 4 GiB di memoria libera. Con Docker Desktop conta la memoria assegnata a Docker nelle sue impostazioni.
+
+#### 2. Preparare i segreti
+
+I **segreti** sono password e chiavi interne. Li crea il programma: non serve conoscerli.
+
+1. Eseguire:
+
+   ```bash
+   python3 tools/production/stack.py segreti
+   ```
+
+   *Risultato:* l'elenco dei file creati in `infra/production/secrets/`, senza i valori, e ciò che resta da aggiungere. **[Provato]**
+2. Controllare che Git non li veda: `git status --short --ignored`. *Risultato:* compare `!! infra/production/secrets/`; `!!` significa «ignorato». **[Provato]** la regola di Git, non questo comando
+
+Non copiare questi file in chat, nelle PR o nelle schermate.
+
+#### 3. Creare il certificato
+
+Il **certificato** permette al browser di aprire `https://localhost` senza avvisi. Lo crea **mkcert**, che registra su questo PC un'autorità valida solo qui. **[Non provato: tutto questo punto]**
+
+1. Installare mkcert dalla [pagina ufficiale](https://github.com/FiloSottile/mkcert#installation). Su Linux serve anche `certutil`, dal pacchetto `libnss3-tools`.
+2. Eseguire `mkcert -install`. *Risultato:* mkcert dice che l'autorità locale è installata. Può chiedere la password del PC.
+3. Creare il certificato:
+
+   ```bash
+   mkcert -cert-file infra/production/secrets/localhost.pem -key-file infra/production/secrets/localhost-key.pem localhost
+   ```
+
+   *Risultato:* due file nuovi nella cartella dei segreti.
+4. Ripetere `python3 tools/production/stack.py segreti`: rende i due file leggibili ai container. *Risultato:* «nessuno sostituito».
+5. Chiudere e riaprire il browser.
+
+La cartella mostrata da `mkcert -CAROOT` contiene la chiave dell'autorità: non copiarla e non portarla su un altro PC.
+
+#### 4. Scegliere la password del primo amministratore
+
+Serve una volta sola, per entrare nella **console**, la pagina da cui si gestiscono utenti e ruoli.
+
+1. Creare con un editor il file `infra/production/secrets/primo-amministratore/KEYCLOAK_ADMIN_PASSWORD`, **senza estensione**. Con VS Code: `code infra/production/secrets/primo-amministratore/KEYCLOAK_ADMIN_PASSWORD`. **[Non provato con VS Code]**
+2. Scrivere una riga con almeno 12 caratteri, senza spazi, lettere accentate, `$` o `\`. Salvare.
+3. Ripetere `python3 tools/production/stack.py segreti`. *Risultato:* non viene più chiesto nulla. **[Provato]**
+
+#### 5. Accendere lo stack
+
+1. Aggiornare la repository e leggere il commit di `main`:
+
+   ```bash
+   git fetch origin
+   git rev-parse origin/main
+   ```
+
+   *Risultato:* 40 cifre e lettere. Indicano quali immagini usare: esistono quando la CI di quel commit è verde, compreso il job `publish`. **[Provato]** Prima del merge si usano invece [immagini costruite sul PC](#costruire-e-provare-le-immagini), con il loro commit.
+2. Controllare senza accendere nulla:
+
+   ```bash
+   python3 tools/production/stack.py controlla --commit <commit completo>
+   ```
+
+   *Risultato:* «Controllo riuscito». Altrimenti compare l'elenco completo di ciò che manca. **[Provato]**
+3. Accendere:
+
+   ```bash
+   python3 tools/production/stack.py avvia --commit <commit completo>
+   ```
+
+   *Risultato:* in circa mezzo minuto, più il tempo di scaricare le immagini la prima volta, «Stack acceso: ogni container è sano». Il commit resta registrato: dopo basta `avvia`. **[Provato]** con immagini già sul PC
+4. Aprire `https://localhost`. *Risultato:* la pagina di ProtoForge, senza avvisi sul certificato. **[Non provato]** senza avvisi
+
+#### 6. Creare il proprio amministratore
+
+Il primo amministratore è provvisorio. L'ordine conta: eliminarlo solo dopo aver provato il proprio. **[Provato]** con programmi e un amministratore di prova; **[Non provato]** a mano nella console
+
+1. Aprire `https://localhost:9443`. Entrare con utente `primo-amministratore` e la password del punto 4. *Risultato:* la console di Keycloak, realm `master`.
+2. Aprire **Users**, poi **Add user**. Scrivere un nome utente e scegliere **Create**.
+3. Nella scheda **Credentials** scegliere **Set password**, togliere **Temporary** e salvare.
+4. Nella scheda **Role mapping** scegliere **Assign role** e assegnare il ruolo di realm **admin**.
+5. Uscire e rientrare con il proprio utente. In **Manage realms** aprire `protoforge`, poi **Users**. *Risultato:* la pagina si apre senza errori.
+6. Tornare al realm `master`, **Users**, ed eliminare `primo-amministratore`. Controllare bene il nome.
+7. Uscire e provare a entrare con `primo-amministratore`. *Risultato:* accesso rifiutato.
+8. Eliminare il file `KEYCLOAK_ADMIN_PASSWORD` del punto 4. Lo stack si riaccende anche senza.
+
+#### 7. Aggiungere Google e GitHub
+
+Facoltativo: senza, lo stack funziona ma nessuno può registrarsi da sé.
+
+1. Creare le due applicazioni con gli [indirizzi della scheda](tasks/TSK-15-stack-production.md#2-applicazioni-google-e-github-nuove). **[Non provato]**
+2. Aprire con un editor `infra/production/secrets/identity-providers.env` e compilare i valori. Per un solo provider lasciare vuoti quelli dell'altro.
+3. Eseguire, con il nome del proprio amministratore:
+
+   ```bash
+   python3 tools/development/provision-identity-providers.py --production --admin <nome utente>
+   ```
+
+   Chiede la password senza mostrarla. *Risultato:* `Provider google: creato` e lo stesso per GitHub. **[Provato]** con credenziali finte
+4. Aprire `https://localhost` ed entrare con uno dei due. *Risultato:* «In attesa di abilitazione». **[Non provato]**
+5. Nella console, realm `protoforge`, **Users**, aprire il nuovo utente. In **Role mapping** assegnare `production`, `quality` o `maintenance`. **[Non provato]** a mano
+6. Nella pagina di attesa scegliere «Controlla di nuovo». *Risultato:* si entra. **[Non provato]**
+
+#### 8. Caricare le scorte
+
+```bash
+python3 tools/production/stack.py scorte
+```
+
+*Risultato:* «Scorte iniziali caricate». Si fa una volta sola: la seconda viene rifiutata senza cambiare nulla. **[Provato]**
+
+#### 9. Fermare e riaccendere
+
+- Fermare: `python3 tools/production/stack.py ferma`. *Risultato:* «Stack fermo». Dati, utenti e ruoli restano. **[Provato]**
+- Riaccendere: `python3 tools/production/stack.py avvia`. *Risultato:* di nuovo «Stack acceso». **[Provato]**
+- Controllare: `python3 tools/production/stack.py stato`. *Risultato:* otto righe con «sano». **[Provato]**
+
+Se il PC si riavvia con lo stack acceso, i container ripartono insieme a Docker. **[Non provato]**
+
+Non usare `docker compose down -v` su questo stack: **cancella dati, utenti e ruoli**.
+
+#### 10. Fare una copia
+
+1. Con lo stack acceso, eseguire:
+
+   ```bash
+   python3 tools/production/stack.py backup
+   ```
+
+   *Risultato:* «Copia completata», con il nome di una cartella in `infra/production/backups/`, e lo stack di nuovo acceso. Per meno di un minuto l'applicazione non risponde. **[Provato]**
+2. Se dice che ci sono **eventi in attesa**, aspettare qualche secondo e ripetere: sono messaggi non ancora arrivati fra i servizi. Se nomina una coda che finisce in `.dlq`, un messaggio è stato scartato e va esaminato prima. **[Provato]**
+
+La copia contiene email, segreti dei provider e chiavi di firma. Resta su questo PC: non si invia e non si allega. **Da sola non basta**: conservare in un posto privato anche una copia di `infra/production/secrets/`.
+
+#### 11. Ripristinare una copia
+
+Il ripristino crea **uno stack nuovo** accanto a quello di partenza, che resta com'è. I due usano gli stessi indirizzi, quindi se ne accende uno alla volta. **[Provato: tutto questo punto]**
+
+1. Fermare lo stack acceso: `python3 tools/production/stack.py ferma`.
+2. Ripristinare, scegliendo un nome mai usato:
+
+   ```bash
+   python3 tools/production/stack.py ripristina --copia infra/production/backups/<nome della copia> --progetto protoforge-prova-1
+   ```
+
+   *Risultato:* «Contenuto dei cinque database uguale alla copia», poi «Ripristino completato». L'applicazione è allo stesso indirizzo, con gli stessi utenti.
+3. Se si interrompe, ripetere lo stesso comando: ricomincia da capo senza toccare altri stack.
+4. Per tornare allo stack di partenza:
+
+   ```bash
+   python3 tools/production/stack.py ferma --progetto protoforge-prova-1
+   python3 tools/production/stack.py avvia
+   ```
+
+5. Uno stack **ripristinato** che non serve più si può eliminare, con tutti i suoi dati. Controllare due volte il nome: **non deve essere `protoforge-production`**.
+
+   ```bash
+   docker compose -p protoforge-prova-1 down --volumes
+   ```
+
+#### 12. Passare a una versione più recente
+
+1. Fare una [copia](#10-fare-una-copia): i dati aggiornati non tornano alla versione precedente.
+2. Aggiornare la repository e leggere il nuovo commit, come al [punto 5](#5-accendere-lo-stack).
+3. Eseguire `python3 tools/production/stack.py avvia --commit <nuovo commit>`. *Risultato:* «Stack acceso», con gli stessi dati. **[Provato]** con le stesse immagini sotto un altro commit; **[Non provato]** con una versione davvero diversa
+
+#### Problemi comuni
+
+| Che cosa si legge o si vede | Che cosa fare |
+| --- | --- |
+| «la porta 443 è già occupata dallo stack …» | Fermare quello stack con `ferma --progetto <nome>`. **[Provato]** |
+| «la porta 443 è già occupata da un altro programma» | Chiudere il programma che la usa. Per trovarlo: `sudo ss -ltnp 'sport = :443'` su Linux, `Get-NetTCPConnection -LocalPort 443` in PowerShell. Lo stesso vale per 9443. **[Provato]** il messaggio |
+| «Il certificato … non è riconosciuto da Python» | Eseguire `mkcert -install` e ripetere. Se non basta, aggiungere `--autorita` seguito dal percorso di `rootCA.pem`, nella cartella mostrata da `mkcert -CAROOT`. **[Provato]** `--autorita` con un'autorità di prova |
+| Il browser avvisa che il sito non è sicuro | Non proseguire. Chiudere e riaprire il browser dopo `mkcert -install`. Firefox e i browser installati come snap possono avere un archivio proprio: aggiungere `rootCA.pem` dalle impostazioni dei certificati, oppure usare un altro browser. **[Non provato]** |
+| «localhost.pem è scaduto» | Ricreare il certificato come al [punto 3](#3-creare-il-certificato), poi `ferma` e `avvia`. **[Provato]** il messaggio |
+| «Attenzione, memoria …» | È un avviso: l'avvio prosegue. Chiudere programmi o, con Docker Desktop, assegnare più memoria a Docker. Se un container si ferma, `stato` mostra «memoria esaurita». **[Provato]** l'avviso, in una simulazione |
+| «Lo stack non è partito» | Leggere le righe sotto: dicono quale container non parte e mostrano la fine del suo log. Corretto il problema, ripetere `avvia`. **[Provato]** |
+| «Lo stack … ha già dei dati, che si aprono solo con i segreti originali» | Un file dei segreti è andato perso. Rimetterlo dalla propria copia. Senza copia, quello stack non si riaccende. **[Provato]** il messaggio |
+| «INVENTORY_CLIENT_SECRET non è quello dello stack copiato» | La cartella dei segreti non è quella di quando è stata fatta la copia. Rimettere quella di allora, oppure indicarla con `--segreti`. **[Provato]** |
+| Con lo stack acceso non si raggiunge più un altro PC, una stampante o la VPN | La rete del PC può usare gli indirizzi `10.213.x`, gli stessi delle reti interne dello stack. Guardare i propri con `ip route` su Linux o `Get-NetRoute` in PowerShell. Se compare `10.213`, scegliere un altro intervallo privato e non usato: `python3 tools/production/stack.py avvia --rete 10.99`. Si fa una volta, i dati restano. **[Provato]** il cambio di intervallo |
+| Dimenticata la password del proprio amministratore | Un altro amministratore può cambiarla dalla console. Se non ce n'è un altro, ripristinare non aiuta: la copia contiene le stesse password. Creare subito un secondo amministratore evita il problema |
 
 ### Pubblicazione
 
