@@ -354,8 +354,8 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 | B | B2. Keycloak e identità | Realm, database, console, service account, script dei provider | AC15-24, 25, 26, 27 | Svolta |
 | B | B3. Nginx | Percorsi, errori, nessuna ripetizione, nomi risolti di nuovo, HSTS | AC15-14, 17, 18, 19, 20, 21 | Svolta |
 | B | B4. Compose production | Reti, porte, salute, riavvio, limiti senza swap, volumi, versioni. Prima lettura della memoria con immagini locali, non definitiva | AC15-10, 13, 30, 31, 34 | Svolta |
-| B | B5. Prova completa in CI | Stack da zero con segreti usa e getta | AC15-15, 22, 29, 35, 36 | Da iniziare |
-| B | B6. Backup e guida | Copia, ripristino in un progetto nuovo, istruzioni | AC15-32, 37 | Da iniziare |
+| B | B5. Prova completa in CI | Stack da zero con segreti usa e getta | AC15-15, 22, 29, 35, 36 | Svolta |
+| B | B6. Backup e guida | Copia, ripristino in un progetto nuovo, istruzioni | AC15-32, 37 | Svolta; della guida restano mkcert, accessi reali e Windows |
 | B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Da iniziare |
 | B | B8. Prova definitiva, **dopo il merge** della PR B e prima della chiusura | Memoria con le immagini pubblicate; l'esito entra nella PR di chiusura | AC15-33 | Da iniziare |
 
@@ -369,7 +369,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 
 **Email, nomi reali, segreti, chiavi, token e schermate che li mostrano non vanno mai nella repository o nella PR: sono pubbliche.** Nelle evidenze si scrive solo l'esito.
 
-I nomi esatti dei comandi di ProtoForge li fisserà la guida con la PR B. I nomi delle schermate vengono dalla documentazione [consultata](#fonti-consultate): se una schermata è diversa, seguirla e annotarlo.
+I comandi esatti sono nella [guida](../development.md#guida-dal-pc-vuoto-allo-stack-acceso); l'ordine per B7 è nei [passi di Federico](#passi-di-federico-per-b7). I nomi delle schermate vengono dalla documentazione [consultata](#fonti-consultate): se una schermata è diversa, seguirla e annotarlo.
 
 ### 1. Certificato, una volta per PC
 
@@ -707,11 +707,11 @@ Scelte d'autore:
 | --- | --- | --- |
 | AC15-10 | Riuscito sul PC Linux; Windows non eseguito | S: da zero a otto container sani in 30 secondi con un comando. Un servizio che non può partire viene nominato, con il suo log e senza segreti |
 | AC15-13 | Riuscito sul PC Linux | S: sole porte 443 e 9443, su `127.0.0.1` |
-| AC15-29 | Riuscito sul PC Linux; in CI con B5 | S: scorte caricate, secondo tentativo rifiutato, contenuto identico |
+| AC15-29 | Riuscito sul PC Linux e in CI | S: scorte caricate, secondo tentativo rifiutato, contenuto identico |
 | AC15-30 | Riuscito sul PC Linux | S: dopo arresto e riavvio, e dopo la ricreazione con gli stessi volumi, restano commessa, scorte, riserva, persona, ruoli e provider. Un evento di Manutenzione in attesa nel broker è consegnato a Produzione in entrambi i casi |
 | AC15-31 | Riuscito sul PC Linux | S: gli otto programmi interrotti insieme dall'interno ripartono e tornano sani da soli |
 | AC15-34 | Riuscito | I e C: versioni uguali; una differenza simulata per ciascun componente è riconosciuta |
-| AC15-36 | Parziale: si completa con B5 e B6 | S: 19 segreti cercati in `docker inspect`, argomenti dei processi, log e uscite del programma, nessuno presente |
+| AC15-36 | Completato con [B5](#b5-prova-completa-in-ci) e [B6](#b6-backup-e-guida) | S: 19 segreti cercati in `docker inspect`, argomenti dei processi, log e uscite del programma, nessuno presente |
 
 Prove in più, senza un criterio proprio: 56 direzioni fra i container, di cui 34 aperte e tutte necessarie; uscita verso Internet del solo Keycloak; a ogni container soltanto i propri segreti; limiti e assenza di swap letti dal kernel; utente non root e file system in sola lettura per tutti.
 
@@ -738,16 +738,112 @@ Scelte d'autore:
 - **I database si preparano a ogni avvio** creando soltanto ciò che manca: così una prima accensione interrotta si completa ripetendo il comando.
 - **L'attesa massima per la salute è di 300 secondi.**
 
-#### Limiti e prove non eseguite in questa sessione
+#### Limiti di B1–B4
 
 - **Windows non eseguito**, né per il programma né per lo stack.
-- **La prova dello stack intero non è ancora in CI**: è `tools/testing/production-stack.py`, eseguita sul PC Linux. In CI girano segreti, versioni, confronto dei realm e prove delle immagini.
 - **Browser**: Chrome sul PC Linux, con il controllo del certificato disattivato **solo in quella finestra di prova**, perché l'autorità era usa e getta. Il certificato riconosciuto senza avvisi resta in AC15-38.
 - **Provider con credenziali finte.** Accessi reali in B7.
-- **Durate, rinnovo e revoca attraverso Nginx** non provati: sono AC15-22, in B5.
 - **Rifiuto 401 dei servizi**: l'intestazione `WWW-Authenticate` contiene un indirizzo `http://localhost`, costruito dal servizio che non conosce l'ingresso HTTPS. Il frontend non lo usa. Codice dei servizi non toccato.
 - **GitGuardian segnala tre «password» nel file `tools/testing/production-checks.py`.** Sono falsi positivi: le parole «pubblico», «manca» e «vuoto», scritte nei test accanto ai nomi dei segreti. Vanno chiuse dal suo pannello; non sono fra i controlli di `ci`.
 
+#### B5. Prova completa in CI
+
+Il job `stack-run` accende lo stack da zero con `tools/production/stack.py`, lo prova con `tools/testing/production-stack.py` e lo elimina. Gira in due parti parallele, ciascuna su un proprio runner: `operation` per l'uso e i guasti, `copies` per backup e ripristino. Riceve le immagini dal job `images` come file e ne confronta gli identificativi: sono le stesse che `publish` pubblica su `main`. Ha solo permessi di lettura ed è fra i prerequisiti di `ci`.
+
+| ID | Esito | Prova |
+| --- | --- | --- |
+| AC15-15 | Riuscito via API, per intero; nel browser con B7 | C, S: commessa, riserva, assegnazione, completamento, lotto aperto in Qualità dall'evento, uno scarto su cinque pezzi, rilavorazione dello stesso pezzo, seconda verifica, commessa chiudibile |
+| AC15-16 | Riuscito via API; nel browser con B7 | C, S: fermo di una macchina assegnata, completamento rifiutato con `MACHINE_STOPPED`, alternativa scelta, ripristino senza effetti automatici, lavorazione completata |
+| AC15-22 | Riuscito per accesso, valori, rinnovo, uscita e revoca; **non attesi i cinque minuti** | C, S: PKCE applicato; 5 e 30 minuti letti nei token, 8 ore lette nel realm; refresh token usato, revocato o di una sessione chiusa rifiutato. L'attesa vera è di B7, nel browser |
+| AC15-29 | Riuscito | C, S |
+| AC15-35 | Riuscito | C: script identity e confronto dei realm. S: progetto nuovo dalla configurazione di sviluppo, quattro servizi Java avviati uno alla volta, ciascuno sano, 401 senza token e accesso con un token valido |
+| AC15-36 | Riuscito | C, S: segreti cercati in `docker inspect`, argomenti, log e uscite del programma; ricerca nel diff |
+
+**Nessuna fase è saltata sul runner.** Se una lo fosse, il riepilogo finale direbbe «PROVA NON COMPLETA» con i nomi.
+
+**Se qualcosa fallisce** il job mostra la causa, poi stato e ultime 40 righe di ogni container. Segreti, token e parametri degli indirizzi sono sostituiti da `***`.
+
+**La prova del contrario.** Su un branch usa e getta Keycloak era guasto di proposito: `stack-run` è fallito in entrambe le parti, `ci` è diventata rossa e `publish` è stato saltato ([esecuzione](https://github.com/Frero0/ProtoForge/actions/runs/52303695625)). La PR #55 è stata chiusa senza merge. Il rapporto nominava Keycloak e mostrava il suo messaggio; nei log scaricati non ci sono segreti, token o codici.
+
+**Un difetto trovato dalla CI.** Una volta la parte `copies` è fallita con «messaggio di prova non inviato». La causa più probabile, riprodotta a parte, è una password casuale che iniziava con `-`, scambiata per un'opzione dal comando di prova. Riguardava solo il test, che è corretto e mostra il motivo del fallimento. Ora quattro segreti iniziano sempre con `-`: lo stack funziona anche così.
+
+**Tempi.** Tutta la CI prima di B5: 6 min 37 s. Con B5: 10 min 51 s, di cui 4 min 47 s per la parte `operation`, la più lunga ([esecuzione](https://github.com/Frero0/ProtoForge/actions/runs/52301679041)). Nessun job supera i 10 minuti. La misura dell'ultimo commit è nella descrizione della PR.
+
+Scelte d'autore:
+
+- **Due parti parallele** invece di una: ogni parte prepara da sé i dati che le servono. Sul PC, senza `--part`, si eseguono tutte sullo stesso stack.
+- **Le immagini passano come file anche nelle PR.** Prima accadeva solo su `main`. Restano un giorno e non arrivano al registro.
+
+#### B6. Backup e guida
+
+| ID | Esito | Prova |
+| --- | --- | --- |
+| AC15-32 | Riuscito | C, S, con dati di prova: vedere sotto |
+| AC15-37 | Guida scritta e riletta; provati su Linux i comandi segnati | S. Restano non provati mkcert, accessi reali, passi a mano nella console e tutto Windows |
+
+Casi di AC15-32, tutti riusciti:
+
+- backup rifiutato, senza toccare container, con eventi da pubblicare, coda non vuota, messaggio in una DLQ o broker spento;
+- backup interrotto a metà, oppure rifiutato dal secondo controllo: stack di nuovo acceso, nessuna copia incompleta;
+- copia alterata nei dati o nel riepilogo, copia incompleta, segreti diversi, progetto già esistente, originale acceso e commit diverso: ripristino rifiutato senza creare nulla;
+- ripristino interrotto di colpo e completato con lo stesso comando;
+- dati uguali nello stack ripristinato, poi originale riacceso con gli stessi container e gli stessi dati, tabella per tabella.
+
+Scelte d'autore:
+
+- **Il confronto riguarda ogni tabella**, con numero di righe e impronta del contenuto, prima che i servizi si accendano e comincino a scrivere.
+- **Si richiedono uguali solo i due segreti scritti dentro i database**: quello del client di Produzione e l'identificativo del service account. Le password dei database e del broker possono cambiare, perché lo stack nuovo usa quelle presenti.
+- **Il riepilogo contiene impronte dei segreti, mai i valori.** Chi ha la copia può riconoscere un segreto che già possiede, non ricavarlo.
+- **Un ripristino a metà lascia un segnale** nella cartella dei segreti. Solo con quel segnale il programma elimina e rifà lo stack con quel nome; finché c'è, `avvia` lo rifiuta.
+- **Si ripristina con il commit della copia**; per aggiornare si usa dopo `avvia --commit`.
+- **`--rete`** sposta le reti interne se il PC usa già `10.213.x`: ricrea container e reti, non i volumi. Il programma non riconosce da solo questo conflitto.
+- **L'avviso sulla memoria** compare solo se lo stack è spento. Con Docker Desktop guarda la memoria assegnata a Docker, non quella libera.
+
+#### Limiti e prove non eseguite in B5–B6
+
+- **Windows non eseguito.** L'avviso per Docker Desktop è provato solo in simulazione.
+- **Aggiornamento del commit** provato con le stesse immagini sotto un altro nome, non con una versione diversa dello schema dei dati.
+- **La copia non è cifrata**: la protegge solo l'accesso alla cartella. Su Windows valgono i permessi della cartella personale.
+- **Scaricamento delle immagini dal registro attraverso `avvia`** non provato: le prove usano immagini già sul PC. Lo scaricamento da solo è riuscito il 28 dicembre.
+- **GitGuardian**: restano i tre falsi positivi di B1, nessuno nuovo.
+
+### Passi di Federico per B7
+
+**Da dove lavorare:** dal clone principale, non da un worktree temporaneo. Segreti e copie restano nella cartella da cui si lavora: eliminandola si perderebbero. Prima del merge, nel clone principale senza modifiche in corso:
+
+```bash
+git fetch origin
+git switch --detach origin/feat/tsk-15-stack
+python3 tools/development/build-images.py
+```
+
+*Risultato atteso:* sei immagini con il commit del branch. Serve Node 26, come per il frontend. Restare su questa versione fino al merge: solo da qui Git ignora anche la cartella delle copie. I comandi della tabella sono per il terminale di Linux.
+
+Seguire l'ordine. I dettagli sono nella [guida](../development.md#guida-dal-pc-vuoto-allo-stack-acceso). **Non copiare mai in chat, nella PR o in una schermata**: contenuto di `infra/production/secrets/` e `infra/production/backups/`, password, client secret, codici nella barra degli indirizzi dopo il login, `rootCA-key.pem`, email e nomi reali. Basta scrivere «riuscito» o il messaggio d'errore.
+
+| # | Che cosa fare | Risultato atteso | Attenzione |
+| --- | --- | --- | --- |
+| 1 | Nel [pannello di GitGuardian](https://dashboard.gitguardian.com) segnare come falsi positivi i tre avvisi della PR #54 | Avvisi chiusi | Sono parole nei test, non segreti |
+| 2 | Fermare gli altri stack accesi; chiudere i programmi pesanti; `free -m` | Almeno 4 GiB nella colonna `available` | |
+| 3 | `python3 tools/production/stack.py segreti` | Elenco dei file creati, senza valori | Non aprire i file |
+| 4 | Installare mkcert, poi `mkcert -install` | Autorità locale installata | Non copiare la cartella di `mkcert -CAROOT` |
+| 5 | `mkcert -cert-file infra/production/secrets/localhost.pem -key-file infra/production/secrets/localhost-key.pem localhost`, poi ripetere il passo 3 | Due file creati; «nessuno sostituito» | La chiave è privata |
+| 6 | Scrivere con un editor `infra/production/secrets/primo-amministratore/KEYCLOAK_ADMIN_PASSWORD` | `python3 tools/production/stack.py controlla --commit $(git rev-parse HEAD)` risponde «Controllo riuscito» | Mai passare la password in un comando |
+| 7 | `python3 tools/production/stack.py avvia --commit $(git rev-parse HEAD)` | «Stack acceso: ogni container è sano» | Sono le immagini locali del branch |
+| 8 | Aprire `https://localhost` e `https://localhost:9443` in ogni browser che si userà | Nessun avviso sul certificato. Annotare browser ed esito | Non scavalcare un avviso |
+| 9 | Nella console creare il proprio amministratore, provarlo, eliminare `primo-amministratore`, poi il file del passo 6 | La vecchia credenziale è rifiutata | Eliminare solo dopo aver provato la nuova |
+| 10 | `python3 tools/production/stack.py ferma`, poi `avvia` | Di nuovo acceso, console funzionante | |
+| 11 | Creare le [applicazioni Google e GitHub nuove](#2-applicazioni-google-e-github-nuove) e compilare `infra/production/secrets/identity-providers.env` | Quattro valori nel file | Mai i client secret altrove |
+| 12 | `python3 tools/development/provision-identity-providers.py --production --admin <nome utente>` | `creato` per entrambi | La password si scrive solo quando la chiede |
+| 13 | Entrare da `https://localhost` con GitHub, uscire, entrare con Google; assegnare i ruoli dalla console; «Controlla di nuovo» | Prima «In attesa di abilitazione», poi si entra senza rifare il login | Niente schermate con email |
+| 14 | `python3 tools/production/stack.py scorte` | «Scorte iniziali caricate» | Una volta sola |
+| 15 | Percorrere [US02](../requirements/US02.md) e [US03](../requirements/US03.md) dal browser. Lasciare la pagina aperta più di cinque minuti, poi usarla | Tutto si completa; la sessione si rinnova da sola. Annotare se le schermate sono chiare | |
+| 16 | `python3 tools/production/stack.py backup` | «Copia completata» e stack acceso | La copia non si invia |
+| 17 | `ferma`, poi `ripristina --copia infra/production/backups/<nome> --progetto protoforge-prova-1`; controllare i dati; tornare all'originale | Stessi dati e utenti in entrambi | Mai `down -v` su `protoforge-production` |
+| 18 | `ferma`; avviare lo sviluppo come sempre e aprire `http://localhost:5173` nello stesso browser | La pagina si apre in HTTP | Verifica che HSTS non sia rimasto |
+
+Dopo il merge restano B8, cioè la memoria con le immagini pubblicate, e la chiusura. Le prove su Windows sono di Davide, oppure si dichiarano non eseguite.
+
 #### Da dove riprendere
 
-Branch `feat/tsk-15-stack`, PR #54 in bozza. Prossima tappa **B5**: portare `production-stack.py` in un job della CI che usi le immagini costruite nella stessa esecuzione, poi aggiungere US02 fino all'evento e accesso, rinnovo oltre i cinque minuti, uscita e revoca in HTTPS. Seguono B6 e B7. Lo stack definitivo `protoforge-production` e la sua cartella dei segreti **non sono stati creati**.
+Branch `feat/tsk-15-stack`, PR #54 in bozza. Prossima tappa **B7**, con Federico presente. Lo stack definitivo `protoforge-production` e la sua cartella dei segreti **non sono stati creati**.

@@ -257,9 +257,13 @@ class Session:
 # -- fasi --------------------------------------------------------------------------------------------------------
 
 def first_start(lab):
+    # Un segreto casuale può iniziare con un trattino e sembrare un'opzione: qui succede sempre, non una volta su 64.
+    for name in ('POSTGRES_ADMIN_PASSWORD', 'RABBITMQ_ADMIN_PASSWORD', 'KEYCLOAK_DB_PASSWORD', 'INVENTORY_CLIENT_SECRET'):
+        checks.put(lab.folder / name, '-' + lab.secret())
     lab.run('segreti')
     checks.certificate(lab.authority, lab.folder)
-    first = {name: value for name, value in lab.secrets().items()}
+    first = {name: value for name, value in lab.secrets().items() if name in (*stack.RANDOM, stack.SUBJECT)}
+    require(len(first) == len(stack.RANDOM) + 1, 'segreti mancanti')
     checks.put(lab.folder / stack.ADMIN, lab.secret())
     lab.run('segreti')
     require({k: v for k, v in lab.secrets().items() if k in first} == first, 'un segreto è stato sostituito')
@@ -617,9 +621,9 @@ def backup_refused(lab):
     refused('coda production.maintenance-events: 1 messaggi in attesa', 'production non è acceso')
     docker('start', lab.name('production'))
     until('messaggio consegnato', lambda: lab.healthy() and lab.waiting('production.maintenance-events') == 0, 60)
-    sent = stack.command('docker', 'exec', '-e', 'BROKER', broker, 'sh', '-c', 'rabbitmqadmin --username broker-admin-local --password "$BROKER" publish message '
+    sent = stack.command('docker', 'exec', '-e', 'BROKER', broker, 'sh', '-c', 'rabbitmqadmin --username broker-admin-local --password="$BROKER" publish message '
                          '--routing-key production.maintenance-events.dlq --payload prova', env=publisher)
-    require(sent.returncode == 0, 'messaggio di prova non inviato')
+    require(sent.returncode == 0, f'messaggio di prova non inviato: {lab.clean(sent.stdout + sent.stderr)[-500:]}')
     until('messaggio nella DLQ', lambda: lab.waiting('production.maintenance-events.dlq') == 1, 20)
     refused('coda production.maintenance-events.dlq: 1 messaggi, scartati')
     docker('exec', broker, 'rabbitmqctl', '-q', 'purge_queue', 'production.maintenance-events.dlq')
