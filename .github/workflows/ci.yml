@@ -349,10 +349,22 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # Stack production (TSK-15): segreti e controllo preliminare, senza accendere container.
+  stack:
+    name: stack
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Segreti e controllo preliminare
+        run: python3 tools/testing/production-checks.py
+
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [frontend, production, inventory, quality, maintenance, identity, images]
+    needs: [frontend, production, inventory, quality, maintenance, identity, images, stack]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

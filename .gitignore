@@ -53,3 +53,6 @@ CLAUDE.local.md
 # Script di verifica Python
 __pycache__/
 *.py[cod]
+
+# Stack production: segreti, certificato e commit in uso (tools/production/stack.py)
+/infra/production/secrets/

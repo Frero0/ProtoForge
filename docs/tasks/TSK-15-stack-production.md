@@ -350,7 +350,7 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 | A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Svolta |
 | A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Svolta |
 | A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Svolta |
-| B | B1. Segreti e permessi | Generazione, controllo preliminare, lettura da utenti non root. Per prima, perché tutto il resto ne dipende | AC15-11, 12, 28 | Da iniziare |
+| B | B1. Segreti e permessi | Generazione, controllo preliminare, lettura da utenti non root. Per prima, perché tutto il resto ne dipende | AC15-11, 12, 28 | Svolta con test isolati; la lettura dai container si prova con B4 |
 | B | B2. Keycloak e identità | Realm, database, console, service account, script dei provider | AC15-24, 25, 26, 27 | Da iniziare |
 | B | B3. Nginx | Percorsi, errori, nessuna ripetizione, nomi risolti di nuovo, HSTS | AC15-14, 17, 18, 19, 20, 21 | Da iniziare |
 | B | B4. Compose production | Reti, porte, salute, riavvio, limiti senza swap, volumi, versioni. Prima lettura della memoria con immagini locali, non definitiva | AC15-10, 13, 30, 31, 34 | Da iniziare |
@@ -633,3 +633,25 @@ Dopo il merge della PR A, il [run di `main`](https://github.com/Frero0/ProtoForg
 | `protoforge-keycloak` | `sha256:171647ce0bd669641737f8048d340d9ea1330ecbb705d5090f4c2d2afe594e50` |
 
 Lo stesso giorno le sei immagini sono state scaricate **senza accesso a GitHub** sul PC Linux: impronte ed etichette interne sono uguali a quelle del log. Su Windows lo scaricamento **non è stato eseguito**. I pacchetti erano [già pubblici](#4-pacchetti-pubblici).
+
+### PR B — stack completo
+
+Autore Federico, PC Linux e versioni della [presa in carico](#piano-dellincaricato). Sessione del 28 dicembre 2026, tappe B1–B4.
+
+#### B1. Segreti e controllo preliminare
+
+Il programma unico è `tools/production/stack.py`. La cartella predefinita dei segreti è `infra/production/secrets/`, ignorata da Git ed esclusa dalla costruzione delle immagini; le prove ne usano una temporanea. La prova isolata è `tools/testing/production-checks.py`: 13 gruppi di casi, circa tre secondi, senza Docker. Gira anche nel nuovo job `stack`, richiesto da `ci`.
+
+| ID | Esito | Prova |
+| --- | --- | --- |
+| AC15-11 | Riuscito nei test isolati | I: un caso per ciascun segreto, mancante, vuoto o pubblico; certificato e chiave mancanti, illeggibili, scaduti, per un altro nome o non corrispondenti; porte, commit, Docker; sette problemi insieme in un solo elenco. In ogni caso nessuna richiesta a Docker di accendere container e nessun valore nel messaggio |
+| AC15-12 | Riuscito nei test isolati | I: creazione senza mostrare valori, ripetizione senza sostituzioni, ricreazione del solo file mancante, permessi |
+| AC15-28 | Riuscito nei test isolati | I: topologia, permessi e utenti del contratto; hash dai segreti generati con sale casuale; definizioni pubbliche o alterate rifiutate |
+
+Scelte d'autore, da guardare nella revisione:
+
+- **«Valore pubblico» è qualunque testo già presente nella repository**, non un elenco da tenere aggiornato: il controllo cerca ogni segreto in tutti i file seguiti da Git. Rifiuta così anche parole comuni.
+- **Almeno 12 caratteri**, e nessuno spazio, accento, `$` o `\`, nella password scritta a mano: alcuni programmi interpreterebbero questi caratteri. Un a capo di Windows alla fine è ammesso.
+- **Un segreto perso non si ricrea se lo stack ha già dati**: quello nuovo non li aprirebbe. Il programma chiede di rimetterlo dalla propria copia.
+- **La password del primo amministratore sta in una cartella propria**, che Keycloak riceve intera: dopo la prima accensione il file può mancare senza che Compose rifiuti l'avvio.
+- **Su Linux i file sono leggibili da tutti dentro una cartella accessibile solo al proprietario**, come nei [punti tecnici](#segreti-e-file). Su Windows il programma non cambia i permessi: valgono quelli della cartella personale. **Non provato su Windows.**
