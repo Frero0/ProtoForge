@@ -415,7 +415,40 @@ def versions(bench):
     ok('AC15-34', 'PostgreSQL, RabbitMQ e Keycloak uguali allo stack locale; una differenza simulata per ciascuno è riconosciuta')
 
 
-CASES = [generation, permissions, sound, each_secret, every_public_value, malformed, first_start, certificates, broker, ports, commit, docker_off, all_together, versions]
+# -- memoria e reti ------------------------------------------------------------------------------------------------
+
+def memory(bench):
+    """Avviso, mai blocco: motore Linux, Docker Desktop e sistema in cui la memoria non si legge."""
+    real, folder = stack.command, bench.folder
+    def notice(declared, meminfo=None):
+        source = folder / 'meminfo'
+        source.unlink(missing_ok=True)
+        if meminfo is not None:
+            put(source, f'MemTotal: 16000000 kB\nMemAvailable: {meminfo} kB\n')
+        stack.command = lambda *arguments, **options: subprocess.CompletedProcess(arguments, 0, declared, '')
+        stack.MEMINFO = source
+        try:
+            return stack.memory_notice()
+        finally:
+            stack.command = real
+    gib = 1 << 30
+    require(notice(f'Ubuntu 26.04|{16 * gib}', 5 << 20) is None, 'avviso con memoria sufficiente')
+    require('disponibile: 3.0 GiB' in notice(f'Ubuntu 26.04|{16 * gib}', 3 << 20), 'avviso assente su Linux')
+    require(notice(f'Docker Desktop|{6 * gib}') is None, 'avviso con memoria assegnata sufficiente')
+    # Con Docker Desktop conta la memoria assegnata, anche se il PC ne avrebbe altra libera.
+    require('assegnata a Docker Desktop: 2.0 GiB' in notice(f'Docker Desktop|{2 * gib}', 12 << 20), 'avviso assente con Docker Desktop')
+    require('non leggibile' in notice('Windows|0') and 'non leggibile' in notice('Docker Desktop|'), 'memoria non leggibile non dichiarata')
+    ok('Memoria', 'avviso sotto 4 GiB su Linux e con Docker Desktop, dichiarato quando non si può leggere')
+
+
+def networks(bench):
+    require(all(map(stack.private_network, ('10.99', '172.20', '192.168'))), 'rete privata rifiutata')
+    require(not any(map(stack.private_network, ('8.8', '172.40', '10', '10.300', '10.1.2', 'a.b'))), 'rete non privata accettata')
+    require(stack.same_or_newer('18.7', '18.6') and not stack.same_or_newer('18.6', '18.7') and not stack.same_or_newer('19.0', '18.7'), 'confronto delle versioni')
+    ok('Reti', 'accettati solo intervalli privati per --rete; versioni di PostgreSQL confrontate')
+
+
+CASES = [generation, permissions, sound, each_secret, every_public_value, malformed, first_start, certificates, broker, ports, commit, docker_off, all_together, versions, memory, networks]
 
 
 def main():

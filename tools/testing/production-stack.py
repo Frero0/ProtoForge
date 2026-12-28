@@ -21,6 +21,8 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
+import signal
 import socket
 import ssl
 import subprocess
@@ -81,6 +83,9 @@ class Lab:
         self.project, self.commit = PREFIX + uuid.uuid4().hex[:8], commit
         self.authority, self.folder = folder / 'autorita', folder / 'segreti'
         self.authority.mkdir()
+        # Il ripristino crea un secondo stack: alla fine si eliminano entrambi.
+        self.projects = [self.project, self.project + '-ripristinato']
+        self.copies = folder / 'copie'
         self.shown = ''
         self.known = set()
         checks.authority(self.authority)
@@ -92,11 +97,29 @@ class Lab:
     def run(self, *arguments, refused=False):
         """Il programma come lo usa una persona. Ciò che scrive si conserva, per cercarvi segreti alla fine."""
         started = time.monotonic()
-        result = stack.command(sys.executable, str(ROOT / 'tools/production/stack.py'), *arguments, '--progetto', self.project, '--segreti', str(self.folder))
+        result = stack.command(*self.program(*arguments))
         text = result.stdout + result.stderr
         self.shown += text
         require((result.returncode != 0) == refused, f'stack.py {arguments[0]}: esito inatteso {result.returncode}\n{self.clean(text)[-3000:]}')
         return text, time.monotonic() - started
+
+    def program(self, *arguments, project=None):
+        where = () if '--segreti' in arguments else ('--segreti', str(self.folder))
+        return sys.executable, '-u', str(ROOT / 'tools/production/stack.py'), *arguments, '--progetto', project or self.project, *where
+
+    def interrupted(self, words, how, *arguments):
+        """Avvia il programma e lo interrompe appena scrive certe parole. Restituisce tutto ciò che ha scritto."""
+        process = subprocess.Popen(self.program(*arguments), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+        text = ''
+        for line in process.stdout:
+            text += line
+            if words in line:
+                process.send_signal(how)
+                break
+        text += process.communicate(timeout=180)[0]
+        self.shown += text
+        require(words in text and process.returncode != 0, f'interruzione non riuscita: {self.clean(text)[-600:]}')
+        return text
 
     def start(self, *arguments, refused=False):
         return self.run('avvia', '--autorita', str(self.authority / 'ca.pem'), *arguments, refused=refused)
@@ -152,7 +175,8 @@ class Lab:
 
     def report(self):
         """Stato e ultime righe di ogni container, per capire un errore senza poter entrare: senza segreti, token o codici."""
-        listed = stack.command('docker', 'ps', '--all', '--filter', f'label=com.docker.compose.project={self.project}', '--format', '{{.Names}}').stdout.split()
+        listed = [name for project in self.projects for name in stack.command(
+            'docker', 'ps', '--all', '--filter', f'label=com.docker.compose.project={project}', '--format', '{{.Names}}').stdout.split()]
         for name in sorted(listed):
             state = stack.command('docker', 'inspect', '--format', '{{.State.Status}}, salute {{if .State.Health}}{{.State.Health.Status}}{{end}}, '
                                   'codice {{.State.ExitCode}}, riavvii {{.RestartCount}}, memoria esaurita {{.State.OOMKilled}}', name).stdout.strip()
@@ -170,8 +194,9 @@ class Lab:
         return stack.provisioning.Realm(CONSOLE_REALMS + realm, name, password, self.secure)
 
     def remove(self):
-        require(self.project.startswith(PREFIX), 'progetto non di prova')
-        stack.Stack(self.folder, self.project, self.commit).compose('down', '--volumes', '--remove-orphans', '--timeout', '5')
+        for project in self.projects:
+            require(project.startswith(PREFIX), 'progetto non di prova')
+            stack.Stack(self.folder, project, self.commit).compose('down', '--volumes', '--remove-orphans', '--timeout', '5')
 
 
 class Session:
@@ -459,11 +484,11 @@ def stopped_machine(lab):
     ok('AC15-16', 'ripianificata sull\'alternativa, macchina ripristinata senza effetti automatici, lavorazione completata')
 
 
-def machine(lab, event):
+def machine(lab, event, name='MC-SAW-01'):
     """Un comando di Manutenzione mentre Produzione è spenta: l'evento resta in attesa nel broker."""
     token = lab.token()
     docker('stop', lab.name('production'))
-    path = f'{SITE}/api/maintenance/machines/MC-SAW-01/stoppages/1'
+    path = f'{SITE}/api/maintenance/machines/{name}/stoppages/1'
     if event == 'fermo':
         status, _ = lab.request(path, 'PUT', dict(reason='BREAKDOWN', description='Prova dello stack'), token)
     else:
@@ -557,6 +582,158 @@ def unable_to_start(lab):
     ok('AC15-10', 'servizio che non parte: il messaggio nomina soltanto lui e mostra il suo log; corretto il valore, lo stesso comando completa')
 
 
+# -- backup e ripristino -------------------------------------------------------------------------------------------
+
+def picture(lab):
+    """Ciò che le persone vedono: commessa ed esiti, scorte, riserve, fermi, persone con i ruoli, provider."""
+    token, admin = lab.token(), lab.administrator(*lab.admin)
+    made = f'{SITE}/api/production/work-orders/{lab.order}'
+    people = {user['username']: sorted(role['name'] for role in admin.call('GET', f'/users/{user["id"]}/role-mappings/realm'))
+              for user in admin.call('GET', '/users')}
+    return dict(order=lab.expect(200, made, token=token), plan=lab.expect(200, made + '/work-plan', token=token), quality=lab.expect(200, made + '/quality', token=token),
+                lot=lab.expect(200, f'{SITE}/api/quality/work-orders/{lab.order}/lot', token=token), machines=lab.expect(200, SITE + '/api/maintenance/machines', token=token),
+                stock=stock(lab), reservations=lab.sql('inventory', "SELECT string_agg(r::text, ';' ORDER BY r::text) FROM reservation_requests r"),
+                people=people, providers=[p['alias'] for p in admin.call('GET', '/identity-provider/instances')], buttons=sorted(Session(lab).page().buttons),
+                administrators=[u['username'] for u in lab.administrator(*lab.admin, 'master').call('GET', '/users')])
+
+
+def copies(lab):
+    return sorted(path.name for path in lab.copies.iterdir()) if lab.copies.exists() else []
+
+
+def running_since(lab):
+    return {service: (d['Id'], d['State']['StartedAt']) for service, d in lab.details().items()}
+
+
+def backup_refused(lab):
+    """Un evento non consegnato andrebbe perso: finché c'è, nessuna copia e nessun container toccato."""
+    def refused(*words):
+        before = running_since(lab)
+        text, _ = lab.run('backup', '--destinazione', str(lab.copies), refused=True)
+        require(all(word in text for word in words) and 'nulla è stato modificato' in text, f'messaggio inatteso:\n{lab.clean(text)}')
+        require(running_since(lab) == before and not copies(lab), 'container toccati o copia creata')
+    broker, publisher = lab.name('rabbitmq'), dict(os.environ, BROKER=stack.value_of(lab.folder / 'RABBITMQ_ADMIN_PASSWORD'))
+    machine(lab, 'fermo', 'MC-DRL-01')
+    refused('coda production.maintenance-events: 1 messaggi in attesa', 'production non è acceso')
+    docker('start', lab.name('production'))
+    until('messaggio consegnato', lambda: lab.healthy() and lab.waiting('production.maintenance-events') == 0, 60)
+    sent = stack.command('docker', 'exec', '-e', 'BROKER', broker, 'sh', '-c', 'rabbitmqadmin --username broker-admin-local --password "$BROKER" publish message '
+                         '--routing-key production.maintenance-events.dlq --payload prova', env=publisher)
+    require(sent.returncode == 0, 'messaggio di prova non inviato')
+    until('messaggio nella DLQ', lambda: lab.waiting('production.maintenance-events.dlq') == 1, 20)
+    refused('coda production.maintenance-events.dlq: 1 messaggi, scartati')
+    docker('exec', broker, 'rabbitmqctl', '-q', 'purge_queue', 'production.maintenance-events.dlq')
+    docker('stop', broker)
+    status, _ = lab.request(f'{SITE}/api/maintenance/machines/MC-DRL-01/stoppages/1/restoration', 'PUT', dict(workPerformed='Prova dello stack'), lab.token())
+    require(status == 201, f'ripristino della macchina: HTTP {status}')
+    unpublished = stack.Stack(lab.folder, lab.project).pending()
+    require('maintenance: 1 eventi da pubblicare' in unpublished and any('non si possono leggere' in line for line in unpublished), f'evento non riconosciuto: {unpublished}')
+    refused('rabbitmq non è acceso e sano')
+    docker('start', broker)
+    until('evento pubblicato e consegnato', lambda: lab.healthy() and not stack.Stack(lab.folder, lab.project).pending(), 90)
+    ok('AC15-32', 'backup rifiutato con eventi da pubblicare, coda non vuota, messaggio in una DLQ o broker spento: li nomina e non tocca nulla')
+
+
+def backup_interrupted(lab):
+    text = lab.interrupted('Copia di quality', signal.SIGTERM, 'backup', '--destinazione', str(lab.copies))
+    require('nessuna copia creata' in text and lab.healthy() and not copies(lab), 'stack non riacceso o copia incompleta rimasta')
+    ok('AC15-32', 'backup interrotto a metà: stack di nuovo acceso e sano, nessuna copia incompleta')
+    # Un evento compare dopo il primo controllo: si simula la sola lettura, il resto è vero.
+    answers, real, wait = iter([[]]), stack.Stack.pending, stack.ARRIVAL
+    stack.Stack.pending, stack.ARRIVAL = lambda _: next(answers, ['coda di prova: 1 messaggi in attesa']), 1
+    try:
+        with redirect_stdout(io.StringIO()):
+            stack.back_up(lab.folder, lab.project, lab.copies)
+        raise Failed('copia creata con un evento in attesa')
+    except stack.Refused as error:
+        require('coda di prova' in str(error) and lab.healthy() and not copies(lab), 'stack non riacceso dopo il secondo controllo')
+    finally:
+        stack.Stack.pending, stack.ARRIVAL = real, wait
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    ok('AC15-32', 'evento arrivato durante l\'arresto: il secondo controllo rifiuta la copia e lo stack torna acceso')
+
+
+def backup(lab):
+    lab.picture = picture(lab)
+    before = {service: d['Id'] for service, d in lab.details().items()}
+    text, seconds = lab.run('backup', '--destinazione', str(lab.copies))
+    require('email, segreti dei provider' in text and lab.healthy(), 'avviso assente o stack non riacceso')
+    require({service: d['Id'] for service, d in lab.details().items()} == before, 'container ricreati dal backup')
+    require(len(copies(lab)) == 1, f'copie: {copies(lab)}')
+    lab.copy = lab.copies / copies(lab)[0]
+    modes = {path.stat().st_mode & 0o777 for path in lab.copy.iterdir()} | {lab.copy.stat().st_mode & 0o777, lab.copies.stat().st_mode & 0o777}
+    require(modes == {0o600, 0o700}, 'copia accessibile ad altri utenti')
+    text = (lab.copy / stack.MANIFEST).read_text()
+    lab.manifest = json.loads(text)
+    require(lab.manifest['commit'] == lab.commit and len(lab.manifest['file']) == 5 and not [n for n, value in lab.secrets().items() if value in text],
+            'riepilogo incompleto o con segreti')
+    require(picture(lab) == lab.picture, 'dati cambiati dal backup')
+    ok('AC15-32', f'backup in {seconds:.0f} secondi: cinque database, riepilogo senza segreti, file del solo proprietario, stack di nuovo com\'era')
+
+
+def restore_refused(lab):
+    new = lab.projects[1]
+    def refused(copy, *words, options=(), project=new):
+        text = stack.command(*lab.program('ripristina', '--copia', str(copy), *options, project=project))
+        shown = text.stdout + text.stderr
+        lab.shown += shown
+        require(text.returncode and all(word in shown for word in words), f'atteso {words}:\n{lab.clean(shown)}')
+        require(not stack.exists(new), 'il ripristino rifiutato ha creato qualcosa')
+    def spoiled(change):
+        target = lab.copies / 'guasta'
+        shutil.rmtree(target, ignore_errors=True)
+        shutil.copytree(lab.copy, target)
+        change(target)
+        return target
+    def flip(path):
+        content = bytearray(path.read_bytes())
+        content[len(content) // 2] ^= 1
+        path.write_bytes(content)
+    refused(spoiled(lambda c: flip(c / 'keycloak.dump')), 'non è integra', 'keycloak.dump è stato modificato')
+    refused(spoiled(lambda c: checks.put(c / stack.MANIFEST, (c / stack.MANIFEST).read_text().replace('"stack": "', '"stack": "x'))), f'{stack.MANIFEST} è stato modificato')
+    ok('AC15-32', 'copia alterata rifiutata, nei dati e nel riepilogo')
+    refused(spoiled(lambda c: (c / 'quality.dump').unlink()), 'quality.dump manca')
+    refused(spoiled(lambda c: (c / stack.MANIFEST).unlink()), 'non è una copia completa')
+    half = lab.copies / ('mezza' + stack.PARTIAL)
+    shutil.copytree(lab.copy, half)
+    refused(half, 'interrotta a metà')
+    ok('AC15-32', 'copia incompleta rifiutata: file mancante, riepilogo mancante, backup interrotto')
+    other = lab.folder.with_name('altri-segreti')
+    stack.command(*lab.program('segreti', '--segreti', str(other), project=new))
+    refused(lab.copy, 'INVENTORY_CLIENT_SECRET non è quello', f'{stack.SUBJECT} non è quello', options=('--segreti', str(other)))
+    ok('AC15-32', 'segreti diversi riconosciuti prima di creare qualcosa')
+    refused(lab.copy, f'già occupata dallo stack {lab.project}', 'ferma')
+    refused(lab.copy, f'{lab.project} esiste già', project=lab.project)
+    refused(lab.copy, 'togliere --commit', options=('--commit', '0' * 40))
+    ok('AC15-32', 'originale acceso, progetto già esistente e commit diverso rifiutati')
+    shutil.rmtree(half)
+    shutil.rmtree(lab.copies / 'guasta')
+
+
+def restore(lab):
+    original, new = lab.projects
+    lab.run('ferma')
+    before = {service: d['Id'] for service, d in lab.details().items()}
+    options = ('ripristina', '--copia', str(lab.copy), '--autorita', str(lab.authority / 'ca.pem'))
+    lab.project = new
+    # Senza preavviso, come se si spegnesse il PC.
+    lab.interrupted('Ripristino di quality', signal.SIGKILL, *options)
+    require('ripristino non completato' in lab.start(refused=True)[0], 'stack a metà avviato')
+    text, seconds = lab.run(*options)
+    require('si ricomincia' in text and lab.healthy(), 'ripristino non ripreso')
+    ok('AC15-32', f'ripristino interrotto di colpo, poi completato con lo stesso comando in {seconds:.0f} secondi; lo stack a metà non si può avviare')
+    require(picture(lab) == lab.picture, f'dati diversi: {[k for k, v in picture(lab).items() if v != lab.picture[k]]}')
+    ok('AC15-32', 'nello stack ripristinato commessa, esiti, scorte, riserve, fermi, persone, ruoli, provider e amministratori sono uguali')
+    lab.run('ferma')
+    lab.project = original
+    lab.run('avvia', '--autorita', str(lab.authority / 'ca.pem'))
+    require({service: d['Id'] for service, d in lab.details().items()} == before and picture(lab) == lab.picture, 'originale cambiato')
+    now = stack.Stack(lab.folder, original)
+    changed = [d for d in stack.DATABASES[:4] if now.contents(d) != {k: v for k, v in lab.manifest['contenuto'][d].items()}]
+    require(not changed, f'database dell\'originale cambiati: {changed}')
+    ok('AC15-32', 'originale riacceso: stessi container e stessi dati, tabella per tabella')
+
+
 def secrecy(lab):
     texts = {'uscite del programma': lab.shown, 'docker inspect': docker('inspect', *map(lab.name, SERVICES))}
     for service in SERVICES:
@@ -604,7 +781,7 @@ PREPARATION = (first_start, identity, personal_administrator, providers, initial
 PARTS = dict(
     operation=(*PREPARATION, hardening, networks, session, rework_cycle, stopped_machine, memory, restart, recreate, interrupted_configuration, crash,
                unable_to_start, secrecy),
-    copies=(*PREPARATION, rework_cycle, secrecy))
+    copies=(*PREPARATION, rework_cycle, backup_refused, backup_interrupted, backup, restore_refused, restore, secrecy))
 EVERY = tuple(dict.fromkeys(phase for part in (PARTS['operation'][:-1], PARTS['copies']) for phase in part))
 
 
