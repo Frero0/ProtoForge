@@ -817,7 +817,7 @@ git switch --detach origin/feat/tsk-15-stack
 python3 tools/development/build-images.py
 ```
 
-*Risultato atteso:* sei immagini con il commit del branch. Serve Node 26, come per il frontend. Restare su questa versione fino al merge: solo da qui Git ignora anche la cartella delle copie. I comandi della tabella sono per il terminale di Linux.
+*Risultato atteso:* sei immagini con il commit del branch. Serve Node 26, come per il frontend. **Restare su questa versione fino al merge**: `main` non ignora ancora `infra/production/secrets/` e `infra/production/backups/`, quindi da lì un `git add` li includerebbe. I comandi della tabella sono per il terminale di Linux.
 
 Seguire l'ordine. I dettagli sono nella [guida](../development.md#guida-dal-pc-vuoto-allo-stack-acceso). **Non copiare mai in chat, nella PR o in una schermata**: contenuto di `infra/production/secrets/` e `infra/production/backups/`, password, client secret, codici nella barra degli indirizzi dopo il login, `rootCA-key.pem`, email e nomi reali. Basta scrivere «riuscito» o il messaggio d'errore.
 
