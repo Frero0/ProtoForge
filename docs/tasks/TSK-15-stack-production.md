@@ -355,8 +355,8 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 | B | B3. Nginx | Percorsi, errori, nessuna ripetizione, nomi risolti di nuovo, HSTS | AC15-14, 17, 18, 19, 20, 21 | Svolta |
 | B | B4. Compose production | Reti, porte, salute, riavvio, limiti senza swap, volumi, versioni. Prima lettura della memoria con immagini locali, non definitiva | AC15-10, 13, 30, 31, 34 | Svolta |
 | B | B5. Prova completa in CI | Stack da zero con segreti usa e getta | AC15-15, 22, 29, 35, 36 | Svolta |
-| B | B6. Backup e guida | Copia, ripristino in un progetto nuovo, istruzioni | AC15-32, 37 | Svolta; della guida restano mkcert, accessi reali e Windows |
-| B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Da iniziare |
+| B | B6. Backup e guida | Copia, ripristino in un progetto nuovo, istruzioni | AC15-32, 37 | Svolta; guida completata con B7, tranne Windows |
+| B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Svolta su Linux; restano la revisione e Windows |
 | B | B8. Prova definitiva, **dopo il merge** della PR B e prima della chiusura | Memoria con le immagini pubblicate; l'esito entra nella PR di chiusura | AC15-33 | Da iniziare |
 
 **Fra le due PR.** Dopo il merge della PR A, `main` ha pubblicato le prime immagini, risultate [già pubbliche](#4-pacchetti-pubblici). La PR B usa in CI immagini costruite nella propria esecuzione, quindi non ne dipende. Sui PC, prima del merge, si usano [immagini costruite in locale](#immagini-locali-dal-branch); quelle pubblicate servono per AC15-33 e per la dimostrazione.
@@ -397,7 +397,9 @@ Servono per l'accesso reale, non per avviare lo stack. Seguire i passi già prov
 | --- | --- |
 | Google, **Authorized redirect URIs** | `https://localhost/identity/realms/protoforge/broker/google/endpoint` |
 | GitHub, **Homepage URL** | `https://localhost` |
-| GitHub, **Authorization callback URL** | `https://localhost/identity/realms/protoforge/broker/github/endpoint` |
+| GitHub, **Redirect URI** | `https://localhost/identity/realms/protoforge/broker/github/endpoint` |
+
+Il 28 dicembre 2026 GitHub chiama il campo **Redirect URI**; prima si chiamava «Authorization callback URL», come nei passi di TSK-14. Per Google basta un client nuovo, anche nello stesso progetto già usato per lo sviluppo.
 
 Protocollo, maiuscole e barra finale contano. Il segreto va copiato subito nel file indicato al passo 3. Per Google le modifiche possono richiedere da 5 minuti ad alcune ore.
 
@@ -464,11 +466,45 @@ Prima del merge della PR B il registro non contiene ancora le immagini di quella
 
 I passi 2 e 3 sono un [comando unico](../development.md#costruire-e-provare-le-immagini), nato con la PR A; il passo 4 arriva con la PR B. La garanzia «stesso JAR provato» di AC15-03 riguarda **solo la CI**: qui il JAR viene dalla costruzione locale dello stesso commit. Nelle evidenze si scrive «immagini locali» con il commit. Non sostituiscono la [prova definitiva della memoria](#pr-b--stack-completo), AC15-33, che si fa dopo il merge con le immagini pubblicate e prima della chiusura.
 
-### Prove
+### Istruzioni per il revisore della PR B
 
-La revisione svolge con un browser automatizzato i casi **B** su uno stack proprio, con segreti e utenti di prova creati per l'occasione e senza gli account reali di Federico. Riporta head, sistema, browser, casi eseguiti e non eseguiti.
+Serve uno **stack proprio**, con nome, segreti e utenti creati per l'occasione. Lo stack `protoforge-production` e gli account reali di Federico non si usano. Nel rapporto: head, sistema, browser, casi eseguiti e **non** eseguiti.
 
-Su Windows, se Davide è disponibile: immagini locali dal branch, certificato, avvio, permessi dei file, memoria, riavvio e backup. Altrimenti la prova si dichiara **non eseguita**: la misura di questa scheda vale solo per il PC Linux.
+**Prima di cominciare.** Circa 4 GiB di memoria disponibile (`free -m`; con Docker Desktop, memoria assegnata a Docker), porte 443 e 9443 libere, un solo stack acceso. Servono Docker, Java 25, Node 26.15.0, Python 3.12 o più recente e `openssl` nel PATH. Chiudere i programmi pesanti **prima** di costruire: sul PC Windows la costruzione della PR A aveva lasciato liberi 842 MiB.
+
+**Su Linux.** Dalla cartella di un worktree pulito sull'head della PR:
+
+| # | Comando o prova | Durata sul PC di Federico | Criteri |
+| --- | --- | --- | --- |
+| 1 | `python3 tools/development/build-images.py` | 30 secondi, con le dipendenze già scaricate | Preparazione |
+| 2 | `python3 tools/testing/production-checks.py` | 3 secondi | AC15-11, 12, 28, 34 |
+| 3 | `python3 tools/testing/production-stack.py` | Circa 6 minuti; crea ed elimina da sé il proprio stack | AC15-10, 13, 15, 16, 22, 24–27, 29–32, 36 |
+| 4 | Stack per il browser, con i comandi sotto | Mezzo minuto per accenderlo | AC15-10, 12 |
+| 5 | Dalla console creare un utente con `production`, `quality` e `maintenance`; percorrere [US02](../requirements/US02.md) e [US03](../requirements/US03.md) nel browser | Non misurata | AC15-15, 16, 17, 25 |
+| 6 | Lasciare ferma una pagina **oltre sei minuti**, poi «Aggiorna» | Almeno 6 minuti e mezzo | AC15-22 |
+| 7 | Fermare Qualità con `docker stop protoforge-revisione-b-quality-1`, aprire la pagina, riaccenderla con `docker start` | Un minuto | AC15-18 |
+| 8 | Chiudere lo stack con `ferma`, avviare il frontend di sviluppo e aprire `http://localhost:5173` nello **stesso** browser | Un minuto | AC15-21 |
+
+```bash
+python3 tools/production/stack.py segreti --progetto protoforge-revisione-b --segreti <cartella privata fuori dalla repository>
+python3 tools/production/stack.py avvia --progetto protoforge-revisione-b --segreti <la stessa cartella> --commit <head della PR>
+python3 tools/production/stack.py scorte --progetto protoforge-revisione-b --segreti <la stessa cartella>
+```
+
+Fra il primo e il secondo comando servono certificato e password del primo amministratore, come nella [guida](../development.md#3-creare-il-certificato), ma **nella cartella scelta**. Il passo 8 vale solo se il browser riconosce il certificato: con un avviso scavalcato HSTS viene ignorato e la prova riuscirebbe sempre. Alla fine, controllato il nome: `docker compose -p protoforge-revisione-b down --volumes`.
+
+**Su Windows**, in PowerShell con `python` al posto di `python3`:
+
+| # | Prova | Attenzione |
+| --- | --- | --- |
+| 1 | Passi 1 e 2 di Linux | La costruzione della PR A era durata circa 4 minuti |
+| 2 | `python tools/testing/production-stack.py --part operation` | Mai eseguito su Windows; su Linux dura circa 3 minuti. La parte `copies` **non va eseguita**: usa segnali e permessi di Linux |
+| 3 | mkcert, segreti e avvio dello stack con i tre comandi sopra | AC15-10, 37, 38. Annotare avvisi del browser e se i container leggono i file dei segreti |
+| 4 | `ferma`, `avvia`, `stato` | AC15-30 |
+| 5 | `backup --destinazione <cartella privata>`, poi `ferma` e `ripristina --copia <cartella della copia> --progetto protoforge-revisione-b2` | AC15-32: sostituisce la parte `copies` |
+| 6 | Memoria di Docker Desktop: assegnata, e minimo osservato con lo stack acceso | Indicazione, non AC15-33 |
+
+**Che cosa può restare non eseguito**, purché sia scritto: tutto Windows, o i soli passi che la memoria del PC non permette; Chromium snap; gli accessi con Google e GitHub, che richiedono applicazioni e account personali; il riavvio del PC con lo stack acceso. AC15-33 **non** si prova adesso: servono le immagini pubblicate dopo il merge. Non può mancare, su almeno un sistema: passi 1, 2, 3, 5 e 6 di Linux.
 
 ## Fonti consultate
 
@@ -662,7 +698,7 @@ Scelte d'autore, da guardare nella revisione:
 | --- | --- | --- |
 | AC15-24 | Riuscito sul PC Linux; il confronto fra i realm anche in CI | S: realm acceso uguale al file; nessuna persona, client Postman o provider; cinque utenti di prova dello stack locale rifiutati; pagina di accesso senza pulsanti. C: 84 voci confrontate con il realm locale dopo gli script di sviluppo |
 | AC15-25 | Riuscito sul PC Linux | S: console configurata dalla prima accensione, realm `master` sulla sola porta 9443. B: login nella console, poi utenti, ruoli e provider del realm `protoforge`, senza richieste all'ingresso |
-| AC15-26 | Riuscito con un amministratore di prova; con quello reale lo farà Federico | S: iniziale eliminato e rifiutato, file della password tolto; dopo arresto e riavvio e dopo la ricreazione la console funziona, HSTS è assente e l'iniziale non ricompare |
+| AC15-26 | Riuscito con un amministratore di prova; con quello reale in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri) | S: iniziale eliminato e rifiutato, file della password tolto; dopo arresto e riavvio e dopo la ricreazione la console funziona, HSTS è assente e l'iniziale non ricompare |
 | AC15-27 | Riuscito sul PC Linux | S: commessa e riserva attraverso Nginx al primo avvio, scorte diminuite in Magazzino |
 
 Le differenze volute fra i due realm sono elencate, una per una e con il motivo, in `tools/testing/realm-parity.py`: una in più o una in meno fa fallire la CI.
@@ -683,7 +719,7 @@ Scelte d'autore:
 | AC15-18 | Riuscito | C e locale: servizio spento, stessa intestazione e stesso codice del proxy di sviluppo; 503 di un servizio invariato. B: con Qualità spenta la pagina dice «Qualità non è raggiungibile» |
 | AC15-19 | Riuscito | C e locale: POST, PUT e GET interrotti da un servizio finto con due indirizzi, arrivati una volta sola. Controprova: con le ripetizioni attive il PUT arriva due volte e la prova fallisce |
 | AC15-20 | Riuscito | C e locale: servizio ricreato con un altro indirizzo, raggiunto senza riavviare Nginx |
-| AC15-21 | Riuscito per le risposte; **non provato** lo sviluppo in HTTP nello stesso browser dopo l'uso dello stack | C e locale: HSTS inviato da un servizio finto e fermato su entrambe le porte. S e B: nessuna risposta con HSTS durante accesso, console e prove dello stack |
+| AC15-21 | Riuscito per le risposte; lo sviluppo in HTTP nello stesso browser è provato in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri) | C e locale: HSTS inviato da un servizio finto e fermato su entrambe le porte. S e B: nessuna risposta con HSTS durante accesso, console e prove dello stack |
 
 Intestazioni aggiunte alle pagine del frontend. Non hanno prodotto errori nel browser durante accesso, ricarica e uscita:
 
@@ -741,8 +777,8 @@ Scelte d'autore:
 #### Limiti di B1–B4
 
 - **Windows non eseguito**, né per il programma né per lo stack.
-- **Browser**: Chrome sul PC Linux, con il controllo del certificato disattivato **solo in quella finestra di prova**, perché l'autorità era usa e getta. Il certificato riconosciuto senza avvisi resta in AC15-38.
-- **Provider con credenziali finte.** Accessi reali in B7.
+- **Browser**: Chrome sul PC Linux, con il controllo del certificato disattivato **solo in quella finestra di prova**, perché l'autorità era usa e getta. Il certificato riconosciuto senza avvisi e gli accessi reali sono in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri).
+- **Provider con credenziali finte** in queste tappe.
 - **Rifiuto 401 dei servizi**: l'intestazione `WWW-Authenticate` contiene un indirizzo `http://localhost`, costruito dal servizio che non conosce l'ingresso HTTPS. Il frontend non lo usa. Codice dei servizi non toccato.
 - **GitGuardian segnala tre «password» nel file `tools/testing/production-checks.py`.** Sono falsi positivi: le parole «pubblico», «manca» e «vuoto», scritte nei test accanto ai nomi dei segreti. Vanno chiuse dal suo pannello; non sono fra i controlli di `ci`.
 
@@ -752,9 +788,9 @@ Il job `stack-run` accende lo stack da zero con `tools/production/stack.py`, lo 
 
 | ID | Esito | Prova |
 | --- | --- | --- |
-| AC15-15 | Riuscito via API, per intero; nel browser con B7 | C, S: commessa, riserva, assegnazione, completamento, lotto aperto in Qualità dall'evento, uno scarto su cinque pezzi, rilavorazione dello stesso pezzo, seconda verifica, commessa chiudibile |
-| AC15-16 | Riuscito via API; nel browser con B7 | C, S: fermo di una macchina assegnata, completamento rifiutato con `MACHINE_STOPPED`, alternativa scelta, ripristino senza effetti automatici, lavorazione completata |
-| AC15-22 | Riuscito per accesso, valori, rinnovo, uscita e revoca; **non attesi i cinque minuti** | C, S: PKCE applicato; 5 e 30 minuti letti nei token, 8 ore lette nel realm; refresh token usato, revocato o di una sessione chiusa rifiutato. L'attesa vera è di B7, nel browser |
+| AC15-15 | Riuscito via API, per intero; nel browser in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri) | C, S: commessa, riserva, assegnazione, completamento, lotto aperto in Qualità dall'evento, uno scarto su cinque pezzi, rilavorazione dello stesso pezzo, seconda verifica, commessa chiudibile |
+| AC15-16 | Riuscito via API; nel browser in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri) | C, S: fermo di una macchina assegnata, completamento rifiutato con `MACHINE_STOPPED`, alternativa scelta, ripristino senza effetti automatici, lavorazione completata |
+| AC15-22 | Riuscito per accesso, valori, rinnovo, uscita e revoca; qui i cinque minuti non si attendono, l'attesa vera è in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri) | C, S: PKCE applicato; 5 e 30 minuti letti nei token, 8 ore lette nel realm; refresh token usato, revocato o di una sessione chiusa rifiutato. |
 | AC15-29 | Riuscito | C, S |
 | AC15-35 | Riuscito | C: script identity e confronto dei realm. S: progetto nuovo dalla configurazione di sviluppo, quattro servizi Java avviati uno alla volta, ciascuno sano, 401 senza token e accesso con un token valido |
 | AC15-36 | Riuscito | C, S: segreti cercati in `docker inspect`, argomenti, log e uscite del programma; ricerca nel diff |
@@ -779,7 +815,7 @@ Scelte d'autore:
 | ID | Esito | Prova |
 | --- | --- | --- |
 | AC15-32 | Riuscito | C, S, con dati di prova: vedere sotto |
-| AC15-37 | Guida scritta e riletta; provati su Linux i comandi segnati | S. Restano non provati mkcert, accessi reali, passi a mano nella console e tutto Windows |
+| AC15-37 | Guida scritta e riletta; provati su Linux i comandi segnati | S. mkcert, accessi reali e passi a mano nella console sono provati in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri); resta tutto Windows |
 
 Casi di AC15-32, tutti riusciti:
 
@@ -807,7 +843,81 @@ Scelte d'autore:
 - **Scaricamento delle immagini dal registro attraverso `avvia`** non provato: le prove usano immagini già sul PC. Lo scaricamento da solo è riuscito il 28 dicembre.
 - **GitGuardian**: restano i tre falsi positivi di B1, nessuno nuovo.
 
+#### B7. Accessi reali, browser e quadro dei criteri
+
+Tutte le prove sono del **28 dicembre 2026**, sul codice `ca19e16`. *Linux* è il PC della [presa in carico](#piano-dellincaricato): Ubuntu 26.04.1, immagini locali di `ca19e16`, Chrome 159 e Firefox 162. *CI* è l'[esecuzione](https://github.com/Frero0/ProtoForge/actions/runs/52307130017) di quel commit. I commit successivi cambiano solo documenti.
+
+**Chi ha eseguito che cosa.** Le tre voci non si equivalgono:
+
+- **Federico**: di persona, a mano.
+- **Browser guidato**: un browser comandato in automatico durante l'esecuzione dell'autore. Non è una prova manuale e non è una prova **B**, che spetta alla revisione.
+- **Autore, programmi**: comandi e prove automatizzate sul PC Linux.
+
+Sullo stack definitivo `protoforge-production`:
+
+| Prova | Esito | Chi |
+| --- | --- | --- |
+| Certificato mkcert | `https://localhost` e `https://localhost:9443` senza avvisi in Chrome e Firefox, installato come snap; nessun avviso nemmeno nel browser guidato | Federico; browser guidato |
+| Amministratore | Personale creato e provato; `primo-amministratore` eliminato e rifiutato; file della password tolto; arresto e riavvio riusciti | Federico; riavvio con programmi |
+| Accesso con GitHub e con Google | Applicazioni nuove, email diverse. L'utente nuovo vede «In attesa di abilitazione», anche aprendo `/commesse` | Federico |
+| Ruoli | Assegnati `production`, `quality` e `maintenance` all'utente Google: «Controlla di nuovo» apre l'applicazione senza rifare l'accesso. L'utente GitHub resta senza ruoli | Federico |
+| US02 | 5 pezzi, 1 respinto; **lo stesso pezzo** rilavorato e accettato; totale rimasto 5; commessa chiudibile | Browser guidato, con l'account reale di Federico: accesso e autorizzazione sono suoi |
+| US03 | Macchina `MC-CNC-02` ferma, completamento rifiutato; alternativa `MC-CNC-01` scelta e riassegnata; ripristino senza effetti automatici; lavorazione completata. Dopo «Esci», `/commesse` richiede l'accesso | Come sopra |
+| Schermate | Giudicate **chiare** | Federico |
+| Backup e ripristino | Copia con commesse, utenti e provider reali, ripristinata in un progetto nuovo in 25 secondi: vedere sotto | Autore, programmi |
+
+**Ripristino dei dati reali.** Nello stack ripristinato utenti, amministratore, credenziali, ruoli, provider, collegamenti, commesse e scorte sono uguali all'originale, confrontati con conteggi e impronte senza mostrare valori. L'unica tabella diversa su cinque database è `jgroups_ping`, dove Keycloak registra il proprio processo acceso. Riacceso l'originale: stessi container e stessi dati, tranne quella tabella e `server_config`, che Keycloak riscrive a ogni avvio. La pagina di accesso mostra Google e GitHub in entrambi; l'accesso reale **non** è stato ripetuto sul ripristinato.
+
+**Rinnovo con attesa vera, AC15-22.** Chrome guidato, stack usa e getta, utente di prova, certificato mkcert riconosciuto. La pagina `/manutenzione` è rimasta aperta **390 secondi** senza interventi né ricariche. Dopo 237 secondi il frontend ha rinnovato il token da solo, con una sola richiesta `refresh_token` conclusa con 200. «Aggiorna», premuto alla fine, ha funzionato senza nuovo accesso e con un token diverso da quello iniziale. Intanto la pagina rileggeva i dati ogni cinque secondi, come fa sempre: «ferma» significa senza azioni della persona. Con lo stack definitivo l'attesa era stata di circa tre minuti e non dimostrava il rinnovo.
+
+**Sviluppo in HTTP nello stesso browser, AC15-21.** Con lo stesso profilo di Chrome, dopo `https://localhost` e `https://localhost:9443`, il frontend di sviluppo si è aperto su `http://localhost:5173` ed è rimasto in HTTP. Nessuna delle 105 risposte precedenti conteneva HSTS. Il certificato era riconosciuto: con uno non riconosciuto il browser ignorerebbe HSTS e la prova non varrebbe. Provata la pagina iniziale, senza lo stack di sviluppo acceso.
+
+**Quadro dei criteri della PR B.** Tipi di prova come nei [criteri](#criteri-di-accettazione); Windows non è eseguito per nessuno.
+
+| ID | Esito | Tipo e sistema | Chi |
+| --- | --- | --- | --- |
+| AC15-10 | Riuscito | C; S su Linux, anche sullo stack definitivo | CI; autore, programmi |
+| AC15-11 | Riuscito | I; C; S: sullo stack definitivo nominate le tre voci mancanti | CI; autore, programmi |
+| AC15-12 | Riuscito | I; S, anche sullo stack definitivo | CI; autore, programmi |
+| AC15-13 | Riuscito | C; S | CI; autore, programmi |
+| AC15-14 | Riuscito | C; S | CI; autore, programmi |
+| AC15-15 | Riuscito; **B alla revisione** | C e S via API; S nel browser | CI; autore, programmi; browser guidato |
+| AC15-16 | Riuscito; **B alla revisione** | C e S via API; S nel browser | CI; autore, programmi; browser guidato |
+| AC15-17 | Riuscito | C; S nel browser | CI; browser guidato |
+| AC15-18 | Riuscito | C; S nel browser | CI; browser guidato |
+| AC15-19 | Riuscito | C; S | CI; autore, programmi |
+| AC15-20 | Riuscito | C; S | CI; autore, programmi |
+| AC15-21 | Riuscito | C; S; S nel browser con certificato riconosciuto. R non svolta a mano | CI; browser guidato |
+| AC15-22 | Riuscito; **B alla revisione** | C; S nel browser, con attesa vera | CI; browser guidato |
+| AC15-23 | Riuscito | R | Federico |
+| AC15-24 | Riuscito | C; S | CI; autore, programmi |
+| AC15-25 | Riuscito | C; S; R per l'uso della console | CI; autore, programmi; Federico |
+| AC15-26 | Riuscito | C e S con un amministratore di prova; R con quello reale. Ricreazione dei container provata solo con quello di prova | CI; autore, programmi; Federico |
+| AC15-27 | Riuscito | C; S | CI; autore, programmi |
+| AC15-28 | Riuscito | I; C | CI; autore, programmi |
+| AC15-29 | Riuscito | C; S. Sullo stack definitivo un solo caricamento | CI; autore, programmi |
+| AC15-30 | Riuscito | C; S | CI; autore, programmi |
+| AC15-31 | Riuscito | C; S | CI; autore, programmi |
+| AC15-32 | Riuscito | C; S con dati di prova e con dati reali | CI; autore, programmi |
+| AC15-33 | **Da fare dopo il merge** | S, con le immagini pubblicate | — |
+| AC15-34 | Riuscito | I; C | CI; autore, programmi |
+| AC15-35 | Riuscito | C; S | CI; autore, programmi |
+| AC15-36 | Riuscito | C; S; ricerca nel diff | CI; autore, programmi |
+| AC15-37 | Riuscito su Linux; **Windows non eseguito** | Comandi eseguiti; i passi non provati sono segnati nella guida | Federico; autore, programmi |
+| AC15-38 | Riuscito su Linux; **Windows non eseguito** | R: Chrome e Firefox snap. Chromium snap non provato | Federico |
+| AC15-39 | Riuscito | R | Federico |
+| AC15-40 | Riuscito | Questa scheda e la PR; Windows dichiarato non eseguito fino alla revisione | Autore |
+
+**Limiti di B7.**
+
+- **Windows non eseguito**, fino alla revisione di Davide.
+- **Stessa email per Google e GitHub** non provata qui: le due email sono diverse. Resta la prova di [TSK-14](TSK-14-accesso-completo.md).
+- **Riavvio del PC con lo stack acceso** non provato.
+- **Password persa dell'unico amministratore**: nessun recupero semplice. Conviene crearne un secondo.
+
 ### Passi di Federico per B7
+
+**Svolti il 28 dicembre 2026**, in parte con un browser guidato e con programmi: esiti in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri). I passi restano per chi deve ripeterli.
 
 **Da dove lavorare:** dal clone principale, non da un worktree temporaneo. Segreti e copie restano nella cartella da cui si lavora: eliminandola si perderebbero. Prima del merge, nel clone principale senza modifiche in corso:
 
@@ -846,4 +956,10 @@ Dopo il merge restano B8, cioè la memoria con le immagini pubblicate, e la chiu
 
 #### Da dove riprendere
 
-Branch `feat/tsk-15-stack`, PR #54 in bozza. Prossima tappa **B7**, con Federico presente. Lo stack definitivo `protoforge-production` e la sua cartella dei segreti **non sono stati creati**.
+PR #54 pronta per la [revisione](#istruzioni-per-il-revisore-della-pr-b). Dopo il merge, nell'ordine:
+
+1. Portare il clone principale su `main` aggiornato, che da allora ignora segreti e copie.
+2. Fare un backup, poi passare `protoforge-production` alle immagini pubblicate con `avvia --commit <commit di main>`.
+3. Svolgere B8, cioè AC15-33, e aprire la PR di chiusura.
+
+Lo stack definitivo esiste, con le immagini locali di `ca19e16`. Le copie da conservare sono due, sul PC di Federico: `protoforge-production-20261228-145834`, il punto di partenza della dimostrazione, prima di ogni commessa; `protoforge-production-20261228-151431`, dopo US02 e US03.

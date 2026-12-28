@@ -1148,8 +1148,8 @@ Lo **stack** è l'insieme degli otto programmi di ProtoForge, ciascuno in un **c
 
 **Che cosa è già stato provato.** Accanto a ogni passo c'è uno di questi segni:
 
-- **[Provato]**: eseguito su Linux, su stack di prova con un altro nome, segreti e certificato usa e getta.
-- **[Non provato]**: da eseguire nella tappa B7. **Su Windows nessun passo è ancora stato provato.**
+- **[Provato]**: eseguito su Linux il 28 dicembre 2026, su stack di prova o sullo stack definitivo. Esiti e autori sono nel [quadro della scheda](tasks/TSK-15-stack-production.md#b7-accessi-reali-browser-e-quadro-dei-criteri).
+- **[Non provato]**: nessuno lo ha ancora eseguito. **Su Windows nessun passo è ancora stato provato.**
 
 #### 1. Installare ciò che serve
 
@@ -1169,16 +1169,16 @@ I **segreti** sono password e chiavi interne. Li crea il programma: non serve co
    ```
 
    *Risultato:* l'elenco dei file creati in `infra/production/secrets/`, senza i valori, e ciò che resta da aggiungere. **[Provato]**
-2. Controllare che Git non li veda: `git status --short --ignored`. *Risultato:* compare `!! infra/production/secrets/`; `!!` significa «ignorato». **[Provato]** la regola di Git, non questo comando
+2. Controllare che Git non li veda: `git status --short --ignored`. *Risultato:* compare `!! infra/production/secrets/`; `!!` significa «ignorato». **[Provato]**
 
 Non copiare questi file in chat, nelle PR o nelle schermate.
 
 #### 3. Creare il certificato
 
-Il **certificato** permette al browser di aprire `https://localhost` senza avvisi. Lo crea **mkcert**, che registra su questo PC un'autorità valida solo qui. **[Non provato: tutto questo punto]**
+Il **certificato** permette al browser di aprire `https://localhost` senza avvisi. Lo crea **mkcert**, che registra su questo PC un'autorità valida solo qui. **[Provato: tutto questo punto]** su Ubuntu 26.04, con Chrome e con Firefox installato come snap
 
-1. Installare mkcert dalla [pagina ufficiale](https://github.com/FiloSottile/mkcert#installation). Su Linux serve anche `certutil`, dal pacchetto `libnss3-tools`.
-2. Eseguire `mkcert -install`. *Risultato:* mkcert dice che l'autorità locale è installata. Può chiedere la password del PC.
+1. Installare mkcert dalla [pagina ufficiale](https://github.com/FiloSottile/mkcert#installation). Su Linux serve anche `certutil`, dal pacchetto `libnss3-tools`. Su Ubuntu 26.04 bastano `sudo apt update` e `sudo apt install mkcert libnss3-tools`.
+2. Chiudere i browser ed eseguire `mkcert -install`, senza `sudo` davanti. *Risultato:* mkcert dice che l'autorità locale è installata. Può chiedere la password del PC.
 3. Creare il certificato:
 
    ```bash
@@ -1187,7 +1187,7 @@ Il **certificato** permette al browser di aprire `https://localhost` senza avvis
 
    *Risultato:* due file nuovi nella cartella dei segreti.
 4. Ripetere `python3 tools/production/stack.py segreti`: rende i due file leggibili ai container. *Risultato:* «nessuno sostituito».
-5. Chiudere e riaprire il browser.
+5. Riaprire il browser.
 
 La cartella mostrata da `mkcert -CAROOT` contiene la chiave dell'autorità: non copiarla e non portarla su un altro PC.
 
@@ -1195,7 +1195,7 @@ La cartella mostrata da `mkcert -CAROOT` contiene la chiave dell'autorità: non 
 
 Serve una volta sola, per entrare nella **console**, la pagina da cui si gestiscono utenti e ruoli.
 
-1. Creare con un editor il file `infra/production/secrets/primo-amministratore/KEYCLOAK_ADMIN_PASSWORD`, **senza estensione**. Con VS Code: `code infra/production/secrets/primo-amministratore/KEYCLOAK_ADMIN_PASSWORD`. **[Non provato con VS Code]**
+1. Creare con un editor il file `infra/production/secrets/primo-amministratore/KEYCLOAK_ADMIN_PASSWORD`, **senza estensione**. Con VS Code: `code infra/production/secrets/primo-amministratore/KEYCLOAK_ADMIN_PASSWORD`. **[Provato]** con un editor
 2. Scrivere una riga con almeno 12 caratteri, senza spazi, lettere accentate, `$` o `\`. Salvare.
 3. Ripetere `python3 tools/production/stack.py segreti`. *Risultato:* non viene più chiesto nulla. **[Provato]**
 
@@ -1223,11 +1223,11 @@ Serve una volta sola, per entrare nella **console**, la pagina da cui si gestisc
    ```
 
    *Risultato:* in circa mezzo minuto, più il tempo di scaricare le immagini la prima volta, «Stack acceso: ogni container è sano». Il commit resta registrato: dopo basta `avvia`. **[Provato]** con immagini già sul PC
-4. Aprire `https://localhost`. *Risultato:* la pagina di ProtoForge, senza avvisi sul certificato. **[Non provato]** senza avvisi
+4. Aprire `https://localhost`. *Risultato:* la pagina di ProtoForge, senza avvisi sul certificato. **[Provato]** con Chrome e Firefox
 
 #### 6. Creare il proprio amministratore
 
-Il primo amministratore è provvisorio. L'ordine conta: eliminarlo solo dopo aver provato il proprio. **[Provato]** con programmi e un amministratore di prova; **[Non provato]** a mano nella console
+Il primo amministratore è provvisorio. L'ordine conta: eliminarlo solo dopo aver provato il proprio. **[Provato: tutto questo punto]** a mano nella console
 
 1. Aprire `https://localhost:9443`. Entrare con utente `primo-amministratore` e la password del punto 4. *Risultato:* la console di Keycloak, realm `master`.
 2. Aprire **Users**, poi **Add user**. Scrivere un nome utente e scegliere **Create**.
@@ -1242,7 +1242,7 @@ Il primo amministratore è provvisorio. L'ordine conta: eliminarlo solo dopo ave
 
 Facoltativo: senza, lo stack funziona ma nessuno può registrarsi da sé.
 
-1. Creare le due applicazioni con gli [indirizzi della scheda](tasks/TSK-15-stack-production.md#2-applicazioni-google-e-github-nuove). **[Non provato]**
+1. Creare le due applicazioni con gli [indirizzi della scheda](tasks/TSK-15-stack-production.md#2-applicazioni-google-e-github-nuove). Su GitHub il campo dell'indirizzo di ritorno si chiama **Redirect URI**. **[Provato]**
 2. Aprire con un editor `infra/production/secrets/identity-providers.env` e compilare i valori. Per un solo provider lasciare vuoti quelli dell'altro.
 3. Eseguire, con il nome del proprio amministratore:
 
@@ -1250,10 +1250,10 @@ Facoltativo: senza, lo stack funziona ma nessuno può registrarsi da sé.
    python3 tools/development/provision-identity-providers.py --production --admin <nome utente>
    ```
 
-   Chiede la password senza mostrarla. *Risultato:* `Provider google: creato` e lo stesso per GitHub. **[Provato]** con credenziali finte
-4. Aprire `https://localhost` ed entrare con uno dei due. *Risultato:* «In attesa di abilitazione». **[Non provato]**
-5. Nella console, realm `protoforge`, **Users**, aprire il nuovo utente. In **Role mapping** assegnare `production`, `quality` o `maintenance`. **[Non provato]** a mano
-6. Nella pagina di attesa scegliere «Controlla di nuovo». *Risultato:* si entra. **[Non provato]**
+   Chiede la password senza mostrarla. *Risultato:* `Provider google: creato` e lo stesso per GitHub. **[Provato]**
+4. Aprire `https://localhost` ed entrare con uno dei due. *Risultato:* «In attesa di abilitazione». **[Provato]** con entrambi
+5. Nella console, realm `protoforge`, **Users**, aprire il nuovo utente. In **Role mapping** assegnare `production`, `quality` o `maintenance`. **[Provato]**
+6. Nella pagina di attesa scegliere «Controlla di nuovo». *Risultato:* si entra, senza rifare l'accesso. **[Provato]**
 
 #### 8. Caricare le scorte
 
@@ -1325,7 +1325,7 @@ Il ripristino crea **uno stack nuovo** accanto a quello di partenza, che resta c
 | «la porta 443 è già occupata dallo stack …» | Fermare quello stack con `ferma --progetto <nome>`. **[Provato]** |
 | «la porta 443 è già occupata da un altro programma» | Chiudere il programma che la usa. Per trovarlo: `sudo ss -ltnp 'sport = :443'` su Linux, `Get-NetTCPConnection -LocalPort 443` in PowerShell. Lo stesso vale per 9443. **[Provato]** il messaggio |
 | «Il certificato … non è riconosciuto da Python» | Eseguire `mkcert -install` e ripetere. Se non basta, aggiungere `--autorita` seguito dal percorso di `rootCA.pem`, nella cartella mostrata da `mkcert -CAROOT`. **[Provato]** `--autorita` con un'autorità di prova |
-| Il browser avvisa che il sito non è sicuro | Non proseguire. Chiudere e riaprire il browser dopo `mkcert -install`. Firefox e i browser installati come snap possono avere un archivio proprio: aggiungere `rootCA.pem` dalle impostazioni dei certificati, oppure usare un altro browser. **[Non provato]** |
+| Il browser avvisa che il sito non è sicuro | Non proseguire. Chiudere e riaprire il browser dopo `mkcert -install`. Firefox e i browser installati come snap possono avere un archivio proprio: aggiungere `rootCA.pem` dalle impostazioni dei certificati, oppure usare un altro browser. Su Ubuntu 26.04 Chrome e Firefox snap non hanno mostrato avvisi; Chromium snap non è stato provato. **[Non provato]** il rimedio |
 | «localhost.pem è scaduto» | Ricreare il certificato come al [punto 3](#3-creare-il-certificato), poi `ferma` e `avvia`. **[Provato]** il messaggio |
 | «Attenzione, memoria …» | È un avviso: l'avvio prosegue. Chiudere programmi o, con Docker Desktop, assegnare più memoria a Docker. Se un container si ferma, `stato` mostra «memoria esaurita». **[Provato]** l'avviso, in una simulazione |
 | «Lo stack non è partito» | Leggere le righe sotto: dicono quale container non parte e mostrano la fine del suo log. Corretto il problema, ripetere `avvia`. **[Provato]** |
