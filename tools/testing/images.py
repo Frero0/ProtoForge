@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prova le sei immagini production già costruite con tools/development/build-images.py.
 
-Gruppi: contenuto, pagine, login, servizi, keycloak. Senza --only li esegue tutti. Avvia un servizio Java alla volta,
+Gruppi: contenuto, pagine, ingresso, login, servizi, keycloak. Senza --only li esegue tutti. Avvia un servizio Java alla volta,
 con PostgreSQL, RabbitMQ e chiavi di firma creati qui e rimossi alla fine. Richiede Docker, openssl e, per il login,
 Chrome o Chromium. Non stampa token o password e non usa altri container, volumi o configurazioni del PC.
 """
@@ -17,6 +17,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import ssl
 import subprocess
 import sys
 import tarfile
@@ -31,8 +32,11 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('build_images', ROOT / 'tools/development/build-images.py')
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
+spec = importlib.util.spec_from_file_location('production_checks', ROOT / 'tools/testing/production-checks.py')
+checks = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checks)
 
-PREFIX = f'protoforge-tsk15-a-prove-{uuid.uuid4().hex[:8]}'
+PREFIX = f'protoforge-tsk15-b-immagini-{uuid.uuid4().hex[:8]}'
 SOURCE = 'https://github.com/Frero0/ProtoForge'
 ISSUER = 'https://localhost/identity/realms/protoforge'
 # Lettura che ogni servizio concede al ruolo indicato.
@@ -87,10 +91,10 @@ def until(what, condition, seconds=90):
     raise Failed(f'non osservato in tempo: {what}')
 
 
-def get(port, path, token=None, host='127.0.0.1'):
-    connection = http.client.HTTPConnection(host, port, timeout=10)
+def get(port, path, token=None, host='127.0.0.1', secure=None, method='GET', body=None, headers=None):
+    connection = http.client.HTTPSConnection('localhost', port, timeout=10, context=secure) if secure else http.client.HTTPConnection(host, port, timeout=10)
     try:
-        connection.request('GET', path, headers={'Authorization': f'Bearer {token}'} if token else {})
+        connection.request(method, path, body, {**(headers or {}), **({'Authorization': f'Bearer {token}'} if token else {})})
         response = connection.getresponse()
         return response.status, {k.lower(): v for k, v in response.getheaders()}, response.read()
     finally:
@@ -255,23 +259,48 @@ def inspect(component, path, data, found):
 
 # -- frontend ----------------------------------------------------------------------------------------------------
 
-def start_frontend(stand, alias='frontend', *options):
-    # File system in sola lettura: fuori da /tmp Nginx non scrive.
-    name = stand.run(alias, stand.image('frontend'), '--read-only', '--tmpfs', '/tmp', '-p', '127.0.0.1::8080', *options)
-    port = stand.port(name, 8080)
-    until('frontend pronto', lambda: reachable(port, '/'), 20)
-    return name, port
+class Entrance:
+    """Il container di Nginx con un certificato usa e getta, e le connessioni HTTPS verso di lui."""
+    def __init__(self, stand, folder):
+        checks.authority(folder)
+        checks.certificate(folder, folder)
+        self.secure = ssl.create_default_context(cafile=folder / 'ca.pem')
+        mounts = [o for file, name in ((checks.stack.CERTIFICATE, 'TLS_CERTIFICATE'), (checks.stack.KEY, 'TLS_CERTIFICATE_KEY'))
+                  for o in ('-v', f'{folder / file}:/run/secrets/{name}:ro')]
+        # File system in sola lettura: fuori da /tmp Nginx non scrive.
+        self.name = stand.run('frontend', stand.image('frontend'), '--read-only', '--tmpfs', '/tmp', '-p', '127.0.0.1::8443', '-p', '127.0.0.1::9443', *mounts)
+        self.port, self.console = (stand.port(self.name, inner) for inner in (8443, 9443))
+        until('Nginx pronto', lambda: reachable(self.port, '/', self.secure), 20)
+
+    def get(self, path, port=None, **options):
+        return get(port or self.port, path, secure=self.secure, **options)
 
 
-def reachable(port, path):
+def neighbour(stand, alias, *options):
+    """Un container della stessa rete con wget, che pubblica soltanto una cartella di file: qui serve la chiave di firma."""
+    name = stand.run(alias, stand.image('frontend'), '--entrypoint', 'sh', *options,
+                     command=('-c', "printf 'pid /tmp/n.pid; events {} http { access_log off; client_body_temp_path /tmp/a; proxy_temp_path /tmp/b; fastcgi_temp_path /tmp/c; uwsgi_temp_path /tmp/d; scgi_temp_path /tmp/e; server { listen 8080; root /srv/protoforge; } }' > /tmp/n.conf; exec nginx -c /tmp/n.conf -g 'daemon off;'"))
+    until(f'{alias} pronto', lambda: docker('exec', name, 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/index.html', check=False).returncode == 0, 20)
+    return name
+
+
+def reachable(port, path, secure=None):
     try:
-        return get(port, path)[0] == 200
+        return get(port, path, secure=secure)[0] == 200
     except (OSError, http.client.HTTPException):
         return False
 
 
 def pages(stand):
-    name, port = start_frontend(stand)
+    with tempfile.TemporaryDirectory() as folder:
+        entrance = Entrance(stand, Path(folder))
+        check_pages(stand, entrance)
+        stand.remove(entrance.name)
+
+
+def check_pages(stand, entrance):
+    get, name = lambda _, path: entrance.get(path), entrance.name
+    port = entrance.port
     index = get(port, '/')[2]
     for path in ('/', '/commesse', '/commesse/1e230650-4da9-4c06-9647-f41fd5062001/lavorazioni', '/manutenzione/macchine/MAC-01',
                  '/auth/callback?code=riservato-di-prova'):
@@ -283,13 +312,153 @@ def pages(stand):
     require(not re.search(rb'5173|8180|protoforge-local|frontend-local|https://localhost', body), 'indirizzi di sviluppo o production nel file compilato')
     require('Ambiente locale'.encode() not in body, 'il fondo pagina di sviluppo è nel file compilato')
     require(get(port, '/favicon.svg')[0] == 200, 'icona non servita')
-    for path in ('/assets/manca.js', '/manca.svg', '/assets/', '/api', '/api/production/resources', '/api/inventory/x.json', '/%61pi/quality/lots',
+    for path in ('/assets/manca.js', '/manca.svg', '/assets/', '/api', '/api/', '/api/altro/x', '/api/production', '/api/inventory/x.json', '/%61pi/inventory/lots',
                  '/identity', '/identity/realms/protoforge', '/.env', '/nginx.conf'):
         status, _, body = get(port, path)
         require(status == 404 and body != index, f'{path} risponde {status} invece di 404')
     require('riservato-di-prova' not in stand.logs(name), 'il codice di accesso è finito nel log')
-    ok('Frontend', 'pagine con index.html, 404 per file mancanti e API, nessun indirizzo o testo di sviluppo nei file, nessun codice nel log')
-    stand.remove(name)
+    ok('AC15-17', 'pagine con index.html, 404 per file mancanti e API, nessun indirizzo o testo di sviluppo nei file, nessun codice nel log')
+    status, headers, _ = get(port, '/commesse')
+    require("default-src 'self'" in headers['content-security-policy'] and "frame-ancestors 'none'" in headers['content-security-policy']
+            and headers['x-content-type-options'] == 'nosniff' and headers['referrer-policy'] == 'no-referrer', 'intestazioni di sicurezza assenti')
+    require('strict-transport-security' not in headers, 'HSTS nelle pagine')
+    ok('AC15-21', 'pagine con le intestazioni di sicurezza previste e senza HSTS')
+
+
+# -- ingresso ------------------------------------------------------------------------------------------------------
+
+# Fa le veci di un servizio: scrive nel log ogni richiesta ricevuta, poi risponde secondo l'ultimo tratto del percorso.
+# È in Perl perché l'immagine di PostgreSQL, già usata qui, lo contiene: nessuna immagine in più.
+FAKE = r"""
+use IO::Socket::INET; $| = 1; $SIG{CHLD} = 'IGNORE';
+my $server = IO::Socket::INET->new(LocalPort => $ARGV[0], Listen => 50, ReuseAddr => 1) or die;
+while (my $client = $server->accept) {
+  next if fork;
+  my ($first, %headers) = scalar <$client>; $first =~ s/\s+$//;
+  while (<$client>) { s/\s+$//; last if $_ eq ''; my ($k, $v) = split /:\s*/, $_, 2; $headers{lc $k} .= ($headers{lc $k} ? ',' : '') . $v }
+  read $client, my $body, $headers{'content-length'} if $headers{'content-length'};
+  print "RICHIESTA $first\n";
+  if ($first =~ m{/chiudi }) { close $client; exit }
+  if ($first =~ m{/tace }) { sleep 60; exit }
+  my ($status, $type, $answer) = $first =~ m{/errore }
+    ? ('503 Service Unavailable', 'application/problem+json', '{"status":503,"code":"DATABASE_UNAVAILABLE"}')
+    : ('200 OK', 'text/plain', join("\n", $first, map { "$_: $headers{$_}" } sort keys %headers));
+  print $client "HTTP/1.1 $status\r\nContent-Type: $type\r\nStrict-Transport-Security: max-age=31536000\r\nX-Del-Servizio: si\r\n"
+    . "Connection: close\r\nContent-Length: " . length($answer) . "\r\n\r\n$answer";
+  exit
+}
+"""
+
+
+def fake(stand, name, port, alias=None):
+    return stand.run(name, 'postgres:18.7', '--network-alias', alias or name, '--entrypoint', 'perl', '--stop-signal', 'SIGKILL',
+                     command=('-e', FAKE, str(port)))
+
+
+def received(stand, *names):
+    return [line for name in names for line in stand.logs(name).splitlines() if line.startswith('RICHIESTA ')]
+
+
+def entrance(stand):
+    with tempfile.TemporaryDirectory() as folder:
+        nginx = Entrance(stand, Path(folder))
+        # Due copie di Produzione con lo stesso nome: è il caso in cui Nginx, di norma, proverebbe la seconda.
+        copies = [fake(stand, f'production-{n}', 8080, 'production') for n in (1, 2)]
+        identity = fake(stand, 'keycloak', 8080)
+        until('servizi finti pronti', lambda: nginx.get('/api/production/pronto')[0] == 200 and nginx.get('/identity/resources/pronto')[0] == 200, 20)
+        no_repetition(stand, nginx, copies)
+        errors(nginx)
+        forwarded(nginx)
+        paths(stand, nginx, identity)
+        found_again(stand, nginx)
+        stand.remove(nginx.name)
+
+
+def no_repetition(stand, nginx, copies):
+    for method in ('POST', 'PUT', 'GET'):
+        before = len(received(stand, *copies))
+        status, headers, body = nginx.get('/api/production/chiudi', method=method, body=None if method == 'GET' else '{}')
+        until('richiesta arrivata', lambda: len(received(stand, *copies)) > before, 5)
+        time.sleep(1)
+        count = len(received(stand, *copies)) - before
+        require(count == 1, f'{method} interrotto, richieste arrivate ai due servizi: {count}')
+        require(status == 502 and headers.get('x-protoforge-proxy-error') == 'unavailable', f'{method} interrotto, risposta {status}')
+        ok('AC15-19', f'{method} interrotto dal servizio, arrivato una volta sola con due indirizzi disponibili')
+
+
+def errors(nginx):
+    status, headers, body = nginx.get('/api/production/errore')
+    require((status, headers['content-type'], json.loads(body)) == (503, 'application/problem+json', dict(status=503, code='DATABASE_UNAVAILABLE'))
+            and 'x-protoforge-proxy-error' not in headers and headers['x-del-servizio'] == 'si', f'errore del servizio alterato: {status}')
+    ok('AC15-18', 'errore 503 del servizio invariato, senza l\'intestazione di Nginx')
+    for service in ('quality', 'maintenance'):
+        for method in ('GET', 'PUT'):
+            status, headers, body = nginx.get(f'/api/{service}/prova', method=method, body='{}')
+            require((status, headers.get('x-protoforge-proxy-error'), headers['content-type'], json.loads(body))
+                    == (502, 'unavailable', 'application/json', dict(code=f'{service.upper()}_UNAVAILABLE')), f'{service} spento, risposta {status}')
+        ok('AC15-18', f'{service} spento, stessa risposta del proxy di sviluppo')
+
+
+def forwarded(nginx):
+    false = {'X-Forwarded-For': '203.0.113.7', 'X-Forwarded-Proto': 'http', 'X-Forwarded-Host': 'falso.invalid', 'X-Forwarded-Port': '1',
+             'X-Forwarded-Prefix': '/falso', 'Forwarded': 'for=203.0.113.7;host=falso.invalid', 'X-Real-IP': '203.0.113.7'}
+    for port, public, path in ((nginx.port, '443', '/identity/realms/protoforge/prova?x=1'), (nginx.console, '9443', '/identity/admin/prova')):
+        status, headers, body = nginx.get(path, port, headers=false)
+        seen = dict(line.split(': ', 1) for line in body.decode().splitlines()[1:])
+        require(status == 200 and body.decode().startswith(f'GET {path} HTTP/1.1'), 'indirizzo inoltrato diverso da quello ricevuto')
+        require('203.0.113.7' not in body.decode() and 'falso' not in body.decode(), f'intestazioni del browser inoltrate: {sorted(seen)}')
+        require((seen['x-forwarded-proto'], seen['x-forwarded-port'], seen['x-forwarded-host']) == ('https', public, f'localhost:{port}'), 'intestazioni inoltrate inattese')
+        require('strict-transport-security' not in headers and headers['x-del-servizio'] == 'si', 'HSTS non fermato')
+        ok('AC15-21', f'porta {public}, HSTS del servizio fermato e X-Forwarded-* sovrascritte')
+
+
+def variants(path):
+    """Lo stesso percorso con e senza barra finale, codificato una e due volte e con forme che i programmi leggono in modo diverso."""
+    head, last = path.rsplit('/', 1)
+    coded = '%{:02x}{}'.format(ord(last[0]), last[1:])
+    forms = [path, f'{head}/{coded}', f'{head}%2f{last}', f'{head}%2F{coded}', f'{head}/{coded.replace("%", "%25")}', f'{head}%252f{last}',
+             f'{head}//{last}', f'{head}/./{last}', f'{head}/;x=1/{last}', f'{head}/{last};x=1', f'{head}/altro/../{last}', f'{head}\\{last}']
+    if path.startswith('/identity/'):
+        # Partendo da un percorso aperto.
+        rest = path.removeprefix('/identity/')
+        forms += [f'/identity/resources/{up}{rest}' for up in ('../', '..%2f', '%2e%2e/', '%2e%2e%2f', '%252e%252e%252f', '..;/', '.%2e/', '..%5c', '..\\')]
+        forms += [f'/identity/realms/protoforge/{up}{up}{rest}' for up in ('../', '..%2f', '%252e%252e%252f', '..;/')]
+    return [form + end for form in forms for end in ('', '/')]
+
+
+FORBIDDEN = ('/identity/admin', '/identity/realms/master', '/identity/health', '/identity/health/ready', '/identity/metrics', '/api/inventory/materials',
+             '/identity/realms/altro', '/api/queues')
+FORBIDDEN_CONSOLE = ('/identity/health', '/identity/metrics', '/identity/realms/protoforge', '/identity/realms/altro', '/api/production/diagnostics', '/api/inventory/materials')
+
+
+def paths(stand, nginx, identity):
+    for port, name, forbidden in ((nginx.port, 'ingresso', FORBIDDEN), (nginx.console, 'console', FORBIDDEN_CONSOLE)):
+        for path in forbidden:
+            before, tried = received(stand, identity), variants(path)
+            wrong = [form for form in tried if nginx.get(form, port)[0] != 404]
+            require(not wrong, f'{name}: risposta diversa da 404 per {wrong[:4]}')
+            require(received(stand, identity) == before, f'{name}: {path} è arrivato a Keycloak in qualche forma')
+        ok('AC15-14', f'{name}, {len(forbidden)} percorsi vietati in {len(variants("/identity/admin"))} forme al massimo: sempre 404, nessuna richiesta a Keycloak')
+    for port, path in ((nginx.port, '/identity/realms/protoforge/prova'), (nginx.port, '/identity/resources/prova'), (nginx.console, '/identity/admin/prova'),
+                       (nginx.console, '/identity/realms/master/prova'), (nginx.console, '/identity/resources/prova')):
+        require(nginx.get(path, port)[0] == 200, f'percorso aperto non inoltrato: {path}')
+    ok('AC15-14', 'percorsi aperti inoltrati, due sull\'ingresso e tre sulla console')
+
+
+def found_again(stand, nginx):
+    def address(name):
+        return next(iter(json.loads(docker('inspect', name).stdout)[0]['NetworkSettings']['Networks'].values()))['IPAddress']
+    first = fake(stand, 'quality', 8082)
+    before = address(first)
+    until('servizio raggiunto', lambda: nginx.get('/api/quality/prova')[0] == 200, 20)
+    stand.remove(first)
+    # Occupa l'indirizzo appena liberato: il servizio ricreato ne riceve un altro.
+    filler = fake(stand, 'riempitivo', 9999)
+    again = fake(stand, 'quality', 8082)
+    require(address(filler) == before and address(again) != before, 'il servizio ricreato ha lo stesso indirizzo: la prova non dimostrerebbe nulla')
+    until('servizio ricreato raggiunto', lambda: nginx.get('/api/quality/prova')[0] == 200, 15)
+    require(docker('inspect', '--format', '{{.RestartCount}}', nginx.name).stdout.strip() == '0', 'Nginx è ripartito')
+    ok('AC15-20', 'servizio ricreato con un altro indirizzo interno, raggiunto senza riavviare Nginx')
 
 
 # -- login da due indirizzi --------------------------------------------------------------------------------------
@@ -304,10 +473,14 @@ class BrowserServer(http.server.ThreadingHTTPServer):
 def login(stand):
     browser = next(filter(None, map(shutil.which, ('google-chrome', 'google-chrome-stable', 'chrome', 'chromium', 'chromium-browser'))), None)
     require(browser, 'serve Chrome o Chromium')
-    name, port = start_frontend(stand)
+    with tempfile.TemporaryDirectory() as folder:
+        login_from_two_addresses(stand, browser, Entrance(stand, Path(folder)))
+
+
+def login_from_two_addresses(stand, browser, nginx):
     asked = []
 
-    class Entrance(http.server.BaseHTTPRequestHandler):
+    class Front(http.server.BaseHTTPRequestHandler):
         """Inoltra tutto all'immagine e fa le veci di Keycloak sotto /identity."""
         def do_GET(self):
             url = urllib.parse.urlparse(self.path)
@@ -321,7 +494,7 @@ def login(stand):
                 self.answer(200, 'application/json' if found else 'text/plain', json.dumps(metadata).encode() if found else b'login')
             else:
                 try:
-                    status, headers, body = get(port, self.path)
+                    status, headers, body = nginx.get(self.path)
                 except OSError as error:
                     # Un'interruzione dal lato dell'immagine non va confusa con quella del browser.
                     raise RuntimeError('immagine del frontend non raggiungibile') from error
@@ -337,7 +510,7 @@ def login(stand):
         def log_message(self, *_):
             pass
 
-    server = BrowserServer(('127.0.0.1', 0), Entrance)
+    server = BrowserServer(('127.0.0.1', 0), Front)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         for host in ('localhost', '127.0.0.1'):
@@ -366,7 +539,7 @@ def login(stand):
             ok('AC15-05', f'da {host} il login va a {host}, client protoforge-frontend, ritorno a {host}')
     finally:
         server.shutdown()
-        stand.remove(name)
+        stand.remove(nginx.name)
 
 
 # -- servizi -----------------------------------------------------------------------------------------------------
@@ -415,15 +588,15 @@ def services(stand):
                            '-v', f'{ROOT}/infra/rabbitmq/protoforge.conf:/etc/rabbitmq/conf.d/20-protoforge.conf:ro',
                            '-v', f'{ROOT}/infra/rabbitmq/definitions.json:/etc/rabbitmq/protoforge-definitions.json:ro')
         # L'immagine del frontend, qui, pubblica solo la chiave: è un altro container della stessa rete.
-        neighbour, _ = start_frontend(stand, 'chiavi', '-v', f'{keys.public}:/srv/protoforge/jwks.json:ro')
+        near = neighbour(stand, 'chiavi', '-v', f'{keys.public}:/srv/protoforge/jwks.json:ro')
         # Durante la preparazione PostgreSQL ascolta soltanto sul proprio socket locale.
         until('PostgreSQL pronto', lambda: docker('exec', database, 'pg_isready', '-h', 'postgres', '-U', 'postgres_admin', check=False).returncode == 0)
         until('RabbitMQ pronto', lambda: docker('exec', rabbit, 'bash', '-c', 'exec 3<>/dev/tcp/rabbitmq/5672', check=False).returncode == 0)
         for service in READS:
-            check_service(stand, service, keys, folder, neighbour, passwords[service])
+            check_service(stand, service, keys, folder, near, passwords[service])
 
 
-def check_service(stand, service, keys, folder, neighbour, password):
+def check_service(stand, service, keys, folder, near, password):
     inner, role, path = READS[service]
     upper = service.upper()
     values = {'KEYCLOAK_ISSUER': ISSUER, 'KEYCLOAK_JWKS_URI': 'http://chiavi:8080/jwks.json', f'{upper}_DB_HOST': 'postgres', 'RABBITMQ_HOST': 'rabbitmq',
@@ -460,7 +633,7 @@ def check_service(stand, service, keys, folder, neighbour, password):
         require(docker('inspect', '--format', '{{.State.Running}}', name).stdout.strip() == 'true', f'{service}: il container si è fermato')
         return reachable(port, '/health')
     until(f'{service} pronto', ready, 120)
-    answer = docker('exec', neighbour, 'wget', '-qO-', f'http://{service}:{inner}/health').stdout
+    answer = docker('exec', near, 'wget', '-qO-', f'http://{service}:{inner}/health').stdout
     require(json.loads(answer) == {'status': 'UP'}, f'{service}: risposta inattesa a un altro container')
     ok('AC15-07', f'{service} risponde a un altro container, con password lette da file')
 
@@ -484,12 +657,12 @@ def keycloak(stand):
     password = secrets.token_urlsafe(24)
     database = stand.run('keycloak-db', 'postgres:18.7', '-e', 'POSTGRES_USER=keycloak', '-e', f'POSTGRES_PASSWORD={password}')
     until('PostgreSQL pronto', lambda: docker('exec', database, 'pg_isready', '-h', 'keycloak-db', '-U', 'keycloak', check=False).returncode == 0)
-    neighbour, _ = start_frontend(stand, 'vicino')
+    near = neighbour(stand, 'vicino')
     name = stand.run('keycloak', stand.image('keycloak'), '--memory', '1024m', '--memory-swap', '1024m', '-e', 'KC_DB_URL=jdbc:postgresql://keycloak-db:5432/keycloak',
                      '-e', 'KC_DB_USERNAME=keycloak', '-e', f'KC_DB_PASSWORD={password}', '-e', 'KC_HOSTNAME=https://localhost/identity', '-e', 'KC_HTTP_ENABLED=true')
 
     def read(address):
-        return docker('exec', neighbour, 'wget', '-qO-', address, check=False).stdout
+        return docker('exec', near, 'wget', '-qO-', address, check=False).stdout
     until('Keycloak pronto', lambda: '"UP"' in read('http://keycloak:9000/identity/health/ready'), 180)
     metadata = json.loads(read('http://keycloak:8080/identity/realms/master/.well-known/openid-configuration'))
     require(metadata['issuer'] == 'https://localhost/identity/realms/master', 'Keycloak non usa il percorso /identity')
@@ -497,16 +670,16 @@ def keycloak(stand):
     ok('Keycloak', 'parte già costruito, con PostgreSQL, salute e percorso /identity')
 
 
-GROUPS = dict(contenuto=None, pagine=pages, login=login, servizi=services, keycloak=keycloak)
+GROUPS = dict(contenuto=None, pagine=pages, ingresso=entrance, login=login, servizi=services, keycloak=keycloak)
 
 
 @contextmanager
 def reported():
     try:
         yield
-    except (Failed, subprocess.CalledProcessError) as error:
+    except (Failed, checks.Failed, subprocess.CalledProcessError) as error:
         # Di un comando non riuscito si dice solo quale: gli argomenti possono contenere valori di prova.
-        sys.exit(f'FALLITO: {error if isinstance(error, Failed) else "comando " + str(error.cmd[0])}')
+        sys.exit(f'FALLITO: {error if not isinstance(error, subprocess.CalledProcessError) else "comando " + str(error.cmd[0])}')
 
 
 def main():
