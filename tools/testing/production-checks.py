@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Prova isolata di tools/production/stack.py: segreti e controllo preliminare, un caso per ogni voce.
+"""Prova isolata dello stack production: segreti e controllo preliminare di stack.py, un caso per ogni voce, e versioni uguali
+a quelle dello stack locale.
 
 Non accende container e non usa Docker: al suo posto c'è una funzione che annota le richieste. Segreti e certificati sono
 usa e getta, in una cartella temporanea. Richiede Git e openssl. Funziona su Linux e Windows.
@@ -384,7 +385,37 @@ def all_together(bench):
     ok('AC15-11', 'cartella dei segreti assente')
 
 
-CASES = [generation, permissions, sound, each_secret, every_public_value, malformed, first_start, certificates, broker, ports, commit, docker_off, all_together]
+# -- versioni ------------------------------------------------------------------------------------------------------
+
+LOCAL, PRODUCTION, KEYCLOAK = 'infra/compose.yaml', 'infra/production/compose.yaml', 'infra/images/keycloak/Dockerfile'
+
+
+def different_versions(read):
+    """Componenti con una versione diversa fra i due stack. L'impronta di Keycloak è fissata solo in production e non si confronta."""
+    def version(path, pattern):
+        found = re.findall(pattern, read(path), re.MULTILINE)
+        return found[0] if len(found) == 1 else f'non trovata una sola volta in {path}'
+    wrong = []
+    for name, image, source, start in (('PostgreSQL', 'postgres', PRODUCTION, r'^ +image: '), ('RabbitMQ', 'rabbitmq', PRODUCTION, r'^ +image: '),
+                                       ('Keycloak', r'quay\.io/keycloak/keycloak', KEYCLOAK, r'^FROM ')):
+        local, production = version(LOCAL, rf'^ +image: {image}:([^\s@]+)'), version(source, rf'{start}{image}:([^\s@]+)')
+        if local != production:
+            wrong.append(f'{name}: locale {local}, production {production}')
+    return wrong
+
+
+def versions(bench):
+    texts = {path: (ROOT / path).read_text(encoding='utf-8') for path in (LOCAL, PRODUCTION, KEYCLOAK)}
+    wrong = different_versions(texts.get)
+    require(not wrong, 'versioni diverse. ' + '; '.join(wrong))
+    for name, path, image in (('PostgreSQL', PRODUCTION, ' postgres:'), ('RabbitMQ', LOCAL, ' rabbitmq:'), ('Keycloak', KEYCLOAK, '/keycloak:')):
+        changed = texts[path].replace(image, image + '9')
+        found = different_versions({**texts, path: changed}.get)
+        require(len(found) == 1 and found[0].startswith(name), f'differenza simulata di {name} non riconosciuta')
+    ok('AC15-34', 'PostgreSQL, RabbitMQ e Keycloak uguali allo stack locale; una differenza simulata per ciascuno è riconosciuta')
+
+
+CASES = [generation, permissions, sound, each_secret, every_public_value, malformed, first_start, certificates, broker, ports, commit, docker_off, all_together, versions]
 
 
 def main():

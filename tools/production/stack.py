@@ -3,12 +3,17 @@
 
   segreti     crea i segreti interni che mancano, senza mostrarli e senza sostituire quelli esistenti
   controlla   elenca in una volta sola tutto ciò che impedisce l'avvio
+  avvia       controlla, accende tutto e termina quando ogni container è sano; si può ripetere
+  stato       mostra commit e stato di ogni container
+  scorte      carica le scorte iniziali della dimostrazione, una volta sola, con lo stack acceso
+  ferma       ferma i container; dati, utenti e ruoli restano
 
 Usa soltanto la libreria standard di Python, Git e Docker Compose. Non stampa mai il valore di un segreto.
 """
 import argparse
 import base64
 import importlib.util
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -19,12 +24,17 @@ import ssl
 import stat
 import subprocess
 import sys
+import time
+import urllib.error
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT = 'protoforge-production'
 FOLDER = ROOT / 'infra/production/secrets'
 PORTS = {443: 'ingresso', 9443: 'console'}
+CONSOLE = 'https://localhost:9443/identity'
+FIRST_ADMIN = 'primo-amministratore'
+SECONDS = 300
 
 # Nome del file sul PC e, nei container, sotto /run/secrets: è quello che i servizi leggono già.
 RANDOM = ('POSTGRES_ADMIN_PASSWORD', 'PRODUCTION_DB_PASSWORD', 'INVENTORY_DB_PASSWORD', 'QUALITY_DB_PASSWORD', 'MAINTENANCE_DB_PASSWORD',
@@ -35,6 +45,7 @@ SUBJECT = 'INVENTORY_SERVICE_SUBJECT'
 BROKER = {'production-service': 'PRODUCTION_BROKER_PASSWORD', 'quality-service': 'QUALITY_BROKER_PASSWORD',
           'maintenance-service': 'MAINTENANCE_BROKER_PASSWORD', 'broker-admin-local': 'RABBITMQ_ADMIN_PASSWORD'}
 DEFINITIONS = 'RABBITMQ_DEFINITIONS'
+PROVIDERS = 'identity-providers.env'
 CERTIFICATE, KEY = 'localhost.pem', 'localhost-key.pem'
 # In una cartella propria, che i container ricevono intera: dopo la prima accensione il file può mancare.
 ADMIN_FOLDER = 'primo-amministratore'
@@ -50,6 +61,7 @@ def load(name, path):
 
 
 rabbit = load('rabbitmq_definitions', 'tools/development/rabbitmq-definitions.py')
+provisioning = load('provision_quality', 'tools/development/provision-quality.py')
 
 
 class Refused(Exception):
@@ -125,6 +137,12 @@ def prepare(folder, project):
         for path in (folder / CERTIFICATE, folder / KEY, folder / ADMIN):
             if path.is_file():
                 path.chmod(0o644)
+    # Facoltativo e letto solo dallo script dei provider, non dai container.
+    providers = folder / PROVIDERS
+    empty = '# Google e GitHub, facoltativi: per ciascuno servono entrambi i valori oppure nessuno.\n'
+    empty += ''.join(f'{prefix}_CLIENT_{name}=\n' for prefix in ('GOOGLE', 'GITHUB') for name in ('ID', 'SECRET'))
+    if write_new(providers, empty) and os.name == 'posix':
+        providers.chmod(0o600)
     missing = [name for name in (CERTIFICATE, KEY) if not (folder / name).is_file()]
     if missing:
         print(f'Da creare con mkcert in {folder}: {", ".join(missing)}.')
@@ -313,23 +331,245 @@ def check(folder, project, requested=None):
     print('Controllo riuscito: segreti, certificato, porte e Docker sono a posto.')
 
 
+# -- stack -------------------------------------------------------------------------------------------------------
+
+class Stack:
+    """I container di un progetto Compose. Ogni comando riceve commit, cartella dei segreti e reti da qui."""
+    def __init__(self, folder, project, revision=None):
+        self.folder, self.project = folder, project
+        recorded = revision_file(folder, project)
+        self.revision = revision or (value_of(recorded) if recorded.is_file() else None)
+
+    def compose(self, *arguments):
+        environment = dict(os.environ, PROTOFORGE_REVISION=self.revision or 'non-registrato', PROTOFORGE_SECRETS=self.folder.as_posix(),
+                           PROTOFORGE_SUBNET=self.subnet())
+        return command('docker', 'compose', '-p', self.project, '-f', str(ROOT / 'infra/production/compose.yaml'), *arguments, env=environment)
+
+    def subnet(self):
+        """Prefisso delle reti: quello che lo stack ha già, altrimenti il primo che nessun'altra rete di Docker usa."""
+        if not hasattr(self, 'prefix'):
+            names = command('docker', 'network', 'ls', '-q').stdout.split()
+            networks = json.loads(command('docker', 'network', 'inspect', *names).stdout or '[]')
+            used = [(ipaddress.ip_network(entry['Subnet']), (network.get('Labels') or {}).get('com.docker.compose.project'))
+                    for network in networks for entry in network['IPAM'].get('Config') or [] if entry.get('Subnet')]
+            free = (f'10.213.{n}' for n in range(256))
+            mine = next((str(subnet).rsplit('.', 1)[0] for subnet, project in used if project == self.project and subnet.version == 4), None)
+            self.prefix = mine or next(p for p in free if not any(s.version == 4 and s.overlaps(ipaddress.ip_network(p + '.0/24')) for s, _ in used))
+        return self.prefix
+
+    def containers(self):
+        lines = self.compose('ps', '--all', '--format', 'json').stdout.splitlines()
+        return sorted((json.loads(line) for line in lines if line.startswith('{')), key=lambda container: container['Service'])
+
+    def up(self, what, *services):
+        print(f'{what}…', flush=True)
+        result = self.compose('up', '-d', '--wait', '--wait-timeout', str(SECONDS), *services)
+        if result.returncode:
+            raise Refused(self.diagnosis(result.stderr))
+
+    def diagnosis(self, error):
+        """Chi non è partito e perché, senza segreti: prima chi si è fermato o non è sano, poi chi lo stava aspettando."""
+        lines, waiting = [], []
+        for container in self.containers():
+            name, state, health = container['Service'], container['State'], container.get('Health')
+            if state == 'created':
+                waiting.append(name)
+            elif state != 'running' or health != 'healthy':
+                reason = ('si ferma e riparte di continuo' if state == 'restarting' else f'si è fermato con codice {container["ExitCode"]}' if state in ('exited', 'dead')
+                          else 'è acceso ma non risponde al controllo di salute')
+                lines.append(f'- {name} {reason}. Ultime righe del suo log (docker logs {container["Name"]}):')
+                log = command('docker', 'logs', '--tail', '200', container['Name'])
+                # Senza le righe che elencano solo i passaggi interni di Java: nasconderebbero la causa.
+                useful = [line for line in self.redacted(log.stdout + log.stderr).splitlines() if line.strip() and not line.startswith(('\tat ', '\t...'))]
+                lines += [f'    {line[:300]}' for line in useful[-12:]]
+        if waiting:
+            lines.append('- non ancora avviati, in attesa degli altri: ' + ', '.join(waiting))
+        return 'Lo stack non è partito.\n' + '\n'.join(lines or [self.redacted(error).strip()[-600:]])
+
+    def redacted(self, text):
+        for name in (*RANDOM, SUBJECT, ADMIN):
+            if (self.folder / name).is_file() and (value := value_of(self.folder / name)):
+                text = text.replace(value, '***')
+        return text
+
+    def query(self, database, text):
+        return self.compose('exec', '-T', 'postgres', 'psql', '-U', 'postgres_admin', '-d', database, '-tAc', text)
+
+    def has_stock(self):
+        # Il servizio scrive tutte le scorte in una sola transazione: o ci sono tutte o nessuna.
+        return self.query('inventory', 'SELECT EXISTS (SELECT 1 FROM material_stock)').stdout.strip() == 't'
+
+    def ensure_first_admin(self):
+        """Keycloak crea il primo amministratore solo insieme a master: senza la password, master nascerebbe senza nessuno
+        che lo amministri e una password aggiunta dopo sarebbe ignorata. Si guarda quindi il database prima di accenderlo."""
+        found = self.query('keycloak', "SELECT count(u.id) FROM realm r LEFT JOIN user_entity u ON u.realm_id = r.id WHERE r.name = 'master' GROUP BY r.id")
+        users = int(found.stdout) if found.returncode == 0 and found.stdout.strip() else None
+        if users:
+            return
+        if not (self.folder / ADMIN).is_file():
+            raise Refused(f'La prima accensione non è stata completata: serve ancora la password del primo amministratore.\n'
+                          f'Scriverla in {self.folder / ADMIN} e ripetere il comando.')
+        if users == 0:
+            # Prima accensione interrotta fra la creazione di master e quella dell'amministratore.
+            self.compose('stop', 'keycloak')
+            if self.compose('run', '--rm', '--no-deps', '-T', 'keycloak', 'crea-primo-amministratore').returncode:
+                raise Refused('Creazione del primo amministratore non riuscita: ripetere il comando.')
+            print('Primo amministratore: creato completando la prima accensione interrotta.')
+
+    # Console: il realm master deve usare la porta della console e non inviare HSTS (ADR-0011 §3 e §4).
+
+    def console_missing(self):
+        """Ciò che manca nello stato reale di master, letto senza credenziali dalla rete interna, prima dei filtri di Nginx."""
+        answer = self.compose('exec', '-T', 'nginx', 'wget', '-S', '-O', '-', '--header', 'X-Forwarded-Proto: https',
+                              'http://keycloak:8080/identity/realms/master/.well-known/openid-configuration')
+        try:
+            issuer = json.loads(answer.stdout)['issuer']
+        except (ValueError, KeyError):
+            raise Refused('Keycloak non risponde sul realm master: ripetere il comando.') from None
+        found = [] if issuer == f'{CONSOLE}/realms/master' else ['indirizzo della console']
+        return found + (['HSTS da togliere'] if 'strict-transport-security' in answer.stderr.lower() else [])
+
+    def configure_console(self, authority):
+        missing = self.console_missing()
+        if not missing:
+            print('Console: configurazione di master già presente.')
+            return
+        if not (self.folder / ADMIN).is_file():
+            raise Refused(f'La console non è ancora configurata ({", ".join(missing)}) e la password del primo amministratore non c\'è.\n'
+                          f'Rimettere in {self.folder / ADMIN} quella usata alla prima accensione e ripetere il comando.')
+        realm = provisioning.Realm(f'{CONSOLE}/realms/master', FIRST_ADMIN, value_of(self.folder / ADMIN), trusted(authority))
+        try:
+            current = realm.call('GET', '')
+            # Una sola richiesta: o ci sono entrambe le impostazioni o nessuna.
+            realm.call('PUT', '', dict(current, attributes=dict(current.get('attributes', {}), frontendUrl=CONSOLE),
+                                       browserSecurityHeaders=dict(current['browserSecurityHeaders'], strictTransportSecurity='')))
+        except urllib.error.HTTPError as error:
+            raise Refused(f'Keycloak ha rifiutato il primo amministratore (HTTP {error.code}): in {self.folder / ADMIN} '
+                          'serve la password usata alla prima accensione.') from None
+        except urllib.error.URLError as error:
+            raise Refused(untrusted(error)) from None
+        if left := self.console_missing():
+            raise Refused(f'La configurazione della console non risulta applicata: {", ".join(left)}.')
+        print('Console: configurazione di master applicata.')
+
+
+def trusted(authority):
+    """Le autorità riconosciute dal PC, compresa quella di mkcert, più quella indicata. Il controllo non si disattiva mai."""
+    context = ssl.create_default_context()
+    if authority:
+        try:
+            context.load_verify_locations(authority)
+        except (OSError, ssl.SSLError):
+            raise Refused(f'{authority} non è un certificato di autorità leggibile.') from None
+    return context
+
+
+def untrusted(error):
+    if isinstance(error.reason, ssl.SSLCertVerificationError):
+        return ('Il certificato di https://localhost:9443 non è riconosciuto da Python '
+                f'({error.reason.verify_message}). Eseguire «mkcert -install», oppure indicare rootCA.pem con --autorita.')
+    return 'La console non risponde su https://localhost:9443: ripetere il comando.'
+
+
+def start(folder, project, requested, authority):
+    check(folder, project, requested)
+    trusted(authority)
+    stack = Stack(folder, project, requested)
+    print(f'Immagini del commit {stack.revision}…', flush=True)
+    if stack.compose('pull', '--quiet', '--policy', 'missing').returncode:
+        raise Refused(f'Immagini del commit {stack.revision} non trovate, né sul PC né nel registro: controllare il commit e la rete.')
+    # Registrato solo quando le immagini ci sono: da qui in poi il commit non va più indicato.
+    revision_file(folder, project).write_text(stack.revision + '\n', encoding='utf-8', newline='\n')
+    stack.up('Database e broker', 'postgres', 'rabbitmq')
+    created = stack.compose('exec', '-T', 'postgres', 'bash', '/opt/protoforge/databases.sh')
+    if created.returncode:
+        raise Refused('Preparazione dei database non riuscita:\n' + stack.redacted(created.stderr).strip()[-600:])
+    stack.ensure_first_admin()
+    stack.up('Keycloak, servizi e ingresso')
+    stack.configure_console(authority)
+    print('Stack acceso: ogni container è sano.\nApplicazione: https://localhost\nConsole: https://localhost:9443')
+
+
+def status(folder, project):
+    stack = Stack(folder, project)
+    found = stack.containers()
+    if not found:
+        raise Refused(f'Lo stack {project} non esiste: si crea con il comando avvia.')
+    print(f'Stack {project}, immagini del commit {stack.revision or "non registrato"}')
+    for container in found:
+        details = json.loads(command('docker', 'inspect', container['Name']).stdout)[0]
+        notes = [f'riavvii automatici: {details["RestartCount"]}'] if details['RestartCount'] else []
+        notes += ['memoria esaurita'] if details['State']['OOMKilled'] else []
+        words = {'healthy': 'sano', 'unhealthy': 'non sano', 'starting': 'in avvio'}
+        state = words.get(container.get('Health'), 'acceso') if container['State'] == 'running' else 'fermo' if container['State'] == 'exited' else container['State']
+        print(f'  {container["Service"]:<12}{state}' + (f' ({", ".join(notes)})' if notes else ''))
+
+
+ALREADY = 'Magazzino contiene già dei dati: le scorte iniziali si caricano una volta sola. Nulla è stato modificato.'
+
+
+def load_stock(folder, project):
+    stack = Stack(folder, project)
+    if not any(c['Service'] == 'inventory' and c.get('Health') == 'healthy' for c in stack.containers()):
+        raise Refused(f'Magazzino non è acceso: avviare prima lo stack {project}.')
+    if stack.has_stock():
+        raise Refused(ALREADY)
+    # Un secondo container di Magazzino, che nessuno raggiunge: carica le scorte con le regole del servizio, poi si elimina.
+    name = f'{project}-scorte'
+    command('docker', 'rm', '-f', name)
+    try:
+        if (result := stack.compose('run', '-d', '--no-deps', '--name', name, '-e', 'INVENTORY_DEMO_LOAD=true', 'inventory')).returncode:
+            raise Refused('Caricamento non riuscito:\n' + stack.redacted(result.stderr).strip()[-600:])
+        deadline = time.monotonic() + SECONDS
+        while not stack.has_stock():
+            if command('docker', 'inspect', '--format', '{{.State.Running}}', name).stdout.strip() != 'true' and not stack.has_stock():
+                log = command('docker', 'logs', '--tail', '40', name)
+                raise Refused(ALREADY if 'database non vuoto' in log.stdout + log.stderr
+                              else 'Caricamento non riuscito:\n' + stack.redacted(log.stdout + log.stderr).strip()[-1200:])
+            if time.monotonic() > deadline:
+                raise Refused('Caricamento non terminato in tempo: controllare lo stato e ripetere.')
+            time.sleep(1)
+    finally:
+        command('docker', 'rm', '-f', name)
+    print('Scorte iniziali caricate.')
+
+
+def stop(folder, project):
+    stack = Stack(folder, project)
+    if not stack.containers():
+        raise Refused(f'Lo stack {project} non esiste.')
+    if stack.compose('stop').returncode:
+        raise Refused('Arresto non riuscito: controllare Docker e ripetere.')
+    print('Stack fermo. Dati, utenti e ruoli restano: si riaccende con il comando avvia.')
+
+
 # -- comandi -----------------------------------------------------------------------------------------------------
 
 def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('comando', choices=['segreti', 'controlla'])
+    parser.add_argument('comando', choices=['segreti', 'controlla', 'avvia', 'stato', 'scorte', 'ferma'])
     parser.add_argument('--progetto', default=PROJECT, help=f'nome dello stack, per prove e ripristini (predefinito: {PROJECT})')
     parser.add_argument('--segreti', type=Path, default=FOLDER, metavar='CARTELLA', help='cartella dei segreti (predefinita: infra/production/secrets)')
     parser.add_argument('--commit', help='commit completo delle immagini da usare; resta registrato per gli avvii successivi')
+    parser.add_argument('--autorita', type=Path, metavar='FILE', help='certificato dell\'autorità locale, se il PC non la riconosce già')
     options = parser.parse_args(arguments)
     if not re.fullmatch('[a-z0-9][a-z0-9_-]*', options.progetto):
         parser.error('il nome dello stack ammette lettere minuscole, cifre, - e _')
     folder = options.segreti.absolute()
     try:
-        if options.comando == 'segreti':
-            prepare(folder, options.progetto)
-        else:
-            check(folder, options.progetto, options.commit)
+        match options.comando:
+            case 'segreti':
+                prepare(folder, options.progetto)
+            case 'controlla':
+                check(folder, options.progetto, options.commit)
+            case 'avvia':
+                start(folder, options.progetto, options.commit, options.autorita)
+            case 'stato':
+                status(folder, options.progetto)
+            case 'scorte':
+                load_stock(folder, options.progetto)
+            case 'ferma':
+                stop(folder, options.progetto)
     except Refused as error:
         sys.exit(str(error))
 

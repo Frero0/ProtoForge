@@ -267,6 +267,11 @@ jobs:
         run: python3 tools/testing/identity-access.py
       - name: Configurazione dei provider con credenziali finte
         run: python3 tools/testing/identity-providers-config.py
+      # Per ultimo: aggiunge al realm locale ciò che gli script di sviluppo creano, poi lo confronta con il file production.
+      - name: Realm production uguale al locale, salvo le differenze volute
+        run: |
+          docker compose up -d --wait --wait-timeout 60 postgres
+          python3 tools/testing/realm-parity.py --project "$COMPOSE_PROJECT_NAME"
       - name: Avvisi di Keycloak in caso di errore
         if: ${{ failure() }}
         # Solo avvisi ed errori, senza identificativi di sessione e parametri degli indirizzi.
@@ -316,6 +321,8 @@ jobs:
             --expected "quality=$QUALITY" --expected "maintenance=$MAINTENANCE"
       - name: Pagine e login da due indirizzi
         run: python3 tools/testing/images.py --only pagine --only login
+      - name: Percorsi, errori, ripetizioni e intestazioni di Nginx
+        run: python3 tools/testing/images.py --only ingresso
       - name: Servizi, uno alla volta
         run: python3 tools/testing/images.py --only servizi
       - name: Keycloak
@@ -358,7 +365,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Segreti e controllo preliminare
+      - name: Segreti, controllo preliminare e versioni
         run: python3 tools/testing/production-checks.py
 
   ci:
