@@ -1,0 +1,10 @@
+# Contesto delle immagini (infra/images): elenco di ciò che entra. Tutto il resto resta fuori,
+# compresi file di ambiente, segreti, .git, dati locali e qualunque file nuovo.
+# I JAR sono per nome: senza buildx Docker non applica un'eccezione con * a metà percorso.
+*
+!backend/services/production/target/production-0.0.1-SNAPSHOT.jar
+!backend/services/inventory/target/inventory-0.0.1-SNAPSHOT.jar
+!backend/services/quality/target/quality-0.0.1-SNAPSHOT.jar
+!backend/services/maintenance/target/maintenance-0.0.1-SNAPSHOT.jar
+!frontend/dist
+!infra/images/frontend/nginx.conf

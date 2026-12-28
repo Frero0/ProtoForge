@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { SessionContext, type Session } from '../auth/SessionContext';
 import { fakeSession } from '../test/session';
@@ -34,5 +34,11 @@ describe('menu, intestazione e pagina iniziale secondo il ruolo', () => {
   it('dopo il login dalla pagina iniziale si torna alla pagina iniziale', async () => {
     start(fakeSession({ roles: ['quality'], state: { returnTo: '/' } }), '/auth/callback');
     expect(await screen.findByRole('link', { name: 'Apri i lotti da verificare' })).toBeInTheDocument();
+  });
+});
+describe('fondo pagina', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it.each([[true, 'ProtoForge · Ambiente locale di sviluppo'], [false, 'ProtoForge']])('sviluppo %s: «%s»', (development, text) => {
+    vi.stubEnv('DEV', development); start(fakeSession({ status: 'anonymous' })); expect(screen.getByRole('contentinfo').textContent).toBe(text);
   });
 });

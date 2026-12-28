@@ -22,6 +22,8 @@ jobs:
     name: frontend
     runs-on: ubuntu-26.04
     timeout-minutes: 15
+    outputs:
+      sha256: ${{ steps.compiled.outputs.sha256 }}
     defaults:
       run:
         working-directory: frontend
@@ -57,11 +59,23 @@ jobs:
           git diff --exit-code -- package.json package-lock.json
           git status --porcelain -- .
           test -z "$(git status --porcelain -- .)"
+      - name: Impronta di ciò che è stato provato
+        id: compiled
+        working-directory: .
+        run: echo "sha256=$(python3 tools/development/build-images.py --digest frontend)" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compiled-frontend
+          path: frontend/dist
+          if-no-files-found: error
+          retention-days: 1
 
   production:
     name: production
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.compiled.outputs.sha256 }}
     defaults:
       run:
         working-directory: backend/services/production
@@ -87,11 +101,23 @@ jobs:
           docker version --format 'Docker server {{.Server.Version}}'
       - name: Maven verify
         run: ./mvnw -B verify
+      - name: Impronta di ciò che è stato provato
+        id: compiled
+        working-directory: .
+        run: echo "sha256=$(python3 tools/development/build-images.py --digest production)" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compiled-production
+          path: backend/services/production/target/production-0.0.1-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 1
 
   inventory:
     name: inventory
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.compiled.outputs.sha256 }}
     defaults:
       run:
         working-directory: backend/services/inventory
@@ -117,11 +143,23 @@ jobs:
           docker version --format 'Docker server {{.Server.Version}}'
       - name: Maven verify
         run: ./mvnw -B verify
+      - name: Impronta di ciò che è stato provato
+        id: compiled
+        working-directory: .
+        run: echo "sha256=$(python3 tools/development/build-images.py --digest inventory)" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compiled-inventory
+          path: backend/services/inventory/target/inventory-0.0.1-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 1
 
   quality:
     name: quality
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.compiled.outputs.sha256 }}
     defaults:
       run:
         working-directory: backend/services/quality
@@ -150,11 +188,23 @@ jobs:
         run: python3 tools/development/rabbitmq-definitions.py --check
       - name: Maven verify
         run: ./mvnw -B verify
+      - name: Impronta di ciò che è stato provato
+        id: compiled
+        working-directory: .
+        run: echo "sha256=$(python3 tools/development/build-images.py --digest quality)" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compiled-quality
+          path: backend/services/quality/target/quality-0.0.1-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 1
 
   maintenance:
     name: maintenance
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.compiled.outputs.sha256 }}
     defaults:
       run:
         working-directory: backend/services/maintenance
@@ -183,6 +233,16 @@ jobs:
         run: python3 tools/development/rabbitmq-definitions.py --check
       - name: Maven verify
         run: ./mvnw -B verify
+      - name: Impronta di ciò che è stato provato
+        id: compiled
+        working-directory: .
+        run: echo "sha256=$(python3 tools/development/build-images.py --digest maintenance)" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compiled-maintenance
+          path: backend/services/maintenance/target/maintenance-0.0.1-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 1
 
   # Accesso (TSK-14): solo Keycloak, provider simulati e credenziali finte create dalle prove.
   identity:
@@ -217,10 +277,82 @@ jobs:
             | sed -E 's/(code_id|sessionId|token_id|refresh_token_id|identity_provider_broker_session_id)="[^"]*"/\1="***"/g; s/\?[^ "]*/?***/g' \
             | tail -n 80 || true
 
+  # Immagini production (TSK-15): costruite dai file provati qui sopra, mai ricompilati. Nelle PR non si pubblica nulla.
+  images:
+    name: images
+    needs: [frontend, production, inventory, quality, maintenance]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: compiled-*
+          path: ${{ runner.temp }}/compiled
+      - name: JAR e frontend al loro posto
+        run: |
+          for service in production inventory quality maintenance; do
+            install -D -m 644 -t "backend/services/$service/target" "$RUNNER_TEMP/compiled/compiled-$service/$service-0.0.1-SNAPSHOT.jar"
+          done
+          cp -r "$RUNNER_TEMP/compiled/compiled-frontend" frontend/dist
+      - name: Costruzione delle sei immagini
+        # Con shell esplicita un errore della costruzione non viene nascosto da tee.
+        shell: bash
+        run: python3 tools/development/build-images.py --compiled 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: Utente, etichette, impronte e segreti
+        env:
+          FRONTEND: ${{ needs.frontend.outputs.sha256 }}
+          PRODUCTION: ${{ needs.production.outputs.sha256 }}
+          INVENTORY: ${{ needs.inventory.outputs.sha256 }}
+          QUALITY: ${{ needs.quality.outputs.sha256 }}
+          MAINTENANCE: ${{ needs.maintenance.outputs.sha256 }}
+        run: |
+          python3 tools/testing/images.py --only contenuto --build-log "$RUNNER_TEMP/build.log" \
+            --expected "frontend=$FRONTEND" --expected "production=$PRODUCTION" --expected "inventory=$INVENTORY" \
+            --expected "quality=$QUALITY" --expected "maintenance=$MAINTENANCE"
+      - name: Pagine e login da due indirizzi
+        run: python3 tools/testing/images.py --only pagine --only login
+      - name: Servizi, uno alla volta
+        run: python3 tools/testing/images.py --only servizi
+      - name: Keycloak
+        run: python3 tools/testing/images.py --only keycloak
+      - name: Regole di pubblicazione, con un registro usa e getta
+        # --complete: un caso non eseguito è un errore. Poi il ramo di Docker Desktop, simulato.
+        run: |
+          python3 tools/testing/publish-images.py --complete
+          python3 tools/testing/publish-images.py --simulate-desktop
+      # Solo su main: le immagini provate passano al job che pubblica come file, con i loro identificativi.
+      - name: Immagini provate in un file
+        id: ids
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        shell: bash
+        run: |
+          mapfile -t images < <(docker image ls --filter "reference=ghcr.io/frero0/protoforge-*:$GITHUB_SHA" --format '{{.Repository}}:{{.Tag}}')
+          test "${#images[@]}" -eq 6
+          {
+            echo 'ids<<FINE'
+            docker image inspect --format '{{index .RepoTags 0}} {{.Id}}' "${images[@]}"
+            echo FINE
+          } | tee -a "$GITHUB_OUTPUT"
+          docker save "${images[@]}" | zstd -T0 -3 -q -o "$RUNNER_TEMP/images.tar.zst"
+          ls -lh "$RUNNER_TEMP/images.tar.zst"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        with:
+          name: images
+          path: ${{ runner.temp }}/images.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [frontend, production, inventory, quality, maintenance, identity]
+    needs: [frontend, production, inventory, quality, maintenance, identity, images]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
@@ -230,3 +362,35 @@ jobs:
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null
+
+  # Unico job che può scrivere pacchetti. Parte solo da main e solo dopo ci verde. Nelle PR è saltato: per questo non può
+  # essere un prerequisito di ci, che considera un errore ogni job saltato.
+  publish:
+    name: publish
+    needs: [ci, images]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+          path: ${{ runner.temp }}/images
+      - name: Pubblicazione delle immagini provate
+        # Un'etichetta già presente non si sovrascrive: rilanciare il job completa solo ciò che manca.
+        shell: bash
+        env:
+          IDS: ${{ needs.images.outputs.ids }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          zstd -dc "$RUNNER_TEMP/images/images.tar.zst" | docker load
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+          python3 tools/development/publish-images.py --revision "$GITHUB_SHA" <<< "$IDS"
+          docker logout ghcr.io

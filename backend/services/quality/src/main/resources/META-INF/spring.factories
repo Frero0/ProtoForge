@@ -1,0 +1,1 @@
+org.springframework.boot.EnvironmentPostProcessor=it.protoforge.quality.infrastructure.configuration.RequiredSettings

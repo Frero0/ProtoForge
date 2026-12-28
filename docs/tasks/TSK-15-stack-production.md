@@ -1,5 +1,5 @@
 ---
-stato_documento: preparazione
+stato_documento: esecuzione
 aggiornato: 2026-12-27
 ---
 # TSK-15 — Nginx e stack completo in Compose production
@@ -22,7 +22,7 @@ Termini usati qui:
 
 Riferimenti: [ADR-0011](../adr/0011-stack-production-proposta.md) per questo task; [ADR-0010](../adr/0010-accesso-completo-proposta.md) per accesso, durate e provider; [ADR-0008](../adr/0008-qualita-eventi-proposta.md) per il broker; [seguiti di TSK-14](TSK-14-accesso-completo.md#seguiti).
 
-Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). **Pronta** decorre dall'integrazione di questa preparazione in main; prima è una registrazione proposta.
+Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la PR #51: TSK-15 è **In corso** dalla [presa in carico](#piano-dellincaricato) della PR A e lo resta finché non sono integrate la PR B e la chiusura.
 
 ## Ambito
 
@@ -281,6 +281,8 @@ Tipi di prova, da registrare separatamente:
 | AC15-08 | Nessun segreto nelle immagini, nei loro strati o nei log della costruzione | C, ricerca nei file e nella storia delle immagini |
 | AC15-09 | I job esistenti restano verdi e quelli nuovi sono fra i prerequisiti di `ci`, che fallisce se uno fallisce | C |
 
+**Precisazione su AC15-09, dall'esecuzione.** Fra i prerequisiti di `ci` c'è il job nuovo `images`, che costruisce e prova. Il job `publish` **non può** esserlo: nelle PR viene saltato e `ci` considera un errore ogni job saltato. È `publish`, al contrario, a dipendere da `ci`.
+
 ### PR B — stack completo
 
 | ID | Risultato osservabile | Verifica prevista |
@@ -321,14 +323,18 @@ La CI usa utenti creati dalla prova e nessun account reale: **C e B non dimostra
 
 ## Piano dell'incaricato
 
-Presa in carico da registrare qui: data, revisione di main, versioni degli strumenti ed esito dei controlli di partenza. Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B8, che segue il merge, si registra nella chiusura.
+**Presa in carico della PR A:** Federico, 27 dicembre 2026. Branch `feat/tsk-15-immagini` da origin/main `47d4d7885c4b9f19a743f9c03b520b39a3b5a42c`, squash della PR #51, verificato dopo il fetch: unico genitore `1a29db2e707135cf4bf371e735174ebe34caf4ab`, albero `d61c4ea6ffe535694dd1aa9410d313aa11b134a5`, `ci` verde. Worktree separato dal clone principale.
+
+**Strumenti sul PC Linux:** Ubuntu 26.04, Docker 29.1.3 senza buildx, Compose 2.40.3, Temurin 25.0.4.1+1, Maven 3.10.2 dal Wrapper, Node 26.15.0 e npm 12.2.3 tramite fnm, Python 3.14.4, Chrome 159. PC alla corrente. La patch di Java differisce da quella della CI, 25.0.5.1+2, come [già registrato](../development.md#riprodurre-un-job-in-locale).
+
+Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B8, che segue il merge, si registra nella chiusura.
 
 | PR | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- | --- |
-| A | A1. Frontend | Indirizzi ricavati dalla pagina, sviluppo invariato | AC15-05 | Da iniziare |
-| A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Da iniziare |
-| A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Da iniziare |
-| A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Da iniziare |
+| A | A1. Frontend | Indirizzi ricavati dalla pagina, sviluppo invariato | AC15-05 | Svolta |
+| A | A2. Servizi | Configurazione da container, emittente e chiavi, timeout | AC15-06, 07 | Svolta |
+| A | A3. Immagini | Sei Dockerfile, utente non root, etichette | AC15-01, 08 | Svolta |
+| A | A4. CI | JAR provato, costruzione nelle PR, pubblicazione da `main` | AC15-02, 03, 04, 09 | Svolta; AC15-02 si controlla dopo il merge |
 | B | B1. Segreti e permessi | Generazione, controllo preliminare, lettura da utenti non root. Per prima, perché tutto il resto ne dipende | AC15-11, 12, 28 | Da iniziare |
 | B | B2. Keycloak e identità | Realm, database, console, service account, script dei provider | AC15-24, 25, 26, 27 | Da iniziare |
 | B | B3. Nginx | Percorsi, errori, nessuna ripetizione, nomi risolti di nuovo, HSTS | AC15-14, 17, 18, 19, 20, 21 | Da iniziare |
@@ -443,7 +449,7 @@ Prima del merge della PR B il registro non contiene ancora le immagini di quella
 3. Costruire le sei immagini con **gli stessi Dockerfile** della CI ed etichettarle con il commit completo del branch.
 4. Avviare lo stack indicando quel commit. Non pubblicare le immagini.
 
-Il comando unico, se nascerà, lo indicherà la guida con la PR B. La garanzia «stesso JAR provato» di AC15-03 riguarda **solo la CI**: qui il JAR viene dalla costruzione locale dello stesso commit. Nelle evidenze si scrive «immagini locali» con il commit. Non sostituiscono la [prova definitiva della memoria](#pr-b--stack-completo), AC15-33, che si fa dopo il merge con le immagini pubblicate e prima della chiusura.
+I passi 2 e 3 sono un [comando unico](../development.md#costruire-e-provare-le-immagini), nato con la PR A; il passo 4 arriva con la PR B. La garanzia «stesso JAR provato» di AC15-03 riguarda **solo la CI**: qui il JAR viene dalla costruzione locale dello stesso commit. Nelle evidenze si scrive «immagini locali» con il commit. Non sostituiscono la [prova definitiva della memoria](#pr-b--stack-completo), AC15-33, che si fa dopo il merge con le immagini pubblicate e prima della chiusura.
 
 ### Prove
 
@@ -482,3 +488,121 @@ La misura usa e getta ha usato soltanto file fuori dalla repository, in un proge
 **Non provato:** immagini definitive, realm `protoforge`, certificato mkcert, applicazioni nuove di Google e GitHub, lettura dei segreti da file nei servizi, backup, i nuovi limiti di PostgreSQL e Nginx, rifiuto dell'altro emittente su tre servizi, Windows. Verifiche documentali e loro limiti sono nella PR.
 
 **Prossimo punto alla consegna della preparazione:** dopo l'integrazione, presa in carico su `feat/tsk-15-immagini` e tappa A1.
+
+### PR A — immagini e configurazione — 27 dicembre 2026
+
+Autore Federico, PC Linux e versioni della [presa in carico](#piano-dellincaricato). Le revisioni di Davide sono registrate [più sotto](#prima-revisione-di-davide--27-dicembre-2026).
+
+| ID | Esito | Prova |
+| --- | --- | --- |
+| AC15-01 | Riuscito | C e locale: sei immagini, utente letto dal processo in esecuzione: 10001 per i servizi, 101 per il frontend, 1000 per Keycloak. Basi con versione precisa e digest |
+| AC15-02 | **Non ancora eseguito** | Si controlla dopo il merge, quando `main` pubblica: il log di `publish` termina con l'impronta delle sei immagini nel registro. Provati prima: etichette interne e nome uguali al commit, su ogni immagine |
+| AC15-03 | Riuscito | C: impronta calcolata nel job che ha eseguito `verify`, confrontata con il JAR estratto dall'immagine. Lo stesso per il frontend. Un'impronta diversa fa fallire la prova |
+| AC15-04 | Riuscito | C, sulla PR della consegna: `publish` saltato. Lettura del workflow: `packages: write` compare solo lì, insieme a `contents: read`, che serve a leggere lo script di pubblicazione |
+| AC15-05 | Riuscito | I: sviluppo, build su HTTPS e build a un altro indirizzo, con uscita e controllo dell'emittente. C e locale: la stessa immagine aperta con Chrome da `localhost` e da `127.0.0.1` manda il login all'indirizzo da cui è aperta. In sviluppo, login e uscita con Keycloak vero in un browser automatizzato |
+| AC15-06 | Riuscito | C e locale, sui quattro servizi: 200 con il token giusto; 401 con altro emittente e stessa chiave; 401 con altra audience. Il motivo del rifiuto è letto nella risposta |
+| AC15-07 | Riuscito | I: `127.0.0.1` e indirizzo del database invariati senza profilo; stessi tre tempi massimi con il profilo, in tutti e quattro. C e locale: ogni servizio risponde a un altro container |
+| AC15-08 | Riuscito | C e locale: file di ogni strato, anche dentro i JAR, storia, variabili e log della costruzione. La ricerca riconosce segreti messi apposta in un file, in uno strato poi cancellato e in una variabile |
+| AC15-09 | Riuscito | C: job esistenti verdi; su un branch usa e getta un'immagine guasta fa fallire `images` e quindi `ci` |
+
+**Password pubbliche nei JAR.** `application.properties` contiene i valori predefiniti di sviluppo, che restano nel JAR perché non viene modificato: `production-local-only`, `production-broker-local-only`, `inventory-local-only`, `quality-local-only`, `quality-broker-local-only`, `maintenance-local-only`, `maintenance-broker-local-only`. La prova ammette solo questi, in quel solo file. Il profilo production li sostituisce tutti: se manca il valore vero, il servizio non parte. La ricerca trova anche sette chiavi private **dimostrative e pubbliche** dentro librerie di terzi, sei in GnuTLS e una in Netty, ammesse una per una con la loro impronta.
+
+**Dimensioni e tempi.** Spazio occupato sul disco e, fra parentesi, dimensione compressa, cioè quella da scaricare. Gli strati comuni ai quattro servizi si scaricano una volta sola.
+
+| Produzione | Magazzino | Qualità | Manutenzione | Frontend | Keycloak |
+| --- | --- | --- | --- | --- | --- |
+| 551 MB (161) | 540 MB (157) | 550 MB (161) | 550 MB (161) | 102 MB (29) | 756 MB (268) |
+
+Il job `images` dura da 2 a 3 minuti. In locale le prove durano circa 50 secondi a immagini costruite. Per il passaggio al job che pubblica, le sei immagini occupano insieme 593 MB.
+
+**Prove della CI su un branch usa e getta**, con la [PR #53](https://github.com/Frero0/ProtoForge/pull/53), chiusa senza integrarla e senza pubblicare nulla. [Primo run](https://github.com/Frero0/ProtoForge/actions/runs/52091466114): le immagini passano da un job all'altro e gli identificativi coincidono. [Secondo run](https://github.com/Frero0/ProtoForge/actions/runs/52092243120): con l'immagine del frontend modificata per girare come root, `images` fallisce, `ci` diventa rossa e il job che pubblica non parte.
+
+**Etichette immutabili**, provate su Linux in locale e nel job `images` con `tools/testing/publish-images.py`, che usa immagini minuscole. I casi sono dodici: tre inviano davvero a un registro usa e getta, nove usano un server che ne fa le veci e annota le richieste. Per rendere visibile una sovrascrittura, nel registro ci sono contenuti diversi da quelli locali con la stessa etichetta.
+
+| Caso | Con Docker Desktop | Esito |
+| --- | --- | --- |
+| Nessuna etichetta presente | Non eseguito | Sei pubblicate, sei impronte nel log |
+| Due presenti, come dopo un run interrotto | Non eseguito | Quattro pubblicate; le due conservano la propria impronta |
+| Tutte presenti nel registro usa e getta | Non eseguito | Impronte invariate |
+| Tutte presenti, senza accesso e con accesso tramite token: due casi | Eseguiti | Nessun invio, sei impronte nel log |
+| Registro non raggiungibile | Eseguito | Il comando fallisce, nulla è inviato |
+| Permesso negato o errore del registro su una sola immagine; 404 che non viene da un registro; accesso senza credenziali o con credenziali errate: cinque casi | Eseguiti | Il comando fallisce, nulla è inviato: neppure le altre immagini |
+| Immagine diversa da quella provata | Eseguito | Il comando fallisce, nulla è inviato |
+
+Il comportamento con Docker Desktop è provato su Linux e in CI con una **simulazione**: un comando `docker` che si dichiara Docker Desktop, nelle forme `Docker Desktop` e `Docker Desktop (containerized)`. In entrambe risultano nove casi riusciti, tre dichiarati non eseguiti, nessun invio e nessun registro acceso; con `--complete` la prova fallisce, quindi la CI non può ridursi senza accorgersene. Se invece il comando dichiara un motore Linux, `Ubuntu 26.04.1 LTS`, i dodici casi si eseguono tutti.
+
+**Impronte delle basi**, lette dai registri ufficiali il 27 dicembre 2026. Tutte e tre indicano un **indice**, cioè l'elenco delle varianti per architettura, e contengono `linux/amd64`.
+
+| Base | Indice usato | Variante `linux/amd64` |
+| --- | --- | --- |
+| `eclipse-temurin:25.0.5.1_2-jre-noble` | `sha256:e1f57368…` | `sha256:24dd15ea…` |
+| `nginx:1.30.9-alpine` | `sha256:83cc137b…` | `sha256:e34b30a4…` |
+| `keycloak:26.8.2` | `sha256:8671e6d0…` | `sha256:0b4b4b81…`, creata il 14 dicembre 2026 |
+
+**Keycloak 26.8.2 è stata ricostruita** dopo le registrazioni di [TSK-02](TSK-02-bootstrap-production.md) e delle [fonti](../../context/SOURCES.md), che riportano `sha256:7e66a96e…`. Anche quello è un indice valido, con `linux/amd64` creata il 19 novembre 2026. Le due dichiarano la stessa versione e lo stesso commit di origine, ma tutti e quattro gli strati sono diversi. Il registro conserva traccia di un'altra ricostruzione, del 7 dicembre. L'immagine production usa la più recente, a cui oggi punta l'etichetta.
+
+**Regressione.** Suite complete dei quattro servizi in locale, una alla volta: Produzione 149 test, Magazzino 13, Qualità 50, Manutenzione 42, tutti riusciti al primo tentativo. Frontend: lint con il solo avviso già noto, controllo dei tipi, 1183 test e build. Script `identity-access.py` e `identity-providers-config.py` riusciti su un Keycloak nuovo; definizioni di RabbitMQ uguali al contratto. `infra/compose.yaml`, realm locale, contratti e client Postman sono invariati; nessuna dipendenza applicativa nuova.
+
+#### Prima revisione di Davide — 27 dicembre 2026
+
+[Revisione](https://github.com/Frero0/ProtoForge/pull/52) su `5cfa63d1d964a4da2f713b5694f80b0a2a20f3f0`, Windows 11 Home build 26300, Docker 28.3.2 con Docker Desktop. Esito: **modifiche richieste**, per un solo problema bloccante. La [seconda](#seconda-revisione-di-davide--27-dicembre-2026) è più sotto.
+
+| Prova su Windows | Esito |
+| --- | --- |
+| Costruzione delle sei immagini | Riuscita, 238 secondi |
+| `images.py`, tutti i gruppi | Riuscito, 202 secondi, dopo un primo tentativo con Docker spento |
+| Frontend: lint, controllo dei tipi, 1183 test, build | Riusciti |
+| `ProductionProfileTest` nei quattro servizi | 42 test riusciti |
+| Browser automatizzato: login e uscita in sviluppo, fondo pagina nei due casi, larghezza di 320 px | Riuscito |
+| `publish-images.py` | **Fallito** al primo caso |
+
+**Difetto e correzione.** Con Docker Desktop il motore è in una macchina virtuale e non raggiunge una porta aperta solo sul `127.0.0.1` di Windows: Python vedeva il registro di prova, `docker push` no. **Decisione di Federico, 27 dicembre 2026:** il registro di prova non si apre ad altre interfacce e la configurazione di Docker non si cambia, perché la pubblicazione avviene solo in CI, su Linux. Lo script riconosce Docker Desktop da ciò che dichiara il motore, esegue i nove casi senza invio e dichiara non eseguiti gli altri tre.
+
+**Nota non bloccante, corretta.** In `images.py` la chiusura del browser lasciava due errori `ConnectionResetError` nel log. Ora si ignora solo l'interruzione della connessione da parte del browser; gli altri errori restano visibili.
+
+**Memoria su Windows.** Minimo di 842 MiB liberi durante la prima costruzione, partendo da 3318. È un'indicazione per la PR B e **non è AC15-33**, che misura lo stack completo.
+
+#### Seconda revisione di Davide — 27 dicembre 2026
+
+Su `a961f1c0fda3a16f4a992f217458f03992b1c1f9`, stesso PC Windows. Esito: **modifiche richieste**, per un solo problema bloccante.
+
+| Prova su Windows | Esito |
+| --- | --- |
+| `publish-images.py`, senza opzioni e con `--complete` | **Falliti** al primo invio, con il registro di prova acceso |
+| Costruzione delle sei immagini | Riuscita, 128 secondi |
+| `images.py --only login` | Riuscito, senza più errori `ConnectionResetError` |
+
+**Difetto e correzione.** Il motore di quel PC si dichiara `Docker Desktop (containerized)`, mentre lo script cercava esattamente `Docker Desktop`: non lo riconosceva e tentava gli invii. La simulazione usava la stessa forma esatta e non poteva accorgersene. Ora conta l'inizio della dichiarazione, senza distinguere maiuscole e minuscole, e la prova comincia scrivendo che cosa dichiara il motore e quale ramo segue. La simulazione copre entrambe le forme e un motore Linux, e controlla che con `--complete` l'errore dipenda dai casi non eseguiti.
+
+**Memoria.** Minimo osservato di 5567 MiB liberi durante i quattro comandi, partendo da 6973. Anche questa lettura non è AC15-33.
+
+#### Scelte d'autore
+
+Da guardare nella revisione; il motivo è accanto.
+
+- **Dockerfile in `infra/images/`**, uno per componente, e costruzione dalla radice con un elenco di ciò che può entrare. Un file nuovo resta fuori anche se nessuno ci pensa.
+- **Solo il nome della macchina del database è configurabile.** Porta, database e tempi massimi sono nel profilo: non si possono perdere riscrivendo l'indirizzo, che era il rischio segnalato [qui sopra](#servizi).
+- **Obbligatori anche gli indirizzi interni**, non solo le password: un valore di sviluppo rimasto per errore darebbe un errore oscuro.
+- **Un controllo proprio dei valori mancanti**, uguale nei quattro servizi e senza codice condiviso. Spring, da solo, userebbe come password il testo del segnaposto non risolto.
+- **Lettura dei segreti da file predisposta e provata** con il meccanismo di Spring: un file in `/run/secrets/` con il nome del valore. I criteri sui segreti restano della PR B.
+- **`MaxRAMPercentage=50` nell'immagine**, come variabile che Compose può cambiare se servisse [ridurre la memoria](../adr/0011-stack-production-proposta.md#8-memoria).
+- **Nginx nella variante Alpine**, più piccola. La misura della memoria aveva usato quella Debian: la prova definitiva resta AC15-33.
+- **`/identity` risponde 404** finché la PR B non lo inoltra: con la pagina al suo posto il frontend crederebbe Keycloak raggiungibile.
+- **Il log di Nginx non riporta i parametri** degli indirizzi: quello di ritorno dal login contiene un codice riservato.
+- **Protocollo nelle risposte 401: non corretto.** Correggerlo significa fidarsi delle intestazioni `X-Forwarded-*` in tutti i servizi, per un'informazione che il frontend non legge.
+- **Passaggio delle immagini fra i job come file**, con confronto degli identificativi prima di pubblicare. Avviene solo su `main`.
+- **Pubblicazione in uno script**, `tools/development/publish-images.py`, e non nel workflow: così le regole si provano con un registro locale. Considera assente un'etichetta solo se il registro risponde 404 con il proprio codice di errore; ogni altra risposta ferma tutto prima del primo invio.
+
+#### Limiti e prove non eseguite
+
+- **Windows, ramo Docker Desktop di `publish-images.py`:** l'autore lo ha provato solo con la simulazione; le prove su un Windows vero sono quelle delle revisioni di Davide. I tre casi con un invio non si eseguono lì per scelta.
+- **Windows, suite complete dei servizi:** non ripetute, vale la CI.
+- **Pubblicazione sul registro vero: non eseguita.** Provati il trasferimento fra i job, su un branch usa e getta, e le regole di pubblicazione, con un registro locale su Linux. Accesso a GitHub Container Registry e primo invio avvengono dopo il merge.
+- Il login con il client `protoforge-frontend` si ferma alla richiesta inviata: il realm `protoforge` nasce con la PR B. L'uscita dalla build è provata solo con test isolati.
+- La ricerca di segreti riconosce forme note, nomi di file e le password della repository: non può dimostrare l'assenza di un segreto di forma sconosciuta.
+- Dopo un'interruzione conviene rilanciare **i soli job falliti**: riusano le immagini già provate, conservate per un giorno. Rilanciando tutto il run le immagini si ricostruiscono: quelle già pubblicate restano, le mancanti vengono dalla nuova costruzione dello stesso commit.
+- **Lo stack locale può avere un Keycloak diverso** da quello production, pur con la stessa versione: `infra/compose.yaml` usa l'etichetta senza impronta, quindi ogni PC conserva la ricostruzione scaricata la prima volta. Il controllo delle versioni di [AC15-34](#pr-b--stack-completo), se confronta solo l'etichetta, non lo rileva.
+
+**Fondo pagina: decisione di Federico, 27 dicembre 2026.** In sviluppo resta «ProtoForge · Ambiente locale di sviluppo»; nella build compilata si legge soltanto «ProtoForge». Provato con test isolati nei due casi e con la ricerca del testo nei file dell'immagine.
+
+**Prossimo punto, dopo il merge della PR A:** controllo di AC15-02 e [pacchetti pubblici](#4-pacchetti-pubblici); poi PR B su `feat/tsk-15-stack`.

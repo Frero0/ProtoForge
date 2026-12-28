@@ -1,13 +1,19 @@
 import { allowedReturnPath } from '../routing';
 import { InMemoryWebStorage, Log, UserManager, WebStorageStateStore } from 'oidc-client-ts';
 
-export const appOrigin = 'http://localhost:5173';
-export const issuer = 'http://localhost:8180/realms/protoforge-local';
+/**
+ * In sviluppo valgono gli indirizzi concordati dello stack locale. Nella build si ricava tutto dall'origine della pagina:
+ * la stessa immagine funziona a qualunque indirizzo e il ramo di sviluppo non entra nei file compilati.
+ */
+const addresses = import.meta.env.DEV
+  ? { appOrigin: 'http://localhost:5173', issuer: 'http://localhost:8180/realms/protoforge-local', clientId: 'protoforge-frontend-local' }
+  : { appOrigin: window.location.origin, issuer: `${window.location.origin}/identity/realms/protoforge`, clientId: 'protoforge-frontend' };
+export const { appOrigin, issuer, clientId } = addresses;
 
 export function createUserManager() {
   Log.setLevel(Log.NONE);
   return new UserManager({
-    authority: issuer, client_id: 'protoforge-frontend-local',
+    authority: issuer, client_id: clientId,
     redirect_uri: `${appOrigin}/auth/callback`, post_logout_redirect_uri: `${appOrigin}/`,
     response_type: 'code', response_mode: 'query', scope: 'openid profile',
     disablePKCE: false, automaticSilentRenew: false, monitorSession: false,

@@ -395,7 +395,7 @@ cd frontend
 npm run dev
 ```
 
-Aprire **http://localhost:5173/**, usando localhost come negli URI concordati. Vite usa porta 5173 con strictPort: se occupata fallisce, senza cambiare porta. `/api/production/` passa al proxy `http://127.0.0.1:8080`, mantenendo il percorso; da TSK-11 il proxy inoltra anche [`/api/quality/`](#proxy-di-sviluppo); non viene aggiunto CORS a Spring. Il frontend non chiama Magazzino. `npm run preview` serve soltanto a ispezionare la build: il proxy di sviluppo e l’integrazione OIDC/API sono verificati con `npm run dev`, non costituiscono l’ingresso production di TSK-15.
+Aprire **http://localhost:5173/**, usando localhost come negli URI concordati. Vite usa porta 5173 con strictPort: se occupata fallisce, senza cambiare porta. `/api/production/` passa al proxy `http://127.0.0.1:8080`, mantenendo il percorso; da TSK-11 il proxy inoltra anche [`/api/quality/`](#proxy-di-sviluppo); non viene aggiunto CORS a Spring. Il frontend non chiama Magazzino. `npm run preview` serve soltanto a ispezionare la build: pagine e proxy delle API rispondono, ma da TSK-15 [**il login non funziona**](#indirizzi-del-frontend). Per usare l’applicazione in locale resta `npm run dev`.
 
 ### Reimport del realm su un container nuovo
 
@@ -455,7 +455,7 @@ Nel piano manuale, fermare separatamente il solo PostgreSQL della prova (servizi
 
 ## Integrazione continua — TSK-07
 
-Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce e verifica automaticamente ogni pull request verso `main` e ogni push su `main`, senza filtri sui percorsi. Decisioni, criteri ed evidenze sono nella [scheda TSK-07](tasks/TSK-07-ci-pipeline.md). Gira su runner GitHub `ubuntu-26.04`, con permessi in sola lettura, senza segreti e con action fissate per SHA.
+Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce e verifica automaticamente ogni pull request verso `main` e ogni push su `main`, senza filtri sui percorsi. Decisioni, criteri ed evidenze sono nella [scheda TSK-07](tasks/TSK-07-ci-pipeline.md). Gira su runner GitHub `ubuntu-26.04`, senza segreti e con action fissate per SHA. I permessi sono in sola lettura, tranne quello di scrivere pacchetti, che ha soltanto il job `publish`.
 
 | Job | Che cosa fa | Comandi |
 | --- | --- | --- |
@@ -463,7 +463,9 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
 | `quality`, `maintenance` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
 | `identity` | Avvia solo Keycloak da `infra/compose.yaml` ed esegue le due [prove dell'accesso](#accesso-completo--tsk-14), con provider simulati e credenziali finte | `python3 tools/testing/identity-access.py`, poi `python3 tools/testing/identity-providers-config.py` |
-| `ci` | Gira sempre dopo gli altri sei e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
+| `images` | Riceve JAR e frontend provati dai job precedenti, costruisce le sei immagini production senza ricompilare e le [prova](#costruire-e-provare-le-immagini) | `python3 tools/development/build-images.py --compiled`, poi `python3 tools/testing/images.py` per gruppi e `python3 tools/testing/publish-images.py`, con `--complete` e con `--simulate-desktop` |
+| `ci` | Gira sempre dopo gli altri sette e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
+| `publish` | Solo per i push su `main` e solo dopo `ci` verde: pubblica le immagini appena provate, senza mai [sovrascrivere un'etichetta](#pubblicazione). Nelle PR è saltato | `python3 tools/development/publish-images.py` |
 
 `ci` è l’unico check da richiedere per integrare in `main`. Sulle PR un nuovo push annulla il run precedente della stessa PR; sui push a `main` ogni run resta indipendente. Le cache conservano soltanto i download npm e, per ciascun servizio, le dipendenze Maven e la distribuzione del Wrapper: chiavi dal lockfile, dal POM e da `maven-wrapper.properties`. `node_modules`, JDK e immagini Docker non vengono messi in cache.
 
@@ -475,11 +477,12 @@ I comandi sono quelli già documentati sopra e funzionano allo stesso modo sui d
 
 ### Leggere un run rosso
 
-Nella PR, la sezione dei check mostra `CI / ci` e gli altri sei job. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
+Nella PR, la sezione dei check mostra `CI / ci`, i suoi sette prerequisiti e `publish`, che nelle PR è sempre saltato. Se `ci` è rosso, il suo log elenca l’esito di ogni job: aprire quello che non è `success`.
 - Nel job `frontend`, il passo rosso indica il controllo: errori ESLint con file e riga, errori TypeScript, test Vitest falliti con il nome del caso, build, oppure «Lockfile e albero invariati» se un comando ha modificato file versionati.
 - Nei job dei servizi, «Versioni di Java, Maven e Docker» fallisce se la JDK o Maven non corrispondono; in «Maven verify» cercare `Tests run:` e le righe `FAILURE`/`ERROR` di Surefire, con il nome della classe e del test. Se Docker non è disponibile i test di persistenza falliscono, non vengono saltati.
 - Nel job `identity` l'ultima riga prima dell'errore indica il criterio e il motivo, per esempio `AC14-06 · FALLITO: …`, seguiti da file e riga della prova. Il passo «Avvisi di Keycloak in caso di errore» mostra avvisi ed errori del server, con identificativi di sessione e parametri degli indirizzi mascherati. Per ripeterlo in locale vedere i [comandi](#prove-con-provider-simulati).
-- Un job annullato o saltato rende comunque rosso `ci`: rilanciare il run dalla pagina Actions se l’annullamento non era voluto.
+- Il job `images` parte solo se sono verdi i job che gli consegnano i file: se uno fallisce, `images` risulta saltato e la causa è in quell'altro. Se fallisce lui, la riga `FALLITO: …` dice quale componente e perché; per i container riporta anche le ultime righe del loro log.
+- Un job annullato o saltato rende comunque rosso `ci`, tranne `publish`, che non è fra i suoi prerequisiti: rilanciare il run dalla pagina Actions se l’annullamento non era voluto.
 
 Correggere sul branch e fare push: il nuovo run sostituisce quello precedente della PR.
 
@@ -1035,3 +1038,93 @@ docker compose -p protoforge-tsk14-prove -f infra/compose.yaml down
 | `identity-providers-config.py` | Script dei provider e accesso senza credenziali | Circa 5 secondi |
 
 Vanno eseguiti uno dopo l'altro, non insieme: lavorano sullo stesso realm. Ogni riga riporta il criterio e l'esito; al primo fallimento lo script si ferma, pulisce ed esce con errore. Se viene interrotto bruscamente, l'esecuzione successiva rimuove prima i resti. `down` riguarda soltanto questo progetto, che contiene il solo Keycloak: non usarlo sugli altri stack.
+
+## Immagini e configurazione production — TSK-15
+
+La [scheda TSK-15](tasks/TSK-15-stack-production.md) e l'[ADR-0011](adr/0011-stack-production-proposta.md) definiscono decisioni, criteri ed evidenze. Un'**immagine** è un pacchetto pronto da eseguire, con il programma e tutto ciò che gli serve. Questa sezione descrive le sei immagini e la loro configurazione; il comando che accende lo stack completo arriva con la seconda PR applicativa.
+
+### Indirizzi del frontend
+
+| Come si avvia | Applicazione | Keycloak | Client |
+| --- | --- | --- | --- |
+| `npm run dev` | `http://localhost:5173` | `http://localhost:8180/realms/protoforge-local` | `protoforge-frontend-local` |
+| File compilati da `npm run build` | Origine della pagina aperta | Stessa origine, percorso `/identity/realms/protoforge` | `protoforge-frontend` |
+
+I file compilati non contengono indirizzi: la stessa immagine funziona ovunque la si apra. Con lo stesso criterio il fondo pagina scrive «Ambiente locale di sviluppo» soltanto con `npm run dev`.
+
+`npm run preview` serve i file compilati su `http://localhost:5173`, quindi cerca Keycloak sotto `/identity` di quell'indirizzo, dove non c'è. Premendo «Accedi con Keycloak» compare «Keycloak non è raggiungibile oppure il login non è riuscito». È il comportamento atteso: per usare l'applicazione serve `npm run dev`.
+
+### Le sei immagini
+
+Un `Dockerfile` per componente in `infra/images/`. Il nome è `ghcr.io/frero0/protoforge-<componente>` e l'etichetta è il commit completo: `latest` non esiste.
+
+| Immagine | Contenuto | Porta interna | Utente |
+| --- | --- | --- | --- |
+| `production`, `inventory`, `quality`, `maintenance` | Java 25 di Temurin e il JAR del servizio, copiato e non ricompilato | 8080, 8081, 8082, 8083 | 10001 |
+| `frontend` | Nginx e i file compilati. Le pagine ricevono `index.html`; file mancanti, `/api` e `/identity` rispondono 404 | 8080 | 101 |
+| `keycloak` | Stessa versione dello stack locale, già preparata per PostgreSQL, controllo di salute e percorso `/identity` | 8080; salute su 9000, `/identity/health/ready` | 1000 |
+
+HTTPS, instradamento delle API e di `/identity`, realm e segreti arrivano con la seconda PR applicativa. Il file `.dockerignore` elenca ciò che **può** entrare nella costruzione: tutto il resto, compresi file di ambiente e `.git`, resta fuori.
+
+### Configurazione production dei servizi
+
+L'immagine attiva il profilo Spring `production`, cioè il file `application-production.properties` del servizio. Un servizio avviato fuori dai container non lo legge e si comporta come sempre, in ascolto su `127.0.0.1`.
+
+Il profilo non ha valori predefiniti di sviluppo. Se un valore manca o è vuoto il servizio non parte e scrive, per esempio, `Configurazione production incompleta, valori mancanti: QUALITY_DB_PASSWORD`.
+
+| Valore | Servizi | Significato |
+| --- | --- | --- |
+| `KEYCLOAK_ISSUER` | Tutti | Indirizzo **pubblico** di Keycloak, quello scritto nei token |
+| `KEYCLOAK_JWKS_URI` | Tutti | Indirizzo **interno** da cui scaricare le chiavi di firma |
+| `<SERVIZIO>_DB_HOST` | Tutti | Solo il nome della macchina: porta, database e tempi massimi di attesa sono fissati nel profilo, così non si perdono riscrivendo l'indirizzo |
+| `<SERVIZIO>_DB_PASSWORD` | Tutti | Password del database |
+| `RABBITMQ_HOST`, `<SERVIZIO>_BROKER_PASSWORD` | Tutti tranne Magazzino | Broker |
+| `INVENTORY_URL`, `INVENTORY_TOKEN_URL`, `INVENTORY_CLIENT_SECRET` | Produzione | Chiamate a Magazzino |
+| `INVENTORY_SERVICE_SUBJECT` | Magazzino | Identificativo con cui Produzione si presenta |
+
+`<SERVIZIO>` è `PRODUCTION`, `INVENTORY`, `QUALITY` o `MAINTENANCE`. Ogni valore può arrivare da una variabile d'ambiente oppure da un file con lo stesso nome in `/run/secrets/`: per i segreti si usa il file, che `docker inspect` non mostra.
+
+### Costruire e provare le immagini
+
+Servono Docker, Java 25 e Node attivato [come sopra](#installazione-affiancata-della-toolchain). Su Linux:
+
+```bash
+python3 tools/development/build-images.py
+python3 tools/testing/images.py
+```
+
+La seconda prova richiede anche `openssl` e Chrome o Chromium raggiungibili dal PATH. In PowerShell si scrive `python` al posto di `python3`. Con Docker Desktop:
+
+| Comando | Che cosa esegue su Windows |
+| --- | --- |
+| `python tools/development/build-images.py` | Tutto: le sei immagini |
+| `python tools/testing/images.py` | Tutti i gruppi |
+| `python tools/testing/publish-images.py` | Nove casi su dodici. I tre che inviano davvero a un registro si provano su Linux e in CI: vedere [Pubblicazione](#pubblicazione) |
+
+Sul PC di Davide la costruzione è durata circa 4 minuti e la prova delle immagini 3 e mezzo. La costruzione ha lasciato liberi 842 MiB partendo da 3318: chiudere prima i programmi non necessari.
+
+- Il primo comando **rifiuta un albero con modifiche**, anche solo con file nuovi: l'etichetta indicherebbe un codice diverso. Compila i quattro JAR senza eseguirne i test e il frontend, uno alla volta, poi costruisce le immagini. Non pubblica nulla. Con `--compiled` riusa i file già compilati.
+- Il secondo prova le immagini del commit corrente. Crea rete e container con un nome proprio, ne accende al massimo un servizio Java alla volta e alla fine rimuove tutto. Con `--only` si sceglie un gruppo: `contenuto`, `pagine`, `login`, `servizi`, `keycloak`.
+- L'avviso «legacy builder is deprecated» compare se Docker non ha buildx: la costruzione funziona lo stesso.
+
+La CI prova le immagini con JAR che hanno superato i test nella stessa esecuzione; qui i JAR vengono dalla costruzione locale dello stesso commit. Le immagini locali servono per provare e rivedere, non per pubblicare. Per eliminarle: `docker image rm` con i nomi stampati alla fine.
+
+### Pubblicazione
+
+La fa soltanto il job `publish`, dopo un push su `main`. A mano non si pubblica.
+
+Un'etichetta già presente nel registro **non si sovrascrive mai**. Il job chiede prima al registro quali delle sei esistono, poi invia solo le mancanti; nel log si leggono «Pubblicata» oppure «Esisteva già, non modificata» e, alla fine, l'impronta di ciascuna. Se una risposta non è certa, per un errore di rete, di accesso o di permesso, il job fallisce prima di inviare qualcosa.
+
+Se il job si interrompe a metà, dalla pagina Actions scegliere **Re-run failed jobs**: completa ciò che manca con le stesse immagini, conservate per un giorno.
+
+Le regole si provano in circa quindici secondi, senza toccare il registro vero:
+
+```bash
+python3 tools/testing/publish-images.py
+```
+
+I casi sono dodici. Tre inviano davvero le immagini a un registro usa e getta, creato e rimosso dalla prova e aperto solo su `127.0.0.1`. Gli altri nove usano un piccolo server che fa le veci del registro e annota le richieste.
+
+**Con Docker Desktop i tre casi con un invio non si eseguono.** Lì il motore di Docker lavora in una macchina virtuale, dove `127.0.0.1` non è quello del PC: non raggiunge il registro di prova. La prima riga dice che cosa dichiara il motore e quale ramo si segue. Per ciascun caso escluso si legge «non eseguito con Docker Desktop: si prova su Linux e in CI» e il riepilogo finale dice `Casi riusciti: 9. Non eseguiti: 3. PROVA NON COMPLETA.` Il comando termina comunque senza errore. Non serve cambiare la configurazione di Docker né aprire il registro alla rete.
+
+Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con `--simulate-desktop`, solo su Linux, si prova questo comportamento facendo dichiarare a Docker di essere Docker Desktop, nelle forme conosciute, oppure un motore Linux: è una simulazione e non sostituisce la prova su Windows.
