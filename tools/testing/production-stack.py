@@ -19,6 +19,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import socket
 import ssl
@@ -149,6 +150,21 @@ class Lab:
         require(found == status, f'{urllib.parse.urlparse(address).path}: atteso {status}, ricevuto {found}{code}')
         return body
 
+    def report(self):
+        """Stato e ultime righe di ogni container, per capire un errore senza poter entrare: senza segreti, token o codici."""
+        listed = stack.command('docker', 'ps', '--all', '--filter', f'label=com.docker.compose.project={self.project}', '--format', '{{.Names}}').stdout.split()
+        for name in sorted(listed):
+            state = stack.command('docker', 'inspect', '--format', '{{.State.Status}}, salute {{if .State.Health}}{{.State.Health.Status}}{{end}}, '
+                                  'codice {{.State.ExitCode}}, riavvii {{.RestartCount}}, memoria esaurita {{.State.OOMKilled}}', name).stdout.strip()
+            print(f'\n== {name}: {state}')
+            log = stack.command('docker', 'logs', '--tail', '40', name)
+            print(self.sanitized(log.stdout + log.stderr))
+
+    def sanitized(self, text):
+        text = re.sub(r'eyJ[\w-]+\.[\w-]+\.[\w-]*', '***', self.clean(text))
+        text = re.sub(r'((?:code|session|token|refresh_token|identity_provider_broker_session)_?[iI]d)="[^"]*"', r'\1="***"', text)
+        return re.sub(r'\?[^\s"]+', '?***', text)
+
     def administrator(self, name, password, realm='protoforge'):
         # Il token si chiede a master sulla porta della console, l'unica che lo offre.
         return stack.provisioning.Realm(CONSOLE_REALMS + realm, name, password, self.secure)
@@ -160,8 +176,8 @@ class Lab:
 
 class Session:
     """Una persona nel browser: accesso dalla pagina di Keycloak con Authorization Code e PKCE, tutto attraverso Nginx."""
-    def __init__(self, lab):
-        self.lab = lab
+    def __init__(self, lab, wrong_verifier=False):
+        self.lab, self.wrong_verifier = lab, wrong_verifier
         self.opener = urllib.request.build_opener(access.smoke.NoRedirect(), urllib.request.HTTPSHandler(context=lab.secure),
                                                   urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar(policy=access.smoke.LocalhostCookiePolicy())))
 
@@ -184,8 +200,12 @@ class Session:
         require(status == 200, f'pagina di accesso: HTTP {status}')
         return access.Page(address, status, text)
 
+    def endpoint(self, name, **form):
+        status, location, text = self.open(f'{REALM}/protocol/openid-connect/{name}', dict(form, client_id='protoforge-frontend'))
+        return status, location, json.loads(text) if text.startswith('{') else {}
+
     def sign_in(self, name, password):
-        """Il token, oppure None se le credenziali sono rifiutate."""
+        """Il token di accesso, oppure None se le credenziali sono rifiutate. Tutti i token restano in self.tokens."""
         form = self.page().forms['kc-form-login']
         require(form['action'].startswith(REALM + '/'), 'il modulo di accesso porta a un altro indirizzo')
         status, location, _ = self.open(form['action'], dict(form['fields'], username=name, password=password))
@@ -193,10 +213,20 @@ class Session:
             return None
         require(status == 302 and location.startswith(SITE + '/auth/callback?'), f'ritorno inatteso dall\'accesso: HTTP {status}')
         code = urllib.parse.parse_qs(urllib.parse.urlparse(location).query)['code'][0]
-        status, _, text = self.open(REALM + '/protocol/openid-connect/token', dict(
-            grant_type='authorization_code', client_id='protoforge-frontend', redirect_uri=SITE + '/auth/callback', code=code, code_verifier=self.verifier))
+        wrong, _, _ = self.endpoint('token', grant_type='authorization_code', redirect_uri=SITE + '/auth/callback', code=code,
+                                    code_verifier=secrets.token_urlsafe(48)) if self.wrong_verifier else (400, None, None)
+        require(wrong == 400, 'codice accettato senza il segreto PKCE della pagina')
+        if self.wrong_verifier:
+            return None
+        status, _, self.tokens = self.endpoint('token', grant_type='authorization_code', redirect_uri=SITE + '/auth/callback', code=code, code_verifier=self.verifier)
         require(status == 200, f'scambio del codice: HTTP {status}')
-        return json.loads(text)['access_token']
+        return self.tokens['access_token']
+
+    def renew(self, tokens):
+        """Gli stessi passi del frontend: il refresh token si usa una volta sola. Restituisce i nuovi token, o None se rifiutato."""
+        status, _, answer = self.endpoint('token', grant_type='refresh_token', refresh_token=tokens['refresh_token'])
+        require(status == 200 or (status, answer.get('error')) == (400, 'invalid_grant'), f'rinnovo: HTTP {status}')
+        return answer if status == 200 else None
 
 
 # -- fasi --------------------------------------------------------------------------------------------------------
@@ -276,7 +306,7 @@ def personal_administrator(lab):
     require(old_refused(lab, first_password), 'il primo amministratore entra ancora')
     (lab.folder / stack.ADMIN).unlink()
     lab.person = 'persona-di-prova', lab.secret()
-    create_user(lab.administrator(*lab.admin), *lab.person, ['production', 'maintenance'])
+    create_user(lab.administrator(*lab.admin), *lab.person, ['production', 'maintenance', 'quality'])
     ok('AC15-26', 'amministratore personale creato, iniziale eliminato e rifiutato, file della password tolto')
 
 
@@ -330,6 +360,103 @@ def reservation(lab):
     require(status in (200, 201) and lab.sql('inventory', "SELECT count(*) FROM reservation_requests WHERE status = 'RESERVED'") == '1' and stock(lab) != before,
             f'riserva non riuscita: HTTP {status}')
     ok('AC15-27', 'Produzione riserva materiali da Magazzino senza passaggi manuali su segreti o identificativi')
+
+
+def claims(token):
+    part = token.split('.')[1]
+    return json.loads(base64.urlsafe_b64decode(part + '=' * (-len(part) % 4)))
+
+
+def session(lab):
+    """AC15-22, con i soli percorsi aperti dall'ingresso. I cinque minuti non si attendono: le durate si leggono nei token."""
+    require(Session(lab, wrong_verifier=True).sign_in(*lab.person) is None, 'PKCE non applicato')
+    person = Session(lab)
+    person.sign_in(*lab.person)
+    first = person.tokens
+    access_claims, refresh_claims = claims(first['access_token']), claims(first['refresh_token'])
+    found = [first['expires_in'], access_claims['exp'] - access_claims['iat'], first['refresh_expires_in'], refresh_claims['exp'] - refresh_claims['iat']]
+    require(found == [300, 300, 1800, 1800], f'durate inattese: {found}')
+    longest = parity.from_file()['realm.ssoSessionMaxLifespan']
+    require(longest == 28800 and 'offline_access' not in first['scope'], 'durata massima della sessione inattesa')
+    lab.expect(200, SITE + '/api/production/machine-stoppages', token=first['access_token'])
+    ok('AC15-22', 'accesso con PKCE; token di 5 minuti e rinnovo entro 30, letti dai token; sessione di 8 ore, letta dal realm acceso')
+    second = person.renew(first)
+    require(second and second['refresh_token'] != first['refresh_token'], 'rinnovo non riuscito')
+    lab.expect(200, SITE + '/api/production/machine-stoppages', token=second['access_token'])
+    require(person.renew(first) is None, 'refresh token già usato ancora accettato')
+    ok('AC15-22', 'rinnovo riuscito, refresh token già usato rifiutato')
+    # Le stesse due richieste del frontend quando si preme «Esci»: revoca, poi chiusura della sessione.
+    leaving = Session(lab)
+    leaving.sign_in(*lab.person)
+    status, _, _ = leaving.endpoint('revoke', token=leaving.tokens['refresh_token'], token_type_hint='refresh_token')
+    require(status == 200 and leaving.renew(leaving.tokens) is None, 'refresh token revocato ancora accettato')
+    leaving = Session(lab)
+    leaving.sign_in(*lab.person)
+    status, location, _ = leaving.open(REALM + '/protocol/openid-connect/logout?' + urllib.parse.urlencode(dict(
+        id_token_hint=leaving.tokens['id_token'], post_logout_redirect_uri=SITE + '/')))
+    require(status == 302 and location.split('?')[0] == SITE + '/' and leaving.renew(leaving.tokens) is None, f'uscita non riuscita: HTTP {status}')
+    require('kc-form-login' in leaving.page().forms, 'dopo l\'uscita non viene chiesto di accedere')
+    ok('AC15-22', 'revoca e uscita: il refresh token non vale più e l\'accesso richiede di nuovo le credenziali')
+
+
+def rework_cycle(lab):
+    """US02, tutta attraverso Nginx: la commessa già riservata si lavora, si verifica, si rilavora e diventa chiudibile."""
+    token = lab.token()
+    made, checked = f'{SITE}/api/production/work-orders/{lab.order}', f'{SITE}/api/quality/work-orders/{lab.order}'
+    lab.expect(404, checked + '/lot', token=token)
+    lab.expect(200, made + '/work-plan/operations/1/assignment', 'PUT', dict(machineId='MC-CNC-01', operatorId='OP-04'), token)
+    lab.expect(200, made + '/work-plan/operations/1/completion', 'POST', {}, token)
+    until('evento ricevuto da Qualità', lambda: lab.request(checked + '/lot', token=token)[0] == 200, 30)
+    lot = lab.expect(200, checked + '/lot', token=token)
+    # L'elenco contiene solo i pezzi già verificati: gli altri si ricavano dal primo e dall'ultimo.
+    pieces = [f'{lot["firstPieceId"][:-1]}{number}' for number in range(1, 6)]
+    require(lot['counts']['awaitingInspection'] == 5 and pieces[-1] == lot['lastPieceId'], 'lotto diverso da quello atteso')
+    ok('AC15-15', 'commessa, riserva, assegnazione e completamento; l\'evento apre il lotto in Qualità')
+    for piece in pieces[:-1]:
+        lab.expect(201, f'{checked}/pieces/{piece}/inspections/1', 'PUT', dict(outcome='ACCEPTED'), token)
+    wrong = pieces[-1]
+    lab.expect(201, f'{checked}/pieces/{wrong}/inspections/1', 'PUT', dict(outcome='REJECTED', defectCode='DRILLING_MISALIGNED', notes='Prova dello stack'), token)
+    def seen(**expected):
+        quality = lab.expect(200, made + '/quality', token=token)
+        return all(quality['counts'][name] == value for name, value in expected.items()) and quality
+    require(not until('esiti ricevuti da Produzione', lambda: seen(accepted=4, rejected=1), 30)['closable'], 'commessa chiudibile con un pezzo scartato')
+    lab.expect(201, f'{made}/pieces/{wrong}/reworks/1', 'PUT', {}, token)
+    lab.expect(200, f'{made}/pieces/{wrong}/reworks/1/completion', 'POST', {}, token)
+    until('rilavorazione ricevuta da Qualità', lambda: lab.expect(200, f'{checked}/pieces/{wrong}', token=token)['status'] == 'AWAITING_REINSPECTION', 30)
+    lab.expect(201, f'{checked}/pieces/{wrong}/inspections/2', 'PUT', dict(outcome='ACCEPTED'), token)
+    done = until('seconda verifica ricevuta da Produzione', lambda: seen(accepted=5, rejected=0), 30)
+    require(done['closable'] and len(done['pieces']) == 5, 'commessa non chiudibile o identità dei pezzi cambiata')
+    ok('AC15-15', 'verifica con uno scarto, rilavorazione dello stesso pezzo, seconda verifica: commessa chiudibile con cinque pezzi')
+
+
+def stopped_machine(lab):
+    """US03, tutta attraverso Nginx: una macchina assegnata si ferma, si sceglie l'alternativa, poi la si ripristina."""
+    token = lab.token()
+    order = lab.expect(201, SITE + '/api/production/work-orders', 'POST', dict(
+        code='PROVA-' + uuid.uuid4().hex[:12].upper(), quantity=20, specificationId='SPEC-DEMO-026', specificationRevision=1, quoteId='QUOTE-DEMO-026'), token)['id']
+    made = f'{SITE}/api/production/work-orders/{order}'
+    status, _ = lab.request(made + '/material-reservations', 'POST', {}, token, {'Idempotency-Key': str(uuid.uuid4())})
+    require(status in (200, 201), f'riserva: HTTP {status}')
+    operation = made + '/work-plan/operations/1'
+    lab.expect(200, operation + '/assignment', 'PUT', dict(machineId='MC-SAW-02', operatorId='OP-02'), token)
+    stop = SITE + '/api/maintenance/machines/MC-SAW-02/stoppages/1'
+    lab.expect(201, stop, 'PUT', dict(reason='BREAKDOWN', description='Prova dello stack'), token)
+    def stoppages():
+        return lab.expect(200, SITE + '/api/production/machine-stoppages', token=token)['machineStoppages']
+    affected = until('fermo ricevuto da Produzione', stoppages, 30)[0]['affectedOperation']
+    require(affected['workOrderId'] == order, 'il fermo non indica la lavorazione colpita')
+    code = lab.expect(409, operation + '/completion', 'POST', {}, token)['code']
+    alternatives = [machine['machineId'] for machine in affected['alternativeMachines']]
+    ok('AC15-16', f'fermo registrato: la lavorazione assegnata è bloccata ({code}) e Produzione propone {len(alternatives)} alternative')
+    require('MC-CNC-01' in alternatives, 'alternativa compatibile assente')
+    lab.expect(200, operation + '/assignment', 'PUT', dict(machineId='MC-CNC-01', operatorId='OP-02'), token)
+    require(stoppages()[0]['affectedOperation'] is None, 'lavorazione ancora colpita dopo la ripianificazione')
+    lab.expect(201, stop + '/restoration', 'PUT', dict(workPerformed='Prova dello stack'), token)
+    until('ripristino ricevuto da Produzione', lambda: not stoppages(), 30)
+    found = lab.expect(200, made + '/work-plan', token=token)['operations'][0]
+    require(found['status'] == 'ASSIGNED' and found['assignments'][-1]['machineId'] == 'MC-CNC-01', 'il ripristino ha cambiato la pianificazione')
+    lab.expect(200, operation + '/completion', 'POST', {}, token)
+    ok('AC15-16', 'ripianificata sull\'alternativa, macchina ripristinata senza effetti automatici, lavorazione completata')
 
 
 def machine(lab, event):
@@ -472,34 +599,44 @@ def memory(lab):
     ok('AC15-10', 'nessun container ha esaurito la memoria: contatori oom e oom_kill a zero')
 
 
-PHASES = (first_start, hardening, networks, identity, personal_administrator, providers, initial_stock, reservation, memory, restart, recreate,
-          interrupted_configuration, crash, unable_to_start, secrecy)
+# Ogni parte parte da zero e basta a sé stessa: la CI le esegue in due job paralleli.
+PREPARATION = (first_start, identity, personal_administrator, providers, initial_stock, reservation)
+PARTS = dict(
+    operation=(*PREPARATION, hardening, networks, session, rework_cycle, stopped_machine, memory, restart, recreate, interrupted_configuration, crash,
+               unable_to_start, secrecy),
+    copies=(*PREPARATION, rework_cycle, secrecy))
+EVERY = tuple(dict.fromkeys(phase for part in (PARTS['operation'][:-1], PARTS['copies']) for phase in part))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--revision', help='commit delle immagini, se diverso da quello corrente')
-    parser.add_argument('--skip', choices=[phase.__name__ for phase in PHASES[8:]], action='append', default=[], help='salta questa fase; si può ripetere')
-    parser.add_argument('--until', choices=[phase.__name__ for phase in PHASES], help='si ferma dopo questa fase')
+    parser.add_argument('--part', choices=PARTS, help='una sola delle due parti; senza, tutte le fasi sullo stesso stack')
+    parser.add_argument('--skip', choices=[phase.__name__ for phase in EVERY[len(PREPARATION):]], action='append', default=[], help='salta questa fase; si può ripetere')
     options = parser.parse_args()
     commit = options.revision or stack.command('git', '-C', str(ROOT), 'rev-parse', 'HEAD').stdout.strip()
+    planned = PARTS[options.part] if options.part else EVERY
+    phases = [phase for phase in planned if phase.__name__ not in options.skip]
     with tempfile.TemporaryDirectory(prefix='protoforge-stack-') as folder:
         lab = Lab(Path(folder), commit)
         lab.folder.mkdir()
         lab.configuration = json.loads(stack.Stack(lab.folder, lab.project, commit).compose('config', '--format', 'json').stdout)
         lab.token = lambda: Session(lab).sign_in(*lab.person)
         try:
-            for phase in (phase for phase in PHASES if phase.__name__ not in options.skip):
+            for phase in phases:
                 started = time.monotonic()
                 phase(lab)
                 print(f'  ({phase.__name__}: {time.monotonic() - started:.0f} s)', flush=True)
-                if phase.__name__ == options.until:
-                    break
-        except (Failed, access.Failed, stack.Refused, urllib.error.URLError, OSError) as error:
-            sys.exit(f'FALLITO in {phase.__name__}: {lab.clean(str(error))}')
+        except (Failed, access.Failed, stack.Refused, urllib.error.URLError, http.client.HTTPException, OSError, KeyError, ValueError) as error:
+            why = f'FALLITO in {phase.__name__}: {type(error).__name__}, {lab.sanitized(str(error))}'
+            print(why, flush=True)
+            lab.report()
+            # Ripetuto in fondo: nel log della CI è la prima cosa che si legge.
+            sys.exit(why)
         finally:
             lab.remove()
-    print('Prova dello stack riuscita' + (f', senza le fasi {options.skip}' if options.skip else '') + '. Progetto, volumi e segreti di prova eliminati.')
+    print(f'Fasi riuscite: {len(phases)} su {len(planned)}. ' + (f'PROVA NON COMPLETA, saltate: {", ".join(options.skip)}. ' if options.skip else '')
+          + 'Progetto, volumi e segreti di prova eliminati.')
 
 
 if __name__ == '__main__':

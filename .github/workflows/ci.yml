@@ -332,10 +332,10 @@ jobs:
         run: |
           python3 tools/testing/publish-images.py --complete
           python3 tools/testing/publish-images.py --simulate-desktop
-      # Solo su main: le immagini provate passano al job che pubblica come file, con i loro identificativi.
+      # Le immagini provate passano, come file e con i loro identificativi, al job che accende lo stack e, solo su main, a
+      # quello che pubblica: entrambi ricevono le stesse e nessuno le ricostruisce.
       - name: Immagini provate in un file
         id: ids
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         shell: bash
         run: |
           mapfile -t images < <(docker image ls --filter "reference=ghcr.io/frero0/protoforge-*:$GITHUB_SHA" --format '{{.Repository}}:{{.Tag}}')
@@ -348,7 +348,6 @@ jobs:
           docker save "${images[@]}" | zstd -T0 -3 -q -o "$RUNNER_TEMP/images.tar.zst"
           ls -lh "$RUNNER_TEMP/images.tar.zst"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         with:
           name: images
           path: ${{ runner.temp }}/images.tar.zst
@@ -368,10 +367,44 @@ jobs:
       - name: Segreti, controllo preliminare e versioni
         run: python3 tools/testing/production-checks.py
 
+  # Lo stack intero, acceso da zero con le immagini provate qui sopra. Due parti indipendenti in parallelo, ciascuna su un
+  # proprio runner. Solo lettura: non invia nulla al registro.
+  stack-run:
+    name: stack-run (${{ matrix.part }})
+    needs: [images]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [operation, copies]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+          path: ${{ runner.temp }}/images
+      - name: Le stesse immagini del job images
+        shell: bash
+        env:
+          IDS: ${{ needs.images.outputs.ids }}
+        run: |
+          zstd -dc "$RUNNER_TEMP/images/images.tar.zst" | docker load
+          mapfile -t images < <(cut -d ' ' -f 1 <<< "$IDS")
+          test "${#images[@]}" -eq 6
+          diff <(sort <<< "$IDS") <(docker image inspect --format '{{index .RepoTags 0}} {{.Id}}' "${images[@]}" | sort)
+      - name: Stack acceso da zero, provato ed eliminato
+        # In caso di errore la prova mostra stato e ultime righe di ogni container, senza segreti, token o codici.
+        env:
+          PART: ${{ matrix.part }}
+        run: python3 tools/testing/production-stack.py --part "$PART"
+
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [frontend, production, inventory, quality, maintenance, identity, images, stack]
+    needs: [frontend, production, inventory, quality, maintenance, identity, images, stack, stack-run]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
