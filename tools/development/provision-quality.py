@@ -22,8 +22,12 @@ ROLE, USER = 'quality', 'quality-demo'
 
 
 class Realm:
-    def __init__(self, issuer):
+    """Admin API of one realm. Without arguments it uses the administrator of the local development stack."""
+    def __init__(self, issuer, username=None, password=None, context=None):
         base, self.name = issuer.split('/realms/')
+        self.username = username or os.environ.get('KEYCLOAK_ADMIN_USER', 'admin-local')
+        self.password = password or os.environ.get('KEYCLOAK_ADMIN_PASSWORD', 'admin-local-only')
+        self.context = context
         self.token_url = base + '/realms/master/protocol/openid-connect/token'
         self.api = base + '/admin/realms/' + self.name
         self.token, self.renew_at = None, 0.0
@@ -33,10 +37,9 @@ class Realm:
         if force or self.token is None or time.monotonic() >= self.renew_at:
             form = urllib.parse.urlencode(dict(
                 grant_type='password', client_id='admin-cli',
-                username=os.environ.get('KEYCLOAK_ADMIN_USER', 'admin-local'),
-                password=os.environ.get('KEYCLOAK_ADMIN_PASSWORD', 'admin-local-only'))).encode()
+                username=self.username, password=self.password)).encode()
             started = time.monotonic()
-            with urllib.request.urlopen(self.token_url, data=form, timeout=10) as response:
+            with urllib.request.urlopen(self.token_url, data=form, timeout=10, context=self.context) as response:
                 body = json.load(response)
             self.token = body['access_token']
             self.renew_at = started + int(body.get('expires_in', 60)) / 2
@@ -47,7 +50,7 @@ class Realm:
             self.api + path, data=None if body is None else json.dumps(body).encode(), method=method,
             headers={'Authorization': 'Bearer ' + self.admin_token(force=not retry), 'Content-Type': 'application/json'})
         try:
-            with urllib.request.urlopen(request, timeout=10) as response:
+            with urllib.request.urlopen(request, timeout=10, context=self.context) as response:
                 raw = response.read()
                 return json.loads(raw) if raw else None
         except urllib.error.HTTPError as error:
