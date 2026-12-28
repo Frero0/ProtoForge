@@ -655,3 +655,99 @@ Scelte d'autore, da guardare nella revisione:
 - **Un segreto perso non si ricrea se lo stack ha già dati**: quello nuovo non li aprirebbe. Il programma chiede di rimetterlo dalla propria copia.
 - **La password del primo amministratore sta in una cartella propria**, che Keycloak riceve intera: dopo la prima accensione il file può mancare senza che Compose rifiuti l'avvio.
 - **Su Linux i file sono leggibili da tutti dentro una cartella accessibile solo al proprietario**, come nei [punti tecnici](#segreti-e-file). Su Windows il programma non cambia i permessi: valgono quelli della cartella personale. **Non provato su Windows.**
+
+#### B2. Keycloak e identità
+
+| ID | Esito | Prova |
+| --- | --- | --- |
+| AC15-24 | Riuscito sul PC Linux; il confronto fra i realm anche in CI | S: realm acceso uguale al file; nessuna persona, client Postman o provider; cinque utenti di prova dello stack locale rifiutati; pagina di accesso senza pulsanti. C: 84 voci confrontate con il realm locale dopo gli script di sviluppo |
+| AC15-25 | Riuscito sul PC Linux | S: console configurata dalla prima accensione, realm `master` sulla sola porta 9443. B: login nella console, poi utenti, ruoli e provider del realm `protoforge`, senza richieste all'ingresso |
+| AC15-26 | Riuscito con un amministratore di prova; con quello reale lo farà Federico | S: iniziale eliminato e rifiutato, file della password tolto; dopo arresto e riavvio e dopo la ricreazione la console funziona, HSTS è assente e l'iniziale non ricompare |
+| AC15-27 | Riuscito sul PC Linux | S: commessa e riserva attraverso Nginx al primo avvio, scorte diminuite in Magazzino |
+
+Le differenze volute fra i due realm sono elencate, una per una e con il motivo, in `tools/testing/realm-parity.py`: una in più o una in meno fa fallire la CI.
+
+Scelte d'autore:
+
+- **Il primo amministratore si controlla prima di accendere Keycloak.** Keycloak lo crea solo insieme a `master`: accenderlo senza password lascerebbe la console senza nessuno, e una password aggiunta dopo sarebbe ignorata. L'avvio guarda quindi il database e, se la prima accensione si era interrotta a metà, crea l'amministratore con il comando di Keycloak previsto per questo.
+- **Indirizzo della console e HSTS si scrivono con una sola richiesta**: o ci sono entrambi o nessuno dei due.
+- **Lo script dei provider usa la modalità `--production`**, senza password predefinita. Un certificato non riconosciuto lo ferma prima di inviare la password. Un file vuoto da compilare nasce insieme ai segreti.
+- **L'identificativo del service account** è generato con i segreti e scritto nel realm all'importazione: Magazzino lo conosce già.
+
+#### B3. Nginx
+
+| ID | Esito | Prova |
+| --- | --- | --- |
+| AC15-14 | Riuscito | C e locale: otto percorsi vietati sull'ingresso e sei sulla console, fino a 50 forme ciascuno, con e senza barra finale, codificati una e due volte: sempre 404 e nessuna richiesta arrivata a Keycloak |
+| AC15-17 | Riuscito | C e locale: pagina per ogni indirizzo del frontend, 404 per file e API inesistenti. B: ricarica di una pagina riservata |
+| AC15-18 | Riuscito | C e locale: servizio spento, stessa intestazione e stesso codice del proxy di sviluppo; 503 di un servizio invariato. B: con Qualità spenta la pagina dice «Qualità non è raggiungibile» |
+| AC15-19 | Riuscito | C e locale: POST, PUT e GET interrotti da un servizio finto con due indirizzi, arrivati una volta sola. Controprova: con le ripetizioni attive il PUT arriva due volte e la prova fallisce |
+| AC15-20 | Riuscito | C e locale: servizio ricreato con un altro indirizzo, raggiunto senza riavviare Nginx |
+| AC15-21 | Riuscito per le risposte; **non provato** lo sviluppo in HTTP nello stesso browser dopo l'uso dello stack | C e locale: HSTS inviato da un servizio finto e fermato su entrambe le porte. S e B: nessuna risposta con HSTS durante accesso, console e prove dello stack |
+
+Intestazioni aggiunte alle pagine del frontend. Non hanno prodotto errori nel browser durante accesso, ricarica e uscita:
+
+| Intestazione | Perché |
+| --- | --- |
+| `Content-Security-Policy` | La pagina carica solo file e dati della stessa origine e nessun altro sito può incorporarla |
+| `X-Content-Type-Options: nosniff` | Il browser non interpreta un file come un tipo diverso da quello dichiarato |
+| `Referrer-Policy: no-referrer` | L'indirizzo della pagina non arriva ad altri siti |
+
+Alle risposte dei servizi e di Keycloak non si aggiunge nulla: hanno già le proprie.
+
+Scelte d'autore:
+
+- **Un indirizzo ambiguo si rifiuta, non si interpreta.** Barre, punti e percentuali codificati, `;`, `\` e doppie barre danno 404. Nessun indirizzo di ProtoForge li usa.
+- **Nei log non compaiono i parametri degli indirizzi**, perché al ritorno dal login contengono un codice riservato. Per lo stesso motivo gli errori di Nginx si registrano solo dal livello `crit`: l'esito di ogni richiesta resta nel registro degli accessi.
+- **Il controllo di salute di Nginx** risponde solo dentro il container.
+
+#### B4. Compose production
+
+| ID | Esito | Prova |
+| --- | --- | --- |
+| AC15-10 | Riuscito sul PC Linux; Windows non eseguito | S: da zero a otto container sani in 30 secondi con un comando. Un servizio che non può partire viene nominato, con il suo log e senza segreti |
+| AC15-13 | Riuscito sul PC Linux | S: sole porte 443 e 9443, su `127.0.0.1` |
+| AC15-29 | Riuscito sul PC Linux; in CI con B5 | S: scorte caricate, secondo tentativo rifiutato, contenuto identico |
+| AC15-30 | Riuscito sul PC Linux | S: dopo arresto e riavvio, e dopo la ricreazione con gli stessi volumi, restano commessa, scorte, riserva, persona, ruoli e provider. Un evento di Manutenzione in attesa nel broker è consegnato a Produzione in entrambi i casi |
+| AC15-31 | Riuscito sul PC Linux | S: gli otto programmi interrotti insieme dall'interno ripartono e tornano sani da soli |
+| AC15-34 | Riuscito | I e C: versioni uguali; una differenza simulata per ciascun componente è riconosciuta |
+| AC15-36 | Parziale: si completa con B5 e B6 | S: 19 segreti cercati in `docker inspect`, argomenti dei processi, log e uscite del programma, nessuno presente |
+
+Prove in più, senza un criterio proprio: 56 direzioni fra i container, di cui 34 aperte e tutte necessarie; uscita verso Internet del solo Keycloak; a ogni container soltanto i propri segreti; limiti e assenza di swap letti dal kernel; utente non root e file system in sola lettura per tutti.
+
+**Memoria, prima lettura non definitiva.** Immagini locali del commit `6a88c39`, stack appena acceso, 18000 letture in dieci secondi da otto connessioni:
+
+| Container | Riposo, MiB | Dopo il carico | Picco | Limite |
+| --- | --- | --- | --- | --- |
+| postgres | 203 | 210 | 224 | 384 |
+| rabbitmq | 155 | 155 | 207 | 512 |
+| keycloak | 702 | 734 | 735 | 1024 |
+| inventory | 274 | 275 | 284 | 512 |
+| production | 303 | 354 | 357 | 512 |
+| quality | 288 | 288 | 313 | 512 |
+| maintenance | 267 | 337 | 338 | 512 |
+| nginx | 10 | 11 | 30 | 128 |
+| **Somma** | 2202 | 2364 | 2488 | 4096 |
+
+Contatori `oom` e `oom_kill` a zero per tutti. Il picco comprende l'avvio. Non sostituisce AC15-33.
+
+Scelte d'autore:
+
+- **Undici reti piccole invece di poche grandi**: due container condividono una rete solo se si parlano. Le sottoreti sono esplicite perché Docker, da solo, ne offre circa trenta in tutto; il programma sceglie un prefisso libero.
+- **Le scorte le carica un secondo container di Magazzino**, con le regole del servizio stesso, eliminato subito dopo.
+- **I database si preparano a ogni avvio** creando soltanto ciò che manca: così una prima accensione interrotta si completa ripetendo il comando.
+- **L'attesa massima per la salute è di 300 secondi.**
+
+#### Limiti e prove non eseguite in questa sessione
+
+- **Windows non eseguito**, né per il programma né per lo stack.
+- **La prova dello stack intero non è ancora in CI**: è `tools/testing/production-stack.py`, eseguita sul PC Linux. In CI girano segreti, versioni, confronto dei realm e prove delle immagini.
+- **Browser**: Chrome sul PC Linux, con il controllo del certificato disattivato **solo in quella finestra di prova**, perché l'autorità era usa e getta. Il certificato riconosciuto senza avvisi resta in AC15-38.
+- **Provider con credenziali finte.** Accessi reali in B7.
+- **Durate, rinnovo e revoca attraverso Nginx** non provati: sono AC15-22, in B5.
+- **Rifiuto 401 dei servizi**: l'intestazione `WWW-Authenticate` contiene un indirizzo `http://localhost`, costruito dal servizio che non conosce l'ingresso HTTPS. Il frontend non lo usa. Codice dei servizi non toccato.
+- **GitGuardian segnala tre «password» nel file `tools/testing/production-checks.py`.** Sono falsi positivi: le parole «pubblico», «manca» e «vuoto», scritte nei test accanto ai nomi dei segreti. Vanno chiuse dal suo pannello; non sono fra i controlli di `ci`.
+
+#### Da dove riprendere
+
+Branch `feat/tsk-15-stack`, PR #54 in bozza. Prossima tappa **B5**: portare `production-stack.py` in un job della CI che usi le immagini costruite nella stessa esecuzione, poi aggiungere US02 fino all'evento e accesso, rinnovo oltre i cinque minuti, uscita e revoca in HTTPS. Seguono B6 e B7. Lo stack definitivo `protoforge-production` e la sua cartella dei segreti **non sono stati creati**.

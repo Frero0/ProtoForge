@@ -1041,7 +1041,7 @@ Vanno eseguiti uno dopo l'altro, non insieme: lavorano sullo stesso realm. Ogni 
 
 ## Immagini e configurazione production — TSK-15
 
-La [scheda TSK-15](tasks/TSK-15-stack-production.md) e l'[ADR-0011](adr/0011-stack-production-proposta.md) definiscono decisioni, criteri ed evidenze. Un'**immagine** è un pacchetto pronto da eseguire, con il programma e tutto ciò che gli serve. Questa sezione descrive le sei immagini e la loro configurazione; il comando che accende lo stack completo arriva con la seconda PR applicativa.
+La [scheda TSK-15](tasks/TSK-15-stack-production.md) e l'[ADR-0011](adr/0011-stack-production-proposta.md) definiscono decisioni, criteri ed evidenze. Un'**immagine** è un pacchetto pronto da eseguire, con il programma e tutto ciò che gli serve. Questa sezione descrive le sei immagini, la loro configurazione e il [comando che accende lo stack completo](#stack-production-completo).
 
 ### Indirizzi del frontend
 
@@ -1061,10 +1061,10 @@ Un `Dockerfile` per componente in `infra/images/`. Il nome è `ghcr.io/frero0/pr
 | Immagine | Contenuto | Porta interna | Utente |
 | --- | --- | --- | --- |
 | `production`, `inventory`, `quality`, `maintenance` | Java 25 di Temurin e il JAR del servizio, copiato e non ricompilato | 8080, 8081, 8082, 8083 | 10001 |
-| `frontend` | Nginx e i file compilati. Le pagine ricevono `index.html`; file mancanti, `/api` e `/identity` rispondono 404 | 8080 | 101 |
+| `frontend` | Nginx e i file compilati: pagine, API, accesso e console di Keycloak. Non parte senza certificato e chiave in `/run/secrets` | 8443 per l'ingresso, 9443 per la console, entrambe HTTPS | 101 |
 | `keycloak` | Stessa versione dello stack locale, già preparata per PostgreSQL, controllo di salute e percorso `/identity` | 8080; salute su 9000, `/identity/health/ready` | 1000 |
 
-HTTPS, instradamento delle API e di `/identity`, realm e segreti arrivano con la seconda PR applicativa. Il file `.dockerignore` elenca ciò che **può** entrare nella costruzione: tutto il resto, compresi file di ambiente e `.git`, resta fuori.
+Certificati, realm e segreti non sono nelle immagini: li fornisce lo stack all'avvio. Il file `.dockerignore` elenca ciò che **può** entrare nella costruzione: tutto il resto, compresi file di ambiente e `.git`, resta fuori.
 
 ### Configurazione production dei servizi
 
@@ -1104,10 +1104,39 @@ La seconda prova richiede anche `openssl` e Chrome o Chromium raggiungibili dal 
 Sul PC di Davide la costruzione è durata circa 4 minuti e la prova delle immagini 3 e mezzo. La costruzione ha lasciato liberi 842 MiB partendo da 3318: chiudere prima i programmi non necessari.
 
 - Il primo comando **rifiuta un albero con modifiche**, anche solo con file nuovi: l'etichetta indicherebbe un codice diverso. Compila i quattro JAR senza eseguirne i test e il frontend, uno alla volta, poi costruisce le immagini. Non pubblica nulla. Con `--compiled` riusa i file già compilati.
-- Il secondo prova le immagini del commit corrente. Crea rete e container con un nome proprio, ne accende al massimo un servizio Java alla volta e alla fine rimuove tutto. Con `--only` si sceglie un gruppo: `contenuto`, `pagine`, `login`, `servizi`, `keycloak`.
+- Il secondo prova le immagini del commit corrente. Crea rete e container con un nome proprio, ne accende al massimo un servizio Java alla volta e alla fine rimuove tutto. Con `--only` si sceglie un gruppo: `contenuto`, `pagine`, `ingresso`, `login`, `servizi`, `keycloak`. `ingresso` prova percorsi vietati, errori, ripetizioni e intestazioni di Nginx davanti a servizi finti.
 - L'avviso «legacy builder is deprecated» compare se Docker non ha buildx: la costruzione funziona lo stesso.
 
 La CI prova le immagini con JAR che hanno superato i test nella stessa esecuzione; qui i JAR vengono dalla costruzione locale dello stesso commit. Le immagini locali servono per provare e rivedere, non per pubblicare. Per eliminarle: `docker image rm` con i nomi stampati alla fine.
+
+### Stack production completo
+
+Un solo programma, uguale su Linux e Windows, prepara e accende gli otto container di `infra/production/compose.yaml`. Compose non si usa direttamente: il programma sceglie immagini, cartella dei segreti e reti. Backup, ripristino e guida passo per passo arrivano con le tappe successive della [scheda](tasks/TSK-15-stack-production.md#piano-dellincaricato).
+
+| Comando | Che cosa fa |
+| --- | --- |
+| `python3 tools/production/stack.py segreti` | Crea i segreti interni che mancano e dice che cosa resta da aggiungere a mano |
+| `… controlla` | Elenca in una volta sola tutto ciò che impedisce l'avvio |
+| `… avvia --commit <commit completo>` | Controlla, accende e termina quando tutto è sano. Il commit resta registrato: dopo basta `avvia`, che si può sempre ripetere |
+| `… stato` | Mostra commit delle immagini e salute di ogni container |
+| `… scorte` | Carica le scorte iniziali, una volta sola, con lo stack acceso |
+| `… ferma` | Ferma i container; dati, utenti e ruoli restano |
+
+Tre opzioni valgono per tutti i comandi: `--progetto` cambia il nome dello stack, `--segreti` la cartella, `--autorita` indica il certificato di un'autorità locale che il PC non riconosce già. Servono le porte 443 e 9443 libere e circa 4 GiB di memoria disponibile. L'applicazione è su `https://localhost`, la console su `https://localhost:9443`.
+
+I provider di accesso si configurano con lo stesso script dello sviluppo, che chiede la password dell'amministratore senza mostrarla:
+
+```bash
+python3 tools/development/provision-identity-providers.py --production --admin <il proprio utente amministratore>
+```
+
+Le prove non toccano lo stack definitivo:
+
+| Comando | Che cosa prova | Durata su Linux |
+| --- | --- | --- |
+| `python3 tools/testing/production-checks.py` | Segreti, controllo preliminare e versioni uguali allo stack locale, senza Docker | 3 secondi |
+| `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, scorte, riserva, riavvio, ricreazione, guasti, memoria | Circa 3 minuti |
+| `python3 tools/testing/realm-parity.py --project <progetto>` | Realm production uguale a quello dello stack locale acceso, salvo le differenze elencate nel file. Aggiunge al realm locale ruoli e utenti degli script di sviluppo | Pochi secondi |
 
 ### Pubblicazione
 
