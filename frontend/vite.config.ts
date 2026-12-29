@@ -22,6 +22,9 @@ function service(target: string, code: string): ProxyOptions {
 
 export default defineConfig({
   plugins: [react()],
+  // Ogni asset resta un file: la Content-Security-Policy dell'immagine pubblicata blocca gli indirizzi data:, che Vite
+  // userebbe per i file sotto i 4 KB, come le icone.
+  build: { assetsInlineLimit: 0 },
   server: {
     host: 'localhost', port: 5173, strictPort: true,
     proxy: {

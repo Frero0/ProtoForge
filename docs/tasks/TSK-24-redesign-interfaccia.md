@@ -96,6 +96,10 @@ UI-03.5, 29 dicembre 2026, Windows, Node 26.15.0:
 - Conferma ed esiti dell'assegnazione e del completamento ricevono il focus come prima; gli esiti provati sono interamente visibili a 1440, 1280 e 390 px.
 - Non eseguito: prova con Keycloak reale e API accese; lettore di schermo; Linux.
 
-Da risolvere prima della pubblicazione, emerso durante UI-03.5 e risalente a UI-01: nella build Vite incorpora le icone SVG piccole come `data:`, che la Content-Security-Policy di `infra/images/frontend/nginx.conf` blocca. In sviluppo non si nota. Verificato servendo la build con la stessa intestazione: il marchio della home pubblica non si carica. Nessuna modifica fatta.
+Icone della build, 29 dicembre 2026, Windows, Node 26.15.0. Vite incorporava nel codice, come indirizzi `data:`, i file sotto i 4 KB: tredici delle quattordici immagini del design system. La Content-Security-Policy dell'immagine pubblicata ammette solo file della stessa origine e le bloccava; in sviluppo non si notava. Ora `build.assetsInlineLimit: 0` in `vite.config.ts` mantiene ogni asset come file; la regola di sicurezza non cambia.
+- Build servita dall'immagine nginx e dal `nginx.conf` del progetto, in un container temporaneo, con accesso e risposte dei servizi simulati: 13 viste a 1440 e 390 px, comprese home pubblica, home con uno o più ruoli e attesa del ruolo. Prima 302 immagini bloccate su 308, dopo nessuna e nessuna violazione segnalata dal browser. Marchio, icone, illustrazione, favicon e font arrivano con il tipo corretto.
+- Le 26 schermate sono identiche, pixel per pixel, a quelle della build precedente con la regola disattivata nel solo browser di prova. I 14 file pubblicati sono uguali ai sorgenti.
+- 1.192 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente. In un'esecuzione precedente `WorkPlanning.test.tsx` non si era caricato per un errore di Vite sui file di `contracts/` («Denied ID»); non si è ripetuto nella suite completa successiva né in 16 caricamenti di prova. Causa non accertata.
+- Non eseguito: immagine completa costruita dalla CI, Keycloak e API reali, altri browser.
 
-Prossimo punto: icone della build, poi UI-03.6, Esiti e rilavorazioni.
+Prossimo punto: UI-03.6, Esiti e rilavorazioni.
