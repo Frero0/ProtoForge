@@ -56,41 +56,7 @@
 .publicHero { min-height: 390px; }
 .publicHero .intro { padding-block: 36px; }
 .publicHero .intro h1 { max-width: 20ch; }
-.intro .sessionMessage, .waitingMessage { margin-top: var(--pf-space-16); }
-
-.waitingContainer { display: grid; justify-items: center; }
-.waiting {
-  width: min(100%, 560px);
-  padding: clamp(24px, 5vw, 40px);
-  border: 1px solid var(--pf-color-line);
-  border-radius: var(--pf-radius-panel);
-  background: var(--pf-color-white);
-  box-shadow: var(--pf-shadow);
-  font: 400 16px/25px var(--pf-font-body);
-}
-.waitingIcon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: var(--pf-space-20);
-  border-radius: var(--pf-radius-icon);
-  background: var(--pf-color-deep);
-}
-.waiting h1 {
-  margin-bottom: var(--pf-space-12);
-  font: 700 clamp(28px, 4vw, 36px)/1.2 var(--pf-font-title);
-  letter-spacing: -.025em;
-}
-.waiting p { color: var(--pf-color-muted); overflow-wrap: anywhere; }
-.waiting p strong { color: var(--pf-color-ink); }
-.waiting > button { margin-top: var(--pf-space-8); }
-.waitingMessage {
-  margin-bottom: 0;
-  padding: var(--pf-space-12);
-  border-radius: var(--pf-radius-control);
-  background: var(--pf-color-soft);
-}
+.intro .sessionMessage { margin-top: var(--pf-space-16); }
 
 @media (max-width: 650px) {
   .publicHero { min-height: 0; }

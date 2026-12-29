@@ -148,6 +148,10 @@ describe('uscita', () => {
     const { leave } = await machine(); click('Esci'); await pass(); expect(keycloak.calls.map(({ path, body }) => [path, body.get('token'), body.get('token_type_hint')])).toEqual([['revoke', 'refresh-1', 'refresh_token']]);
     expect(leave).toHaveBeenCalledExactlyOnceWith({ id_token_hint: 'id-di-prova', post_logout_redirect_uri: 'http://localhost:5173/', state: { logout: true } }); expect(order().at(-1)).toBe('openid-configuration');
   });
+  it('durante l’uscita la pagina non parla di accesso', async () => {
+    await machine(); click('Esci'); await pass(); expect(screen.getByRole('heading', { level: 1, name: 'Attendi un momento' })).toBeInTheDocument(); expect(screen.getByText('Uscita in corso…')).toBeInTheDocument();
+    expect(screen.queryByText(/[Aa]ccesso/)).not.toBeInTheDocument(); expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
   it.each([['5xx', () => new Response('', { status: 503 })], ['rete', () => { throw new TypeError('rete'); }]])('revoca non riuscita (%s) con Keycloak raggiungibile: l’uscita prosegue', async (_name, answer) => {
     const { leave } = await machine(); keycloak.once('revoke', answer); click('Esci'); await pass(); expect(leave).toHaveBeenCalledOnce();
   });

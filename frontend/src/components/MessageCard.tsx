@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import lock from '../design/assets/lock.svg';
-import home from '../pages/Home.module.css';
 import styles from './MessageCard.module.css';
 const signs = {
   waiting: <span className={styles.spinner} />,
@@ -10,8 +9,8 @@ const signs = {
 };
 /** Una pagina che ha solo un messaggio e un'azione: non trovata, ID non valido, accesso, errore. Non dipende da sessione o percorso. */
 export function MessageCard({ sign, title, live, children }: { sign: keyof typeof signs; title: string; live?: 'polite'; children: ReactNode }) {
-  return <div className={home.waitingContainer}><section className={`${home.waiting} ${styles.card}`} aria-live={live}>
-    <div className={`${home.waitingIcon} ${styles.icon} ${sign === 'failed' ? styles.failed : ''}`} aria-hidden="true">{signs[sign]}</div>
+  return <div className={styles.container}><section className={styles.card} aria-live={live}>
+    <div className={sign === 'failed' ? `${styles.icon} ${styles.failed}` : styles.icon} aria-hidden="true">{signs[sign]}</div>
     <h1>{title}</h1>{children}
   </section></div>;
 }

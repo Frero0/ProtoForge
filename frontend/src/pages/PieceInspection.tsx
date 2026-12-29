@@ -71,7 +71,7 @@ function PiecePage({ orderId, pieceId }: { orderId: string; pieceId: string }) {
   return <div className={shared.page}>
     <div className={shared.heading}><div><h1><small>Pezzo</small> <span>{pieceId}</span></h1>{piece && <Status status={piece.status} />}</div>
       <div className={shared.links}><Link className={shared.secondary} to={lotPath(orderId)} state={{ lastInspection: last }}>Torna al lotto</Link></div></div>
-    <div className={shared.overview}><div className={shared.reading}><PageStatus reading={reading} service="Qualità" busy={busy} expected={notOpen} /></div>
+    <div className={shared.overview}><div className={`${shared.reading} ${shared.loading}`}><PageStatus reading={reading} service="Qualità" busy={busy} expected={notOpen} /></div>
       {data && <section className={`${shared.about} ${styles.lot}`} aria-labelledby="lot-title"><h2 id="lot-title">Lotto {data.lot.workOrderCode}</h2><LotSummary counts={data.lot.counts} quantity={data.lot.quantity} compact /></section>}</div>
     {notOpen && <LotNotOpen />}
     {!confirmed && <LastInspectionLine last={last} />}

@@ -54,7 +54,7 @@ function LotPage({ orderId }: { orderId: string }) {
   return <div className={shared.page}>
     <div className={shared.heading}><h1>{lot ? <><small>Lotto</small> <span>{lot.workOrderCode}</span></> : 'Lotto'}</h1>
       <div className={shared.links}><Link className={shared.secondary} to={lotsPath}>Tutti i lotti</Link></div></div>
-    <div className={shared.overview}><div className={shared.reading}><PageStatus reading={reading} service="Qualità" busy={false} expected={notOpen} /></div>
+    <div className={shared.overview}><div className={`${shared.reading} ${shared.loading}`}><PageStatus reading={reading} service="Qualità" busy={false} expected={notOpen} /></div>
       {lot && <p className={`${shared.about} ${styles.about}`}>Aperto il <Instant value={lot.openedAt} /> · pezzi da {lot.firstPieceId} a {lot.lastPieceId}</p>}</div>
     {notOpen && <LotNotOpen />}
     <LastInspectionLine last={last} />

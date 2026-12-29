@@ -35,7 +35,7 @@ describe('percorsi della base React', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Riprova l’accesso' })); expect(value.login).toHaveBeenCalledExactlyOnceWith('/auth/callback');
   });
   it('un accesso rifiutato dice il motivo e riprova solo su richiesta', () => {
-    const value = { ...fixture('error'), message: 'Accesso non completato. Puoi riprovare dalla pagina iniziale.' }; start('/auth/callback', value);
+    const value = { ...fixture('error'), message: 'Accesso non completato. Puoi riprovare.' }; start('/auth/callback', value);
     expect(screen.getByRole('heading', { name: 'Accedi a ProtoForge' })).toBeInTheDocument(); expect(screen.getByText(value.message)).toBeInTheDocument(); expect(value.login).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Accedi di nuovo' })); expect(value.login).toHaveBeenCalledExactlyOnceWith('/auth/callback');
   });

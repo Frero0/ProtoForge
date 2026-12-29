@@ -35,8 +35,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-05.3 | Macchine ferme, viste da Produzione | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-06.1 | Diagnostica di Produzione | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-06.2 | Schermate secondarie: indirizzi errati, accesso, sessione, errore di visualizzazione | Realizzata; approvata da Davide il 29 dicembre 2026 |
-
-La fase successiva, UI-07, parte dai punti aperti elencati in fondo alla scheda; ambito e ordine sono da definire.
+| UI-07.1 | Rifiniture finali: scheda dei messaggi, titolo in uscita, testo dell'accesso non riuscito, attesa in Qualità | Realizzata; approvata da Davide il 29 dicembre 2026 |
 
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
@@ -46,11 +45,12 @@ La fase successiva, UI-07, parte dai punti aperti elencati in fondo alla scheda;
 
 ## Branch
 - Base di partenza: main aggiornato, `9ac933475e5f7fdf66ddd898b22696f08480fa5a`.
-- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`, e tutta UI-04, integrata nello stesso giorno in fast-forward da `458dc36` a `4932340`, e tutta UI-05, sempre in fast-forward, da `4932340` a `e24a635`.
+- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`, e tutta UI-04, integrata nello stesso giorno in fast-forward da `458dc36` a `4932340`, e tutta UI-05, sempre in fast-forward, da `4932340` a `e24a635`, e tutta UI-06, da `e24a635` a `a25b227`.
 - Branch di lavoro di UI-03: `ui/commesse`, creato da `ui/redesign` in `dbca116`. Eccezione alla base main: UI-03 usa il design system e il layout di UI-01 e UI-02, non ancora integrati su main.
 - Branch di lavoro di UI-04: `ui/qualita`, creato da `ui/redesign` in `458dc36618c0a843e87f9a0f186b2f12f6d1cb97`, per lo stesso motivo.
 - Branch di lavoro di UI-05: `ui/manutenzione`, creato da `ui/redesign` in `4932340dc934177d475a89f33941d8c221107503`, per lo stesso motivo.
 - Branch di lavoro di UI-06: `ui/diagnostica`, creato da `ui/redesign` in `e24a635c6f218ac3c0b4b280badd0791b825c595`, per lo stesso motivo.
+- Branch di lavoro di UI-07: `ui/rifiniture`, creato da `ui/redesign` in `a25b22767d231a4fafd661d691259b89bcb7e137`, per lo stesso motivo.
 - Destinazione della PR: main, a partire da `ui/redesign`. Nessuna PR è aperta.
 
 ## Criteri di accettazione
@@ -277,26 +277,30 @@ UI-06.2, schermate secondarie, 29 dicembre 2026, Windows, Node 26.15.0. Approvat
 - Browser: 26 situazioni a 1440 e 390 px con sessione simulata, larghezze fra 320 e 1600 px, tastiera. Con il Keycloak locale vero: ritorno senza dati, ritorno con codice falso e invio alla pagina di accesso. Keycloak irraggiungibile è stato simulato bloccando la richiesta. Diciotto situazioni delle altre pagine, a 1440, 700 e 390 px, identiche a `ec586a3`.
 - Tre test nuovi e uno esteso. 1.237 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati un accesso completo con Keycloak, lettore di schermo e altri browser.
 
-Riepilogo di UI-06, 29 dicembre 2026. Due commit locali in `ui/diagnostica` sopra `e24a635`, non ancora integrati in `ui/redesign`:
+Riepilogo di UI-06, 29 dicembre 2026. Due commit in `ui/diagnostica` sopra `e24a635`, integrati in `ui/redesign` in fast-forward:
 
 | Commit | Contenuto | Test superati |
 | --- | --- | --- |
 | `ec586a3` | UI-06.1, Diagnostica di Produzione | 1.234 |
-| Quello che contiene questa tabella, `feat(frontend): uniforma le schermate secondarie` | UI-06.2, schermate secondarie | 1.237 |
+| `a25b227` | UI-06.2, schermate secondarie | 1.237 |
 
 Verifiche ancora mancanti per UI-06:
 - Accesso completo con Keycloak: ingresso, ritorno alla pagina richiesta, uscita, scadenza e rinnovo della sessione con le schermate nuove.
 - Diagnostica con il servizio Produzione reale, compresi 401, 403 e servizio spento.
 - Lettore di schermo, altri browser e dispositivi touch reali; il mobile è stato provato come larghezza della finestra.
 - Linux e immagine completa costruita dalla CI; il pacchetto di produzione è stato provato in locale, senza l'immagine nginx.
-- Revisione indipendente di UI-06, e poi quella sulla PR, con il revisore ancora da indicare.
+- Revisione indipendente sulla PR, con il revisore ancora da indicare. Quella di Codex su UI-06, commit `a25b227`, ha dato esito positivo, come riferito da Davide.
 
 Restano aperte anche le verifiche elencate per UI-05.
 
-Punti aperti per UI-07, non ancora autorizzati:
-- Durante l'uscita da una pagina protetta il titolo è «Accesso in corso» e il testo «Uscita in corso…».
-- Dopo un accesso fallito il testo dice di riprovare dalla pagina iniziale, ma il pulsante accanto riprova subito. Il testo sta in `auth/SessionProvider.tsx`.
-- Nelle tre pagine di Qualità l'attesa della prima lettura è testo semplice; in Manutenzione e Macchine ferme ha riquadro e indicatore.
-- Errore intermittente «Denied ID» di Vite nei test, sui file di `contracts/`: causa da approfondire. Può far fallire la CI senza un difetto del codice.
+UI-07.1, rifiniture finali, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide.
+- Gli stili della scheda dei messaggi stanno in `MessageCard.module.css` e non più nel modulo della home. Li usa anche «In attesa di abilitazione». L'aspetto non cambia.
+- Durante l'uscita da una pagina protetta il titolo è «Attendi un momento», sopra «Uscita in corso…»; prima era «Accesso in corso». Durante l'accesso resta «Accesso in corso».
+- Dopo un accesso non riuscito il testo è «Accesso non completato. Puoi riprovare.», corretto sia accanto ad «Accedi di nuovo» sia nella pagina iniziale. In `auth/` cambia solo questa stringa, come autorizzato da Davide.
+- Nelle tre pagine di Qualità l'attesa della prima lettura ha il riquadro e l'indicatore già usati in Manutenzione. Con i dati caricati le pagine non cambiano.
+- Browser con sessione e servizi simulati, 35 situazioni a 1440 e 390 px: 58 confronti identici a `a25b227`; gli altri 12 sono le sei situazioni modificate, alle due larghezze.
+- Un test nuovo. 1.238 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-Prossimo punto: revisione indipendente di UI-06 e definizione di UI-07.
+Resta aperto l'errore «Denied ID» nei test: causa trovata, correzione separata in UI-07.2.
+
+Prossimo punto: UI-07.2 e revisione indipendente di UI-07.1.
