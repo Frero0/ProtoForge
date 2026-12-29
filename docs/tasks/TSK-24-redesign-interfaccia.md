@@ -122,7 +122,7 @@ Orario dell'ultima lettura, 29 dicembre 2026, Windows, Node 26.15.0. Approvato d
 - In un minuto, prima e dopo: 12 letture automatiche in Esiti, nessuna in Lavorazioni.
 - 1.197 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
 
-UI-03-R2, conferma e pagine in Esiti, 29 dicembre 2026, Windows, Node 26.15.0. Approvato da Davide. Rilievo P2 della revisione su `a11553f`: con almeno 21 pezzi in un gruppo, una rilettura poteva spostare il pezzo su un'altra pagina mentre la conferma del completamento era aperta. La conferma stava nella riga del pezzo e spariva con lei, ma la richiesta restava in memoria: il focus andava perso e la conferma ricompariva cambiando pagina.
+UI-03-R2, conferma e pagine in Esiti, 29 dicembre 2026, Windows, Node 26.15.0. Approvato da Davide, commit `aa80d34`. Rilievo P2 della revisione su `a11553f`: con almeno 21 pezzi in un gruppo, una rilettura poteva spostare il pezzo su un'altra pagina mentre la conferma del completamento era aperta. La conferma stava nella riga del pezzo e spariva con lei, ma la richiesta restava in memoria: il focus andava perso e la conferma ricompariva cambiando pagina.
 - Ora la conferma segue il pezzo. Se il pezzo è in un'altra pagina, resta nel suo gruppo, prima o dopo l'elenco, dal lato in cui si trova il pezzo. Se aveva il focus lo conserva e resta visibile.
 - Se il pezzo non è più nella rilavorazione mostrata, la conferma si chiude con l'avviso «Conferma chiusa», che riceve il focus solo se era andato perso. La richiesta si cancella: nessuna lettura la riapre.
 - «Annulla» riporta il focus al pulsante del pezzo o, se è in un'altra pagina, ai comandi di pagina del gruppo.
@@ -131,9 +131,11 @@ UI-03-R2, conferma e pagine in Esiti, 29 dicembre 2026, Windows, Node 26.15.0. A
 - 1.204 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
 - Da affrontare durante UI-04: quando «Precedente» o «Successiva» si disattiva perché si è arrivati alla prima o all'ultima pagina, il focus da tastiera si perde. Il difetto è in `components/Paged.tsx`, vale per tutti gli elenchi a pagine ed era già su main.
 
-UI-03-R2, stili condivisi, 29 dicembre 2026. Approvato da Davide. Rilievo P3: Lavorazioni, Esiti e Riserva importavano stili generici dai moduli della home e del dettaglio. Le regole usate da più pagine sono ora in `frontend/src/pages/Shared.module.css`; i moduli della home e del dettaglio contengono solo ciò che usano le rispettive pagine.
+UI-03-R2, stili condivisi, 29 dicembre 2026. Approvato da Davide, commit `9a0a7db`. Rilievo P3: Lavorazioni, Esiti e Riserva importavano stili generici dai moduli della home e del dettaglio. Le regole usate da più pagine sono ora in `frontend/src/pages/Shared.module.css`; i moduli della home e del dettaglio contengono solo ciò che usano le rispettive pagine.
 - Le regole sono spostate senza modifiche. Otto selettori che legavano una classe condivisa a una pagina sono riscritti con classi locali o con l'elemento, con lo stesso effetto.
 - Confronto fra le build prima e dopo l'estrazione: 53 situazioni di tutte le pagine interessate a 1440, 820, 390 e 320 px. Stili calcolati identici per tutti gli elementi, anche al passaggio del mouse e con il focus su 214 comandi a 1440 px. Immagini identiche in 210 casi su 212; i due restanti, ripetuti, differivano a volte anche fra due copie della stessa versione.
 - 1.204 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente, dopo entrambe le correzioni.
+
+Esito della review di Codex, 29 dicembre 2026: P2 e P3 approvati entrambi sul commit `9a0a7db`, come riferito da Davide.
 
 Prossimo punto: UI-04, Qualità.
