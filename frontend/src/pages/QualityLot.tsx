@@ -5,7 +5,7 @@ import { readLot } from '../api/inspections';
 import { useQualityApi } from '../api/useApi';
 import { RequireSession } from '../auth/RequireSession';
 import { Instant } from '../components/Instant';
-import { LastInspectionLine, LotNotOpen } from '../components/LotParts';
+import { LastInspectionLine, LotAccepted, LotNotOpen } from '../components/LotParts';
 import { LotMark, LotSummary } from '../components/LotSummary';
 import { PageStatus } from '../components/PageStatus';
 import { Paged } from '../components/Paged';
@@ -37,7 +37,7 @@ function PieceChoice({ lot, orderId }: { lot: Lot; orderId: string }) {
     event.preventDefault(); setChecked(true);
     if (id) void navigate(piecePath(orderId, id), { state: location.state }); else input.current?.focus();
   }
-  return <form className={styles.group} onSubmit={open} noValidate aria-labelledby="choice-title"><h2 id="choice-title">Scegli un pezzo</h2>
+  return <form className={`${shared.panel} ${styles.group}`} onSubmit={open} noValidate aria-labelledby="choice-title"><h2 id="choice-title">Scegli un pezzo</h2>
     <div className={styles.choice}><label htmlFor="piece-number">Numero del pezzo</label>
       <input ref={input} id="piece-number" inputMode="numeric" autoComplete="off" value={value} aria-invalid={error} aria-describedby={`piece-help${error ? ' piece-error' : ''}`}
         onChange={event => { setTyped(event.target.value); setChecked(false); }} />
@@ -56,21 +56,21 @@ function LotPage({ orderId }: { orderId: string }) {
       <div className={shared.links}><Link className={shared.secondary} to={lotsPath}>Tutti i lotti</Link></div></div>
     <div className={shared.overview}><div className={shared.reading}><PageStatus reading={reading} service="Qualità" busy={false} expected={notOpen} /></div>
       {lot && <p className={`${shared.about} ${styles.about}`}>Aperto il <Instant value={lot.openedAt} /> · pezzi da {lot.firstPieceId} a {lot.lastPieceId}</p>}</div>
-    {notOpen && <div className={styles.waiting}><LotNotOpen /></div>}
-    {last && <div className={styles.last}><LotMark kind={last.outcome === 'ACCEPTED' ? 'accepted' : 'rejected'} /><LastInspectionLine last={last} /></div>}
+    {notOpen && <LotNotOpen />}
+    <LastInspectionLine last={last} />
     {lot && <><div><LotSummary counts={lot.counts} quantity={lot.quantity} /></div>
-      {allAccepted(lot) ? <div className={styles.accepted}><LotMark kind="accepted" /><p>Tutti i pezzi del lotto sono accettati.</p></div> : <div className={styles.work}>
-        <section className={`${styles.group} ${again.length > 0 ? styles.again : ''}`} aria-labelledby="again-title"><h2 id="again-title">{again.length > 0 && <LotMark kind="again" />}Da riverificare {again.length > 0 && <Total value={again.length} />}</h2>
+      {allAccepted(lot) ? <LotAccepted /> : <div className={styles.work}>
+        <section className={`${shared.panel} ${styles.group} ${again.length > 0 ? styles.again : ''}`} aria-labelledby="again-title"><h2 id="again-title">{again.length > 0 && <LotMark kind="again" />}Da riverificare {again.length > 0 && <Total value={again.length} />}</h2>
           {again.length > 0 ? <Paged items={again} label="Pezzi da riverificare" render={piece => <li key={piece.pieceId} className={styles.todo}><PieceLink orderId={orderId} piece={piece} />
             <span className={`${shared.secondary} ${styles.open}`} aria-hidden="true">Apri la verifica<img src={arrow} alt="" /></span></li>} /> : <p>Nessun pezzo da riverificare.</p>}
           {lot.counts.rejected > 0 && <p className={shared.hint}>{lot.counts.rejected === 1 ? 'Un pezzo respinto attende' : `${italian(String(lot.counts.rejected))} pezzi respinti attendono`} la rilavorazione. Quando Produzione la completa, il pezzo torna qui dopo qualche secondo.</p>}</section>
         <PieceChoice lot={lot} orderId={orderId} /></div>}
-      {lot.pieces.length > 0 && <section className={`${styles.group} ${styles.done}`} aria-labelledby="done-title"><h2 id="done-title">Pezzi già verificati <Total value={lot.pieces.length} /></h2>
+      {lot.pieces.length > 0 && <section className={`${shared.panel} ${styles.group} ${styles.done}`} aria-labelledby="done-title"><h2 id="done-title">Pezzi già verificati <Total value={lot.pieces.length} /></h2>
         <Paged items={lot.pieces} label="Pezzi già verificati" render={piece => <li key={piece.pieceId}><LotMark kind={marks[piece.status]} /><PieceLink orderId={orderId} piece={piece} /><img src={arrow} alt="" /></li>} /></section>}</>}
   </div>;
 }
 export function QualityLot() {
   const { orderId } = useParams();
-  if (!isOrderId(orderId)) return <div className={`${shared.page} ${styles.invalid}`}><InvalidLink to={lotsPath} label="Torna ai lotti" /></div>;
+  if (!isOrderId(orderId)) return <div className={`${shared.page} ${shared.invalid}`}><InvalidLink to={lotsPath} label="Torna ai lotti" /></div>;
   return <RequireSession><LotPage key={orderId} orderId={orderId} /></RequireSession>;
 }

@@ -1,22 +1,9 @@
-/* Solo il dettaglio del lotto. Struttura, lettura e pulsanti comuni sono in Shared.module.css; segni e conteggi in LotSummary.module.css.
-   Gli avvisi e le pagine degli elenchi sono componenti condivisi: qui cambia solo il loro aspetto. */
+/* Solo il dettaglio del lotto. Struttura, riquadri, lettura e pulsanti comuni sono in Shared.module.css; segni e conteggi in LotSummary.module.css.
+   Le pagine degli elenchi sono un componente condiviso: qui cambia solo il loro aspetto. */
 p.about { max-width: none; font-size: 14px; line-height: 22px; }
-
-.waiting > div { margin: 0; padding: var(--pf-space-20) var(--pf-space-24); border: 1px solid var(--pf-color-orange); border-radius: var(--pf-radius-panel); background: var(--pf-color-amber); }
-.waiting h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
-.waiting p { margin: 0; }
-.waiting p + p { margin-top: var(--pf-space-8); }
-
-.last, .accepted { display: flex; align-items: center; gap: var(--pf-space-12); padding: var(--pf-space-12) var(--pf-space-20); border: 1px solid var(--pf-color-primary); border-radius: var(--pf-radius-control); background: var(--pf-color-soft); }
-.last > p { margin: 0; padding: 0; border: 0; background: none; font-size: 14px; line-height: 22px; }
-.accepted { padding: var(--pf-space-20) var(--pf-space-24); border-left-width: 6px; border-radius: var(--pf-radius-panel); }
-.accepted > p { margin: 0; font: 700 18px/26px var(--pf-font-title); }
-.accepted > svg { width: 28px; height: 28px; }
 
 /* Il lavoro da fare: i pezzi tornati dalla rilavorazione e la scelta del prossimo da verificare. */
 .work { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--pf-space-20); }
-.group { min-width: 0; overflow: hidden; border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); }
-.group > h2 { display: flex; align-items: center; gap: var(--pf-space-12); margin: 0; padding: 14px var(--pf-space-24); border-bottom: 1px solid var(--pf-color-line); background: var(--pf-color-hero); font: 700 18px/28px var(--pf-font-title); }
 .again > h2 { background: var(--pf-color-amber); }
 .total { min-width: 28px; padding: 1px 9px; border: 1px solid var(--pf-color-line); border-radius: 999px; background: var(--pf-color-white); font: 600 14px/22px var(--pf-font-body); text-align: center; }
 .group > p { max-width: none; margin: 0; padding: var(--pf-space-20) var(--pf-space-24); }
@@ -62,14 +49,11 @@ p.about { max-width: none; font-size: 14px; line-height: 22px; }
 .choice .error { margin: 0; color: var(--detail-error); font-size: 14px; font-weight: 600; line-height: 22px; }
 .choice button { margin-top: var(--pf-space-8); }
 
-.invalid h1 { margin-bottom: var(--pf-space-12); }
-.invalid a { display: inline-flex; align-items: center; min-height: var(--pf-target); color: var(--pf-color-deep); font-weight: 600; }
-
 @container (min-width: 820px) {
   .work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 560px) {
-  .group > h2, .group > p, .group > ul > li, .group > nav { padding-inline: var(--pf-space-16); }
+  .group > p, .group > ul > li, .group > nav { padding-inline: var(--pf-space-16); }
   .done > ul > li, .done .piece { column-gap: var(--pf-space-8); }
   .done .piece > p { font-size: 13px; }
   .choice { padding: var(--pf-space-16); }

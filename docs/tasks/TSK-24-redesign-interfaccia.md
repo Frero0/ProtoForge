@@ -29,7 +29,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-04.0 | Focus da tastiera ai limiti degli elenchi a pagine, nel componente condiviso | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-04.1 | Lotti da verificare | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-04.2 | Dettaglio del lotto | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
-| UI-04.3 | Verifica del singolo pezzo | In analisi; redesign da avviare |
+| UI-04.3 | Verifica del singolo pezzo | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 
 Le fasi successive a UI-04 non sono ancora definite.
 
@@ -162,7 +162,7 @@ UI-04.1, Lotti da verificare, 29 dicembre 2026, Windows, Node 26.15.0. Approvata
 - Le pagine del lotto e del pezzo sono identiche a `ui/commesse`, al pixel e negli stili, a 1440 e 390 px.
 - Un test nuovo; quelli esistenti non sono cambiati. 1.211 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-UI-04.2, dettaglio del lotto, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. La pagina riprende il dettaglio commessa ed Esiti; gli stili sono in `QualityLot.module.css`.
+UI-04.2, dettaglio del lotto, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, commit `7b8f718`. La pagina riprende il dettaglio commessa ed Esiti; gli stili sono in `QualityLot.module.css`.
 - In testa il codice del lotto, poi apertura, intervallo dei pezzi e i cinque conteggi già presenti, con lo stesso aspetto dell'elenco dei lotti.
 - Prima il lavoro da fare: «Da riverificare», in evidenza quando contiene pezzi, accanto a «Scegli un pezzo». Sotto, «Pezzi già verificati» in righe compatte, su due colonne quando c'è spazio.
 - Ogni pezzo ha un solo collegamento, sul suo ID, che copre tutta la riga. Nei pezzi da riverificare «Apri la verifica» lo rende visibile.
@@ -173,4 +173,33 @@ UI-04.2, dettaglio del lotto, 29 dicembre 2026, Windows, Node 26.15.0. Approvata
 - Browser con il simulatore dei test: cinque situazioni a 1440 e 390 px; codice di 32 caratteri, 200 pezzi ed elenchi di 45 e 79 pezzi a sette larghezze da 320 a 1440 px, senza scorrimento orizzontale. Pagine da tastiera, collegamenti, numero errato, riletture e sessione finita a 1440 e 390 px: focus mai perso, nessuna chiamata in più, nessun comando inviato.
 - Due test nuovi; quelli esistenti non sono cambiati. 1.213 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-Prossimo punto: UI-04.3, verifica del singolo pezzo. Avviata da Davide la sola analisi; il redesign attende le sue indicazioni grafiche.
+UI-04.3, verifica del singolo pezzo, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. Gli stili sono in `PieceInspection.module.css` e `InspectionForm.module.css`.
+- Identificativo e stato del pezzo sono in testa; i cinque conteggi del lotto stanno in una riga. Modulo a sinistra e storico a destra; su una colonna, in una riverifica lo storico precede il modulo.
+- «Accettato» e «Respinto» sono due riquadri costruiti sui pulsanti di scelta nativi, senza preselezione. Accanto al pulsante si legge che una verifica registrata non può essere modificata.
+- Invio, rifiuti ed esiti incerti compaiono sotto il pulsante. «Registrato» parla della registrazione; dentro, un riquadro distinto riporta l'esito del pezzo. Un respingimento registrato non ha l'aspetto di un errore.
+- Durante l'invio i campi sono fermi: prima il testo scritto in quel momento andava perso. Basta lo stato di invio già esistente; richiesta e logica dei comandi non cambiano. Dopo un rifiuto o un esito incerto il modulo torna modificabile con il suo contenuto.
+- Le note dello storico conservano gli a capo.
+- Avvisi del lotto, riquadro con titolo e pagina «ID non valido» sono ora stili condivisi con il dettaglio del lotto. Le altre pagine di Qualità e quelle di Commesse confrontate con `7b8f718` a 1440, 700 e 390 px sono identiche; il dettaglio commessa solo nella variante «non trovata» e il tentativo di riserva non è stato confrontato, perché il simulatore non ne fornisce i dati.
+- Verifiche: 1.217 test in 39 file, TypeScript, build e lint, con il solo avviso già noto in `RequireSession.tsx`. Con il simulatore: 22 situazioni a 1440 e 390 px, tastiera, doppio clic con una sola richiesta, ripetizione, pezzo successivo, nessuno scorrimento orizzontale fra 320 e 1440 px.
+- Limiti: nessuna prova con Keycloak e servizi reali, lettore di schermo, altri browser o dispositivi touch.
+- Comportamenti preesistenti lasciati invariati: aprendo il pezzo successivo il focus da tastiera riparte dall'inizio della pagina; durante l'invio il focus non è su alcun elemento e torna sull'esito alla risposta.
+
+Riepilogo di UI-04, 29 dicembre 2026. Quattro commit locali in `ui/qualita`, sopra `458dc36`, non integrati in `ui/redesign`:
+
+| Commit | Contenuto | Test superati |
+| --- | --- | --- |
+| `5237d01` | UI-04.0, focus negli elenchi a pagine | 1.210 |
+| `849d859` | UI-04.1, lotti da verificare | 1.211 |
+| `7b8f718` | UI-04.2, dettaglio del lotto | 1.213 |
+| Il commit che introduce questa tabella | UI-04.3, verifica del singolo pezzo | 1.217 |
+
+Per ognuno sono riusciti anche TypeScript, build e lint, e le schermate sono state provate con il simulatore dei test su desktop e mobile, come descritto sopra.
+
+Verifiche ancora mancanti per UI-04:
+- Keycloak e servizi reali, compresa la sessione che scade o si rinnova durante l'invio di una verifica.
+- Lettore di schermo, altri browser e dispositivi touch reali; il mobile è stato provato come larghezza della finestra.
+- Linux e immagine completa costruita dalla CI.
+- Aspetto del dettaglio commessa con i dati e del tentativo di riserva dopo l'ultima modifica a `Shared.module.css`, che aggiunge regole e toglie la sottolineatura ai collegamenti con l'aspetto del pulsante primario.
+- Revisione indipendente sulla PR, con il revisore ancora da indicare. La review di Codex si ferma a `9a0a7db` e non comprende UI-04.
+
+Prossimo punto: decidere l'integrazione di `ui/qualita` in `ui/redesign` e la fase successiva.

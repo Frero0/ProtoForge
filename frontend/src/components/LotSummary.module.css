@@ -18,6 +18,14 @@
 .counts .rejected dd { color: var(--detail-error); }
 .counts .none dd { color: var(--pf-color-muted); font-weight: 500; }
 
+.line { display: flex; flex-wrap: wrap; gap: 0 var(--pf-space-20); margin: 0; font-size: 14px; line-height: 24px; }
+.line > div { display: flex; gap: 6px; white-space: nowrap; }
+.line dt { color: var(--pf-color-muted); }
+.line dd { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--pf-color-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.line .mark { width: 16px; height: 16px; }
+.line .rejected dd { color: var(--detail-error); }
+.line .none dd { color: var(--pf-color-muted); font-weight: 500; }
+
 @container (max-width: 560px) {
   /* I due conteggi da lavorare stanno affiancati, sotto il totale. */
   .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }

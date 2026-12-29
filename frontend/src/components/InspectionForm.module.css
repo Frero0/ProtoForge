@@ -1,0 +1,48 @@
+/* Il modulo della verifica, nel riquadro di Shared.module.css. */
+.body { display: grid; gap: var(--pf-space-24); padding: var(--pf-space-24); }
+.error { margin: 0; color: var(--detail-error); font-size: 14px; font-weight: 600; line-height: 22px; }
+
+/* I due esiti: il pulsante di scelta resta visibile, quindi la selezione non dipende solo dal colore. */
+.outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pf-space-12); min-width: 0; margin: 0; padding: 0; border: 0; }
+.outcomes > legend { margin-bottom: var(--pf-space-8); padding: 0; font-weight: 600; font-size: 14px; line-height: 20px; }
+.outcomes > .error { grid-column: 1 / -1; }
+.accepted { --tone: var(--pf-color-primary); --shade: var(--pf-color-soft); }
+.rejected { --tone: var(--detail-error); --shade: #fff5f4; }
+.outcome { display: flex; align-items: center; gap: var(--pf-space-12); min-width: 0; min-height: 64px; padding: var(--pf-space-12) var(--pf-space-16); border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-icon); background: var(--pf-color-white); font: 700 17px/26px var(--pf-font-title); cursor: pointer; }
+.outcome:hover { background: var(--pf-color-canvas); }
+.outcome > input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--tone); cursor: inherit; }
+.outcome > span { flex: 1; min-width: 0; }
+.outcome > svg { width: 24px; height: 24px; }
+.outcome:has(:checked) { border-color: var(--tone); background: var(--shade); box-shadow: inset 0 0 0 1px var(--tone); }
+.outcome > input:focus-visible { outline: 0; }
+.outcome:has(:focus-visible) { outline: 3px solid var(--pf-color-primary); outline-offset: 3px; }
+.outcomes:disabled > .outcome { cursor: wait; }
+.outcomes:disabled > .outcome:not(:has(:checked)) { background: var(--pf-color-canvas); color: var(--pf-color-muted); }
+
+.field { display: grid; gap: var(--pf-space-8); min-width: 0; }
+.field label { font-weight: 600; font-size: 14px; line-height: 20px; }
+.field select, .field textarea { width: 100%; min-width: 0; min-height: var(--pf-target); padding: 9px 14px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-ink); font: 400 16px/24px var(--pf-font-body); }
+.field textarea { min-height: 92px; resize: vertical; }
+.field [aria-invalid="true"] { border-color: var(--detail-error); box-shadow: inset 0 0 0 1px var(--detail-error); }
+.field :disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; cursor: wait; }
+
+.submit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pf-space-12) var(--pf-space-24); padding: var(--pf-space-20) var(--pf-space-24); border-top: 1px solid var(--pf-color-line); background: var(--pf-color-canvas); }
+.submit > p { margin: 0; font-size: 14px; line-height: 22px; }
+.submit > button { gap: 10px; }
+.submit > button:disabled { background: var(--pf-color-white); }
+form[aria-busy="true"] .submit > button::before { content: ''; flex: none; width: 16px; height: 16px; border: 2px solid var(--pf-color-line); border-top-color: var(--pf-color-primary); border-radius: 50%; animation: sending .9s linear infinite; }
+@keyframes sending { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { form[aria-busy="true"] .submit > button::before { animation: none; } }
+
+@container (max-width: 560px) {
+  .body, .submit { padding: var(--pf-space-16); }
+  .submit > button { width: 100%; }
+}
+/* Qui il segno toglierebbe spazio al nome, che si spezzerebbe: la scelta e il colore restano. */
+@container (min-width: 331px) and (max-width: 420px) {
+  .outcome { gap: var(--pf-space-8); padding-inline: var(--pf-space-12); }
+  .outcome > svg { display: none; }
+}
+@container (max-width: 330px) {
+  .outcomes { grid-template-columns: minmax(0, 1fr); }
+}

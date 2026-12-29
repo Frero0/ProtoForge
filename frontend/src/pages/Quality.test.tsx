@@ -111,6 +111,24 @@ describe('verifica di un pezzo', () => {
     await openPiece(1); const release = plant.slow('PUT', 'inspections'); pick('Accettato'); const send = button(/^Registra/); act(() => { send.click(); send.click(); }); await pass(); expect(plant.count('PUT')).toBe(1); expect(screen.queryByText('Registrato')).not.toBeInTheDocument();
     release(); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Registrato'); expect(plant.count('PUT')).toBe(1);
   });
+  it('nessun esito preselezionato, conteggi del lotto completi e avviso accanto al pulsante', async () => {
+    accept(1); reject(2); await openPiece(3); for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked(); expect(button(/^Registra/)).toHaveAccessibleDescription('Una verifica registrata non può essere modificata.');
+    const lot = screen.getByRole('region', { name: 'Lotto PF-DEMO-005' }); expect(within(lot).getAllByRole('term').map(term => `${term.textContent} ${term.nextElementSibling!.textContent}`)).toEqual(['Pezzi 5', 'Da verificare 3', 'Da riverificare 0', 'Accettati 1', 'Respinti 1']);
+  });
+  it('durante l’invio i campi sono fermi; dopo un esito incerto tornano com’erano', async () => {
+    await openPiece(1); let release!: () => void; const gate = new Promise<void>(resolve => { release = resolve; }); plant.once('PUT', 'inspections', async () => { await gate; throw new TypeError('rete'); }); pick('Respinto'); fireEvent.change(screen.getByLabelText('Codice del difetto'), { target: { value: 'OTHER' } }); const notes = screen.getByLabelText('Note (facoltative)'); fireEvent.change(notes, { target: { value: 'Prima riga\nSeconda riga' } });
+    const fields = [...screen.getAllByRole('radio'), screen.getByLabelText('Codice del difetto'), notes]; click(/^Registra/); await pass(); for (const field of fields) expect(field).toBeDisabled(); expect(screen.getByRole('status')).toHaveTextContent('Invio in corso');
+    release(); await pass(); expect(screen.getByRole('alert')).toHaveTextContent('Esito incerto'); for (const field of fields) expect(field).toBeEnabled(); expect(notes).toHaveValue('Prima riga\nSeconda riga'); expect(screen.getByRole('radio', { name: 'Respinto' })).toBeChecked();
+    click('Ripeti'); await pass(); expect(plant.commands().at(-1)!.body).toEqual({ outcome: 'REJECTED', defectCode: 'OTHER', notes: 'Prima riga\nSeconda riga' }); expect(within(screen.getByRole('region', { name: 'Storico delle verifiche' })).getByText(/Prima riga/).textContent).toBe('Prima riga\nSeconda riga');
+  });
+  it('un respingimento registrato è una registrazione riuscita, distinta dall’esito del pezzo', async () => {
+    await openPiece(2); pick('Respinto'); fireEvent.change(screen.getByLabelText('Codice del difetto'), { target: { value: 'OTHER' } }); click(/^Registra/); await pass(); const status = screen.getByRole('status');
+    expect(within(status).getByRole('heading')).toHaveTextContent(/^Registrato$/); expect(status).toHaveTextContent('Esito della verifica 1 Pezzo respinto'); expect(status).toHaveFocus(); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+  it('lo storico segue il modulo alla prima verifica e lo precede in una riverifica', async () => {
+    const historyFirst = () => !!(screen.getByRole('region', { name: 'Storico delle verifiche' }).compareDocumentPosition(screen.getByRole('form', { name: /^Verifica numero/ })) & Node.DOCUMENT_POSITION_FOLLOWING);
+    await openPiece(2); expect(historyFirst()).toBe(false); reject(2); rework(2); await pass(5000); expect(historyFirst()).toBe(true);
+  });
   it('seconda e terza verifica dello stesso pezzo, dopo due rilavorazioni', async () => {
     reject(2); await openPiece(2); expect(screen.queryByRole('radio')).not.toBeInTheDocument(); rework(2); await pass(5000); expect(screen.getByRole('heading', { name: 'Verifica numero 2' })).toBeInTheDocument();
     pick('Respinto'); fireEvent.change(screen.getByLabelText('Codice del difetto'), { target: { value: 'OTHER' } }); click(/^Registra/); await pass(); rework(2, 2); await pass(5000);

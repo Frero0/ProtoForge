@@ -13,6 +13,7 @@
   background: var(--pf-color-deep);
   color: var(--pf-color-white);
   font: 600 14px/20px var(--pf-font-body);
+  text-decoration: none;
 }
 .primary:hover:not(:disabled) { background: var(--pf-color-selected); }
 .primary:focus-visible { outline-color: var(--pf-color-primary); }
@@ -74,6 +75,10 @@
 
 .page .uncertain { padding: var(--pf-space-12) var(--pf-space-16); border: 1px solid var(--pf-color-orange); border-radius: var(--pf-radius-control); background: var(--pf-color-amber); font-size: 14px; line-height: 22px; }
 
+/* Riquadro con il titolo in una fascia. */
+.panel { min-width: 0; overflow: hidden; border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); }
+.panel > h2 { display: flex; align-items: center; gap: var(--pf-space-12); margin: 0; padding: 14px var(--pf-space-24); border-bottom: 1px solid var(--pf-color-line); background: var(--pf-color-hero); font: 700 18px/28px var(--pf-font-title); }
+
 /* Gli avvisi condivisi restano com'erano altrove: qui cambia solo il loro aspetto. */
 .feedback > div { margin: 0; padding: var(--pf-space-16) var(--pf-space-20); border: 1px solid var(--detail-error); border-radius: var(--pf-radius-control); background: #fff5f4; }
 .feedback > [role="status"] { border-color: var(--pf-color-primary); background: var(--pf-color-soft); }
@@ -105,6 +110,10 @@
 .reading button:hover:not(:disabled) { background: var(--pf-color-soft); color: var(--pf-color-deep); }
 .reading button:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
 
+/* La pagina di un collegamento con un ID non valido. */
+.invalid h1 { margin-bottom: var(--pf-space-12); }
+.invalid a { display: inline-flex; align-items: center; min-height: var(--pf-target); color: var(--pf-color-deep); font-weight: 600; }
+
 @container (min-width: 820px) {
   .columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
@@ -119,6 +128,7 @@
   .card { padding: var(--pf-space-20); }
 }
 @container (max-width: 560px) {
+  .panel > h2 { padding-inline: var(--pf-space-16); }
   .overview { grid-template-columns: minmax(0, 1fr); }
   .reading > div:last-child, .overview .about { grid-column: 1; grid-row: auto; }
   .overview .about { order: 1; }
