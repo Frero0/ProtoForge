@@ -1,0 +1,64 @@
+---
+stato_documento: in-corso
+aggiornato: 2026-12-29
+---
+# TSK-24 - Redesign grafico dell'interfaccia
+
+## Risultato e riferimenti
+Le schermate esistenti diventano più leggibili e coerenti fra loro: stessa struttura, stessi colori, caratteri, campi, pulsanti e messaggi. Il redesign cambia l'aspetto, non ciò che l'applicazione fa.
+
+Riferimenti: [US02](../requirements/US02.md) e [US03](../requirements/US03.md) per i percorsi da preservare; [ADR-0006](../adr/0006-base-frontend-proposta.md) per la base del frontend, con CSS Modules e senza librerie di componenti. Assegnazione e stato sono nel [registro](BOARD.md).
+
+## Ambito
+Il livello di presentazione in `frontend/`, con i test pertinenti e le risorse grafiche necessarie.
+
+Sono esclusi backend, API, contratti, database, infrastruttura, Keycloak, autenticazione, autorizzazioni e regole di business. Route, permessi, validazioni e sequenze dei comandi restano invariati. Non si aggiungono elenchi, filtri, statistiche o dati che i servizi non offrono.
+
+Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
+
+| Fase | Contenuto | Stato |
+| --- | --- | --- |
+| UI-01 | Design system e home Produzione | Realizzata e approvata graficamente, `755a876` |
+| UI-02 | Home pubblica, Qualità, Manutenzione, più ruoli e attesa; layout separato prima dell'accesso | Realizzata, `dbca116` |
+| UI-03.1 | Ricerca commessa | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
+| UI-03.2 | Nuova commessa | Da avviare |
+| UI-03.3 | Dettaglio commessa | Da avviare |
+| UI-03.4 | Riserva materiali | Da avviare |
+| UI-03.5 | Lavorazioni | Da avviare |
+| UI-03.6 | Esiti e rilavorazioni | Da avviare |
+| UI-04 | Qualità | Da avviare |
+
+Le fasi successive a UI-04 non sono ancora definite.
+
+## Dipendenze e decisioni
+- Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
+- Il task non era previsto nella [sequenza](../project-sequence.md) e non ne modifica l'ordine di esecuzione.
+- Ogni pagina ridisegnata usa un proprio file di stili. `WorkOrders.module.css` è condiviso da molte schermate: modificarlo cambierebbe anche quelle non ancora affrontate.
+- Aperto: revisore dell'applicativo, da indicare prima della PR secondo la [revisione indipendente](README.md#revisione-indipendente). La revisione visiva non la sostituisce.
+
+## Branch
+- Base di partenza: main aggiornato, `9ac933475e5f7fdf66ddd898b22696f08480fa5a`.
+- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate.
+- Branch di lavoro di UI-03: `ui/commesse`, creato da `ui/redesign` in `dbca116`. Eccezione alla base main: UI-03 usa il design system e il layout di UI-01 e UI-02, non ancora integrati su main.
+- Destinazione della PR: main, a partire da `ui/redesign`. Nessuna PR è aperta.
+
+## Criteri di accettazione
+- Ricerca, validazioni, navigazione, permessi e messaggi esistenti si comportano come prima; i test esistenti passano senza indebolirli.
+- Nessuna richiesta nuova ai servizi e nessun dato inventato.
+- Le schermate si leggono senza scorrimento orizzontale da 320 px al desktop, con focus visibile e comandi alti almeno 44 px.
+- Le schermate fuori dalla fase in corso non cambiano aspetto.
+- Test, TypeScript, lint e build riusciti; schermate prima e dopo consegnate per la revisione visiva.
+
+## Piano dell'incaricato
+Per ogni fase: salvare le schermate di partenza, intervenire solo sulle pagine comprese, eseguire i controlli del frontend, verificare desktop e mobile, fermarsi per la revisione visiva. Dopo l'approvazione la fase si consolida in `ui/redesign`.
+
+UI-03.1: titolo con breve descrizione e pulsante «Nuova commessa»; una scheda per la ricerca tramite UUID; stili in `WorkOrderSearch.module.css`; la pagina usa l'intera area di lavoro, come le home.
+
+## Evidenze e passaggio di consegne
+UI-03.1, 29 dicembre 2026, Windows, Node 26.15.0:
+- 1.185 test superati in 38 file, TypeScript e build riusciti; lint con il solo avviso già presente in `RequireSession.tsx`.
+- Browser con l'applicazione reale e una sessione simulata, a 1440, 820, 390 e 320 px: nessuno scorrimento orizzontale, comandi alti 44 px, UUID errato con messaggio e focus sul campo, UUID valido che apre l'indirizzo del dettaglio.
+- Confronto automatico con `dbca116` a 1440 e 390 px: home, nuova commessa, diagnostica, macchine ferme, qualità, manutenzione e collegamento non valido sono identici.
+- Non eseguito: prova con accesso Keycloak reale e con le API accese; lettore di schermo; Linux.
+
+Prossimo punto: UI-03.2, Nuova commessa.

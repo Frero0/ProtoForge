@@ -25,6 +25,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const user = session.status === 'authenticated' ? session.user : null;
   const account = user && { identity: displayIdentity(user.access_token, user.profile), menu: menuFor(user.access_token) };
   const homeStyle = account ? styles.workspaceHome : styles.publicMain;
+  // Pagine già ridisegnate: usano tutta l'area di lavoro invece del riquadro comune.
+  const mainStyle = pathname === '/' ? homeStyle : account && pathname === '/commesse' ? styles.workspaceHome : styles.main;
 
   return <div className={account ? styles.workspace : styles.publicApp}>
     <a className={styles.skip} href="#contenuto">Vai al contenuto</a>
@@ -42,7 +44,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </header> : <header className={styles.publicHeader}>
         <NavLink className={styles.publicBrand} to="/"><span><img src={brand} alt="" /></span>ProtoForge</NavLink>
       </header>}
-      <main id="contenuto" className={pathname === '/' ? homeStyle : styles.main} tabIndex={-1}>{children}</main>
+      <main id="contenuto" className={mainStyle} tabIndex={-1}>{children}</main>
     </div>
   </div>;
 }
