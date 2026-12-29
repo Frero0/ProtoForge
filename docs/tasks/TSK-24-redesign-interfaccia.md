@@ -24,7 +24,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-03.2 | Nuova commessa | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.3 | Dettaglio commessa, con il riquadro della riserva | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.4 | Riserva materiali, pagina del tentativo | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
-| UI-03.5 | Lavorazioni | Da avviare |
+| UI-03.5 | Lavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.6 | Esiti e rilavorazioni | Da avviare |
 | UI-04 | Qualità | Da avviare |
 
@@ -60,6 +60,8 @@ UI-03.3: codice e stato della commessa nell'intestazione, riepilogo con quantit�
 
 UI-03.4: in alto un pannello con lo stato del tentativo e, subito sotto, i comandi che agiscono su di esso, compresa la conferma del rilascio. Il colore segue lo stato: verde acqua per la riserva confermata, ambra per attesa ed esiti incerti, rosso per il rifiuto, neutro per la riserva rilasciata e per ogni dato non più confermato. Sotto, due colonne: motivo del rifiuto e fabbisogno da una parte, riferimenti dall'altra. Fabbisogno e scorte insufficienti sono tabelle, che su schermi stretti diventano blocchi con etichette. La pagina non calcola quantità mancanti e non dichiara disponibili i materiali che il servizio non cita. Su richiesta di Davide le quantità usano a schermo la notazione italiana, virgola per i decimali e punto per le migliaia: la conversione riguarda solo il testo, senza arrotondamenti, e conserva i tre decimali e le unità del servizio. Stili in `MaterialReservation.module.css`, struttura condivisa con il dettaglio. Comandi, conferme, focus e chiamate invariati.
 
+UI-03.5: due colonne, piano ordinato a sinistra e modulo di assegnazione a destra, come nel mockup della PR2; una sola colonna quando lo spazio è stretto. Nel piano la descrizione precede il codice; stato, «prossima» e «da ripianificare» sono etichette distinte, ricavate dalle stesse indicazioni di prima. I nomi accompagnano gli ID solo se l'elenco delle risorse già letto contiene quell'ID. Il modulo mostra per ogni risorsa disponibilità, motivo e codici eseguiti o qualifiche; tutte restano selezionabili. La conferma e l'esito del completamento compaiono nella lavorazione interessata, l'esito dell'assegnazione sotto il suo pulsante. Date e quantità seguono le convenzioni già approvate, solo a schermo: la notazione italiana si trova ora in `workOrders/presentation.ts`, condivisa con la riserva. Stili in `WorkPlanning.module.css`; i componenti condivisi per lettura, conferma ed esito non cambiano. Comandi, conferme, preselezione da Macchine ferme e chiamate invariati.
+
 ## Evidenze e passaggio di consegne
 UI-03.1, 29 dicembre 2026, Windows, Node 26.15.0:
 - 1.185 test superati in 38 file, TypeScript e build riusciti; lint con il solo avviso già presente in `RequireSession.tsx`.
@@ -87,4 +89,13 @@ UI-03.4, 29 dicembre 2026, Windows, Node 26.15.0:
 - Confronto automatico con `634fa99` a 1440 e 390 px su 19 viste, compreso il dettaglio commessa: aspetto identico. Lavorazioni, esiti, macchine ferme, diagnostica, qualità e manutenzione sono confrontate nello stato di errore di lettura, non con dati caricati.
 - Non eseguito: prova con Keycloak reale e API accese; lettore di schermo; Linux.
 
-Prossimo punto: UI-03.5, Lavorazioni.
+UI-03.5, 29 dicembre 2026, Windows, Node 26.15.0:
+- 1.192 test superati in 38 file, con tre prove nuove: piano di cinque lavorazioni, posizione di conferma ed esiti, qualifiche e risorse non adatte selezionabili. TypeScript e build riusciti; lint con il solo avviso già presente. Le prove che cercavano «CUT · Assegnata · prossima» leggono ora descrizione, codice ed etichette; le altre sono invariate.
+- Browser con l'applicazione reale, sessione simulata e il simulatore dei test, a 1440 e 390 px: 38 stati, fra cui assegnazione, riassegnazione, completamento, risorse incompatibili, occupate e ferme, rifiuti, lavorazione cambiata, esiti incerti, preselezione, errori di lettura e sessione scaduta. Alcuni stati anche a 1280, 1100, 820 e 320 px. Nessuno scorrimento orizzontale.
+- Confronto automatico con `e76aebe` a 1440 px sui 34 stati già censiti: stessi pulsanti, focus, messaggi e comandi inviati. Cambia solo il testo della conferma, che riporta anche descrizione e nomi.
+- Conferma ed esiti dell'assegnazione e del completamento ricevono il focus come prima; gli esiti provati sono interamente visibili a 1440, 1280 e 390 px.
+- Non eseguito: prova con Keycloak reale e API accese; lettore di schermo; Linux.
+
+Da risolvere prima della pubblicazione, emerso durante UI-03.5 e risalente a UI-01: nella build Vite incorpora le icone SVG piccole come `data:`, che la Content-Security-Policy di `infra/images/frontend/nginx.conf` blocca. In sviluppo non si nota. Verificato servendo la build con la stessa intestazione: il marchio della home pubblica non si carica. Nessuna modifica fatta.
+
+Prossimo punto: icone della build, poi UI-03.6, Esiti e rilavorazioni.

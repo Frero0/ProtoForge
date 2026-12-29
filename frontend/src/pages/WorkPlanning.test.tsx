@@ -12,15 +12,19 @@ const choose = ({ machineId, operatorId }: typeof A) => { for (const id of [mach
 async function open(id = PF026) { const page = openApp(planPath(id), plant); await pass(); return page; }
 async function assign(pair: typeof A, code = 'CUT') { choose(pair); click(new RegExp(`^(Assegna|Riassegna) ${code}$`)); await pass(); }
 async function complete(code = 'CUT') { click(`Completa ${code}`); click('Conferma completamento'); await pass(); }
-const cut = () => plant.order(PF026).operations[0]; const item = (code: string) => screen.getByRole('heading', { name: new RegExp(`^${code} · `) }).closest('li')!;
+const cut = () => plant.order(PF026).operations[0]; const item = (code: string) => screen.getByRole('heading', { level: 3, name: `Lavorazione ${code} ${code}` }).closest('li')!;
 beforeEach(() => { vi.useFakeTimers(); plant = new Plant(); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('piano e risorse', () => {
   it('mostra stati, prossima lavorazione, storico e risorse nei tre gruppi, senza lettura periodica né comandi al montaggio', async () => {
     plant.stop('MC-CNC-02'); plant.assign(PF026, 1, A); plant.assign(PF026, 1, B); await open();
-    expect(screen.getByRole('heading', { name: 'CUT · Assegnata · prossima' })).toBeInTheDocument(); expect(screen.getByRole('heading', { name: 'DRILL · Da assegnare' })).toBeInTheDocument();
-    expect(within(item('CUT')).getByText(/^MC-SAW-01 e OP-01 · .* · versione 1$/)).toBeInTheDocument(); expect(within(item('CUT')).getByText(/^MC-SAW-02 e OP-02 · .* · versione 2$/)).toBeInTheDocument();
+    for (const state of ['Assegnata', 'prossima']) expect(within(item('CUT')).getByText(state)).toBeInTheDocument();
+    expect(within(item('DRILL')).getByText('Da assegnare')).toBeInTheDocument(); expect(within(item('DRILL')).queryByText('prossima')).not.toBeInTheDocument();
+    const [first, second, ...others] = within(within(item('CUT')).getByRole('group')).getAllByRole('listitem'); expect(others).toHaveLength(0);
+    expect(first).toHaveTextContent(/^MC-SAW-01 \(Sega a nastro 1\) e OP-01 \(Operatore dimostrativo 1\)22 dicembre 2026, 08:00:\d\d UTC, versione 1$/);
+    expect(second).toHaveTextContent(/^MC-SAW-02 \(Sega a nastro 2\) e OP-02 \(Operatore dimostrativo 2\)22 dicembre 2026, 08:00:\d\d UTC, versione 2$/);
+    expect(first.querySelector('time')).toHaveAttribute('datetime', cut().assignments[0].assignedAt);
     const unsuitable = screen.getByRole('group', { name: 'Macchina: Non compatibili' });
     expect(within(unsuitable).getByRole('radio', { name: /MC-CNC-02 .*non esegue CUT; ferma/ })).toBeEnabled();
     expect(screen.getAllByRole('radio')).toHaveLength(planning.machines.length + planning.operators.length);
@@ -73,6 +77,30 @@ describe('piano e risorse', () => {
     expect(screen.getByRole('heading', { name: 'ID non valido' })).toBeInTheDocument(); expect(value.login).not.toHaveBeenCalled(); expect(plant.calls).toHaveLength(0);
   });
 });
+describe('presentazione', () => {
+  it('più di due lavorazioni: descrizione prima del codice, una sola prossima, nomi solo per gli ID presenti nell’elenco', async () => {
+    plant.orders.delete(PF026); plant.add(PF026, 'PF-026', 12500, ['CUT', 'DRILL', 'MILL', 'DRILL', 'CUT']); plant.assign(PF026, 1, A); plant.complete(PF026, 1); plant.assign(PF026, 2, { machineId: 'MC-DRL-01', operatorId: 'OP-01' });
+    const done = cut(); for (const old of [done.assignments[0], done.completion!]) Object.assign(old, { machineId: 'MC-OLD-01' }); await open();
+    const items = screen.getAllByRole('heading', { level: 3 }).map(title => title.closest('li')!); expect(items).toHaveLength(5); expect(screen.getAllByText('prossima')).toHaveLength(1);
+    expect(items[0]).toHaveTextContent(/^1Lavorazione CUT CUTCompletataMacchinaMC-OLD-01 OperatoreOP-01 Operatore dimostrativo 1Completata il22 dicembre 2026, 08:00:\d\d UTC/);
+    expect(items[1]).toHaveTextContent(/^2Lavorazione DRILL DRILLAssegnata prossimaMacchinaMC-DRL-01 Trapano a colonna 1OperatoreOP-01 Operatore dimostrativo 1/);
+    expect(items.slice(2).every(entry => within(entry).getByText('Da assegnare'))).toBe(true); expect(screen.getByText('12.500 pezzi')).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Lavorazione')).getAllByRole('option').map(option => option.textContent)).toEqual(['2. Lavorazione DRILL (DRILL), prossima', '3. Lavorazione MILL (MILL)', '4. Lavorazione DRILL (DRILL)', '5. Lavorazione CUT (CUT)']);
+    click('Completa DRILL'); expect(screen.getByRole('dialog')).toHaveTextContent('tutti i 12.500 pezzi'); expect(screen.getByRole('dialog').closest('li')).toBe(items[1]);
+  });
+  it('conferma ed esito stanno accanto all’azione: nella lavorazione completata oppure dopo il modulo', async () => {
+    await open(); await assign(A); const send = button('Riassegna CUT'); const saved = screen.getByRole('status');
+    expect(saved.closest('li')).toBeNull(); expect(send.compareDocumentPosition(saved) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await complete(); expect(screen.getByRole('status').closest('li')).toBe(item('CUT')); expect(screen.getByRole('status')).toHaveFocus();
+    // Il modulo sparisce con l'ultima lavorazione, l'esito di un'assegnazione no.
+    plant.assign(PF026, 2, { machineId: 'MC-DRL-01', operatorId: 'OP-01' }); click('Aggiorna'); await pass(); plant.meanwhile('PUT', 'assignment', () => plant.complete(PF026, 2));
+    await assign({ machineId: 'MC-CNC-02', operatorId: 'OP-03' }, 'DRILL'); expect(screen.queryByRole('radio')).not.toBeInTheDocument(); expect(screen.getByRole('alert')).toHaveTextContent('La lavorazione è già completata');
+  });
+  it('codici eseguiti e qualifiche accompagnano ogni risorsa; quelle non adatte restano selezionabili', async () => {
+    plant.stop('MC-CNC-02'); await open(); expect(screen.getByRole('radio', { name: 'MC-CNC-02 Centro di lavoro 2 non esegue CUT; ferma Esegue DRILL, MILL' })).toBeEnabled();
+    expect(screen.getByRole('radio', { name: 'OP-04 Operatore dimostrativo 4 non qualificato per CUT Qualifiche: MILL' })).toBeEnabled(); expect(screen.getAllByRole('radio').every(radio => !(radio as HTMLInputElement).disabled)).toBe(true);
+  });
+});
 describe('assegnazione, riassegnazione e completamento', () => {
   it('percorre la sequenza di PF-026 fino all’ultima lavorazione', async () => {
     await open(); await assign(A); expect(screen.getByRole('status')).toHaveTextContent('CUT è assegnata a MC-SAW-01 e OP-01.');
@@ -90,7 +118,7 @@ describe('assegnazione, riassegnazione e completamento', () => {
   });
   it('la conferma del completamento mostra lavorazione, macchina e operatore; annullarla non invia nulla', async () => {
     plant.assign(PF026, 1, A); await open(); click('Completa CUT'); const dialog = screen.getByRole('dialog', { name: 'Confermi il completamento di CUT?' });
-    for (const text of ['1. CUT', 'MC-SAW-01', 'OP-01']) expect(within(dialog).getByText(text)).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('1. Lavorazione CUT CUT'); for (const text of ['MC-SAW-01', 'OP-01']) expect(within(dialog).getByText(text)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Annulla' })).toHaveFocus(); fireEvent.click(within(dialog).getByRole('button', { name: 'Annulla' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(button('Completa CUT')).toHaveFocus();
     click('Completa CUT'); fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' }); await pass(); expect(plant.commands()).toHaveLength(0); expect(cut().status).toBe('ASSIGNED');

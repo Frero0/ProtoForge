@@ -1,5 +1,5 @@
 import { technicalCauses, type Attempt, type MaterialLine, type Shortage } from '../reservations/model';
-import { readableInstant } from '../workOrders/presentation';
+import { italian, readableInstant } from '../workOrders/presentation';
 import detail from '../pages/WorkOrderDetail.module.css';
 import styles from '../pages/MaterialReservation.module.css';
 export const stateLabels: Record<Attempt['status'], string> = {
@@ -31,11 +31,6 @@ function MaterialTable({ labelledBy, columns, rows, scarce = false }:
       {row.values.map((value, index) => <td role="cell" key={columns[index]} data-label={columns[index]}>{value}</td>)}</tr>)}</tbody>
   </table>;
 }
-// Solo notazione: si lavora sul testo ricevuto, perché un numero perderebbe cifre nelle quantità più lunghe.
-const italian = (value: string) => {
-  const [whole, decimals] = value.split('.');
-  return whole.replace(/\B(?=(?:\d{3})+$)/g, '.') + (decimals === undefined ? '' : `,${decimals}`);
-};
 const amount = (quantity: string, unit: string) => `${italian(quantity)} ${unit}`;
 const shortageRows = (lines: Shortage[]) => [...lines].sort(byCode).map(line =>
   ({ code: line.materialCode, values: [amount(line.requested, line.unit), amount(line.available, line.unit)] as [string, string] }));

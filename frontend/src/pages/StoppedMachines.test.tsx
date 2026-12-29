@@ -113,7 +113,7 @@ describe('segno nel piano', () => {
   const plan = async () => { openApp(planPath(PF026), plant); await pass(); };
   it('«da ripianificare» solo per la lavorazione assegnata a una macchina ferma, con avviso accanto a Completa ancora attivo', async () => {
     plant.assign(PF026, 1, A); plant.stop('MC-SAW-02'); await plan(); expect(screen.queryByText(/da ripianificare/)).not.toBeInTheDocument(); cleanup(); plant.stop(A.machineId); await plan();
-    expect(screen.getByRole('heading', { name: 'CUT · Assegnata · prossima · da ripianificare' })).toBeInTheDocument(); expect(screen.getAllByText(/da ripianificare/)).toHaveLength(1); const complete = screen.getByRole('button', { name: 'Completa CUT' });
+    const cut = screen.getByRole('heading', { name: 'Lavorazione CUT CUT' }).closest('li')!; for (const state of ['Assegnata', 'prossima', 'da ripianificare']) expect(within(cut).getByText(state)).toBeInTheDocument(); expect(screen.getAllByText(/da ripianificare/)).toHaveLength(1); const complete = screen.getByRole('button', { name: 'Completa CUT' });
     expect(complete).toBeEnabled(); expect(complete).toHaveAccessibleDescription(/MC-SAW-01 è ferma: finché lo è, il servizio rifiuta il completamento/); expect(screen.getByRole('link', { name: 'Vedi le macchine ferme' })).toHaveAttribute('href', stoppedMachinesPath);
   });
   it('macchina già tornata ma piano non aggiornato: il completamento riesce', async () => {
