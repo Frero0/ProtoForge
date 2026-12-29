@@ -23,13 +23,13 @@ const finished = ({ lot }: PieceState) => allAccepted(lot);
 const looks: Partial<Record<PieceStatus, 'accepted' | 'rejected' | 'again'>> = { ACCEPTED: 'accepted', REJECTED: 'rejected', AWAITING_REINSPECTION: 'again' };
 function Status({ status }: { status: PieceStatus }) {
   const look = looks[status];
-  return <p className={`${styles.status} ${look ? styles[look] : ''}`}>{look && <LotMark kind={look} />}<span>Stato:</span> <strong>{statusLabels[status]}</strong></p>;
+  return <p className={`${shared.status} ${look ? styles[look] : ''}`}>{look && <LotMark kind={look} />}<span>Stato:</span> <strong>{statusLabels[status]}</strong></p>;
 }
 function History({ piece }: { piece: Piece }) {
-  return <section className={`${shared.panel} ${styles.history}`} aria-labelledby="history-title"><h2 id="history-title">Storico delle verifiche</h2>
+  return <section className={`${shared.panel} ${shared.history} ${styles.history}`} aria-labelledby="history-title"><h2 id="history-title">Storico delle verifiche</h2>
     {piece.inspections.length === 0 ? <p className={shared.hint}>Nessuna verifica registrata.</p> : <ol>{piece.inspections.map(item => <li key={item.inspectionNumber} value={item.inspectionNumber}>
-      <LotMark kind={item.outcome === 'ACCEPTED' ? 'accepted' : 'rejected'} /><div><p className={styles.when}>Verifica {item.inspectionNumber} · <Instant value={item.inspectedAt} /></p>
-        <strong>{item.outcome === 'ACCEPTED' ? 'Accettato' : 'Respinto'}</strong>{item.defectCode && ` · ${defectLabels[item.defectCode]}`}{item.notes && <p className={styles.notes}>{item.notes}</p>}</div></li>)}</ol>}</section>;
+      <LotMark kind={item.outcome === 'ACCEPTED' ? 'accepted' : 'rejected'} /><div><p className={shared.when}>Verifica {item.inspectionNumber} · <Instant value={item.inspectedAt} /></p>
+        <strong>{item.outcome === 'ACCEPTED' ? 'Accettato' : 'Respinto'}</strong>{item.defectCode && ` · ${defectLabels[item.defectCode]}`}{item.notes && <p className={shared.notes}>{item.notes}</p>}</div></li>)}</ol>}</section>;
 }
 function PiecePage({ orderId, pieceId }: { orderId: string; pieceId: string }) {
   const api = useQualityApi(); const location = useLocation();
@@ -49,16 +49,16 @@ function PiecePage({ orderId, pieceId }: { orderId: string; pieceId: string }) {
   const nextLink = other && <Link className={`${shared.primary} ${shared.action}`} to={piecePath(orderId, other.pieceId)} state={{ lastInspection: last }}>{other.reinspection ? 'Riverifica' : 'Verifica'} {other.pieceId}</Link>;
   // L'invio si annuncia sotto il pulsante: se lì non c'è posto, la pagina scorre quanto basta a mostrarlo.
   const place = useRef<HTMLDivElement>(null); useEffect(() => { if (busy) place.current?.scrollIntoView?.({ block: 'nearest' }); }, [busy]);
-  const tone = confirmed ? styles.registered : command.outcome?.kind === 'refused' ? styles.refused : command.outcome ? styles.unclear : '';
-  const outcome = command.command && <div key="outcome" ref={place} className={`${styles.report} ${tone}`}><CommandOutcome view={command} service="Qualità">
+  const tone = confirmed ? shared.registered : command.outcome?.kind === 'refused' ? shared.refused : command.outcome ? shared.unclear : '';
+  const outcome = command.command && <div key="outcome" ref={place} className={`${shared.report} ${tone}`}><CommandOutcome view={command} service="Qualità">
     {last && <p className={`${styles.result} ${last.outcome === 'ACCEPTED' ? styles.accepted : styles.rejected}`}><LotMark kind={last.outcome === 'ACCEPTED' ? 'accepted' : 'rejected'} />
-      <span><small>Esito della verifica {last.inspectionNumber}</small> Pezzo {outcomeLabels[last.outcome]}</span></p>}{nextLink && <p>{nextLink}</p>}</CommandOutcome></div>;
+      <span><small>Esito della verifica {last.inspectionNumber}</small> Pezzo {outcomeLabels[last.outcome]}</span></p>}{nextLink && <p className={styles.follow}>{nextLink}</p>}</CommandOutcome></div>;
   const form = shown && <InspectionForm key="form" pieceId={pieceId} draft={shown} busy={busy} stale={stale} onChange={setDraft} onSubmit={report => {
     setDraft(shown); sent.current = { pieceId, inspectionNumber: shown.number, outcome: report.outcome };
     void command.run(inspectionCommand(api, orderId, pieceId, shown.number, report)); }} />;
-  const work = piece && data && <div key="work" className={styles.work}>
+  const work = piece && data && <div key="work" className={`${shared.work} ${styles.work}`}>
     {/* Se l'esito del comando ha già annunciato il cambiamento, un secondo annuncio sarebbe un doppione. */}
-    {stale && live && <div role={command.outcome && !confirmed ? undefined : 'alert'} className={styles.changed}><h2>Il pezzo è cambiato</h2>
+    {stale && live && <div role={command.outcome && !confirmed ? undefined : 'alert'} className={shared.changed}><h2>Il pezzo è cambiato</h2>
       <p>Il modulo è compilato per la verifica {live.number}, che non è più quella attesa. {next === null ? `Stato attuale: ${statusLabels[piece.status].toLowerCase()}.` : `Ora è attesa la verifica ${next}.`} Leggi lo storico e decidi di nuovo.</p>
       <div className={shared.links}>{next !== null && <button className={`${shared.primary} ${shared.action}`} onClick={() => setDraft({ ...live, number: next })}>Usa il modulo per la verifica {next}</button>}
         <button className={shared.secondary} onClick={() => setDraft(undefined)}>Scarta il modulo</button></div></div>}

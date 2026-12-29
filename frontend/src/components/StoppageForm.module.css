@@ -1,0 +1,3 @@
+/* Fermo e ripristino si riconoscono dalla fascia del titolo. Riquadro, campi e pulsante sono in Shared e FormPanel. */
+.stoppage > h2 { border-bottom-color: var(--pf-color-orange); background: var(--pf-color-amber); }
+.restoration > h2 { border-bottom-color: var(--pf-color-primary); background: var(--pf-color-soft); }

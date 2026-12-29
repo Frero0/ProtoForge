@@ -1,0 +1,39 @@
+/* Solo la pagina di una macchina. Struttura, stato, storico ed esiti sono in Shared.module.css; i colori dello stato in MachineMark.module.css. */
+.name { margin: 4px 0 0; color: var(--pf-color-ink); font: 500 20px/30px var(--pf-font-body); }
+.state { justify-self: start; }
+.state > strong { color: var(--pf-color-ink); }
+
+/* Il fermo aperto: la stessa fascia arancione dell'elenco, a tutta larghezza. */
+.open { padding: var(--pf-space-20) var(--pf-space-24); border-left: 6px solid var(--pf-color-orange); border-radius: var(--pf-radius-icon); background: var(--pf-color-amber); }
+.open h2 { display: flex; align-items: center; gap: var(--pf-space-12); margin: 0; font: 700 18px/28px var(--pf-font-title); }
+.open dl { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--pf-space-12) var(--pf-space-32); margin: var(--pf-space-12) 0 0; }
+.open dl > div { min-width: 0; }
+.open dt { font-size: 14px; line-height: 22px; }
+.open dd { margin: 0; font-weight: 600; }
+.open .description { grid-column: 1 / -1; }
+/* Testo scritto dalle persone: spazi e a capo restano come registrati. */
+.open .description dd { max-width: 80ch; font-weight: 400; white-space: pre-wrap; }
+.verbatim { white-space: pre-wrap; }
+
+/* La conferma segue il pulsante che la apre; il bordo ha il colore dell'operazione. */
+.confirm > div { margin: 0; padding: var(--pf-space-20) var(--pf-space-24); border: 2px solid var(--tone); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); scroll-margin-block: var(--pf-space-24); }
+.confirm h2 { margin: 0; font: 700 18px/26px var(--pf-font-title); }
+.confirm p { margin: var(--pf-space-12) 0 0; }
+.confirm > div > :last-child { gap: var(--pf-space-12); margin: var(--pf-space-16) 0 0; }
+.confirm button { min-height: var(--pf-target); padding: 10px 18px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-deep); font: 600 14px/20px var(--pf-font-body); }
+.confirm button:hover { background: var(--pf-color-soft); color: var(--pf-color-deep); }
+.confirm button:last-child { border-color: var(--pf-color-primary); background: var(--pf-color-primary); color: var(--pf-color-white); }
+.confirm button:last-child:hover { background: var(--pf-color-selected); color: var(--pf-color-white); }
+
+.history h3 { margin: 0; font: 700 16px/24px var(--pf-font-title); }
+.history .restored { margin-top: var(--pf-space-12); padding-left: var(--pf-space-12); border-left: 3px solid var(--pf-color-primary); }
+
+@container (max-width: 560px) {
+  /* Lo stato viene prima di «Aggiorna»: con nome e identificativo è la prima cosa da leggere. */
+  .overview > .state { order: -1; }
+  .open { padding: var(--pf-space-16); }
+  .open dl { grid-template-columns: auto minmax(0, 1fr); gap: var(--pf-space-8) var(--pf-space-24); }
+  .open dl > div:nth-child(3) { grid-column: 1 / -1; }
+  .confirm > div { padding: var(--pf-space-16); }
+  .confirm button { flex: 1 1 100%; }
+}

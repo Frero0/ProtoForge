@@ -42,6 +42,12 @@ describe('pagina della macchina', () => {
     await open(); expect(screen.getByRole('form', { name: 'Fermo 1' })).toBeInTheDocument(); expect(screen.getByText('Nessun fermo registrato.')).toBeInTheDocument(); expect(screen.queryByLabelText('Lavoro svolto')).not.toBeInTheDocument();
     plant.stop(SAW); await pass(5000); expect(screen.getByRole('form', { name: 'Ripristino del fermo 1' })).toBeInTheDocument(); expect(screen.queryByLabelText('Motivo')).not.toBeInTheDocument(); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+  it('riepiloga il fermo aperto con gli stessi dati dello storico; ripristinato, il riepilogo sparisce', async () => {
+    const text = 'Lama rotta\n  da sostituire'; const summary = () => screen.queryByRole('region', { name: 'Fermo aperto' }); await open(); expect(summary()).not.toBeInTheDocument();
+    plant.stop(SAW, { reason: 'PLANNED_MAINTENANCE', description: text }); await pass(5000); const values = within(summary()!).getAllByRole('definition').map(item => item.textContent);
+    expect(values).toEqual(['1', 'Manutenzione programmata', expect.stringMatching(/ UTC$/), text]); expect(screen.getByRole('listitem')).toHaveTextContent(values[2]!);
+    plant.restore(SAW); await pass(5000); expect(summary()).not.toBeInTheDocument(); expect(sent()).toHaveLength(0);
+  });
   it('lo storico parte dal fermo più recente, a pagine da 20, con motivo, testi e istanti', async () => {
     for (let n = 1; n <= 21; n++) { plant.stop(SAW, { reason: 'PLANNED_MAINTENANCE', description: `Descrizione ${n}` }); if (n < 21) plant.restore(SAW, { workPerformed: `Lavoro ${n}` }); }
     await open(); const items = () => within(screen.getByRole('list', { name: 'Fermi' })).getAllByRole('listitem'); expect(items()).toHaveLength(20);
@@ -82,6 +88,15 @@ describe('conferma', () => {
   });
   it('durante l’invio il modulo è bloccato', async () => {
     await open(); plant.silent('PUT', '/stoppages/1'); fillStoppage(); click('Registra il fermo 1'); click('Conferma fermo'); await pass(); expect(button('Registra il fermo 1')).toBeDisabled(); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+  it('l’esito sta sotto il modulo che lo ha prodotto e passa sopra quando il modulo diventa quello successivo', async () => {
+    const after = (a: HTMLElement, b: HTMLElement) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    await open(); plant.lostBefore('PUT', '/stoppages/1'); await sendStoppage(); expect(alert()).toHaveTextContent('Esito incerto'); expect(after(button('Registra il fermo 1'), alert())).toBe(true);
+    click('Ripeti'); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Registrato'); expect(after(screen.getByRole('status'), screen.getByRole('form', { name: 'Ripristino del fermo 1' }))).toBe(true); expect(sent()).toHaveLength(2);
+  });
+  it('chi scrive mentre l’invio è in corso non perde il focus quando arriva l’esito', async () => {
+    await open(); const release = plant.slow('PUT', '/stoppages/1'); fillStoppage(); click('Registra il fermo 1'); click('Conferma fermo'); await pass(); const text = field('Descrizione'); text.focus(); type('Descrizione', 'Aggiunta');
+    release(); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Registrato'); expect(field('Descrizione')).toBe(text); expect(text).toHaveFocus(); expect(text).toHaveValue('Aggiunta');
   });
   it('esito registrato: riceve il focus perso con la conferma', async () => { await open(); await sendStoppage(); expect(screen.getByRole('status')).toHaveFocus(); });
 });

@@ -31,8 +31,9 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-04.2 | Dettaglio del lotto | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-04.3 | Verifica del singolo pezzo | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-05.1 | Elenco delle macchine di Manutenzione | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
+| UI-05.2 | Dettaglio della macchina, con fermo e ripristino | Realizzata; approvata da Davide il 29 dicembre 2026 |
 
-Le fasi successive a UI-05.1 non sono ancora definite.
+Le fasi successive a UI-05.2 non sono ancora definite.
 
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
@@ -206,7 +207,7 @@ Verifiche ancora mancanti per UI-04:
 
 Esito della review indipendente di Codex, 29 dicembre 2026: positivo sul commit `4932340`, come riferito da Davide.
 
-UI-05.1, elenco delle macchine, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. La pagina riprende l'elenco dei lotti; gli stili propri sono in `Machines.module.css`.
+UI-05.1, elenco delle macchine, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, commit locale `0905478` in `ui/manutenzione`. La pagina riprende l'elenco dei lotti; gli stili propri sono in `Machines.module.css`.
 - Ogni macchina è una scheda con identificativo, nome e stato. «Disponibile» e «Ferma» si distinguono per segno, colore e testo.
 - Il fermo aperto sta in un riquadro arancione con numero, motivo, inizio e descrizione, gli stessi dati di prima. La data è in notazione italiana; l'istante originale resta nell'attributo.
 - Il collegamento resta uno solo, sull'identificativo, e copre tutta la scheda; «Apri la macchina» lo rende visibile. Il titolo contiene ancora lo stato, per chi usa un lettore di schermo.
@@ -216,4 +217,14 @@ UI-05.1, elenco delle macchine, 29 dicembre 2026, Windows, Node 26.15.0. Approva
 - Browser con il simulatore dei test: nove situazioni a 1440 e 390 px, compresi caricamento, errori, sessione finita e testi lunghi; tastiera, clic e riletture; nessuno scorrimento orizzontale fra 320 e 1440 px. Nessun comando inviato.
 - Due test nuovi; quelli esistenti non sono cambiati. 1.219 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-Prossimo punto: UI-05.2, dettaglio della macchina.
+UI-05.2, dettaglio della macchina, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. Gli stili propri sono in `MachinePage.module.css` e `StoppageForm.module.css`.
+- Identificativo, nome e stato aprono la pagina. Se la macchina è ferma, un riquadro riassume il fermo aperto con gli stessi dati dello storico.
+- Modulo a sinistra e storico a destra; su telefono uno sotto l'altro. La fascia del modulo è arancione per il fermo e verde petrolio per il ripristino.
+- Conferma ed esito compaiono sotto il modulo che li ha prodotti. Quando il modulo passa all'operazione successiva, l'esito gli resta sopra.
+- Le date dello storico sono in notazione italiana; l'istante originale resta nell'attributo.
+- Campi, controlli, conferme, comandi, riletture e bozze superate non cambiano. Gli stati restano due, Disponibile e Ferma: il contratto non prevede uno stato di intervento.
+- Gli stili comuni con la verifica del pezzo sono passati in `Shared.module.css` e `FormPanel.module.css`, il segno della macchina in `MachineMark`. Sedici situazioni di Qualità, Commesse, elenco delle macchine e Macchine ferme, a 1440, 700 e 390 px, sono identiche a prima anche nel pacchetto di produzione.
+- Browser con il simulatore dei test: 23 situazioni a 1440 e 390 px, compresi conflitti, esito incerto, testo superato, storico a pagine, errori e sessione finita. Provati tastiera, Esc, doppio clic su conferme e Ripeti con un solo invio, focus durante le riletture e larghezze fra 320 e 1440 px. Contrasto minimo del testo 5,7.
+- Tre test nuovi; quelli esistenti non sono cambiati. 1.222 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
+
+Prossimo punto: UI-05.3, Macchine ferme.

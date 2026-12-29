@@ -20,7 +20,6 @@ p.about { max-width: none; font-size: 14px; line-height: 22px; }
 /* Il focus si vede su tutta la riga, che è l'area del collegamento; resta dentro perché il gruppo taglia ciò che sporge. */
 .piece > a:focus-visible { outline: 0; }
 .group li:has(a:focus-visible) { outline: 3px solid var(--pf-color-primary); outline-offset: -4px; }
-.group > ul:focus-visible, .group > nav:focus-visible { outline-offset: -4px; }
 .piece > p { max-width: none; margin: 0; color: var(--pf-color-muted); font-size: 14px; line-height: 22px; }
 
 .group > ul > .todo { grid-template-columns: minmax(0, 1fr) auto; gap: var(--pf-space-12) var(--pf-space-20); }
@@ -36,11 +35,6 @@ p.about { max-width: none; font-size: 14px; line-height: 22px; }
 .done .piece { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--pf-space-12); }
 .done .piece > a { font-size: 15px; line-height: 24px; }
 
-.group > nav { gap: var(--pf-space-12) var(--pf-space-16); margin: 0; padding: var(--pf-space-16) var(--pf-space-24); font-size: 14px; }
-.group nav button { min-height: var(--pf-target); padding: 10px 18px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-deep); font: 600 14px/20px var(--pf-font-body); }
-.group nav button:hover:not(:disabled) { background: var(--pf-color-soft); color: var(--pf-color-deep); }
-.group nav button:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
-
 .choice { display: grid; justify-items: start; gap: var(--pf-space-8); padding: var(--pf-space-24); }
 .choice label { font-weight: 600; font-size: 14px; line-height: 20px; }
 .choice input { width: 100%; min-width: 0; min-height: var(--pf-target); padding: 9px 14px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-ink); font: 500 15px/24px var(--pf-font-mono); }
@@ -53,7 +47,7 @@ p.about { max-width: none; font-size: 14px; line-height: 22px; }
   .work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 560px) {
-  .group > p, .group > ul > li, .group > nav { padding-inline: var(--pf-space-16); }
+  .group > p, .group > ul > li { padding-inline: var(--pf-space-16); }
   .done > ul > li, .done .piece { column-gap: var(--pf-space-8); }
   .done .piece > p { font-size: 13px; }
   .choice { padding: var(--pf-space-16); }

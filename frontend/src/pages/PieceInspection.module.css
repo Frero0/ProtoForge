@@ -4,42 +4,12 @@
 .rejected { --tone: var(--detail-error); --shade: #fff5f4; }
 .again { --tone: var(--pf-color-orange); --shade: var(--pf-color-amber); }
 
-.status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--pf-space-8); margin: var(--pf-space-12) 0 0; padding: 7px 16px; border: 1px solid var(--tone, var(--pf-color-field)); border-radius: var(--pf-radius-control); background: var(--shade, var(--pf-color-white)); }
-.status > span { color: var(--pf-color-muted); font-size: 14px; }
-.status > strong { font: 700 18px/28px var(--pf-font-title); }
-
 .lot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--pf-space-20); padding: 10px var(--pf-space-20); border-radius: var(--pf-radius-icon); background: var(--pf-color-hero); }
 .lot > h2 { margin: 0; color: var(--pf-color-ink); font: 700 15px/24px var(--pf-font-title); }
 
-.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pf-space-16); min-width: 0; }
-.work > p, .work > div { margin: 0; }
-.history > p { margin: 0; padding: var(--pf-space-20) var(--pf-space-24); }
-.history > ol { margin: 0; padding: 0; list-style: none; }
-.history li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--pf-space-12); padding: var(--pf-space-16) var(--pf-space-24); }
-.history li + li { border-top: 1px solid var(--pf-color-line); }
-.history li > svg { margin-top: 2px; }
-.history li p { margin: 0; font-size: 14px; line-height: 22px; }
-.history li strong { font-weight: 600; }
-.history .when { color: var(--pf-color-muted); }
-/* Testo scritto dalle persone: spazi e a capo restano come registrati. */
-.history .notes { margin-top: 4px; white-space: pre-wrap; }
-
-.changed, .report > div { padding: var(--pf-space-16) var(--pf-space-20); border: 1px solid var(--pf-color-orange); border-radius: var(--pf-radius-control); background: var(--pf-color-amber); }
-.changed h2, .report h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
-.changed p, .report p { margin: 0; font-size: 14px; line-height: 22px; }
-.changed > :last-child { margin-top: var(--pf-space-16); }
-
+.work .follow { margin-top: var(--pf-space-16); }
 /* Il colore del riquadro parla della registrazione; quello di `result`, dentro, del pezzo. */
-.report { scroll-margin-block: var(--pf-space-24); }
-.report > div { margin: 0; border-color: var(--pf-color-line); background: var(--pf-color-hero); scroll-margin-block: 72px var(--pf-space-24); }
-.registered > div { border-color: var(--pf-color-primary); background: var(--pf-color-soft); }
-.unclear > div { border-color: var(--pf-color-orange); background: var(--pf-color-amber); }
-.refused > div { border-color: var(--detail-error); background: #fff5f4; }
-.report p + p { margin-top: var(--pf-space-8); }
-.report p + p:has(> a) { margin-top: var(--pf-space-16); }
-.report button { min-height: var(--pf-target); margin-top: var(--pf-space-12); padding: 10px 18px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-deep); font: 600 14px/20px var(--pf-font-body); }
-.report button:hover { background: var(--pf-color-soft); color: var(--pf-color-deep); }
-.report .result { display: flex; align-items: center; gap: var(--pf-space-12); margin-top: var(--pf-space-12); padding: var(--pf-space-12) var(--pf-space-16); border: 1px solid var(--tone); border-radius: var(--pf-radius-control); background: var(--pf-color-white); font: 700 18px/26px var(--pf-font-title); }
+.work .result { display: flex; align-items: center; gap: var(--pf-space-12); margin-top: var(--pf-space-12); padding: var(--pf-space-12) var(--pf-space-16); border: 1px solid var(--tone); border-radius: var(--pf-radius-control); background: var(--pf-color-white); font: 700 18px/26px var(--pf-font-title); }
 .result > svg { width: 28px; height: 28px; }
 .result small { display: block; color: var(--pf-color-muted); font: 400 14px/22px var(--pf-font-body); }
 
@@ -56,10 +26,7 @@
 .columns:has(> .work:empty) > .history { grid-column: 1; }
 
 @container (max-width: 560px) {
-  .status { padding-inline: 12px; }
-  .status > strong { font-size: 17px; }
-  .history > p, .history li, .next { padding-inline: var(--pf-space-16); }
-  .report > div, .changed { padding: var(--pf-space-16); }
-  .next > a, .report p > a, .report button, .changed button { width: 100%; }
+  .next { padding-inline: var(--pf-space-16); }
+  .next > a, .work .follow > a { width: 100%; }
   .lot { padding-inline: var(--pf-space-16); }
 }

@@ -79,6 +79,13 @@
 .panel { min-width: 0; overflow: hidden; border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); }
 .panel > h2 { display: flex; align-items: center; gap: var(--pf-space-12); margin: 0; padding: 14px var(--pf-space-24); border-bottom: 1px solid var(--pf-color-line); background: var(--pf-color-hero); font: 700 18px/28px var(--pf-font-title); }
 
+/* Le pagine di un elenco dentro un riquadro: il componente è condiviso, qui cambia solo il suo aspetto. */
+.panel > nav { gap: var(--pf-space-12) var(--pf-space-16); margin: 0; padding: var(--pf-space-16) var(--pf-space-24); font-size: 14px; }
+.panel > nav button { min-height: var(--pf-target); padding: 10px 18px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-deep); font: 600 14px/20px var(--pf-font-body); }
+.panel > nav button:hover:not(:disabled) { background: var(--pf-color-soft); color: var(--pf-color-deep); }
+.panel > nav button:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
+.panel > ul:focus-visible, .panel > nav:focus-visible { outline-offset: -4px; }
+
 /* Gli avvisi condivisi restano com'erano altrove: qui cambia solo il loro aspetto. */
 .feedback > div { margin: 0; padding: var(--pf-space-16) var(--pf-space-20); border: 1px solid var(--detail-error); border-radius: var(--pf-radius-control); background: #fff5f4; }
 .feedback > [role="status"] { border-color: var(--pf-color-primary); background: var(--pf-color-soft); }
@@ -109,6 +116,45 @@
 }
 .reading button:hover:not(:disabled) { background: var(--pf-color-soft); color: var(--pf-color-deep); }
 .reading button:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
+
+/* La prima lettura, quando non c'è ancora nulla da mostrare. */
+.loading > [role="status"] { display: flex; align-items: center; gap: var(--pf-space-12); max-width: none; padding: var(--pf-space-24) var(--pf-space-32); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); color: var(--pf-color-muted); }
+.loading > [role="status"]::before { content: ''; flex: none; width: 16px; height: 16px; border: 2px solid var(--pf-color-line); border-top-color: var(--pf-color-primary); border-radius: 50%; animation: loading .9s linear infinite; }
+@keyframes loading { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .loading > [role="status"]::before { animation: none; } }
+
+/* Pagina di un pezzo o di una macchina: stato in evidenza, lavoro da fare a sinistra e storico a destra. `--tone` e `--shade` vengono dallo stato. */
+.status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--pf-space-8); margin: var(--pf-space-12) 0 0; padding: 7px 16px; border: 1px solid var(--tone, var(--pf-color-field)); border-radius: var(--pf-radius-control); background: var(--shade, var(--pf-color-white)); }
+.status > span { color: var(--pf-color-muted); font-size: 14px; }
+.status > strong { font: 700 18px/28px var(--pf-font-title); }
+
+.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pf-space-16); min-width: 0; }
+.work > p, .work > div { margin: 0; }
+.history > p { margin: 0; padding: var(--pf-space-20) var(--pf-space-24); }
+.history > :is(ol, ul) { margin: 0; padding: 0; list-style: none; }
+.history > :is(ol, ul) > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--pf-space-12); padding: var(--pf-space-16) var(--pf-space-24); border-bottom: 0; }
+.history li + li { border-top: 1px solid var(--pf-color-line); }
+.history li > svg { margin-top: 2px; }
+.history li p { margin: 0; font-size: 14px; line-height: 22px; }
+.history li strong { font-weight: 600; }
+.history .when { color: var(--pf-color-muted); }
+/* Testo scritto dalle persone: spazi e a capo restano come registrati. */
+.history .notes { margin-top: 4px; white-space: pre-wrap; }
+
+.changed, .report > div { padding: var(--pf-space-16) var(--pf-space-20); border: 1px solid var(--pf-color-orange); border-radius: var(--pf-radius-control); background: var(--pf-color-amber); }
+.changed h2, .report h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
+.changed p, .report p { margin: 0; font-size: 14px; line-height: 22px; }
+.changed > :last-child { margin-top: var(--pf-space-16); }
+
+/* L'esito di un comando, accanto al pulsante che lo ha prodotto. */
+.report { scroll-margin-block: var(--pf-space-24); }
+.report > div { margin: 0; border-color: var(--pf-color-line); background: var(--pf-color-hero); scroll-margin-block: 72px var(--pf-space-24); }
+.registered > div { border-color: var(--pf-color-primary); background: var(--pf-color-soft); }
+.unclear > div { border-color: var(--pf-color-orange); background: var(--pf-color-amber); }
+.refused > div { border-color: var(--detail-error); background: #fff5f4; }
+.changed p + p, .report p + p { margin-top: var(--pf-space-8); }
+.report button { min-height: var(--pf-target); margin-top: var(--pf-space-12); padding: 10px 18px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-deep); font: 600 14px/20px var(--pf-font-body); }
+.report button:hover { background: var(--pf-color-soft); color: var(--pf-color-deep); }
 
 /* Elenco di schede: titolo, stato o avviso, invito ad aprire; sotto, a tutta larghezza, il resto. */
 .intro p { margin: var(--pf-space-12) 0 0; color: var(--pf-color-muted); }
@@ -152,7 +198,12 @@
   .card { padding: var(--pf-space-20); }
 }
 @container (max-width: 560px) {
-  .panel > h2 { padding-inline: var(--pf-space-16); }
+  .panel > h2, .panel > nav { padding-inline: var(--pf-space-16); }
+  .status { padding-inline: 12px; }
+  .status > strong { font-size: 17px; }
+  .history > p, .history > :is(ol, ul) > li { padding-inline: var(--pf-space-16); }
+  .report > div, .changed { padding: var(--pf-space-16); }
+  .report button, .changed button { width: 100%; }
   .overview { grid-template-columns: minmax(0, 1fr); }
   .reading > div:last-child, .overview .about { grid-column: 1; grid-row: auto; }
   .overview .about { order: 1; }
