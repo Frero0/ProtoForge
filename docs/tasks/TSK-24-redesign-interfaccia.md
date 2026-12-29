@@ -32,8 +32,9 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-04.3 | Verifica del singolo pezzo | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-05.1 | Elenco delle macchine di Manutenzione | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-05.2 | Dettaglio della macchina, con fermo e ripristino | Realizzata; approvata da Davide il 29 dicembre 2026 |
+| UI-05.3 | Macchine ferme, viste da Produzione | Realizzata; approvata da Davide il 29 dicembre 2026 |
 
-Le fasi successive a UI-05.2 non sono ancora definite.
+Le fasi successive a UI-05.3 non sono ancora definite.
 
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
@@ -217,7 +218,7 @@ UI-05.1, elenco delle macchine, 29 dicembre 2026, Windows, Node 26.15.0. Approva
 - Browser con il simulatore dei test: nove situazioni a 1440 e 390 px, compresi caricamento, errori, sessione finita e testi lunghi; tastiera, clic e riletture; nessuno scorrimento orizzontale fra 320 e 1440 px. Nessun comando inviato.
 - Due test nuovi; quelli esistenti non sono cambiati. 1.219 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-UI-05.2, dettaglio della macchina, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. Gli stili propri sono in `MachinePage.module.css` e `StoppageForm.module.css`.
+UI-05.2, dettaglio della macchina, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, commit locale `5625d94` in `ui/manutenzione`. Gli stili propri sono in `MachinePage.module.css` e `StoppageForm.module.css`.
 - Identificativo, nome e stato aprono la pagina. Se la macchina è ferma, un riquadro riassume il fermo aperto con gli stessi dati dello storico.
 - Modulo a sinistra e storico a destra; su telefono uno sotto l'altro. La fascia del modulo è arancione per il fermo e verde petrolio per il ripristino.
 - Conferma ed esito compaiono sotto il modulo che li ha prodotti. Quando il modulo passa all'operazione successiva, l'esito gli resta sopra.
@@ -227,4 +228,30 @@ UI-05.2, dettaglio della macchina, 29 dicembre 2026, Windows, Node 26.15.0. Appr
 - Browser con il simulatore dei test: 23 situazioni a 1440 e 390 px, compresi conflitti, esito incerto, testo superato, storico a pagine, errori e sessione finita. Provati tastiera, Esc, doppio clic su conferme e Ripeti con un solo invio, focus durante le riletture e larghezze fra 320 e 1440 px. Contrasto minimo del testo 5,7.
 - Tre test nuovi; quelli esistenti non sono cambiati. 1.222 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-Prossimo punto: UI-05.3, Macchine ferme.
+UI-05.3, Macchine ferme, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. Gli stili propri sono in `StoppedMachines.module.css`.
+- Una scheda per fermo: a sinistra la macchina, con motivo e inizio; a destra la lavorazione coinvolta, con commessa, codice e operatore, oppure «Nessuna lavorazione coinvolta».
+- «Da ripianificare» ha l'arancione del piano; «In attesa» è neutra; il ritorno in servizio è un avviso verde petrolio sopra le schede.
+- Le macchine alternative hanno segno ed etichetta di Lavorazioni. «Scegli» apre il piano con la stessa preselezione di prima, senza inviare nulla. «Apri il piano» è sempre accanto ai dati della commessa.
+- Sopra l'elenco compare il numero delle macchine ferme, contato sulle voci ricevute. La data è in notazione italiana.
+- Letture, stati, preselezione e avvisi di ritorno non cambiano. Il servizio fornisce solo il codice della lavorazione e l'ID dell'operatore: non si mostrano altri nomi.
+- Browser con il simulatore dei test: 16 situazioni a 1440 e 390 px, fra cui assenza di alternative, alternativa che si libera, uno o due ritorni in servizio, errori, attesa, sessione finita, piano preselezionato e piano cambiato. Provati tastiera, focus e larghezze fra 320 e 1600 px. Nessun comando inviato. Undici situazioni delle altre pagine, a 1440, 700 e 390 px, sono identiche a prima, anche nel pacchetto di produzione.
+- Due test nuovi. In due test esistenti il controllo sulla frase unica della lavorazione è diventato un controllo su stato, commessa, lavorazione e operatore, perché ora sono campi distinti. 1.224 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
+
+Riepilogo di UI-05, 29 dicembre 2026. Tre commit locali in `ui/manutenzione` sopra `4932340`, non ancora integrati in `ui/redesign`:
+
+| Commit | Contenuto | Test superati |
+| --- | --- | --- |
+| `0905478` | UI-05.1, elenco delle macchine | 1.219 |
+| `5625d94` | UI-05.2, dettaglio della macchina | 1.222 |
+| Quello che contiene questa tabella, `feat(frontend): ridisegna Macchine ferme` | UI-05.3, Macchine ferme | 1.224 |
+
+Per ognuno sono riusciti anche TypeScript, build e lint, e le schermate sono state provate con il simulatore dei test su desktop e mobile, come descritto sopra.
+
+Verifiche ancora mancanti per UI-05:
+- Keycloak e servizi reali, compresi l'arrivo in Produzione di un fermo o di un ripristino registrato in Manutenzione e la sessione che scade o si rinnova durante l'invio.
+- Lettore di schermo, altri browser e dispositivi touch reali; il mobile è stato provato come larghezza della finestra.
+- Linux e immagine completa costruita dalla CI; il pacchetto di produzione è stato provato in locale, senza l'immagine nginx.
+- Aspetto del dettaglio commessa con i dati e del tentativo di riserva dopo le modifiche a `Shared.module.css`, già aperto da UI-04.
+- Revisione indipendente di tutta UI-05, e poi quella sulla PR, con il revisore ancora da indicare.
+
+Prossimo punto: revisione indipendente di UI-05. Delle pagine principali resta da ridisegnare Diagnostica.

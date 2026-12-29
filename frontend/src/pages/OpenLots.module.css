@@ -1,5 +1,3 @@
 /* Solo Lotti da verificare. Struttura, schede, lettura e stili comuni sono in Shared.module.css; i conteggi in LotSummary.module.css. */
-p.empty { max-width: none; padding: var(--pf-space-24) var(--pf-space-32); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); color: var(--pf-color-muted); }
-
 /* I conteggi occupano tutta la scheda. */
 .lot > dl { grid-column: 1 / -1; }

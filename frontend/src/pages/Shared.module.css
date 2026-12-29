@@ -159,6 +159,8 @@
 /* Elenco di schede: titolo, stato o avviso, invito ad aprire; sotto, a tutta larghezza, il resto. */
 .intro p { margin: var(--pf-space-12) 0 0; color: var(--pf-color-muted); }
 .total strong { color: var(--pf-color-ink); font: 700 18px/26px var(--pf-font-title); }
+/* L'elenco è stato letto ma non ha voci. */
+.page .empty { max-width: none; padding: var(--pf-space-24) var(--pf-space-32); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); color: var(--pf-color-muted); }
 .entries { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pf-space-20); }
 .entry { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--pf-space-20) var(--pf-space-24); padding: var(--pf-space-24); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); }
 .entry:hover { border-color: var(--pf-color-primary); }

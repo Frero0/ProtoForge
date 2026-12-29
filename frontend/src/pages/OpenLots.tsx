@@ -30,7 +30,7 @@ export function OpenLots() {
     <p>Un lotto compare quando Produzione completa l’ultima lavorazione e resta qui finché ha pezzi da verificare o da riverificare.</p></div>
     <div className={shared.overview}><div className={shared.reading}><PageStatus reading={reading} service="Qualità" busy={false} /></div>
       {lots && lots.length > 0 && <p className={`${shared.about} ${shared.total}`}><strong>{italian(String(lots.length))} {lots.length === 1 ? 'lotto' : 'lotti'}</strong>{lots.length > 1 && ', dal meno recente'}</p>}</div>
-    {lots?.length === 0 && <p className={styles.empty}>Nessun lotto da verificare in questo momento. L’elenco si aggiorna da solo.</p>}
+    {lots?.length === 0 && <p className={shared.empty}>Nessun lotto da verificare in questo momento. L’elenco si aggiorna da solo.</p>}
     {lots && lots.length > 0 && <div className={shared.entries}>{lots.map(lot => <LotCard key={lot.workOrderId} lot={lot} />)}</div>}
   </div>;
 }

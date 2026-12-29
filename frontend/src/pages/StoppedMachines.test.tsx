@@ -13,6 +13,7 @@ const secret = { reason: 'BREAKDOWN', description: 'Descrizione riservata' };
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name })); const follows = (name: string | RegExp) => fireEvent.click(screen.getByRole('link', { name }));
 const machine = (id: string) => screen.getByRole('article', { name: `Macchina ${id}` }); const back = () => screen.queryAllByRole('heading', { name: /è tornata in servizio$/ }).map(item => item.closest('div')!);
 const radio = (id: string) => screen.getByRole('radio', { name: new RegExp(`^${id} `) }); const checked = () => screen.getAllByRole<HTMLInputElement>('radio').filter(item => item.checked).map(item => item.value);
+const facts = (card: HTMLElement) => within(card).getAllByRole('definition').map(item => item.textContent);
 async function open() { const page = openApp(stoppedMachinesPath, plant); await pass(); return page; }
 beforeEach(() => { vi.useFakeTimers(); plant = new Plant(); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -21,16 +22,25 @@ describe('macchine ferme', () => {
   it('elenco vuoto, poi il fermo compare da solo appena arriva l’evento', async () => {
     plant.delivery = false; plant.assign(PF026, 1, A); await open(); expect(screen.getByText('Nessuna macchina ferma, per quanto Produzione ha ricevuto finora.')).toBeInTheDocument();
     plant.stop(A.machineId, secret); await pass(5000); expect(screen.queryAllByRole('article')).toHaveLength(0); plant.deliver(); await pass(5000);
-    const saw = machine(A.machineId); expect(saw).toHaveTextContent(/Guasto · dal .* UTC/); expect(saw).toHaveTextContent('Da ripianificare: CUT (lavorazione 1) di PF-026, operatore OP-02.'); expect(screen.queryByText(/Nessuna macchina ferma/)).not.toBeInTheDocument();
+    const saw = machine(A.machineId); expect(saw).toHaveTextContent(/Guasto · dal .* UTC/); expect(within(saw).getByText('Da ripianificare')).toBeInTheDocument(); expect(facts(saw)).toEqual(['PF-026', '1 · CUT', 'OP-02']); expect(screen.queryByText(/Nessuna macchina ferma/)).not.toBeInTheDocument();
     expect(within(within(saw).getByRole('list')).getAllByRole('link').map(item => item.textContent)).toEqual(['Scegli MC-SAW-02', 'Scegli MC-CNC-01']); expect(document.body).not.toHaveTextContent(secret.description);
     expect(within(saw).getByRole('link', { name: 'Apri il piano di PF-026' })).toHaveAttribute('href', planPath(PF026)); expect(plant.commands()).toHaveLength(0);
   });
   it('senza alternative è in attesa, con ciò che resta impegnato e il collegamento al piano; quando una si libera compare da sola', async () => {
     plant.stop('MC-CNC-02', secret); plant.assign(PFD005, 1, mill); plant.stop(mill.machineId, secret); await open();
     expect(machine('MC-CNC-02')).toHaveTextContent('Nessuna lavorazione coinvolta.'); expect(screen.getAllByRole('article')[0]).toBe(machine('MC-CNC-02')); const waiting = machine(mill.machineId);
-    expect(waiting).toHaveTextContent('In attesa: MILL (lavorazione 1) di PF-DEMO-005, operatore OP-04.'); expect(waiting).toHaveTextContent('Macchina, operatore e riserva materiali restano impegnati finché la macchina torna in servizio o un’altra si libera.');
+    expect(within(waiting).getByText('In attesa')).toBeInTheDocument(); expect(facts(waiting)).toEqual(['PF-DEMO-005', '1 · MILL', 'OP-04']); expect(waiting).toHaveTextContent('Macchina, operatore e riserva materiali restano impegnati finché la macchina torna in servizio o un’altra si libera.');
     expect(waiting).not.toHaveTextContent('Da ripianificare'); expect(within(waiting).getAllByRole('link')).toHaveLength(1); plant.restore('MC-CNC-02'); await pass(5000);
     expect(waiting).toHaveTextContent('Da ripianificare'); expect(within(waiting).getByRole('link', { name: 'Scegli MC-CNC-02' })).toBeInTheDocument();
+  });
+  it('conta le macchine ferme, dal fermo meno recente; senza fermi non mostra un conteggio', async () => {
+    plant.stop('MC-SAW-02'); await open(); expect(screen.getByText('1 macchina ferma')).toBeInTheDocument(); expect(screen.queryByText(/dal fermo meno recente/)).not.toBeInTheDocument(); plant.stop('MC-CNC-02'); await pass(5000);
+    expect(screen.getByText('2 macchine ferme').closest('p')).toHaveTextContent('2 macchine ferme, dal fermo meno recente'); expect(screen.getAllByRole('article').map(item => item.getAttribute('aria-label'))).toEqual(['Macchina MC-SAW-02', 'Macchina MC-CNC-02']);
+    plant.restore('MC-SAW-02'); plant.restore('MC-CNC-02'); await pass(5000); expect(screen.getByText(/^Nessuna macchina ferma/)).toBeInTheDocument(); expect(screen.queryByText(/^\d+ macchin/)).not.toBeInTheDocument();
+  });
+  it('quando un’alternativa si libera, il collegamento al piano conserva il focus', async () => {
+    plant.stop('MC-CNC-02'); plant.assign(PFD005, 1, mill); plant.stop(mill.machineId); await open(); const plan = screen.getByRole('link', { name: 'Apri il piano di PF-DEMO-005' }); plan.focus();
+    plant.restore('MC-CNC-02'); await pass(5000); expect(screen.getByRole('link', { name: 'Scegli MC-CNC-02' })).toBeInTheDocument(); expect(plan).toHaveFocus(); expect(plant.commands()).toHaveLength(0);
   });
   it('una risposta con la descrizione non rispetta il contratto e non si mostra', async () => {
     plant.stop('MC-CNC-02'); const { machineStoppages } = plant.machineStoppages(); for (let i = 0; i < 2; i++) plant.respond('GET', 'machine-stoppages', () => jsonResponse({ machineStoppages: [{ ...machineStoppages[0], description: secret.description }] }));
