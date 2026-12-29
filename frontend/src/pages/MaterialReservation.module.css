@@ -1,0 +1,72 @@
+/* Solo la pagina del tentativo. Struttura, schede e avvisi sono quelli del dettaglio, in WorkOrderDetail.module.css. */
+.note { margin: var(--pf-space-8) 0 0; color: var(--pf-color-muted); }
+.notices { display: grid; gap: var(--pf-space-12); }
+.notices > p { margin: 0; }
+.notices [role="alert"] p > a { display: inline-flex; align-items: center; min-height: var(--pf-target); color: var(--pf-color-deep); font-weight: 600; }
+
+/* Stato e azioni stanno insieme: ogni comando agisce sul tentativo descritto sopra. */
+.panel { overflow: hidden; border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); }
+.status { --tone: var(--pf-color-field); padding: var(--pf-space-24) var(--pf-space-32); border-left: 6px solid var(--tone); border-bottom: 1px solid var(--pf-color-line); background: var(--pf-color-canvas); }
+.confirmed { --tone: var(--pf-color-primary); background: var(--pf-color-soft); }
+.waiting { --tone: var(--pf-color-orange); background: var(--pf-color-amber); }
+.rejected { --tone: var(--detail-error); background: #fff5f4; }
+.status h2 { margin: 0; font: 700 26px/34px var(--pf-font-title); letter-spacing: -.5px; }
+.status p { margin: var(--pf-space-8) 0 0; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--pf-space-12); min-height: 84px; padding: var(--pf-space-20) var(--pf-space-32); }
+.busy { display: flex; align-items: center; gap: var(--pf-space-12); margin: 0 auto 0 0; color: var(--pf-color-muted); }
+.busy::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--pf-color-line);
+  border-top-color: var(--pf-color-primary);
+  border-radius: 50%;
+  animation: turning .9s linear infinite;
+}
+@keyframes turning { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .busy::before { animation: none; } }
+.actions button:disabled, .confirm button:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
+
+.confirm { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--pf-space-16) var(--pf-space-32); padding: var(--pf-space-24) var(--pf-space-32); border-top: 1px solid var(--pf-color-line); background: var(--pf-color-hero); }
+.confirm h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
+.confirm p { margin: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: var(--pf-space-12); }
+
+.decision > h2 { margin-bottom: var(--pf-space-8); }
+.decision > p { margin: 0; }
+.materials { width: 100%; margin-top: var(--pf-space-16); border-collapse: collapse; table-layout: fixed; }
+.materials th, .materials td { padding: var(--pf-space-12) 0 var(--pf-space-12) var(--pf-space-16); border-bottom: 1px solid var(--pf-color-line); text-align: right; vertical-align: baseline; font-variant-numeric: tabular-nums; }
+.materials th:first-child { width: 36%; padding-left: 0; text-align: left; }
+.materials thead th { color: var(--pf-color-muted); font: 500 14px/22px var(--pf-font-body); border-bottom-color: var(--pf-color-field); }
+.materials tbody th { font-weight: 500; }
+.materials td:last-child { font-weight: 600; }
+.scarce tbody tr:last-child > * { border-bottom: 0; }
+.scarce td:last-child { color: var(--detail-error); }
+.origin { margin-top: var(--pf-space-8); }
+
+/* Nella colonna stretta gli UUID stanno su una riga propria. */
+.references { grid-template-columns: minmax(0, 1fr); }
+.references dt { padding-bottom: 0; }
+.references dd { padding-top: 0; border-top: 0; }
+
+@container (max-width: 640px) {
+  .status, .actions, .confirm { padding-inline: var(--pf-space-24); }
+  .confirm { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 480px) {
+  .status { padding: var(--pf-space-20) var(--pf-space-20) var(--pf-space-20) 14px; }
+  .status h2 { font-size: 23px; line-height: 30px; }
+  .actions, .confirm { padding: var(--pf-space-20); }
+  .actions button, .choices, .choices button { width: 100%; }
+  /* Sotto i pulsanti: comparendo non li sposta. */
+  .busy { order: 1; justify-content: center; width: 100%; margin: 0; }
+  .materials, .materials tbody { display: block; }
+  .materials thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .materials tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px var(--pf-space-16); padding-block: var(--pf-space-12); border-bottom: 1px solid var(--pf-color-line); }
+  .scarce tbody tr:last-child { border-bottom: 0; }
+  .materials tbody th, .materials td { width: auto; padding: 0; border: 0; text-align: left; }
+  .materials tbody th { grid-column: 1 / -1; }
+  .materials td::before { content: attr(data-label); content: attr(data-label) / ""; display: block; color: var(--pf-color-muted); font: 400 14px/22px var(--pf-font-body); }
+}

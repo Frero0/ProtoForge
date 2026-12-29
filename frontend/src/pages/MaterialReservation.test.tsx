@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { User } from 'oidc-client-ts';
@@ -80,6 +80,7 @@ describe('route e recupero nel browser simulato', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Conferma rilascio totale' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Esito incerto');
     expect(screen.queryByRole('heading', { name: 'Riserva confermata' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ultima osservazione: riserva confermata' })).toBeInTheDocument();
   });
   it('409 senza decision seguito da F5 e ritorno al dettaglio non associa o rende incerta la chiave libera', async () => {
     const problem = reservationDemo.examples.productionLocalActiveConflictProblem as { blockingRequestId: string };
@@ -115,7 +116,10 @@ describe('route e recupero nel browser simulato', () => {
     });
   it('rifiuto visibile con richiesto e disponibile storici e senza nuovo invio', async () => {
     transport.mockImplementation(() => Promise.resolve(jsonResponse(attempt('productionRejected')))); start(); await ready('Richiesta rifiutata');
-    expect(screen.getByText(/richiesto 20.000 PCE; disponibile 10.000 PCE/)).toBeInTheDocument();
+    const cells = (name: string) => within(screen.getByRole('table', { name })).getAllByRole('row').map(row => [...row.children].map(cell => cell.textContent));
+    expect(cells('Scorte insufficienti')).toEqual([['Materiale', 'Richiesto', 'Disponibile'], ['MAT-DEMO-AL', '20.000 PCE', '10.000 PCE']]);
+    expect(cells('Fabbisogno salvato')).toEqual([['Materiale', 'Per manufatto', 'Totale richiesto'],
+      ['MAT-DEMO-AL', '1.000 PCE', '20.000 PCE'], ['MAT-DEMO-AUX', '0.125 KG', '2.500 KG']]);
     expect(screen.getByText(/non giacenza attuale/)).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Nuovo tentativo' })).toBeEnabled();
     expect(transport.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
   });

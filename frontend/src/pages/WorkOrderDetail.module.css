@@ -1,4 +1,4 @@
-/* Solo il dettaglio: gli stili comuni delle altre pagine restano in WorkOrders.module.css.
+/* Dettaglio commessa e pagina del tentativo di riserva: gli stili comuni delle altre pagine restano in WorkOrders.module.css.
    Le colonne dipendono dallo spazio della pagina, che a sessione finita è più stretto. */
 .page { --detail-error: #a12621; --detail-title: clamp(32px, 4vw, 44px); container-type: inline-size; min-width: 0; font: 400 16px/25px var(--pf-font-body); overflow-wrap: anywhere; }
 .page > * + * { margin-top: var(--pf-space-24); }

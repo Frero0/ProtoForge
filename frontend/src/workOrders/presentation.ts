@@ -4,8 +4,9 @@ export const orderStatusLabels: Record<WorkOrder['status'], string> = { CREATED:
 export const quoteStatusLabels: Record<WorkOrder['quote']['status'], string> = { ACCEPTED: 'Accettato' };
 const day = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const time = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+const precise = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' });
 /** Data italiana leggibile. Resta in UTC, come l'istante inviato dal servizio. */
-export function readableInstant(value: string) {
+export function readableInstant(value: string, seconds = false) {
   const instant = new Date(value);
-  return `${day.format(instant)}, ${time.format(instant)} UTC`;
+  return `${day.format(instant)}, ${(seconds ? precise : time).format(instant)} UTC`;
 }
