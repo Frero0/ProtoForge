@@ -33,7 +33,7 @@ describe('percorsi della base React', () => {
     const value = fixture('anonymous'); start('/auth/callback', value);
     expect(screen.getByRole('heading', { name: 'Accesso non completato' })).toBeInTheDocument(); expect(value.login).not.toHaveBeenCalled();
   });
-  it.each([[{ returnTo: '/diagnostica' }, 'Diagnostica di Produzione'], [{ returnTo: 'https://external.invalid' }, 'Il punto di partenza del laboratorio.']])('il callback autenticato torna a una pagina interna con stato %j', async (state, heading) => {
+  it.each([[{ returnTo: '/diagnostica' }, 'Diagnostica di Produzione'], [{ returnTo: 'https://external.invalid' }, 'Produzione']])('il callback autenticato torna a una pagina interna con stato %j', async (state, heading) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"service":"production"}', { status: 200 })));
     const value = fixture('authenticated', state); start('/auth/callback', value);
     await waitFor(() => expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument());

@@ -1,0 +1,39 @@
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  min-height: 232px;
+  padding: var(--pf-space-24);
+  border: 1px solid var(--pf-color-line);
+  border-radius: var(--pf-radius-panel);
+  background: var(--pf-color-white);
+  box-shadow: var(--pf-shadow);
+  color: var(--pf-color-ink);
+  text-decoration: none;
+}
+
+.card:hover { border-color: var(--pf-color-primary); }
+.icon, .warmIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--pf-radius-icon);
+  background: var(--pf-color-soft);
+}
+.warmIcon { background: var(--pf-color-amber); }
+.copy { padding-top: var(--pf-space-12); }
+.copy h3 {
+  margin: 0 0 6px;
+  font: 700 23px/30px var(--pf-font-title);
+  letter-spacing: -.42px;
+}
+.copy p { margin: 0; color: var(--pf-color-muted); font: 400 14px/22px var(--pf-font-body); }
+.action {
+  display: flex;
+  align-items: center;
+  gap: var(--pf-space-8);
+  min-height: 22px;
+  color: var(--pf-color-deep);
+  font: 600 14px/20px var(--pf-font-body);
+}

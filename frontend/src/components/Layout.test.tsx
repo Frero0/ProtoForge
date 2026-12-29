@@ -28,7 +28,11 @@ describe('menu, intestazione e pagina iniziale secondo il ruolo', () => {
   it('la pagina iniziale porta Manutenzione alle macchine e Produzione alle macchine ferme', () => {
     start(fakeSession({ roles: ['maintenance'] })); expect(screen.getByRole('link', { name: 'Apri la manutenzione' })).toHaveAttribute('href', '/manutenzione');
     expect(screen.queryByRole('link', { name: 'Apri le macchine ferme' })).not.toBeInTheDocument(); expect(screen.queryByRole('link', { name: 'Apri i lotti da verificare' })).not.toBeInTheDocument(); cleanup();
-    start(fakeSession({ roles: ['production'] })); expect(screen.getByRole('link', { name: 'Apri le macchine ferme' })).toHaveAttribute('href', '/macchine-ferme');
+    start(fakeSession({ roles: ['production'] }));
+    expect(screen.getByRole('heading', { name: 'Produzione', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Apri Commesse' })).toHaveAttribute('href', '/commesse');
+    expect(screen.getByRole('link', { name: 'Apri Diagnostica' })).toHaveAttribute('href', '/diagnostica');
+    expect(screen.getByRole('link', { name: 'Apri Macchine ferme' })).toHaveAttribute('href', '/macchine-ferme');
     expect(screen.queryByRole('link', { name: 'Apri la manutenzione' })).not.toBeInTheDocument();
   });
   it('dopo il login dalla pagina iniziale si torna alla pagina iniziale', async () => {
