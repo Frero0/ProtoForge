@@ -17,8 +17,7 @@ import { lastAssignment, type Pair, type WorkOperation, type WorkResources } fro
 import { preselect, replanFrom, type Preselection } from '../workPlanning/replan';
 import { groupLabels, machineChoice, operatorChoice, type Choice, type Group } from '../workPlanning/resources';
 import { InvalidLink } from './InvalidLink';
-import home from './Home.module.css';
-import detail from './WorkOrderDetail.module.css';
+import shared from './Shared.module.css';
 import styles from './WorkPlanning.module.css';
 const states = { UNASSIGNED: 'Da assegnare', ASSIGNED: 'Assegnata', COMPLETED: 'Completata' };
 const tones = { UNASSIGNED: styles.open, ASSIGNED: styles.assigned, COMPLETED: styles.completed };
@@ -83,7 +82,7 @@ function AssignmentForm({ state, orderId, busy, initial, onAssign }: { state: Pl
     onAssign(operation, pair);
   }
   return <form className={styles.form} onSubmit={submit} noValidate aria-labelledby="assign-title"><h2 id="assign-title">Assegna macchina e operatore</h2>
-    <p className={detail.hint}>Tutte le risorse sono selezionabili: la compatibilità e la disponibilità le controlla il servizio al momento dell’invio.</p>
+    <p className={shared.hint}>Tutte le risorse sono selezionabili: la compatibilità e la disponibilità le controlla il servizio al momento dell’invio.</p>
     <div className={styles.field}><label htmlFor="operation">Lavorazione</label>
       <select id="operation" value={operation.sequence} onChange={event => setSequence(Number(event.target.value))}>
         {open.map(item => <option key={item.sequence} value={item.sequence}>{item.sequence}. {item.description} ({item.code}){item.sequence === state.plan.nextSequence ? ', prossima' : ''}</option>)}</select></div>
@@ -91,7 +90,7 @@ function AssignmentForm({ state, orderId, busy, initial, onAssign }: { state: Pl
       field={machine} error={checked && !pair.machineId ? 'Scegli una macchina.' : undefined} onChange={machineId => setPair({ ...pair, machineId })} />
     <ResourceField legend="Operatore" name="operator" choices={state.resources.operators.map(item => ({ ...operatorChoice(item, work), skills: `Qualifiche: ${item.qualifiedCodes.join(', ')}` }))} value={pair.operatorId}
       field={operator} error={checked && !pair.operatorId ? 'Scegli un operatore.' : undefined} onChange={operatorId => setPair({ ...pair, operatorId })} /></div>
-    <button type="submit" className={`${home.primary} ${styles.submit}`} disabled={busy}>{operation.status === 'ASSIGNED' ? 'Riassegna' : 'Assegna'} {operation.code}</button></form>;
+    <button type="submit" className={`${shared.primary} ${styles.submit}`} disabled={busy}>{operation.status === 'ASSIGNED' ? 'Riassegna' : 'Assegna'} {operation.code}</button></form>;
 }
 function Preselected({ preselection }: { preselection: Preselection }) {
   if (preselection.kind === 'changed') return <div role="alert" className={styles.notice}><h2>Nessuna scelta preselezionata</h2>
@@ -124,17 +123,17 @@ function Plan({ orderId }: { orderId: string }) {
   // La conferma vale per la situazione mostrata: se il piano cambia, la richiesta sparisce.
   const toConfirm = plan?.operations.find(item => item.sequence === confirming?.sequence && item.version === confirming.version && item.status === 'ASSIGNED');
   const pair = toConfirm && lastAssignment(toConfirm);
-  return <div className={detail.page}>
-    <div className={detail.heading}><h1>Lavorazioni</h1>
-      <div className={detail.links}><Link className={detail.secondary} to={orderPath(orderId)}>Torna alla commessa</Link><Link className={detail.secondary} to={outcomesPath(orderId)}>Esiti e rilavorazioni</Link></div></div>
+  return <div className={shared.page}>
+    <div className={shared.heading}><h1>Lavorazioni</h1>
+      <div className={shared.links}><Link className={shared.secondary} to={orderPath(orderId)}>Torna alla commessa</Link><Link className={shared.secondary} to={outcomesPath(orderId)}>Esiti e rilavorazioni</Link></div></div>
     <div className={styles.overview}>
       <div className={styles.reading}><PageStatus reading={reading} service="Produzione" busy={busy} /></div>
-      {plan && <dl className={`${detail.summary} ${styles.summary}`}><div><dt>Commessa</dt><dd>{plan.workOrderCode}</dd></div><div><dt>Quantità</dt><dd>{italian(String(plan.quantity))} pezzi</dd></div>
+      {plan && <dl className={`${shared.summary} ${styles.summary}`}><div><dt>Commessa</dt><dd>{plan.workOrderCode}</dd></div><div><dt>Quantità</dt><dd>{italian(String(plan.quantity))} pezzi</dd></div>
         <div><dt>Riserva materiali</dt><dd className={plan.materialsReserved ? undefined : styles.missing}>{plan.materialsReserved ? 'Confermata' : 'Non confermata'}</dd></div></dl>}
     </div>
     {preselection && !command.command && <Preselected preselection={preselection} />}
     {plan && resources && <div className={styles.columns}>
-      <section className={`${detail.card} ${styles.plan}`} aria-labelledby="plan-title"><h2 id="plan-title">Piano</h2><ol className={styles.operations}>{plan.operations.map(operation =>
+      <section className={`${shared.card} ${styles.plan}`} aria-labelledby="plan-title"><h2 id="plan-title">Piano</h2><ol className={styles.operations}>{plan.operations.map(operation =>
         <OperationItem key={operation.sequence} operation={operation} resources={resources} next={operation.sequence === plan.nextSequence} stopped={stopped(operation)} busy={busy}
           onComplete={element => { opener.current = element; setConfirming({ sequence: operation.sequence, version: operation.version }); }}>
           {toConfirm === operation && pair && <div className={styles.confirm}><ConfirmBox title={`Confermi il completamento di ${operation.code}?`} confirm="Conferma completamento"
@@ -144,7 +143,7 @@ function Plan({ orderId }: { orderId: string }) {
             <p>Il completamento riguarda tutti i {italian(String(plan.quantity))} pezzi e non si può annullare.</p></ConfirmBox></div>}
           {place === operation.sequence && outcome}
         </OperationItem>)}</ol></section>
-      <div className={`${detail.card} ${styles.assign} ${plan.nextSequence === null ? styles.finished : ''}`}>
+      <div className={`${shared.card} ${styles.assign} ${plan.nextSequence === null ? styles.finished : ''}`}>
         {plan.nextSequence === null ? <p className={styles.done}>Tutte le lavorazioni sono completate. Il lotto si apre in Qualità appena arriva l’informazione. <Link to={outcomesPath(orderId)}>Segui gli esiti</Link>.</p>
           : !plan.materialsReserved && <p className={styles.unreserved}>Prima di assegnare serve una riserva materiali confermata. <Link to={orderPath(orderId)}>Apri la commessa e richiedi la riserva</Link>.</p>}
         <AssignmentForm key={plan.nextSequence} state={reading.data!} orderId={orderId} busy={busy} initial={chosen} onAssign={(operation, selected) => run('form', assignmentCommand(api, orderId, operation, selected))} />
@@ -154,6 +153,6 @@ function Plan({ orderId }: { orderId: string }) {
 }
 export function WorkPlanning() {
   const { orderId } = useParams();
-  if (!isOrderId(orderId)) return <div className={`${detail.page} ${styles.invalid}`}><InvalidLink to="/commesse" label="Torna alla ricerca" /></div>;
+  if (!isOrderId(orderId)) return <div className={`${shared.page} ${styles.invalid}`}><InvalidLink to="/commesse" label="Torna alla ricerca" /></div>;
   return <RequireSession><Plan key={orderId} orderId={orderId} /></RequireSession>;
 }

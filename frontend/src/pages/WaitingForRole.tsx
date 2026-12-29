@@ -3,6 +3,7 @@ import { useSession } from '../auth/SessionContext';
 import type { RenewalResult } from '../auth/Renewal';
 import { focusIfLost } from '../components/focus';
 import lock from '../design/assets/lock.svg';
+import shared from './Shared.module.css';
 import styles from './Home.module.css';
 
 const results: Record<RenewalResult | 'checking', string> = {
@@ -30,7 +31,7 @@ export function WaitingForRole({ username }: { username?: string }) {
       <p>L’accesso è riuscito. Per aprire le aree di ProtoForge serve un ruolo abilitato.</p>
       <p>Comunica all’amministratore {username ? <>il nome utente <strong>{username}</strong></> : 'il nome utente mostrato in alto'}.
         Quando hai ricevuto l’abilitazione, controlla di nuovo.</p>
-      <button className={styles.primary} onClick={() => void check()}>Controlla di nuovo</button>
+      <button className={shared.primary} onClick={() => void check()}>Controlla di nuovo</button>
       <div role="status">{result && results[result] && <p className={styles.waitingMessage}>{results[result]}</p>}</div>
     </section>
   </div>;

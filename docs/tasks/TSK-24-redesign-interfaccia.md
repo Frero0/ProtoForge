@@ -131,4 +131,9 @@ UI-03-R2, conferma e pagine in Esiti, 29 dicembre 2026, Windows, Node 26.15.0. A
 - 1.204 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
 - Da affrontare durante UI-04: quando «Precedente» o «Successiva» si disattiva perché si è arrivati alla prima o all'ultima pagina, il focus da tastiera si perde. Il difetto è in `components/Paged.tsx`, vale per tutti gli elenchi a pagine ed era già su main.
 
+UI-03-R2, stili condivisi, 29 dicembre 2026. Approvato da Davide. Rilievo P3: Lavorazioni, Esiti e Riserva importavano stili generici dai moduli della home e del dettaglio. Le regole usate da più pagine sono ora in `frontend/src/pages/Shared.module.css`; i moduli della home e del dettaglio contengono solo ciò che usano le rispettive pagine.
+- Le regole sono spostate senza modifiche. Otto selettori che legavano una classe condivisa a una pagina sono riscritti con classi locali o con l'elemento, con lo stesso effetto.
+- Confronto fra le build prima e dopo l'estrazione: 53 situazioni di tutte le pagine interessate a 1440, 820, 390 e 320 px. Stili calcolati identici per tutti gli elementi, anche al passaggio del mouse e con il focus su 214 comandi a 1440 px. Immagini identiche in 210 casi su 212; i due restanti, ripetuti, differivano a volte anche fra due copie della stessa versione.
+- 1.204 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente, dopo entrambe le correzioni.
+
 Prossimo punto: UI-04, Qualità.

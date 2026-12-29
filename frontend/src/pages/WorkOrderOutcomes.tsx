@@ -19,8 +19,7 @@ import { byUrgency, type OutcomeStatus, type PieceOutcome, type WorkOrderQuality
 import { isOrderId, orderPath, planPath } from '../routing';
 import { italian } from '../workOrders/presentation';
 import { InvalidLink } from './InvalidLink';
-import home from './Home.module.css';
-import detail from './WorkOrderDetail.module.css';
+import shared from './Shared.module.css';
 import styles from './WorkOrderOutcomes.module.css';
 const finished = (quality: WorkOrderQuality) => quality.closable;
 
@@ -47,12 +46,12 @@ function Reworks({ piece }: { piece: PieceOutcome }) {
 // Produzione riceve il codice da Qualità senza interpretarlo: uno sconosciuto si mostra com'è.
 const defectName = (code: string) => Object.hasOwn(defectLabels, code) ? defectLabels[code as keyof typeof defectLabels] : undefined;
 function PieceItem({ piece, busy, opener, onDecide, onComplete, children }: { piece: PieceOutcome; busy: boolean; opener?: Ref<HTMLButtonElement>; onDecide: () => void; onComplete: () => void; children?: ReactNode }) {
-  const name = <span className={detail.hidden}>di {piece.pieceId}</span>;
+  const name = <span className={shared.hidden}>di {piece.pieceId}</span>;
   return <li><div className={styles.piece}><h4>{piece.pieceId}</h4>
     <p>Verifica {piece.inspectionNumber}: {piece.outcome === 'ACCEPTED' ? 'accettato' : 'respinto'} il <Instant value={piece.inspectedAt} /></p>
     {piece.defectCode && <p className={styles.defect}>Difetto: {defectName(piece.defectCode) && <strong>{defectName(piece.defectCode)} </strong>}<code>{piece.defectCode}</code></p>}
     <Reworks piece={piece} /></div>
-    {piece.status === 'REJECTED' && <button className={`${home.primary} ${styles.action}`} disabled={busy} onClick={onDecide}>Decidi la rilavorazione {name}</button>}
+    {piece.status === 'REJECTED' && <button className={`${shared.primary} ${styles.action}`} disabled={busy} onClick={onDecide}>Decidi la rilavorazione {name}</button>}
     {piece.status === 'IN_REWORK' && <button ref={opener} className={`${styles.action} ${styles.complete}`} disabled={busy} onClick={onComplete}>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.6 6.4 12 13 4.6" /></svg><span>Completa la rilavorazione {name}</span></button>}
     {children}</li>;
@@ -90,13 +89,13 @@ function OutcomesPage({ orderId }: { orderId: string }) {
     {/* Fra gli accettati, di solito richiusi, avvisi ed esito non si vedrebbero: restano sopra gli elenchi. */}
     {followed === piece.pieceId && piece.status !== 'ACCEPTED' && confirmPlace}
     {place === piece.pieceId && piece.status !== 'ACCEPTED' && <BoxPlace box={box} />}</PieceItem>;
-  return <div className={detail.page}>
-    <div className={detail.heading}><h1>{quality ? <><small>Esiti e rilavorazioni</small> <span>{quality.workOrderCode}</span></> : 'Esiti e rilavorazioni'}</h1>
-      <div className={detail.links}><Link className={detail.secondary} to={orderPath(orderId)}>Torna alla commessa</Link><Link className={detail.secondary} to={planPath(orderId)}>Lavorazioni</Link></div></div>
+  return <div className={shared.page}>
+    <div className={shared.heading}><h1>{quality ? <><small>Esiti e rilavorazioni</small> <span>{quality.workOrderCode}</span></> : 'Esiti e rilavorazioni'}</h1>
+      <div className={shared.links}><Link className={shared.secondary} to={orderPath(orderId)}>Torna alla commessa</Link><Link className={shared.secondary} to={planPath(orderId)}>Lavorazioni</Link></div></div>
     <div className={styles.overview}><div className={styles.reading}><PageStatus reading={reading} service="Produzione" busy={busy} /></div>{quality && <Counts quality={quality} />}</div>
     {quality?.closable && <div role="status" className={styles.closable}><Mark status="ACCEPTED" /><h2>Commessa chiudibile</h2><p>Tutti i pezzi sono accettati. È un avviso: la chiusura non si registra da qui.</p></div>}
     {quality && <section className={styles.pieces} aria-labelledby="pieces-title"><h2 id="pieces-title">Pezzi con un esito</h2>
-      {!quality.closable && <p className={detail.hint}>I dati passano da un servizio all’altro in qualche secondo: un esito compare qui dopo la verifica in Qualità, e un pezzo rilavorato torna da riverificare in Qualità dopo il completamento. La pagina si aggiorna da sola.</p>}
+      {!quality.closable && <p className={shared.hint}>I dati passano da un servizio all’altro in qualche secondo: un esito compare qui dopo la verifica in Qualità, e un pezzo rilavorato torna da riverificare in Qualità dopo il completamento. La pagina si aggiorna da sola.</p>}
       <BoxHome box={confirmBox}>{target ? <div className={styles.confirm}><ConfirmBox key={target.pieceId} title={`Confermi la fine della rilavorazione di ${target.pieceId}?`} confirm="Conferma completamento" onCancel={cancel}
         onConfirm={() => run(target.pieceId, reworkCompletionCommand(api, orderId, target.pieceId, target.inspectionNumber))}>
         <p>Riguarda il respingimento alla verifica {target.inspectionNumber}. È definitivo: il pezzo torna in Qualità per una nuova verifica.</p></ConfirmBox></div> : lapsed && <ConfirmLapsed key={lapsed} pieceId={lapsed} />}</BoxHome>
@@ -112,6 +111,6 @@ function OutcomesPage({ orderId }: { orderId: string }) {
 }
 export function WorkOrderOutcomes() {
   const { orderId } = useParams();
-  if (!isOrderId(orderId)) return <div className={`${detail.page} ${styles.invalid}`}><InvalidLink to="/commesse" label="Torna alla ricerca" /></div>;
+  if (!isOrderId(orderId)) return <div className={`${shared.page} ${styles.invalid}`}><InvalidLink to="/commesse" label="Torna alla ricerca" /></div>;
   return <RequireSession><OutcomesPage key={orderId} orderId={orderId} /></RequireSession>;
 }

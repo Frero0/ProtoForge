@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { isOrderId } from '../routing';
 import jobs from '../design/assets/card-jobs.svg';
-import home from './Home.module.css';
+import shared from './Shared.module.css';
 import styles from './WorkOrderSearch.module.css';
 export function WorkOrderSearch() {
   const [id, setId] = useState('');
@@ -20,7 +20,7 @@ export function WorkOrderSearch() {
         <h1>Commesse</h1>
         <p>Apri una commessa esistente oppure creane una nuova.</p>
       </div>
-      <Link className={`${home.primary} ${styles.action}`} to="/commesse/nuova">Nuova commessa</Link>
+      <Link className={`${shared.primary} ${styles.action}`} to="/commesse/nuova">Nuova commessa</Link>
     </div>
     <section className={styles.card} aria-labelledby="search-title">
       <div className={styles.about}>
@@ -32,7 +32,7 @@ export function WorkOrderSearch() {
         <label htmlFor="order-id">ID commessa</label>
         <input ref={input} id="order-id" value={id} onChange={event => { setId(event.target.value); setInvalid(false); }}
           required autoComplete="off" spellCheck={false} aria-invalid={invalid} aria-describedby={invalid ? 'id-help id-error' : 'id-help'} />
-        <button className={`${home.primary} ${styles.action}`} type="submit">Cerca per ID</button>
+        <button className={`${shared.primary} ${styles.action}`} type="submit">Cerca per ID</button>
         <p id="id-help" className={styles.hint}>Inserisci l’UUID completo. La ricerca per codice non è disponibile.</p>
         {invalid && <p id="id-error" className={styles.error} role="alert">ID non valido. Inserisci un UUID completo, senza spazi.</p>}
       </form>

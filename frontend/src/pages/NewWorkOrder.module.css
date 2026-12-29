@@ -70,7 +70,7 @@
 .submit { display: flex; align-items: center; justify-content: space-between; gap: var(--pf-space-20) var(--pf-space-32); padding: var(--pf-space-24) var(--pf-space-32); }
 .notes { display: grid; gap: 4px; min-width: 0; }
 .notes [role="status"] { margin: 0; color: var(--pf-color-deep); font-weight: 600; font-size: 14px; line-height: 22px; }
-/* Il pulsante primario è quello della home, qui senza il suo margine. */
+/* Il pulsante primario è quello condiviso, qui senza il suo margine. */
 .page .action { flex: none; gap: 10px; min-width: 160px; margin: 0; }
 .page .action:disabled { opacity: 1; }
 .form[aria-busy="true"] .action::before {

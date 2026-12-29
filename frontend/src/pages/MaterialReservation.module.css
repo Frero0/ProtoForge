@@ -1,4 +1,4 @@
-/* Solo la pagina del tentativo. Struttura, schede e avvisi sono quelli del dettaglio, in WorkOrderDetail.module.css. */
+/* Solo la pagina del tentativo. Struttura, schede e avvisi comuni sono in Shared.module.css. */
 .note { margin: var(--pf-space-8) 0 0; color: var(--pf-color-muted); }
 .notices { display: grid; gap: var(--pf-space-12); }
 .notices > p { margin: 0; }

@@ -6,7 +6,7 @@ import { useSession } from '../auth/SessionContext';
 import { createWorkOrder } from '../api/workOrders';
 import { ApiFailure } from '../components/ApiFailure';
 import { emptyOrderForm, fieldLabels, orderFields, validateOrderForm, type FieldErrors, type OrderField } from '../workOrders/model';
-import home from './Home.module.css';
+import shared from './Shared.module.css';
 import styles from './NewWorkOrder.module.css';
 const fieldHelp: Record<OrderField, { hint: string; placeholder: string; numeric?: boolean }> = {
   code: { hint: 'Da 1 a 32 caratteri: maiuscole ASCII, cifre e trattini. Inizia con una lettera o cifra.', placeholder: 'PF-026' },
@@ -93,7 +93,7 @@ export function NewWorkOrder() {
           <p className={styles.hint}>I valori vengono inviati come inseriti, senza correzioni automatiche. Resta su questa pagina fino all’esito dell’invio.</p>
           {submitting && <p role="status">Invio in corso. Attendi la risposta prima di lasciare la pagina.</p>}
         </div>
-        <button className={`${home.primary} ${styles.action}`} disabled={submitting || !!savedId} type="submit">{submitting ? 'Invio in corso…' : 'Crea commessa'}</button>
+        <button className={`${shared.primary} ${styles.action}`} disabled={submitting || !!savedId} type="submit">{submitting ? 'Invio in corso…' : 'Crea commessa'}</button>
       </div>
     </form>
   </div>;

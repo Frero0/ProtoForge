@@ -1,6 +1,6 @@
 import { technicalCauses, type Attempt, type MaterialLine, type Shortage } from '../reservations/model';
 import { italian, readableInstant } from '../workOrders/presentation';
-import detail from '../pages/WorkOrderDetail.module.css';
+import shared from '../pages/Shared.module.css';
 import styles from '../pages/MaterialReservation.module.css';
 export const stateLabels: Record<Attempt['status'], string> = {
   PENDING: 'Riserva non confermata: decisione in attesa', UNKNOWN: 'Riserva non confermata: esito incerto',
@@ -50,23 +50,23 @@ export function ReservationStatus({ attempt, historical }: { attempt: Attempt; h
 }
 export function ReservationView({ attempt }: { attempt: Attempt }) {
   const demand = attempt.demand; const decision = attempt.lastObserved;
-  return <div className={detail.columns}>
-    <div className={detail.side}>
-      {decision?.status === 'REJECTED' && <section className={`${detail.card} ${styles.decision}`} aria-labelledby="motivo"><h2 id="motivo">{reasons[decision.reasonCode!]}</h2>
+  return <div className={shared.columns}>
+    <div className={shared.side}>
+      {decision?.status === 'REJECTED' && <section className={`${shared.card} ${styles.decision}`} aria-labelledby="motivo"><h2 id="motivo">{reasons[decision.reasonCode!]}</h2>
         {decision.blockingRequestId && <p>Tentativo bloccante: <code>{decision.blockingRequestId}</code></p>}
-        {decision.shortages && <><p className={detail.hint}>Disponibilità osservata al momento della decisione (<Instant value={decision.createdAt} />), non giacenza attuale.</p>
+        {decision.shortages && <><p className={shared.hint}>Disponibilità osservata al momento della decisione (<Instant value={decision.createdAt} />), non giacenza attuale.</p>
           <MaterialTable labelledBy="motivo" columns={['Richiesto', 'Disponibile']} rows={shortageRows(decision.shortages)} scarce /></>}
       </section>}
-      <section className={detail.card} aria-labelledby="fabbisogno"><h2 id="fabbisogno">Fabbisogno salvato</h2>
+      <section className={shared.card} aria-labelledby="fabbisogno"><h2 id="fabbisogno">Fabbisogno salvato</h2>
         <MaterialTable labelledBy="fabbisogno" columns={['Per manufatto', 'Totale richiesto']} rows={demandRows(demand.perPiece, demand.lines)} />
-        <dl className={`${detail.details} ${styles.origin}`}><dt>Quantità commessa</dt><dd>{italian(String(demand.orderQuantity))}</dd>
+        <dl className={`${shared.details} ${styles.origin}`}><dt>Quantità commessa</dt><dd>{italian(String(demand.orderQuantity))}</dd>
           <dt>Specifica e revisione</dt><dd><code>{demand.specificationId}</code> / {demand.specificationRevision}</dd>
           <dt>Revisione ricetta</dt><dd>{demand.recipeRevision}</dd>
           <dt>Acquisito il</dt><dd><Instant value={demand.capturedAt} /></dd></dl>
       </section>
     </div>
-    <section className={detail.card} aria-labelledby="riferimenti"><h2 id="riferimenti">Riferimenti</h2>
-      <dl className={`${detail.details} ${styles.references}`}><dt>ID tentativo</dt><dd><code>{attempt.requestId}</code></dd>
+    <section className={shared.card} aria-labelledby="riferimenti"><h2 id="riferimenti">Riferimenti</h2>
+      <dl className={`${shared.details} ${styles.references}`}><dt>ID tentativo</dt><dd><code>{attempt.requestId}</code></dd>
         <dt>ID commessa</dt><dd><code>{attempt.workOrderId}</code></dd>
         <dt>Intenzione</dt><dd>{intentLabels[attempt.intent]}</dd>
         <dt>Codice di stato</dt><dd><code>{attempt.status}</code></dd>

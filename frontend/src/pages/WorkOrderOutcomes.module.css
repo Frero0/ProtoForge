@@ -1,4 +1,4 @@
-/* Solo Esiti e rilavorazioni. Intestazione e pulsanti secondari sono quelli del dettaglio, in WorkOrderDetail.module.css.
+/* Solo Esiti e rilavorazioni. Intestazione e pulsanti comuni sono in Shared.module.css.
    I componenti condivisi (lettura, conferma, esito, pagine) restano com'erano altrove: qui cambia solo il loro aspetto. */
 .rejected { --tone: var(--detail-error); --shade: #fff5f4; --sign: var(--pf-color-white); }
 .reworking { --tone: var(--pf-color-orange); --shade: var(--pf-color-amber); --sign: var(--pf-color-ink); }

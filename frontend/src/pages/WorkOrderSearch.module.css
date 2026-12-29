@@ -4,7 +4,7 @@
 .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pf-space-20) var(--pf-space-32); }
 .heading h1 { margin: 0 0 var(--pf-space-8); font: 700 clamp(32px, 4vw, 44px)/1.18 var(--pf-font-title); letter-spacing: -.03em; }
 .heading p { margin: 0; color: var(--pf-color-muted); }
-/* Il pulsante primario è quello della home, qui senza il suo margine. */
+/* Il pulsante primario è quello condiviso, qui senza il suo margine. */
 .page .action { flex: none; margin: 0; text-decoration: none; }
 
 .card {

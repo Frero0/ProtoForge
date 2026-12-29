@@ -10,6 +10,7 @@ import machine from '../design/assets/card-machine.svg';
 import printer from '../design/assets/printer.svg';
 import { roleLabels } from '../design/roleLabels';
 import { maintenancePath, stoppedMachinesPath } from '../routing';
+import shared from './Shared.module.css';
 import styles from './Home.module.css';
 
 const areas = {
@@ -67,7 +68,7 @@ export function Home() {
       description="Accedi a ProtoForge per seguire le commesse, le verifiche di qualità e i fermi delle macchine.">
       {busy ? <p className={styles.sessionMessage} role="status">Attendi il completamento dell’accesso…</p>
         : <>
-          <button className={styles.primary} onClick={() => void session.login(location.pathname)}>Accedi con Keycloak</button>
+          <button className={shared.primary} onClick={() => void session.login(location.pathname)}>Accedi con Keycloak</button>
           {session.message && <p className={styles.sessionMessage} role="status">{session.message}</p>}
         </>}
     </HomeHero>

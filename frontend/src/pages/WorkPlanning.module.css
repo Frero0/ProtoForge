@@ -1,4 +1,4 @@
-/* Solo Lavorazioni. Struttura, schede e pulsanti secondari sono quelli del dettaglio, in WorkOrderDetail.module.css.
+/* Solo Lavorazioni. Struttura, schede e pulsanti comuni sono in Shared.module.css.
    I componenti condivisi (lettura, conferma, esito) restano com'erano altrove: qui cambia solo il loro aspetto. */
 .overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--pf-space-24); }
 .reading { display: contents; }

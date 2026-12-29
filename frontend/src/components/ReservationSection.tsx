@@ -5,7 +5,7 @@ import type { ReservationResult } from '../api/materialReservations';
 import { useSession } from '../auth/SessionContext';
 import { stateLabels } from './ReservationView';
 import { ReservationFailure } from './ReservationFailure';
-import home from '../pages/Home.module.css';
+import shared from '../pages/Shared.module.css';
 import detail from '../pages/WorkOrderDetail.module.css';
 import styles from '../pages/WorkOrders.module.css';
 export const reservationPath = (orderId: string, requestId: string) => `/commesse/${orderId}/riserve/${requestId}`;
@@ -37,15 +37,15 @@ export function ReservationSection({ orderId }: { orderId: string }) {
     } catch (failure) { if (alive.current) setError(failure); }
     finally { sending.current = false; if (alive.current) { setBusy(false); setView(localView(orderId)); } }
   }
-  return <section className={`${detail.card} ${detail.reservation}`} aria-labelledby="materials-title" aria-busy={busy}><h2 id="materials-title">Riserva materiali</h2>
+  return <section className={`${shared.card} ${detail.reservation}`} aria-labelledby="materials-title" aria-busy={busy}><h2 id="materials-title">Riserva materiali</h2>
     <p>Richiedi l’intero fabbisogno della commessa. La riserva non avvia le lavorazioni.</p>
-    <p className={detail.hint}>La storia dei tentativi chiusi non è recuperabile senza il relativo collegamento. Conserva i link dei tentativi.</p>
-    {received && <div className={detail.feedback}><ReservationReceived orderId={orderId} result={received} /></div>}
-    {!!(error || view.error) && <div className={detail.feedback}><ReservationFailure error={error || view.error} orderId={orderId} /></div>}
-    {view.local.command?.state === 'uncertain' && <p className={detail.uncertain} role="status">Esito incerto del precedente invio. {status === 'authenticated' ? 'Ripeti' : 'Dopo l’accesso ripeti'} esplicitamente con la stessa chiave per ritrovare il tentativo.</p>}
-    <div className={detail.links}>
-      {knownId && <Link className={detail.secondary} to={reservationPath(orderId, knownId)}>Apri il tentativo noto</Link>}
-      <button className={`${home.primary} ${detail.action}`} disabled={busy || !!view.error} onClick={() => void request()}>{busy ? 'Richiesta in corso…'
+    <p className={shared.hint}>La storia dei tentativi chiusi non è recuperabile senza il relativo collegamento. Conserva i link dei tentativi.</p>
+    {received && <div className={shared.feedback}><ReservationReceived orderId={orderId} result={received} /></div>}
+    {!!(error || view.error) && <div className={shared.feedback}><ReservationFailure error={error || view.error} orderId={orderId} /></div>}
+    {view.local.command?.state === 'uncertain' && <p className={shared.uncertain} role="status">Esito incerto del precedente invio. {status === 'authenticated' ? 'Ripeti' : 'Dopo l’accesso ripeti'} esplicitamente con la stessa chiave per ritrovare il tentativo.</p>}
+    <div className={`${shared.links} ${detail.requests}`}>
+      {knownId && <Link className={shared.secondary} to={reservationPath(orderId, knownId)}>Apri il tentativo noto</Link>}
+      <button className={`${shared.primary} ${shared.action} ${detail.request}`} disabled={busy || !!view.error} onClick={() => void request()}>{busy ? 'Richiesta in corso…'
         : view.local.command?.requestId ? 'Rileggi il tentativo noto' : 'Richiedi materiali'}</button>
     </div>
   </section>;

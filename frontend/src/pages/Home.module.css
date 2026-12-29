@@ -56,26 +56,6 @@
 .publicHero { min-height: 390px; }
 .publicHero .intro { padding-block: 36px; }
 .publicHero .intro h1 { max-width: 20ch; }
-.primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--pf-target);
-  margin-top: var(--pf-space-24);
-  padding: 10px 18px;
-  border: 1px solid var(--pf-color-deep);
-  border-radius: var(--pf-radius-control);
-  background: var(--pf-color-deep);
-  color: var(--pf-color-white);
-  font: 600 14px/20px var(--pf-font-body);
-}
-.primary:hover:not(:disabled) { background: var(--pf-color-selected); }
-.primary:focus-visible { outline-color: var(--pf-color-primary); }
-.primary:disabled {
-  border-color: var(--pf-color-line);
-  background: var(--pf-color-canvas);
-  color: var(--pf-color-muted);
-}
 .intro .sessionMessage, .waitingMessage { margin-top: var(--pf-space-16); }
 
 .waitingContainer { display: grid; justify-items: center; }
@@ -104,7 +84,7 @@
 }
 .waiting p { color: var(--pf-color-muted); overflow-wrap: anywhere; }
 .waiting p strong { color: var(--pf-color-ink); }
-.waiting .primary { margin-top: var(--pf-space-8); }
+.waiting > button { margin-top: var(--pf-space-8); }
 .waitingMessage {
   margin-bottom: 0;
   padding: var(--pf-space-12);
