@@ -13,6 +13,7 @@ import { orderStatusLabels } from '../workOrders/presentation';
 import arrow from '../design/assets/arrow.svg';
 import jobs from '../design/assets/card-jobs.svg';
 import machine from '../design/assets/card-machine.svg';
+import { InvalidLink } from './InvalidLink';
 import shared from './Shared.module.css';
 import styles from './WorkOrderDetail.module.css';
 type Result = { state: 'loading' } | { state: 'ready'; order: WorkOrder } | { state: 'error'; error: ApiError };
@@ -55,8 +56,8 @@ function OrderDetail({ id }: { id: string }) {
 }
 export function WorkOrderDetail() {
   const { orderId } = useParams();
-  if (!isOrderId(orderId)) return <div className={shared.page}><h1>ID non valido</h1>
-    <p>Il collegamento deve contenere un UUID completo. Nessuna richiesta è stata inviata al servizio.</p><Link className={shared.secondary} to="/commesse">Torna alla ricerca</Link></div>;
+  if (!isOrderId(orderId)) return <InvalidLink to="/commesse" label="Torna alla ricerca"
+    text="Il collegamento deve contenere un UUID completo. Nessuna richiesta è stata inviata al servizio." />;
   // Un ID malformato è un errore locale del percorso; solo un ID valido richiede la sessione.
   return <RequireSession><OrderDetail key={orderId} id={orderId} /></RequireSession>;
 }

@@ -136,9 +136,6 @@
 .form .submit { width: 100%; min-height: 48px; margin-top: var(--pf-space-24); font-size: 15px; }
 .form .submit:disabled { opacity: 1; }
 
-.invalid h1 { margin-bottom: var(--pf-space-12); }
-.invalid a { display: inline-flex; align-items: center; min-height: var(--pf-target); color: var(--pf-color-deep); font-weight: 600; }
-
 @container (min-width: 440px) {
   .resources { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }

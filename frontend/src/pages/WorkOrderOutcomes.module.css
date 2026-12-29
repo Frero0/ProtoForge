@@ -106,9 +106,6 @@
 .accepted .piece h4 { margin: 0; font-size: 15px; line-height: 24px; }
 .accepted .history { grid-column: 2; margin-top: 4px; }
 
-.invalid h1 { margin-bottom: var(--pf-space-12); }
-.invalid a { display: inline-flex; align-items: center; min-height: var(--pf-target); color: var(--pf-color-deep); font-weight: 600; }
-
 @container (max-width: 960px) {
   .overview { grid-template-columns: minmax(0, 1fr); }
   .reading:not(:last-child) > :last-child { grid-column: 1; grid-row: 3; flex-direction: row; align-items: center; margin-top: var(--pf-space-16); }

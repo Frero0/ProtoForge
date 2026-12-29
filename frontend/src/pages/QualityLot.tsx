@@ -71,6 +71,6 @@ function LotPage({ orderId }: { orderId: string }) {
 }
 export function QualityLot() {
   const { orderId } = useParams();
-  if (!isOrderId(orderId)) return <div className={`${shared.page} ${shared.invalid}`}><InvalidLink to={lotsPath} label="Torna ai lotti" /></div>;
+  if (!isOrderId(orderId)) return <InvalidLink to={lotsPath} label="Torna ai lotti" />;
   return <RequireSession><LotPage key={orderId} orderId={orderId} /></RequireSession>;
 }

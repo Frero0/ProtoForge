@@ -4,7 +4,7 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/manrope/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../design/tokens.css';
-import { matchPath, NavLink, useLocation } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 import { useSession } from '../auth/SessionContext';
 import { displayIdentity, menuFor } from '../auth/oidc';
 import logoutIcon from '../design/assets/logout.svg';
@@ -19,17 +19,12 @@ function initials(name: string) {
     .map(word => word ? Array.from(word)[0] : '').join('').toLocaleUpperCase('it');
 }
 
-// Pagine già ridisegnate: usano tutta l'area di lavoro invece del riquadro comune.
-// Ogni parametro vale un solo segmento.
-const fullWidthPages = ['/commesse', '/commesse/nuova', '/commesse/:orderId', '/commesse/:orderId/riserve/:requestId',
-  '/commesse/:orderId/lavorazioni', '/commesse/:orderId/esiti', '/qualita', '/qualita/commesse/:orderId', '/qualita/commesse/:orderId/pezzi/:pieceId', '/manutenzione', '/manutenzione/macchine/:machineId', '/macchine-ferme', '/diagnostica'];
 export function Layout({ children }: { children: ReactNode }) {
   const session = useSession();
   const { pathname } = useLocation();
   const user = session.status === 'authenticated' ? session.user : null;
   const account = user && { identity: displayIdentity(user.access_token, user.profile), menu: menuFor(user.access_token) };
-  const homeStyle = account ? styles.workspaceHome : styles.publicMain;
-  const mainStyle = pathname === '/' ? homeStyle : account && fullWidthPages.some(path => matchPath(path, pathname)) ? styles.workspaceHome : styles.main;
+  const mainStyle = account ? styles.workspaceHome : pathname === '/' ? styles.publicMain : styles.main;
 
   return <div className={account ? styles.workspace : styles.publicApp}>
     <a className={styles.skip} href="#contenuto">Vai al contenuto</a>

@@ -111,6 +111,6 @@ function OutcomesPage({ orderId }: { orderId: string }) {
 }
 export function WorkOrderOutcomes() {
   const { orderId } = useParams();
-  if (!isOrderId(orderId)) return <div className={`${shared.page} ${styles.invalid}`}><InvalidLink to="/commesse" label="Torna alla ricerca" /></div>;
+  if (!isOrderId(orderId)) return <InvalidLink to="/commesse" label="Torna alla ricerca" />;
   return <RequireSession><OutcomesPage key={orderId} orderId={orderId} /></RequireSession>;
 }

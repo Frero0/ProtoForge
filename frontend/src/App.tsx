@@ -13,6 +13,9 @@ import { StoppedMachines } from './pages/StoppedMachines';
 import { Component, type ReactNode } from 'react';
 import { Link, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
+import { MessageCard } from './components/MessageCard';
+import shared from './pages/Shared.module.css';
+import card from './components/MessageCard.module.css';
 import { RoleGate } from './auth/RoleGate';
 import { RequireSession } from './auth/RequireSession';
 import { Home } from './pages/Home';
@@ -21,7 +24,7 @@ import { Diagnostics } from './pages/Diagnostics';
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? <main><h1>Impossibile mostrare la pagina</h1><p>Ricarica la pagina per riprovare.</p><a href="/">Torna all’inizio</a></main> : this.props.children; }
+  render() { return this.state.failed ? <main className={card.alone}><MessageCard sign="failed" title="Impossibile mostrare la pagina"><p>Ricarica la pagina per riprovare.</p><a className={shared.secondary} href="/">Torna all’inizio</a></MessageCard></main> : this.props.children; }
 }
 export function App() {
   return <ErrorBoundary><Layout><RoleGate><Routes>
@@ -40,6 +43,6 @@ export function App() {
     <Route path="/manutenzione" element={<RequireSession><Machines /></RequireSession>} />
     <Route path="/manutenzione/macchine/:machineId" element={<MachinePage />} />
     <Route path="/macchine-ferme" element={<RequireSession><StoppedMachines /></RequireSession>} />
-    <Route path="*" element={<section><h1>Pagina non trovata</h1><p>Il collegamento richiesto non è disponibile.</p><Link to="/">Torna all’inizio</Link></section>} />
+    <Route path="*" element={<MessageCard sign="missing" title="Pagina non trovata"><p>Il collegamento richiesto non è disponibile.</p><Link className={shared.secondary} to="/">Torna all’inizio</Link></MessageCard>} />
   </Routes></RoleGate></Layout></ErrorBoundary>;
 }

@@ -10,6 +10,7 @@ import { ReservationStatus, ReservationView } from '../components/ReservationVie
 import type { ReservationResult } from '../api/materialReservations';
 import { useSession } from '../auth/SessionContext';
 import { ReservationReceived, reservationPath, resultId } from '../components/ReservationSection';
+import { InvalidLink } from './InvalidLink';
 import shared from './Shared.module.css';
 import styles from './MaterialReservation.module.css';
 function ReservationPage({ orderId, requestId }: { orderId: string; requestId: string }) {
@@ -99,7 +100,7 @@ function ReservationPage({ orderId, requestId }: { orderId: string; requestId: s
 }
 export function MaterialReservation() {
   const { orderId, requestId } = useParams();
-  if (!isOrderId(orderId) || !isOrderId(requestId)) return <div className={shared.page}><h1>ID non valido</h1>
-    <p>Servono due UUID completi. Nessun login o richiesta API è stato avviato.</p><Link className={shared.secondary} to="/commesse">Torna alla ricerca</Link></div>;
+  if (!isOrderId(orderId) || !isOrderId(requestId)) return <InvalidLink to="/commesse" label="Torna alla ricerca"
+    text="Servono due UUID completi. Nessun login o richiesta API è stato avviato." />;
   return <RequireSession><ReservationPage key={`${orderId}/${requestId}`} orderId={orderId} requestId={requestId} /></RequireSession>;
 }

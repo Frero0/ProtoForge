@@ -96,6 +96,6 @@ function MachineStoppages({ machineId }: { machineId: string }) {
 }
 export function MachinePage() {
   const { machineId } = useParams();
-  if (!isMachineId(machineId)) return <div className={`${shared.page} ${shared.invalid}`}><InvalidLink to={maintenancePath} label="Torna alle macchine" /></div>;
+  if (!isMachineId(machineId)) return <InvalidLink to={maintenancePath} label="Torna alle macchine" />;
   return <RequireSession><MachineStoppages key={machineId} machineId={machineId} /></RequireSession>;
 }

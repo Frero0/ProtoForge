@@ -177,10 +177,6 @@
 .open img { width: 16px; height: 16px; filter: brightness(0) invert(1); }
 .entry:hover .open { background: var(--pf-color-selected); }
 
-/* La pagina di un collegamento con un ID non valido. */
-.invalid h1 { margin-bottom: var(--pf-space-12); }
-.invalid a { display: inline-flex; align-items: center; min-height: var(--pf-target); color: var(--pf-color-deep); font-weight: 600; }
-
 @container (min-width: 820px) {
   .columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }

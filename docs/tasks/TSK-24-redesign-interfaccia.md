@@ -34,8 +34,9 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-05.2 | Dettaglio della macchina, con fermo e ripristino | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-05.3 | Macchine ferme, viste da Produzione | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-06.1 | Diagnostica di Produzione | Realizzata; approvata da Davide il 29 dicembre 2026 |
+| UI-06.2 | Schermate secondarie: indirizzi errati, accesso, sessione, errore di visualizzazione | Realizzata; approvata da Davide il 29 dicembre 2026 |
 
-Le fasi successive a UI-06.1 non sono ancora definite.
+La fase successiva, UI-07, parte dai punti aperti elencati in fondo alla scheda; ambito e ordine sono da definire.
 
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
@@ -258,7 +259,7 @@ Verifiche ancora mancanti per UI-05:
 
 Esito della review indipendente di Codex, 29 dicembre 2026: positivo sul commit `e24a635`, come riferito da Davide.
 
-UI-06.1, Diagnostica di Produzione, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. Gli stili propri sono in `Diagnostics.module.css`.
+UI-06.1, Diagnostica di Produzione, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, commit locale `ec586a3` in `ui/diagnostica`. Gli stili propri sono in `Diagnostics.module.css`.
 - In alto l'esito della verifica, con segno, colore, messaggio e codice HTTP; accanto, «Ripeti la verifica». Sotto, due schede: account e ruolo; raggiungibilità di Produzione e permesso di accesso.
 - Raggiungibilità e permesso si ricavano dalla sola risposta già ricevuta. Il permesso è «Autorizzato» o «Negato» solo se Produzione lo ha detto; altrimenti resta «Non verificato».
 - La pagina dichiara che l'esito riguarda solo Produzione. Nessun controllo su altri servizi, nessuna statistica.
@@ -266,4 +267,36 @@ UI-06.1, Diagnostica di Produzione, 29 dicembre 2026, Windows, Node 26.15.0. App
 - Browser con il simulatore: 14 situazioni a 1440 e 390 px, compresi attesa, 401, 403, 404, 503, servizio non raggiungibile, rete assente, tempo scaduto, risposta inattesa, più ruoli e sessione finita. Provati tastiera, ripetizione e larghezze fra 320 e 1600 px. Undici situazioni delle altre pagine, a 1440, 700 e 390 px, sono identiche a `e24a635` nel pacchetto di produzione.
 - Dieci test nuovi; quelli esistenti non sono cambiati. 1.234 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Alla prima esecuzione tre file non si erano caricati per l'errore intermittente «Denied ID» di Vite sui file di `contracts/`; ripetuta l'intera suite, è passata. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-Prossimo punto: uniformazione delle schermate secondarie.
+UI-06.2, schermate secondarie, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide.
+- Pagina non trovata, ID non valido, accesso in corso, accesso non completato, richiesta di accesso ed errore di visualizzazione usano la scheda già approvata di «In attesa di abilitazione», attraverso il componente `MessageCard`.
+- «Sessione scaduta» e «Rinnovo della sessione in corso» restano avvisi sopra la pagina aperta, con colori, caratteri e pulsante del design system.
+- «ID non valido» aveva due aspetti diversi in sette indirizzi: ora è unico. I tre testi restano quelli di prima.
+- Lasciate com'erano, perché già coerenti: pagina iniziale con i suoi messaggi, «In attesa di abilitazione», errori di lettura e di richiesta dentro le pagine.
+- Con sessione autenticata ogni indirizzo usa la stessa area di lavoro: l'elenco delle pagine ridisegnate in `Layout.tsx` non serve più.
+- Testi, azioni, destinazioni, avvio dell'accesso, ritorno e rinnovo non cambiano. I file di `auth/` non sono stati modificati.
+- Browser: 26 situazioni a 1440 e 390 px con sessione simulata, larghezze fra 320 e 1600 px, tastiera. Con il Keycloak locale vero: ritorno senza dati, ritorno con codice falso e invio alla pagina di accesso. Keycloak irraggiungibile è stato simulato bloccando la richiesta. Diciotto situazioni delle altre pagine, a 1440, 700 e 390 px, identiche a `ec586a3`.
+- Tre test nuovi e uno esteso. 1.237 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati un accesso completo con Keycloak, lettore di schermo e altri browser.
+
+Riepilogo di UI-06, 29 dicembre 2026. Due commit locali in `ui/diagnostica` sopra `e24a635`, non ancora integrati in `ui/redesign`:
+
+| Commit | Contenuto | Test superati |
+| --- | --- | --- |
+| `ec586a3` | UI-06.1, Diagnostica di Produzione | 1.234 |
+| Quello che contiene questa tabella, `feat(frontend): uniforma le schermate secondarie` | UI-06.2, schermate secondarie | 1.237 |
+
+Verifiche ancora mancanti per UI-06:
+- Accesso completo con Keycloak: ingresso, ritorno alla pagina richiesta, uscita, scadenza e rinnovo della sessione con le schermate nuove.
+- Diagnostica con il servizio Produzione reale, compresi 401, 403 e servizio spento.
+- Lettore di schermo, altri browser e dispositivi touch reali; il mobile è stato provato come larghezza della finestra.
+- Linux e immagine completa costruita dalla CI; il pacchetto di produzione è stato provato in locale, senza l'immagine nginx.
+- Revisione indipendente di UI-06, e poi quella sulla PR, con il revisore ancora da indicare.
+
+Restano aperte anche le verifiche elencate per UI-05.
+
+Punti aperti per UI-07, non ancora autorizzati:
+- Durante l'uscita da una pagina protetta il titolo è «Accesso in corso» e il testo «Uscita in corso…».
+- Dopo un accesso fallito il testo dice di riprovare dalla pagina iniziale, ma il pulsante accanto riprova subito. Il testo sta in `auth/SessionProvider.tsx`.
+- Nelle tre pagine di Qualità l'attesa della prima lettura è testo semplice; in Manutenzione e Macchine ferme ha riquadro e indicatore.
+- Errore intermittente «Denied ID» di Vite nei test, sui file di `contracts/`: causa da approfondire. Può far fallire la CI senza un difetto del codice.
+
+Prossimo punto: revisione indipendente di UI-06 e definizione di UI-07.

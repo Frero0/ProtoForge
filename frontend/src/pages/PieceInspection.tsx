@@ -81,6 +81,6 @@ function PiecePage({ orderId, pieceId }: { orderId: string; pieceId: string }) {
 }
 export function PieceInspection() {
   const { orderId, pieceId } = useParams();
-  if (!isOrderId(orderId) || !isPieceId(pieceId)) return <div className={`${shared.page} ${shared.invalid}`}><InvalidLink to={isOrderId(orderId) ? lotPath(orderId) : lotsPath} label="Torna ai lotti" /></div>;
+  if (!isOrderId(orderId) || !isPieceId(pieceId)) return <InvalidLink to={isOrderId(orderId) ? lotPath(orderId) : lotsPath} label="Torna ai lotti" />;
   return <RequireSession><PiecePage key={`${orderId}/${pieceId}`} orderId={orderId} pieceId={pieceId} /></RequireSession>;
 }

@@ -153,6 +153,6 @@ function Plan({ orderId }: { orderId: string }) {
 }
 export function WorkPlanning() {
   const { orderId } = useParams();
-  if (!isOrderId(orderId)) return <div className={`${shared.page} ${styles.invalid}`}><InvalidLink to="/commesse" label="Torna alla ricerca" /></div>;
+  if (!isOrderId(orderId)) return <InvalidLink to="/commesse" label="Torna alla ricerca" />;
   return <RequireSession><Plan key={orderId} orderId={orderId} /></RequireSession>;
 }
