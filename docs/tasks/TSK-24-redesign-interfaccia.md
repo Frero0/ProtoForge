@@ -30,8 +30,9 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-04.1 | Lotti da verificare | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-04.2 | Dettaglio del lotto | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-04.3 | Verifica del singolo pezzo | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
+| UI-05.1 | Elenco delle macchine di Manutenzione | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 
-Le fasi successive a UI-04 non sono ancora definite.
+Le fasi successive a UI-05.1 non sono ancora definite.
 
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
@@ -41,9 +42,10 @@ Le fasi successive a UI-04 non sono ancora definite.
 
 ## Branch
 - Base di partenza: main aggiornato, `9ac933475e5f7fdf66ddd898b22696f08480fa5a`.
-- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`.
+- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`, e tutta UI-04, integrata nello stesso giorno in fast-forward da `458dc36` a `4932340`.
 - Branch di lavoro di UI-03: `ui/commesse`, creato da `ui/redesign` in `dbca116`. Eccezione alla base main: UI-03 usa il design system e il layout di UI-01 e UI-02, non ancora integrati su main.
 - Branch di lavoro di UI-04: `ui/qualita`, creato da `ui/redesign` in `458dc36618c0a843e87f9a0f186b2f12f6d1cb97`, per lo stesso motivo.
+- Branch di lavoro di UI-05: `ui/manutenzione`, creato da `ui/redesign` in `4932340dc934177d475a89f33941d8c221107503`, per lo stesso motivo.
 - Destinazione della PR: main, a partire da `ui/redesign`. Nessuna PR è aperta.
 
 ## Criteri di accettazione
@@ -184,14 +186,14 @@ UI-04.3, verifica del singolo pezzo, 29 dicembre 2026, Windows, Node 26.15.0. Ap
 - Limiti: nessuna prova con Keycloak e servizi reali, lettore di schermo, altri browser o dispositivi touch.
 - Comportamenti preesistenti lasciati invariati: aprendo il pezzo successivo il focus da tastiera riparte dall'inizio della pagina; durante l'invio il focus non è su alcun elemento e torna sull'esito alla risposta.
 
-Riepilogo di UI-04, 29 dicembre 2026. Quattro commit locali in `ui/qualita`, sopra `458dc36`, non integrati in `ui/redesign`:
+Riepilogo di UI-04, 29 dicembre 2026. Quattro commit locali sopra `458dc36`, creati in `ui/qualita` e integrati in `ui/redesign`:
 
 | Commit | Contenuto | Test superati |
 | --- | --- | --- |
 | `5237d01` | UI-04.0, focus negli elenchi a pagine | 1.210 |
 | `849d859` | UI-04.1, lotti da verificare | 1.211 |
 | `7b8f718` | UI-04.2, dettaglio del lotto | 1.213 |
-| Il commit che introduce questa tabella | UI-04.3, verifica del singolo pezzo | 1.217 |
+| `4932340` | UI-04.3, verifica del singolo pezzo | 1.217 |
 
 Per ognuno sono riusciti anche TypeScript, build e lint, e le schermate sono state provate con il simulatore dei test su desktop e mobile, come descritto sopra.
 
@@ -200,6 +202,18 @@ Verifiche ancora mancanti per UI-04:
 - Lettore di schermo, altri browser e dispositivi touch reali; il mobile è stato provato come larghezza della finestra.
 - Linux e immagine completa costruita dalla CI.
 - Aspetto del dettaglio commessa con i dati e del tentativo di riserva dopo l'ultima modifica a `Shared.module.css`, che aggiunge regole e toglie la sottolineatura ai collegamenti con l'aspetto del pulsante primario.
-- Revisione indipendente sulla PR, con il revisore ancora da indicare. La review di Codex si ferma a `9a0a7db` e non comprende UI-04.
+- Revisione indipendente sulla PR, con il revisore ancora da indicare.
 
-Prossimo punto: decidere l'integrazione di `ui/qualita` in `ui/redesign` e la fase successiva.
+Esito della review indipendente di Codex, 29 dicembre 2026: positivo sul commit `4932340`, come riferito da Davide.
+
+UI-05.1, elenco delle macchine, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. La pagina riprende l'elenco dei lotti; gli stili propri sono in `Machines.module.css`.
+- Ogni macchina è una scheda con identificativo, nome e stato. «Disponibile» e «Ferma» si distinguono per segno, colore e testo.
+- Il fermo aperto sta in un riquadro arancione con numero, motivo, inizio e descrizione, gli stessi dati di prima. La data è in notazione italiana; l'istante originale resta nell'attributo.
+- Il collegamento resta uno solo, sull'identificativo, e copre tutta la scheda; «Apri la macchina» lo rende visibile. Il titolo contiene ancora lo stato, per chi usa un lettore di schermo.
+- Sopra l'elenco compare quante macchine contiene e quante sono ferme, ricavato dai dati già letti. Ordine del servizio invariato; nessun filtro.
+- Elenco vuoto: il [contratto](../../contracts/maintenance/README.md) richiede almeno una macchina e il client lo tratta come risposta inattesa. Il comportamento non cambia: si vede l'avviso di errore, non un elenco vuoto.
+- Gli stili delle schede sono passati da `OpenLots.module.css` a `Shared.module.css`, perché li usano entrambi gli elenchi. Nove situazioni di Qualità, Commesse, dettaglio macchina e Macchine ferme sono identiche al pixel a `4932340`, a 1440, 700 e 390 px.
+- Browser con il simulatore dei test: nove situazioni a 1440 e 390 px, compresi caricamento, errori, sessione finita e testi lunghi; tastiera, clic e riletture; nessuno scorrimento orizzontale fra 320 e 1440 px. Nessun comando inviato.
+- Due test nuovi; quelli esistenti non sono cambiati. 1.219 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
+
+Prossimo punto: UI-05.2, dettaglio della macchina.

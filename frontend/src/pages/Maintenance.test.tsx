@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { machinePath, maintenancePath } from '../routing';
 import { openApp, pass } from '../test/app';
 import { maintenanceData, Plant } from '../test/plant';
+import { jsonResponse } from '../test/productionFixtures';
 import { fakeSession } from '../test/session';
 let plant: Plant;
 const SAW = 'MC-SAW-01'; const report = { reason: 'BREAKDOWN', description: 'Lama rotta durante il taglio' }; const work = { workPerformed: 'Lama sostituita' };
@@ -25,6 +26,15 @@ describe('elenco delle macchine', () => {
     expect(within(saw).getByRole('heading')).toHaveTextContent('MC-SAW-01 · Ferma'); expect(within(saw).getByRole('link')).toHaveAttribute('href', machinePath(SAW)); expect(saw).toHaveTextContent(/Fermo 1 · Guasto · dal .* UTC/);
     expect(within(saw).getByText((_text, element) => element?.textContent === 'Prima riga\n  seconda')).toBeInTheDocument(); expect(screen.getAllByText('· Disponibile', { exact: false })).toHaveLength(4);
     plant.restore(SAW); await pass(5000); expect(within(saw).getByRole('heading')).toHaveTextContent('Disponibile'); expect(saw).not.toHaveTextContent('Prima riga'); expect(sent()).toHaveLength(0);
+  });
+  it('conta macchine e ferme, e ogni scheda ha nome, stato e un solo collegamento', async () => {
+    const total = () => screen.getByText(/^\d+ macchine$/).parentElement; plant.stop(SAW); openApp(maintenancePath, plant); await pass(); expect(total()).toHaveTextContent('5 macchine, 1 ferma');
+    for (const card of screen.getAllByRole('article')) expect(within(card).getAllByRole('link')).toHaveLength(1); expect(screen.getByRole('article', { name: `Macchina ${SAW}` })).toHaveTextContent('Sega a nastro 1');
+    plant.stop('MC-CNC-01'); await pass(5000); expect(total()).toHaveTextContent('5 macchine, 2 ferme'); plant.restore(SAW); plant.restore('MC-CNC-01'); await pass(5000); expect(total()).toHaveTextContent('5 macchine, nessuna ferma');
+  });
+  it('un elenco vuoto è fuori contratto: si segnala come risposta inattesa, senza dire che non ci sono macchine', async () => {
+    for (let i = 0; i < 2; i++) plant.respond('GET', '/api/maintenance/machines', () => jsonResponse({ machines: [] })); openApp(maintenancePath, plant); await pass(); expect(alert()).toHaveTextContent('Manutenzione ha restituito una risposta inattesa.');
+    expect(screen.queryByRole('article')).not.toBeInTheDocument(); expect(screen.queryByText(/nessuna ferma/)).not.toBeInTheDocument();
   });
 });
 describe('pagina della macchina', () => {

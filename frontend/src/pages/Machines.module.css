@@ -1,0 +1,23 @@
+/* Solo l'elenco delle macchine. Struttura, schede, lettura e stili comuni sono in Shared.module.css. */
+.available { --tone: var(--pf-color-primary); --shade: var(--pf-color-soft); --sign: var(--pf-color-white); }
+/* Arancione, come in Lavorazioni per una macchina ferma. */
+.stopped { --tone: var(--pf-color-orange); --shade: var(--pf-color-amber); --sign: var(--pf-color-ink); }
+.mark { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--sign); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mark circle { fill: var(--tone); stroke: none; }
+:is(.available, .stopped) .title > p { color: var(--pf-color-ink); font-size: 16px; line-height: 25px; }
+
+.stoppage { grid-column: 1 / -1; padding: var(--pf-space-12) var(--pf-space-20); border-left: 4px solid var(--tone); border-radius: var(--pf-radius-control); background: var(--shade); }
+.stoppage p { max-width: none; margin: 0; }
+.stoppage strong { font-weight: 600; }
+/* Testo scritto dalle persone: spazi e a capo restano come registrati. */
+.stoppage .description { max-width: 80ch; margin-top: 4px; white-space: pre-wrap; }
+
+/* La prima lettura, quando non c'è ancora nulla da mostrare. */
+.reading > [role="status"] { display: flex; align-items: center; gap: var(--pf-space-12); max-width: none; padding: var(--pf-space-24) var(--pf-space-32); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); color: var(--pf-color-muted); }
+.reading > [role="status"]::before { content: ''; flex: none; width: 16px; height: 16px; border: 2px solid var(--pf-color-line); border-top-color: var(--pf-color-primary); border-radius: 50%; animation: loading .9s linear infinite; }
+@keyframes loading { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .reading > [role="status"]::before { animation: none; } }
+
+@container (max-width: 560px) {
+  .stoppage { padding: var(--pf-space-12) var(--pf-space-16); }
+}
