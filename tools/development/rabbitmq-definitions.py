@@ -26,12 +26,17 @@ PASSWORDS = {
 }
 
 
+def salted(password, salt):
+    """Hash in the format RabbitMQ imports: base64 of a 4-byte salt followed by SHA-256(salt + password)."""
+    return base64.b64encode(salt + hashlib.sha256(salt + password.encode()).digest()).decode()
+
+
 def password_hash(user):
-    salt = hashlib.sha256(('protoforge-local:' + user).encode()).digest()[:4]
-    return base64.b64encode(salt + hashlib.sha256(salt + PASSWORDS[user].encode()).digest()).decode()
+    return salted(PASSWORDS[user], hashlib.sha256(('protoforge-local:' + user).encode()).digest()[:4])
 
 
-def definitions(topology):
+def definitions(topology, password_hash=password_hash):
+    """The production stack passes its own hashes, from generated secrets; the topology is always the contract's."""
     vhost = topology['virtualHost']
     users = topology['users']
     if {u['name'] for u in users} != set(PASSWORDS):

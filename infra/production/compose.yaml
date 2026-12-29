@@ -1,0 +1,258 @@
+# Stack production completo (ADR-0011). Si usa con tools/production/stack.py, che controlla i segreti e prepara le tre
+# variabili PROTOFORGE_*. Non deriva da infra/compose.yaml, lo stack di sviluppo; le versioni coincidono e la CI lo controlla.
+name: protoforge-production
+
+x-common: &common
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+x-service: &service
+  <<: *common
+  # Uguali: lo swap è vietato. Un container che supera il limite si interrompe subito e riparte.
+  mem_limit: 512m
+  memswap_limit: 512m
+  tmpfs: ["/tmp:size=64m"]
+
+x-identity: &identity
+  # L'emittente è l'indirizzo pubblico; le chiavi si scaricano dalla rete interna.
+  KEYCLOAK_ISSUER: https://localhost/identity/realms/protoforge
+  KEYCLOAK_JWKS_URI: http://keycloak:8080/identity/realms/protoforge/protocol/openid-connect/certs
+
+services:
+  postgres:
+    <<: *common
+    image: postgres:18.7
+    user: "999:999"
+    environment:
+      POSTGRES_USER: postgres_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_ADMIN_PASSWORD
+    secrets: [POSTGRES_ADMIN_PASSWORD, PRODUCTION_DB_PASSWORD, INVENTORY_DB_PASSWORD, QUALITY_DB_PASSWORD, MAINTENANCE_DB_PASSWORD, KEYCLOAK_DB_PASSWORD]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/databases.sh:/opt/protoforge/databases.sh:ro
+    tmpfs: ["/tmp:size=64m", "/var/run/postgresql:uid=999,gid=999,mode=0775,size=1m"]
+    networks: [materials, quality-data, maintenance-data]
+    mem_limit: 384m
+    memswap_limit: 384m
+    stop_grace_period: 30s
+    healthcheck:
+      # Dalla rete: durante la preparazione iniziale PostgreSQL risponde soltanto sul proprio socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres_admin", "-d", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 30s
+
+  rabbitmq:
+    <<: *common
+    image: rabbitmq:4.4.2-management
+    user: "999:999"
+    # Il nome del nodo, e quindi la cartella dei dati nel volume, deriva da questo hostname.
+    hostname: rabbitmq
+    secrets: [RABBITMQ_DEFINITIONS]
+    volumes:
+      - broker-data:/var/lib/rabbitmq
+      - ./rabbitmq/protoforge.conf:/etc/rabbitmq/conf.d/20-protoforge.conf:ro
+    tmpfs: ["/tmp:size=64m"]
+    networks: [production-events, quality-events, maintenance-events]
+    mem_limit: 512m
+    memswap_limit: 512m
+    stop_grace_period: 30s
+    healthcheck:
+      # La porta AMQP si apre dopo l'importazione delle definizioni.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5672"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 30s
+
+  keycloak:
+    <<: *common
+    image: ghcr.io/frero0/protoforge-keycloak:${PROTOFORGE_REVISION:?usare tools/production/stack.py}
+    entrypoint: ["bash", "/opt/protoforge/start.sh"]
+    environment:
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak_app
+      KC_HOSTNAME: https://localhost/identity
+      KC_HOSTNAME_ADMIN: https://localhost:9443/identity
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      FIRST_ADMIN_USERNAME: primo-amministratore
+    secrets: [KEYCLOAK_DB_PASSWORD, INVENTORY_CLIENT_SECRET, INVENTORY_SERVICE_SUBJECT]
+    volumes:
+      # Una cartella, non un file: dopo la prima accensione può essere vuota.
+      - ${PROTOFORGE_SECRETS:?usare tools/production/stack.py}/primo-amministratore:/run/primo-amministratore:ro
+      - ./keycloak/start.sh:/opt/protoforge/start.sh:ro
+      - ./keycloak/protoforge-realm.json:/opt/keycloak/data/import/protoforge-realm.json:ro
+    tmpfs: ["/tmp:size=64m", "/opt/keycloak/data:uid=1000,gid=0,mode=0770,size=64m"]
+    # Keycloak esce verso Internet, per completare gli accessi con Google e GitHub. Per gli altri vedere «entrance», più sotto.
+    networks: [materials, production-entrance, quality-entrance, maintenance-entrance, internet]
+    mem_limit: 1024m
+    memswap_limit: 1024m
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /identity/health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 36
+      start_period: 60s
+
+  inventory:
+    <<: *service
+    image: ghcr.io/frero0/protoforge-inventory:${PROTOFORGE_REVISION}
+    environment:
+      <<: *identity
+      INVENTORY_DB_HOST: postgres
+    secrets: [INVENTORY_DB_PASSWORD, INVENTORY_SERVICE_SUBJECT]
+    networks: [materials]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck: &service-health
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8081; printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -q '\"UP\"' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 36
+      start_period: 60s
+
+  production:
+    <<: *service
+    image: ghcr.io/frero0/protoforge-production:${PROTOFORGE_REVISION}
+    environment:
+      <<: *identity
+      PRODUCTION_DB_HOST: postgres
+      RABBITMQ_HOST: rabbitmq
+      INVENTORY_URL: http://inventory:8081
+      INVENTORY_TOKEN_URL: http://keycloak:8080/identity/realms/protoforge/protocol/openid-connect/token
+    secrets: [PRODUCTION_DB_PASSWORD, PRODUCTION_BROKER_PASSWORD, INVENTORY_CLIENT_SECRET]
+    networks: [materials, production-events, production-entrance]
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      <<: *service-health
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -q '\"UP\"' <&3"]
+
+  quality:
+    <<: *service
+    image: ghcr.io/frero0/protoforge-quality:${PROTOFORGE_REVISION}
+    environment:
+      <<: *identity
+      QUALITY_DB_HOST: postgres
+      RABBITMQ_HOST: rabbitmq
+    secrets: [QUALITY_DB_PASSWORD, QUALITY_BROKER_PASSWORD]
+    networks: [quality-data, quality-events, quality-entrance]
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      <<: *service-health
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8082; printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -q '\"UP\"' <&3"]
+
+  maintenance:
+    <<: *service
+    image: ghcr.io/frero0/protoforge-maintenance:${PROTOFORGE_REVISION}
+    environment:
+      <<: *identity
+      MAINTENANCE_DB_HOST: postgres
+      RABBITMQ_HOST: rabbitmq
+    secrets: [MAINTENANCE_DB_PASSWORD, MAINTENANCE_BROKER_PASSWORD]
+    networks: [maintenance-data, maintenance-events, maintenance-entrance]
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      <<: *service-health
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8083; printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -q '\"UP\"' <&3"]
+
+  nginx:
+    <<: *common
+    image: ghcr.io/frero0/protoforge-frontend:${PROTOFORGE_REVISION}
+    secrets: [TLS_CERTIFICATE, TLS_CERTIFICATE_KEY]
+    tmpfs: ["/tmp:size=64m"]
+    ports:
+      - "127.0.0.1:443:8443"
+      - "127.0.0.1:9443:9443"
+    networks: [entrance, production-entrance, quality-entrance, maintenance-entrance]
+    mem_limit: 128m
+    memswap_limit: 128m
+    depends_on:
+      keycloak: {condition: service_healthy}
+      inventory: {condition: service_healthy}
+      production: {condition: service_healthy}
+      quality: {condition: service_healthy}
+      maintenance: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+# Ogni rete unisce soltanto container che si parlano davvero: chi non deve raggiungere un altro non ha una rete in comune.
+# «internal» toglie l'uscita verso l'esterno. Le sottoreti sono piccole ed esplicite perché Docker, da solo, ne offre circa
+# trenta in tutto: due stack completi insieme a quelli di sviluppo le esaurirebbero. Il prefisso lo sceglie stack.py.
+networks:
+  # Qui Nginx riceve le connessioni del PC. Con Docker Engine su Linux, senza traduzione degli indirizzi, non può aprirne verso
+  # Internet. Con Docker Desktop può: lì le connessioni verso l'esterno le apre un programma del PC, fuori da questa regola.
+  # Limite accettato: Nginx inoltra soltanto verso i servizi interni indicati nella sua configurazione.
+  entrance:
+    driver_opts: {com.docker.network.bridge.enable_ip_masquerade: "false"}
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET:?usare tools/production/stack.py}.0/28"}]}
+  # Nginx, Keycloak e un solo servizio per rete: i tre servizi non si vedono fra loro.
+  production-entrance:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.16/28"}]}
+  quality-entrance:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.32/28"}]}
+  maintenance-entrance:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.48/28"}]}
+  # Produzione, Magazzino, Keycloak e PostgreSQL: ognuno ha bisogno degli altri.
+  materials:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.64/28"}]}
+  quality-data:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.80/28"}]}
+  maintenance-data:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.96/28"}]}
+  production-events:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.112/28"}]}
+  quality-events:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.128/28"}]}
+  maintenance-events:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.144/28"}]}
+  internet:
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.160/28"}]}
+
+volumes:
+  postgres-data:
+  broker-data:
+
+secrets:
+  POSTGRES_ADMIN_PASSWORD: {file: "${PROTOFORGE_SECRETS}/POSTGRES_ADMIN_PASSWORD"}
+  PRODUCTION_DB_PASSWORD: {file: "${PROTOFORGE_SECRETS}/PRODUCTION_DB_PASSWORD"}
+  INVENTORY_DB_PASSWORD: {file: "${PROTOFORGE_SECRETS}/INVENTORY_DB_PASSWORD"}
+  QUALITY_DB_PASSWORD: {file: "${PROTOFORGE_SECRETS}/QUALITY_DB_PASSWORD"}
+  MAINTENANCE_DB_PASSWORD: {file: "${PROTOFORGE_SECRETS}/MAINTENANCE_DB_PASSWORD"}
+  KEYCLOAK_DB_PASSWORD: {file: "${PROTOFORGE_SECRETS}/KEYCLOAK_DB_PASSWORD"}
+  RABBITMQ_DEFINITIONS: {file: "${PROTOFORGE_SECRETS}/RABBITMQ_DEFINITIONS"}
+  PRODUCTION_BROKER_PASSWORD: {file: "${PROTOFORGE_SECRETS}/PRODUCTION_BROKER_PASSWORD"}
+  QUALITY_BROKER_PASSWORD: {file: "${PROTOFORGE_SECRETS}/QUALITY_BROKER_PASSWORD"}
+  MAINTENANCE_BROKER_PASSWORD: {file: "${PROTOFORGE_SECRETS}/MAINTENANCE_BROKER_PASSWORD"}
+  INVENTORY_CLIENT_SECRET: {file: "${PROTOFORGE_SECRETS}/INVENTORY_CLIENT_SECRET"}
+  INVENTORY_SERVICE_SUBJECT: {file: "${PROTOFORGE_SECRETS}/INVENTORY_SERVICE_SUBJECT"}
+  TLS_CERTIFICATE: {file: "${PROTOFORGE_SECRETS}/localhost.pem"}
+  TLS_CERTIFICATE_KEY: {file: "${PROTOFORGE_SECRETS}/localhost-key.pem"}

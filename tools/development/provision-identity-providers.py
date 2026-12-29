@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
-"""Configure Google and GitHub as login providers of the local Keycloak (ADR-0010 §3).
+"""Configure Google and GitHub as login providers of a Keycloak on this PC (ADR-0010 §3).
 
 Client IDs and secrets are read only from an ignored local file, never from arguments, and are
 never printed. One provider is enough. The script can be repeated: client ID and secret are
 rewritten from the file, any other setting that differs from the expected one stops it before
 the first change. A provider removed from the file is left in the realm.
+
+Without options it works on the development stack. With --production it works on the production stack (ADR-0011) through
+the HTTPS address of the console: it asks for the administrator's password and verifies the certificate, always.
 """
 import argparse
+import getpass
 import importlib.util
+import os
 from pathlib import Path
+import ssl
 import urllib.error
 import urllib.parse
 
 ROOT = Path(__file__).resolve().parents[2]
+DEVELOPMENT = 'http://localhost:8180/realms/protoforge-local', ROOT / 'infra/.env.identity-providers'
+PRODUCTION = 'https://localhost:9443/identity/realms/protoforge', ROOT / 'infra/production/secrets/identity-providers.env'
 spec = importlib.util.spec_from_file_location('provision_quality', Path(__file__).with_name('provision-quality.py'))
 provisioning = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(provisioning)
@@ -119,8 +127,21 @@ def ensure_provider(realm, alias, provider_id, client_id, client_secret, extra=N
     return outcome
 
 
-def configure(credentials, issuer):
-    realm = provisioning.Realm(issuer)
+def administrator(arguments):
+    """Personal administrator of the production stack: the password is typed or comes from the environment, never from an argument."""
+    context = ssl.create_default_context()
+    if arguments.ca:
+        try:
+            context.load_verify_locations(arguments.ca)
+        except (OSError, ssl.SSLError):
+            raise Refused(f'{arguments.ca} non è un certificato di autorità leggibile') from None
+    password = os.environ.get('KEYCLOAK_ADMIN_PASSWORD') or getpass.getpass(f'Password di {arguments.admin}: ')
+    if not password:
+        raise Refused('Password dell\'amministratore vuota')
+    return dict(username=arguments.admin, password=password, context=context)
+
+
+def configure(credentials, realm):
     # Both providers are inspected before the first change.
     present = {alias: inspect(realm, alias, alias, EXTRA[alias]) for alias in credentials}
     for alias in PROVIDERS:
@@ -134,20 +155,29 @@ def configure(credentials, issuer):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--issuer', default='http://localhost:8180/realms/protoforge-local')
-    parser.add_argument('--config', type=Path, default=ROOT / 'infra/.env.identity-providers',
-                        help='local file with the credentials (default: infra/.env.identity-providers)')
+    parser.add_argument('--production', action='store_true', help='production stack, through the console on https://localhost:9443')
+    parser.add_argument('--issuer', help=f'realm address (default: {DEVELOPMENT[0]}; with --production {PRODUCTION[0]})')
+    parser.add_argument('--config', type=Path, help='local file with the credentials (default: infra/.env.identity-providers; '
+                                                    'with --production infra/production/secrets/identity-providers.env)')
+    parser.add_argument('--admin', default='primo-amministratore', help='with --production, name of the administrator')
+    parser.add_argument('--ca', type=Path, metavar='FILE', help='with --production, local authority certificate if this PC does not trust it')
     args = parser.parse_args()
-    url = urllib.parse.urlparse(args.issuer)
-    if url.scheme != 'http' or url.hostname not in ('localhost', '127.0.0.1') or '/realms/' not in url.path:
-        parser.error('sono accettati solo realm di un Keycloak locale su HTTP')
+    issuer, config = PRODUCTION if args.production else DEVELOPMENT
+    issuer, config = args.issuer or issuer, args.config or config
+    url = urllib.parse.urlparse(issuer)
+    if url.scheme != ('https' if args.production else 'http') or url.hostname not in ('localhost', '127.0.0.1') or '/realms/' not in url.path:
+        parser.error('sono accettati solo realm di un Keycloak locale, su HTTP oppure, con --production, su HTTPS')
     try:
-        configure(read_credentials(args.config), args.issuer)
+        credentials = read_credentials(config)
+        configure(credentials, provisioning.Realm(issuer, **administrator(args) if args.production else {}))
     except Refused as error:
         raise SystemExit(str(error)) from None
     except urllib.error.HTTPError as error:
         raise SystemExit(f'Keycloak ha rifiutato la richiesta: HTTP {error.code}. Controllare realm e amministratore') from None
-    except OSError:
+    except OSError as error:
+        if isinstance(reason := getattr(error, 'reason', None), ssl.SSLCertVerificationError):
+            raise SystemExit(f'Certificato di {url.netloc} non riconosciuto ({reason.verify_message}): '
+                             'eseguire «mkcert -install», oppure indicare rootCA.pem con --ca') from None
         raise SystemExit(f'Keycloak non raggiungibile su {url.scheme}://{url.netloc}: avviarlo e ripetere') from None
 
 

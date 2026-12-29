@@ -1,0 +1,151 @@
+{
+  "realm": "protoforge",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "browserSecurityHeaders": {
+    "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none';",
+    "contentSecurityPolicyReportOnly": "",
+    "xContentTypeOptions": "nosniff",
+    "xFrameOptions": "SAMEORIGIN",
+    "xRobotsTag": "none",
+    "referrerPolicy": "no-referrer",
+    "strictTransportSecurity": ""
+  },
+  "roles": {
+    "realm": [
+      {
+        "name": "production"
+      },
+      {
+        "name": "quality",
+        "description": "Personale di Qualità"
+      },
+      {
+        "name": "maintenance",
+        "description": "Personale di Manutenzione"
+      },
+      {
+        "name": "inventory"
+      }
+    ],
+    "client": {
+      "protoforge-inventory": [
+        {
+          "name": "inventory.read"
+        },
+        {
+          "name": "inventory.reserve"
+        },
+        {
+          "name": "inventory.release"
+        }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "protoforge-frontend",
+      "name": "ProtoForge",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "https://localhost/auth/callback"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://localhost/"
+      },
+      "protocolMappers": [
+        {
+          "name": "production-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "protoforge-production",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "quality-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "protoforge-quality",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "maintenance-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "protoforge-maintenance",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "protoforge-inventory",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "protoforge-production-service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${INVENTORY_CLIENT_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "inventory-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "protoforge-inventory",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "${INVENTORY_SERVICE_SUBJECT}",
+      "username": "service-account-protoforge-production-service",
+      "enabled": true,
+      "serviceAccountClientId": "protoforge-production-service",
+      "clientRoles": {
+        "protoforge-inventory": [
+          "inventory.read",
+          "inventory.reserve",
+          "inventory.release"
+        ]
+      }
+    }
+  ]
+}

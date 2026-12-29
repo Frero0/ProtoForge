@@ -4,7 +4,7 @@ COPY infra/images/frontend/nginx.conf /etc/nginx/nginx.conf
 COPY frontend/dist/ /srv/protoforge/
 # Utente nginx dell'immagine ufficiale. Senza il suo script di avvio, che modifica file di root.
 USER 101:101
-EXPOSE 8080
+EXPOSE 8443 9443
 ENTRYPOINT ["nginx", "-g", "daemon off;"]
 ARG REVISION
 LABEL org.opencontainers.image.source="https://github.com/Frero0/ProtoForge" org.opencontainers.image.revision="$REVISION"
