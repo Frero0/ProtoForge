@@ -56,6 +56,13 @@ describe('ricerca e modulo controllato', () => {
     }
     expect(transport).not.toHaveBeenCalled();
   });
+  it('riunisce i cinque campi in due gruppi, nello stesso ordine del modulo', () => {
+    start('/commesse/nuova');
+    const fields = (name: string) => within(screen.getByRole('group', { name })).getAllByRole('textbox').map(input => input.id);
+    expect(fields('Dati della commessa')).toEqual(['code', 'quantity']);
+    expect(fields('Riferimenti tecnici e commerciali')).toEqual(['specificationId', 'specificationRevision', 'quoteId']);
+    expect(screen.getAllByRole('textbox').map(input => input.id)).toEqual(orderFields);
+  });
   it('associa gli errori ai campi, mette il focus sul primo e non invia dati non validi', () => {
     start('/commesse/nuova'); submit();
     expect(screen.getAllByText('Campo obbligatorio.')).toHaveLength(5);
@@ -78,6 +85,7 @@ describe('ricerca e modulo controllato', () => {
     start('/commesse/nuova'); fillForm(); const form = screen.getByRole('button', { name: 'Crea commessa' }).closest('form')!;
     fireEvent.submit(form); fireEvent.submit(form);
     expect(transport).toHaveBeenCalledOnce(); expect(screen.getByRole('button', { name: 'Invio in corso…' })).toBeDisabled();
+    for (const field of orderFields) expect(screen.getByLabelText(fieldLabels[field])).toBeDisabled();
     expect(screen.queryByRole('heading', { name: 'Commessa salvata' })).not.toBeInTheDocument();
     await act(async () => { complete(jsonResponse(order, 201)); }); await detailReady();
     expect(screen.getByRole('heading', { name: 'Commessa salvata' })).toBeInTheDocument();

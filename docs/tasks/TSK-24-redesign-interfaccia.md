@@ -21,7 +21,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-01 | Design system e home Produzione | Realizzata e approvata graficamente, `755a876` |
 | UI-02 | Home pubblica, Qualità, Manutenzione, più ruoli e attesa; layout separato prima dell'accesso | Realizzata, `dbca116` |
 | UI-03.1 | Ricerca commessa | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
-| UI-03.2 | Nuova commessa | Da avviare |
+| UI-03.2 | Nuova commessa | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.3 | Dettaglio commessa | Da avviare |
 | UI-03.4 | Riserva materiali | Da avviare |
 | UI-03.5 | Lavorazioni | Da avviare |
@@ -54,6 +54,8 @@ Per ogni fase: salvare le schermate di partenza, intervenire solo sulle pagine c
 
 UI-03.1: titolo con breve descrizione e pulsante «Nuova commessa»; una scheda per la ricerca tramite UUID; stili in `WorkOrderSearch.module.css`; la pagina usa l'intera area di lavoro, come le home.
 
+UI-03.2: i cinque campi esistenti in due gruppi, «Dati della commessa» e «Riferimenti tecnici e commerciali»; azione di creazione ed esito dell'invio nella parte finale del modulo; stili in `NewWorkOrder.module.css`. Logica di invio, validazione e focus invariata.
+
 ## Evidenze e passaggio di consegne
 UI-03.1, 29 dicembre 2026, Windows, Node 26.15.0:
 - 1.185 test superati in 38 file, TypeScript e build riusciti; lint con il solo avviso già presente in `RequireSession.tsx`.
@@ -61,4 +63,10 @@ UI-03.1, 29 dicembre 2026, Windows, Node 26.15.0:
 - Confronto automatico con `dbca116` a 1440 e 390 px: home, nuova commessa, diagnostica, macchine ferme, qualità, manutenzione e collegamento non valido sono identici.
 - Non eseguito: prova con accesso Keycloak reale e con le API accese; lettore di schermo; Linux.
 
-Prossimo punto: UI-03.2, Nuova commessa.
+UI-03.2, 29 dicembre 2026, Windows, Node 26.15.0:
+- 1.186 test superati in 38 file, con una prova nuova sui due gruppi e i campi verificati disabilitati durante l'invio; TypeScript e build riusciti; lint con il solo avviso già presente.
+- Browser con l'applicazione reale, sessione e risposte simulate, a 1440, 820, 390 e 320 px: modulo vuoto, errori di campo con focus sul primo, invio in corso, rifiuto 409 con valori conservati. Due invii ravvicinati generano una sola richiesta. Commessa salvata a sessione finita verificata a 1440 px.
+- Confronto automatico a 1440 e 390 px: home, diagnostica, macchine ferme, qualità, manutenzione, dettaglio in errore e collegamento non valido sono identici a `dbca116`; la ricerca è identica a UI-03.1.
+- Non eseguito: creazione reale con Keycloak e API accese; lettore di schermo; Linux.
+
+Prossimo punto: UI-03.3, Dettaglio commessa.
