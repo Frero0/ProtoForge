@@ -1,39 +1,11 @@
-/* Solo Lotti da verificare. Struttura e stili comuni sono in Shared.module.css; l'avviso di lettura e «Aggiorna» restano
-   componenti condivisi: qui cambia solo il loro aspetto. */
-.accepted { --tone: var(--pf-color-primary); --sign: var(--pf-color-white); }
-.rejected { --tone: var(--detail-error); --sign: var(--pf-color-white); }
-/* Arancione, come in Commesse per ciò che attende un intervento: qui tocca a Qualità. */
-.again { --tone: var(--pf-color-orange); --sign: var(--pf-color-ink); }
-.mark { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--sign); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.mark circle { fill: var(--tone); stroke: none; }
-
+/* Solo Lotti da verificare. Struttura, lettura e stili comuni sono in Shared.module.css; i conteggi in LotSummary.module.css. */
+.total strong { color: var(--pf-color-ink); font: 700 18px/26px var(--pf-font-title); }
 .intro p { margin: var(--pf-space-12) 0 0; color: var(--pf-color-muted); }
 
-.overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--pf-space-16) var(--pf-space-24); }
-.reading { display: contents; }
-.reading > * { grid-column: 1 / -1; margin: 0; }
-/* Cifre della stessa larghezza: l'orario cambia a ogni lettura e non deve spostare il pulsante. */
-.reading > :last-child { grid-column: 2; grid-row: 2; gap: var(--pf-space-8) var(--pf-space-16); font-size: 14px; line-height: 22px; font-variant-numeric: tabular-nums; }
-.overview .total { grid-column: 1; grid-row: 2; margin: 0; color: var(--pf-color-muted); }
-.total strong { color: var(--pf-color-ink); font: 700 18px/26px var(--pf-font-title); }
-.overview:not(:has(.total)) .reading > :last-child { grid-column: 1 / -1; }
-.reading [role="alert"] { padding: var(--pf-space-16) var(--pf-space-20); border: 1px solid var(--detail-error); border-radius: var(--pf-radius-control); background: #fff5f4; }
-.reading h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
-.reading [role="alert"] p { margin: 0; font-size: 14px; line-height: 22px; }
-.reading [role="alert"] p + p { margin-top: var(--pf-space-8); }
-.reading button {
-  min-height: var(--pf-target);
-  padding: 10px 18px;
-  border: 1px solid var(--pf-color-field);
-  border-radius: var(--pf-radius-control);
-  background: var(--pf-color-white);
-  color: var(--pf-color-deep);
-  font: 600 14px/20px var(--pf-font-body);
-}
-.reading button:hover:not(:disabled) { background: var(--pf-color-soft); color: var(--pf-color-deep); }
-.reading button:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
+p.empty { max-width: none; padding: var(--pf-space-24) var(--pf-space-32); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); color: var(--pf-color-muted); }
 
-.overview + .empty { max-width: none; padding: var(--pf-space-24) var(--pf-space-32); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); color: var(--pf-color-muted); }
+/* I conteggi occupano tutta la scheda. */
+.lot > dl { grid-column: 1 / -1; }
 
 .lots { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pf-space-20); }
 .lot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--pf-space-20) var(--pf-space-24); padding: var(--pf-space-24); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); }
@@ -51,34 +23,13 @@
 .open img { width: 16px; height: 16px; filter: brightness(0) invert(1); }
 .lot:hover .open { background: var(--pf-color-selected); }
 
-.counts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: hidden; margin: 0; border-radius: var(--pf-radius-icon); background: var(--pf-color-hero); }
-.counts > div { min-width: 0; padding: var(--pf-space-12) var(--pf-space-20); border-left: 1px solid var(--pf-color-line); }
-.counts > div:first-child { border-left: 0; }
-.counts dt { color: var(--pf-color-muted); font-size: 14px; line-height: 22px; }
-.counts dd { display: flex; align-items: center; gap: var(--pf-space-8); margin: 4px 0 0; font: 600 20px/32px var(--pf-font-title); font-variant-numeric: tabular-nums; }
-/* Il lavoro di Qualità: i due conteggi che tengono il lotto nell'elenco. */
-.counts .todo dt { color: var(--pf-color-ink); font-weight: 600; }
-.counts .todo dd { font-size: 26px; font-weight: 700; }
-.counts .again { background: var(--pf-color-amber); }
-.counts .rejected dd { color: var(--detail-error); }
-.counts .none dd { color: var(--pf-color-muted); font-weight: 500; }
-
 @container (max-width: 760px) {
   .lot { grid-template-columns: minmax(0, 1fr) auto; }
   .lot .notice { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
   .open { grid-column: 2; grid-row: 1; }
 }
 @container (max-width: 560px) {
-  .overview { grid-template-columns: minmax(0, 1fr); }
-  .reading > :last-child, .overview .total { grid-column: 1; grid-row: auto; }
-  .overview .total { order: 1; }
   .lot { grid-template-columns: minmax(0, 1fr); gap: var(--pf-space-16); padding: var(--pf-space-16); }
   .lot .notice { grid-row: auto; }
   .open { grid-column: 1; grid-row: auto; order: 1; }
-  /* I due conteggi da lavorare stanno affiancati, sotto il totale. */
-  .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .counts > div { padding: var(--pf-space-12) var(--pf-space-16); border-top: 1px solid var(--pf-color-line); }
-  .counts > div:first-child { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; border-top: 0; }
-  .counts > div:first-child dd { margin: 0; }
-  .counts > div:nth-child(even) { border-left: 0; }
 }

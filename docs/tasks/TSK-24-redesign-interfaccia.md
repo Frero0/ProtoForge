@@ -28,7 +28,8 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-03.6 | Esiti e rilavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-04.0 | Focus da tastiera ai limiti degli elenchi a pagine, nel componente condiviso | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-04.1 | Lotti da verificare | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
-| UI-04 | Altre pagine Qualità: lotto e verifica del pezzo | Da avviare |
+| UI-04.2 | Dettaglio del lotto | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
+| UI-04.3 | Verifica del singolo pezzo | In analisi; redesign da avviare |
 
 Le fasi successive a UI-04 non sono ancora definite.
 
@@ -150,7 +151,7 @@ UI-04.0, focus negli elenchi a pagine, 29 dicembre 2026, Windows, Node 26.15.0. 
 - Aspetto a riposo identico al pixel a `ui/commesse` nelle tre pagine, a entrambe le larghezze. Cambia solo il contorno del focus, visibile da tastiera.
 - 1.210 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati lettore di schermo e altri browser.
 
-UI-04.1, Lotti da verificare, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. La pagina usa il design system e tutta l'area di lavoro, come Commesse. Gli stili sono in `OpenLots.module.css`.
+UI-04.1, Lotti da verificare, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, commit `849d859`. La pagina usa il design system e tutta l'area di lavoro, come Commesse. Gli stili sono in `OpenLots.module.css`.
 - Ogni lotto è una scheda con codice, data di apertura e i cinque conteggi già presenti. «Da verificare» e «Da riverificare», che tengono il lotto nell'elenco, sono più grandi; gli zeri sono attenuati.
 - I lotti con pezzi tornati dalla rilavorazione hanno un avviso arancione con il loro numero. L'ordine resta quello del servizio, dal meno recente.
 - Il collegamento resta uno solo, sul codice, e ora copre tutta la scheda; «Apri il lotto» lo rende visibile.
@@ -161,4 +162,15 @@ UI-04.1, Lotti da verificare, 29 dicembre 2026, Windows, Node 26.15.0. Approvata
 - Le pagine del lotto e del pezzo sono identiche a `ui/commesse`, al pixel e negli stili, a 1440 e 390 px.
 - Un test nuovo; quelli esistenti non sono cambiati. 1.211 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-Prossimo punto: UI-04.2, dettaglio del lotto, avviata da Davide il 29 dicembre 2026.
+UI-04.2, dettaglio del lotto, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. La pagina riprende il dettaglio commessa ed Esiti; gli stili sono in `QualityLot.module.css`.
+- In testa il codice del lotto, poi apertura, intervallo dei pezzi e i cinque conteggi già presenti, con lo stesso aspetto dell'elenco dei lotti.
+- Prima il lavoro da fare: «Da riverificare», in evidenza quando contiene pezzi, accanto a «Scegli un pezzo». Sotto, «Pezzi già verificati» in righe compatte, su due colonne quando c'è spazio.
+- Ogni pezzo ha un solo collegamento, sul suo ID, che copre tutta la riga. Nei pezzi da riverificare «Apri la verifica» lo rende visibile.
+- Il numero accanto ai titoli è il totale dei pezzi dell'elenco, che prima si ricavava solo sfogliando le pagine. La data è in notazione italiana; l'istante originale resta nell'attributo.
+- Dati, messaggi, numero proposto, controllo del numero, letture, permessi, pagine da 20 pezzi e gestione del focus sono invariati. `Paged.tsx` e `LotParts.tsx` non cambiano.
+- Conteggi e segni dell'elenco dei lotti sono ora in `components/LotSummary.tsx`, la riga di lettura in `Shared.module.css`: li usano entrambe le pagine.
+- Elenco dei lotti e verifica del pezzo sono identici a `849d859`, al pixel, a 1440, 700 e 390 px.
+- Browser con il simulatore dei test: cinque situazioni a 1440 e 390 px; codice di 32 caratteri, 200 pezzi ed elenchi di 45 e 79 pezzi a sette larghezze da 320 a 1440 px, senza scorrimento orizzontale. Pagine da tastiera, collegamenti, numero errato, riletture e sessione finita a 1440 e 390 px: focus mai perso, nessuna chiamata in più, nessun comando inviato.
+- Due test nuovi; quelli esistenti non sono cambiati. 1.213 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
+
+Prossimo punto: UI-04.3, verifica del singolo pezzo. Avviata da Davide la sola analisi; il redesign attende le sue indicazioni grafiche.

@@ -81,6 +81,30 @@
 .feedback p { margin: 0; font-size: 14px; line-height: 22px; }
 .feedback p + p { margin-top: var(--pf-space-8); }
 
+/* Fascia di lettura: «Aggiorna» e l'orario a destra, `about` a sinistra; avvisi e attesa sopra, a tutta larghezza. */
+.overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--pf-space-16) var(--pf-space-24); }
+.reading { display: contents; }
+.reading > :is(p, div) { grid-column: 1 / -1; margin: 0; }
+/* Cifre della stessa larghezza: l'orario cambia a ogni lettura e non deve spostare il pulsante. */
+.reading > div:last-child { grid-column: 2; grid-row: 2; gap: var(--pf-space-8) var(--pf-space-16); font-size: 14px; line-height: 22px; font-variant-numeric: tabular-nums; }
+.overview .about { grid-column: 1; grid-row: 2; margin: 0; color: var(--pf-color-muted); }
+.overview:not(:has(.about)) .reading > div:last-child { grid-column: 1 / -1; }
+.reading [role="alert"] { padding: var(--pf-space-16) var(--pf-space-20); border: 1px solid var(--detail-error); border-radius: var(--pf-radius-control); background: #fff5f4; }
+.reading h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
+.reading [role="alert"] p { margin: 0; font-size: 14px; line-height: 22px; }
+.reading [role="alert"] p + p { margin-top: var(--pf-space-8); }
+.reading button {
+  min-height: var(--pf-target);
+  padding: 10px 18px;
+  border: 1px solid var(--pf-color-field);
+  border-radius: var(--pf-radius-control);
+  background: var(--pf-color-white);
+  color: var(--pf-color-deep);
+  font: 600 14px/20px var(--pf-font-body);
+}
+.reading button:hover:not(:disabled) { background: var(--pf-color-soft); color: var(--pf-color-deep); }
+.reading button:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
+
 @container (min-width: 820px) {
   .columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
@@ -93,4 +117,9 @@
   .heading > .links, .heading .secondary { width: 100%; }
   .summary > div { padding: var(--pf-space-16) var(--pf-space-20); }
   .card { padding: var(--pf-space-20); }
+}
+@container (max-width: 560px) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .reading > div:last-child, .overview .about { grid-column: 1; grid-row: auto; }
+  .overview .about { order: 1; }
 }

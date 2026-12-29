@@ -1,0 +1,80 @@
+/* Solo il dettaglio del lotto. Struttura, lettura e pulsanti comuni sono in Shared.module.css; segni e conteggi in LotSummary.module.css.
+   Gli avvisi e le pagine degli elenchi sono componenti condivisi: qui cambia solo il loro aspetto. */
+p.about { max-width: none; font-size: 14px; line-height: 22px; }
+
+.waiting > div { margin: 0; padding: var(--pf-space-20) var(--pf-space-24); border: 1px solid var(--pf-color-orange); border-radius: var(--pf-radius-panel); background: var(--pf-color-amber); }
+.waiting h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
+.waiting p { margin: 0; }
+.waiting p + p { margin-top: var(--pf-space-8); }
+
+.last, .accepted { display: flex; align-items: center; gap: var(--pf-space-12); padding: var(--pf-space-12) var(--pf-space-20); border: 1px solid var(--pf-color-primary); border-radius: var(--pf-radius-control); background: var(--pf-color-soft); }
+.last > p { margin: 0; padding: 0; border: 0; background: none; font-size: 14px; line-height: 22px; }
+.accepted { padding: var(--pf-space-20) var(--pf-space-24); border-left-width: 6px; border-radius: var(--pf-radius-panel); }
+.accepted > p { margin: 0; font: 700 18px/26px var(--pf-font-title); }
+.accepted > svg { width: 28px; height: 28px; }
+
+/* Il lavoro da fare: i pezzi tornati dalla rilavorazione e la scelta del prossimo da verificare. */
+.work { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--pf-space-20); }
+.group { min-width: 0; overflow: hidden; border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); }
+.group > h2 { display: flex; align-items: center; gap: var(--pf-space-12); margin: 0; padding: 14px var(--pf-space-24); border-bottom: 1px solid var(--pf-color-line); background: var(--pf-color-hero); font: 700 18px/28px var(--pf-font-title); }
+.again > h2 { background: var(--pf-color-amber); }
+.total { min-width: 28px; padding: 1px 9px; border: 1px solid var(--pf-color-line); border-radius: 999px; background: var(--pf-color-white); font: 600 14px/22px var(--pf-font-body); text-align: center; }
+.group > p { max-width: none; margin: 0; padding: var(--pf-space-20) var(--pf-space-24); }
+.group > p + p, .group > ul + p, .group > nav + p, .group > ul + nav { border-top: 1px solid var(--pf-color-line); }
+
+/* La prima riga copre il bordo del titolo: così le linee sono uguali su una e due colonne. */
+.group > ul { margin: -1px 0 0; }
+.group > ul > li { position: relative; display: grid; align-items: center; padding: var(--pf-space-16) var(--pf-space-24); border-top: 1px solid var(--pf-color-line); border-bottom: 0; }
+.group > ul > li:hover { background: var(--pf-color-canvas); }
+.piece { min-width: 0; }
+.piece > a { color: var(--pf-color-ink); font: 700 17px/26px var(--pf-font-title); font-variant-numeric: tabular-nums; text-decoration: none; }
+.piece > a::after { content: ''; position: absolute; inset: 0; }
+.group li:hover > .piece > a { text-decoration: underline; }
+/* Il focus si vede su tutta la riga, che è l'area del collegamento; resta dentro perché il gruppo taglia ciò che sporge. */
+.piece > a:focus-visible { outline: 0; }
+.group li:has(a:focus-visible) { outline: 3px solid var(--pf-color-primary); outline-offset: -4px; }
+.group > ul:focus-visible, .group > nav:focus-visible { outline-offset: -4px; }
+.piece > p { max-width: none; margin: 0; color: var(--pf-color-muted); font-size: 14px; line-height: 22px; }
+
+.group > ul > .todo { grid-template-columns: minmax(0, 1fr) auto; gap: var(--pf-space-12) var(--pf-space-20); }
+.open { gap: var(--pf-space-8); }
+.open > img, .done li > img { width: 16px; height: 16px; }
+.todo:hover > .open { background: var(--pf-color-soft); }
+
+/* Già verificati: una riga per pezzo e due colonne quando c'è spazio, con le stesse informazioni. */
+.done > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.done > ul > li { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--pf-space-12); padding-block: 10px; }
+/* Con un numero dispari di pezzi la linea sopra l'ultimo arriva comunque in fondo; il gruppo taglia l'eccedenza. */
+.done > ul > li:last-child:nth-child(odd)::before { content: ''; position: absolute; top: -1px; left: 0; width: 200%; border-top: 1px solid var(--pf-color-line); pointer-events: none; }
+.done .piece { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--pf-space-12); }
+.done .piece > a { font-size: 15px; line-height: 24px; }
+
+.group > nav { gap: var(--pf-space-12) var(--pf-space-16); margin: 0; padding: var(--pf-space-16) var(--pf-space-24); font-size: 14px; }
+.group nav button { min-height: var(--pf-target); padding: 10px 18px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-deep); font: 600 14px/20px var(--pf-font-body); }
+.group nav button:hover:not(:disabled) { background: var(--pf-color-soft); color: var(--pf-color-deep); }
+.group nav button:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
+
+.choice { display: grid; justify-items: start; gap: var(--pf-space-8); padding: var(--pf-space-24); }
+.choice label { font-weight: 600; font-size: 14px; line-height: 20px; }
+.choice input { width: 100%; min-width: 0; min-height: var(--pf-target); padding: 9px 14px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-ink); font: 500 15px/24px var(--pf-font-mono); }
+.choice input[aria-invalid="true"] { border-color: var(--detail-error); box-shadow: inset 0 0 0 1px var(--detail-error); }
+.choice strong { color: var(--pf-color-ink); font-weight: 600; }
+.choice .error { margin: 0; color: var(--detail-error); font-size: 14px; font-weight: 600; line-height: 22px; }
+.choice button { margin-top: var(--pf-space-8); }
+
+.invalid h1 { margin-bottom: var(--pf-space-12); }
+.invalid a { display: inline-flex; align-items: center; min-height: var(--pf-target); color: var(--pf-color-deep); font-weight: 600; }
+
+@container (min-width: 820px) {
+  .work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 560px) {
+  .group > h2, .group > p, .group > ul > li, .group > nav { padding-inline: var(--pf-space-16); }
+  .done > ul > li, .done .piece { column-gap: var(--pf-space-8); }
+  .done .piece > p { font-size: 13px; }
+  .choice { padding: var(--pf-space-16); }
+  .choice button { width: 100%; }
+}
+@container (max-width: 420px) {
+  .group > ul > .todo { grid-template-columns: minmax(0, 1fr); }
+}

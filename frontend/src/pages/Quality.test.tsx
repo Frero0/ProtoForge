@@ -72,6 +72,15 @@ describe('lotto e scelta del pezzo', () => {
     for (let n = 1; n <= 25; n++) inspect(n); await open(lotPath(id)); const list = () => within(screen.getByRole('list', { name: 'Pezzi già verificati' })).getAllByRole('listitem'); expect(list()).toHaveLength(20);
     click('Successiva'); expect(list()).toHaveLength(5); inspect(26); await pass(5000); expect(list()).toHaveLength(6); expect(screen.getByText('Pagina 2 di 2')).toBeInTheDocument();
   });
+  it('mostra codice, conteggi e stato di ogni pezzo, con un solo collegamento per riga alla sua verifica', async () => {
+    accept(1); reject(2); reject(3); rework(3); await open(lotPath(PFD005)); expect(screen.getByRole('heading', { level: 1, name: 'Lotto PF-DEMO-005' })).toBeInTheDocument();
+    expect(screen.getAllByRole('term').map(term => `${term.textContent} ${term.nextElementSibling!.textContent}`)).toEqual(['Pezzi 5', 'Da verificare 2', 'Da riverificare 1', 'Accettati 1', 'Respinti 1']);
+    const rows = within(screen.getByRole('list', { name: 'Pezzi già verificati' })).getAllByRole('listitem'); expect(rows.map(row => within(row).getAllByRole('link').map(link => link.getAttribute('href')))).toEqual([1, 2, 3].map(n => [piecePath(PFD005, P(n))]));
+    ['Accettato · verifiche: 1', 'Respinto, attende Produzione · verifiche: 1', 'Da riverificare · verifiche: 1'].forEach((text, index) => expect(rows[index]).toHaveTextContent(text)); expect(plant.commands()).toHaveLength(0);
+  });
+  it('dopo una verifica ricorda l’ultima registrata', async () => {
+    accept(1); openApp(lotPath(PFD005), plant, undefined, { lastInspection: { pieceId: P(1), inspectionNumber: 1, outcome: 'ACCEPTED' } }); await pass(); expect(screen.getByText(/Ultima verifica registrata/)).toHaveTextContent(`Ultima verifica registrata: ${P(1)} accettato (verifica 1).`);
+  });
   it('si ferma quando il lotto è tutto accettato', async () => {
     for (const n of [1, 2, 3, 4]) accept(n); await open(lotPath(PFD005)); accept(5); await pass(5000); expect(screen.getByText('Tutti i pezzi del lotto sono accettati.')).toBeInTheDocument();
     const before = reads(); await pass(60000); visibility(true); visibility(false); await pass(60000); expect(reads()).toBe(before); expect(screen.queryByLabelText('Numero del pezzo')).not.toBeInTheDocument();
