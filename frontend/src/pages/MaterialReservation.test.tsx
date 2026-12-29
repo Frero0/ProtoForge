@@ -22,6 +22,7 @@ function session(status: Session['status'] = 'authenticated'): Session {
 function start(route = path, value = session()) {
   return { value, ...render(<StrictMode><SessionContext.Provider value={value}><MemoryRouter initialEntries={[route]}><App /></MemoryRouter></SessionContext.Provider></StrictMode>) };
 }
+const cells = (name: string) => within(screen.getByRole('table', { name })).getAllByRole('row').map(row => [...row.children].map(cell => cell.textContent));
 const ready = (name = 'Riserva confermata') => screen.findByRole('heading', { name });
 beforeEach(() => {
   localStorage.clear(); transport = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(jsonResponse(attempt())));
@@ -32,7 +33,7 @@ describe('route e recupero nel browser simulato', () => {
   it('link di ritorno, fabbisogno esatto e nessuna mutazione al mount', async () => {
     start(); await ready(); expect(screen.getByRole('link', { name: 'Torna alla commessa' })).toHaveAttribute('href', `/commesse/${orderId}`);
     expect(screen.getByRole('link', { name: 'Collegamento a questo tentativo' })).toHaveAttribute('href', path);
-    expect(screen.getByText('Totale richiesto')).toBeInTheDocument(); expect(screen.getAllByText(/20.000 PCE/)).not.toHaveLength(0);
+    expect(screen.getByText('Totale richiesto')).toBeInTheDocument(); expect(screen.getAllByText('20,000 PCE')).not.toHaveLength(0);
     expect(transport.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
     expect(screen.queryByRole('button', { name: 'Riconcilia tentativo' })).not.toBeInTheDocument();
   });
@@ -116,12 +117,27 @@ describe('route e recupero nel browser simulato', () => {
     });
   it('rifiuto visibile con richiesto e disponibile storici e senza nuovo invio', async () => {
     transport.mockImplementation(() => Promise.resolve(jsonResponse(attempt('productionRejected')))); start(); await ready('Richiesta rifiutata');
-    const cells = (name: string) => within(screen.getByRole('table', { name })).getAllByRole('row').map(row => [...row.children].map(cell => cell.textContent));
-    expect(cells('Scorte insufficienti')).toEqual([['Materiale', 'Richiesto', 'Disponibile'], ['MAT-DEMO-AL', '20.000 PCE', '10.000 PCE']]);
+    expect(cells('Scorte insufficienti')).toEqual([['Materiale', 'Richiesto', 'Disponibile'], ['MAT-DEMO-AL', '20,000 PCE', '10,000 PCE']]);
     expect(cells('Fabbisogno salvato')).toEqual([['Materiale', 'Per manufatto', 'Totale richiesto'],
-      ['MAT-DEMO-AL', '1.000 PCE', '20.000 PCE'], ['MAT-DEMO-AUX', '0.125 KG', '2.500 KG']]);
+      ['MAT-DEMO-AL', '1,000 PCE', '20,000 PCE'], ['MAT-DEMO-AUX', '0,125 KG', '2,500 KG']]);
     expect(screen.getByText(/non giacenza attuale/)).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Nuovo tentativo' })).toBeEnabled();
     expect(transport.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
+  });
+  it.each([
+    [1200, ['1.000', '1200.000'], ['0.125', '150.000'], ['1,000 PCE', '1.200,000 PCE'], ['0,125 KG', '150,000 KG'], '1.200'],
+    [1234567, ['1.000', '1234567.000'], ['0.125', '154320.875'], ['1,000 PCE', '1.234.567,000 PCE'], ['0,125 KG', '154.320,875 KG'], '1.234.567'],
+    // Oltre la precisione di un numero JavaScript.
+    [1, ['999999999999999.000', '999999999999999.000'], ['999999999999999.123', '999999999999999.123'],
+      ['999.999.999.999.999,000 PCE', '999.999.999.999.999,000 PCE'], ['999.999.999.999.999,123 KG', '999.999.999.999.999,123 KG'], '1'],
+  ])('quantità in notazione italiana senza arrotondamenti, commessa da %i', async (count, al, aux, alShown, auxShown, countShown) => {
+    const data = attempt(); const unit = (materialCode: string, quantity: string) => ({ materialCode, quantity, unit: materialCode === 'MAT-DEMO-AL' ? 'PCE' as const : 'KG' as const });
+    data.demand.orderQuantity = count;
+    data.demand.perPiece = [unit('MAT-DEMO-AL', al[0]), unit('MAT-DEMO-AUX', aux[0])];
+    data.demand.lines = [unit('MAT-DEMO-AL', al[1]), unit('MAT-DEMO-AUX', aux[1])];
+    data.lastObserved!.lines = data.demand.lines;
+    transport.mockImplementation(() => Promise.resolve(jsonResponse(data))); start(); await ready();
+    expect(cells('Fabbisogno salvato').slice(1)).toEqual([['MAT-DEMO-AL', ...alShown], ['MAT-DEMO-AUX', ...auxShown]]);
+    expect(screen.getByText('Quantità commessa').nextElementSibling).toHaveTextContent(new RegExp(`^${countShown.replaceAll('.', '\\.')}$`));
   });
   it('la chiave incerta nota sopravvive al reload senza POST e il terminale associato la chiude', async () => {
     localStorage.setItem(storageKey(orderId), JSON.stringify({ command: { key, state: 'bound', requestId }, lastRequestId: requestId }));

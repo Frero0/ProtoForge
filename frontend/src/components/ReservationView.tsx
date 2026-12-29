@@ -31,7 +31,12 @@ function MaterialTable({ labelledBy, columns, rows, scarce = false }:
       {row.values.map((value, index) => <td role="cell" key={columns[index]} data-label={columns[index]}>{value}</td>)}</tr>)}</tbody>
   </table>;
 }
-const amount = (quantity: string, unit: string) => `${quantity} ${unit}`;
+// Solo notazione: si lavora sul testo ricevuto, perché un numero perderebbe cifre nelle quantità più lunghe.
+const italian = (value: string) => {
+  const [whole, decimals] = value.split('.');
+  return whole.replace(/\B(?=(?:\d{3})+$)/g, '.') + (decimals === undefined ? '' : `,${decimals}`);
+};
+const amount = (quantity: string, unit: string) => `${italian(quantity)} ${unit}`;
 const shortageRows = (lines: Shortage[]) => [...lines].sort(byCode).map(line =>
   ({ code: line.materialCode, values: [amount(line.requested, line.unit), amount(line.available, line.unit)] as [string, string] }));
 // Il contratto garantisce gli stessi materiali per manufatto e in totale.
@@ -59,7 +64,7 @@ export function ReservationView({ attempt }: { attempt: Attempt }) {
       </section>}
       <section className={detail.card} aria-labelledby="fabbisogno"><h2 id="fabbisogno">Fabbisogno salvato</h2>
         <MaterialTable labelledBy="fabbisogno" columns={['Per manufatto', 'Totale richiesto']} rows={demandRows(demand.perPiece, demand.lines)} />
-        <dl className={`${detail.details} ${styles.origin}`}><dt>Quantità commessa</dt><dd>{demand.orderQuantity}</dd>
+        <dl className={`${detail.details} ${styles.origin}`}><dt>Quantità commessa</dt><dd>{italian(String(demand.orderQuantity))}</dd>
           <dt>Specifica e revisione</dt><dd><code>{demand.specificationId}</code> / {demand.specificationRevision}</dd>
           <dt>Revisione ricetta</dt><dd>{demand.recipeRevision}</dd>
           <dt>Acquisito il</dt><dd><Instant value={demand.capturedAt} /></dd></dl>
