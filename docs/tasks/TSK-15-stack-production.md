@@ -1,6 +1,6 @@
 ---
-stato_documento: esecuzione
-aggiornato: 2026-12-28
+stato_documento: conclusa
+aggiornato: 2026-12-29
 ---
 # TSK-15 — Nginx e stack completo in Compose production
 
@@ -22,7 +22,7 @@ Termini usati qui:
 
 Riferimenti: [ADR-0011](../adr/0011-stack-production-proposta.md) per questo task; [ADR-0010](../adr/0010-accesso-completo-proposta.md) per accesso, durate e provider; [ADR-0008](../adr/0008-qualita-eventi-proposta.md) per il broker; [seguiti di TSK-14](TSK-14-accesso-completo.md#seguiti).
 
-Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la PR #51: TSK-15 è **In corso** dalla [presa in carico](#piano-dellincaricato) della PR A e lo resta finché non sono integrate la PR B e la chiusura.
+Responsabile e autore **Federico**. Assegnazione e stato autorevoli nel [registro](BOARD.md). Preparazione, PR A e PR B sono integrate con le PR #51, #52 e #54: TSK-15 è **Conclusa** nella [presente registrazione](#chiusura-documentale--29-dicembre-2026).
 
 ## Ambito
 
@@ -256,7 +256,7 @@ Si registrano anche il margine fra picco e limite di ogni container e lo swap de
 | PostgreSQL | 384 MiB, invece di 256 | **No**: con 256 il picco è stato 228 |
 | Nginx | 128 MiB, invece di 64 | **No**: con 64 il picco è stato 58 |
 
-La somma è 4 GiB: è un tetto, non il consumo.
+La somma è 4 GiB: è un tetto, non il consumo. La colonna «Provato» riguarda la misura della preparazione; con questi limiti la [prova definitiva](#chiusura-documentale--29-dicembre-2026) è riuscita.
 
 ## Branch
 
@@ -265,7 +265,7 @@ La somma è 4 GiB: è un tetto, non il consumo.
 | Preparazione documentale | `docs/tsk-15-preparazione`, da origin/main `1a29db2e707135cf4bf371e735174ebe34caf4ab`, verificato con fetch il 27 dicembre 2026 | PR verso main, revisione indipendente; Pronta decorre dall'integrazione |
 | PR A | `feat/tsk-15-immagini`, da main aggiornato dopo l'integrazione della preparazione; annotare la revisione alla presa in carico | PR verso main con revisione indipendente, `ci` verde e branch aggiornato |
 | PR B | `feat/tsk-15-stack`, da main aggiornato dopo l'integrazione della PR A | Come sopra |
-| Chiusura documentale | `docs/tsk-15-chiusura`, da main aggiornato dopo il merge della PR B verificato | PR verso main, revisione indipendente; Conclusa decorre dall'integrazione della chiusura |
+| Chiusura documentale | `docs/tsk-15-chiusura`, da main `9ff6dd3d92048b34884b609e9ff962fead120ddd`, dopo il merge della PR B verificato | PR verso main, revisione indipendente; Conclusa decorre dall'integrazione della chiusura |
 
 Worktree separato dal clone principale. Chi verifica segue la [procedura](README.md#revisione-indipendente), in un altro worktree, e non modifica il branch dell'autore.
 
@@ -356,12 +356,12 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 | B | B4. Compose production | Reti, porte, salute, riavvio, limiti senza swap, volumi, versioni. Prima lettura della memoria con immagini locali, non definitiva | AC15-10, 13, 30, 31, 34 | Svolta |
 | B | B5. Prova completa in CI | Stack da zero con segreti usa e getta | AC15-15, 22, 29, 35, 36 | Svolta |
 | B | B6. Backup e guida | Copia, ripristino in un progetto nuovo, istruzioni | AC15-32, 37 | Svolta; guida completata con B7 e, in parte, su Windows |
-| B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Svolta; [revisione su Windows](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026) con due correzioni, in attesa del ricontrollo |
-| B | B8. Prova definitiva, **dopo il merge** della PR B e prima della chiusura | Memoria con le immagini pubblicate; l'esito entra nella PR di chiusura | AC15-33 | Da iniziare |
+| B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Svolta; [revisione su Windows](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026) con due correzioni, poi approvata |
+| B | B8. Prova definitiva, **dopo il merge** della PR B e prima della chiusura | Memoria con le immagini pubblicate; l'esito entra nella PR di chiusura | AC15-33 | Svolta il 29 dicembre 2026: [riuscita](#chiusura-documentale--29-dicembre-2026) |
 
 **Fra le due PR.** Dopo il merge della PR A, `main` ha pubblicato le prime immagini, risultate [già pubbliche](#4-pacchetti-pubblici). La PR B usa in CI immagini costruite nella propria esecuzione, quindi non ne dipende. Sui PC, prima del merge, si usano [immagini costruite in locale](#immagini-locali-dal-branch); quelle pubblicate servono per AC15-33 e per la dimostrazione.
 
-**Prova della memoria e immagini pubblicate.** Solo `main` pubblica. Le immagini definitive dello stack esistono quindi sul registro **solo dopo il merge della PR B**. AC15-33 si prova subito dopo, prima della chiusura documentale: finché non è riuscito, TSK-15 non è Conclusa.
+**Prova della memoria e immagini pubblicate.** Solo `main` pubblica. Le immagini definitive dello stack esistono quindi sul registro **solo dopo il merge della PR B**. AC15-33 è stato quindi provato subito dopo, prima della chiusura documentale: [riuscito](#chiusura-documentale--29-dicembre-2026).
 
 **Quando fermarsi.** Se un punto «da provare» fallisce e nessuna alternativa scritta qui funziona, l'esecuzione si ferma e la decisione si riprende con Federico.
 
@@ -840,7 +840,7 @@ Scelte d'autore:
 - **Windows non eseguito** in queste tappe: vedere la [revisione](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026). L'avviso sulla memoria per Docker Desktop è provato solo in simulazione.
 - **Aggiornamento del commit** provato con le stesse immagini sotto un altro nome, non con una versione diversa dello schema dei dati.
 - **La copia non è cifrata**: la protegge solo l'accesso alla cartella. Su Windows valgono i permessi della cartella personale.
-- **Scaricamento delle immagini dal registro attraverso `avvia`** non provato: le prove usano immagini già sul PC. Lo scaricamento da solo è riuscito il 28 dicembre.
+- **Scaricamento delle immagini dal registro attraverso `avvia`** non provato: le prove usano immagini già sul PC. Lo scaricamento da solo è riuscito il 28 dicembre, quello attraverso `avvia` il [29 dicembre](#immagini-pubblicate--29-dicembre-2026).
 - **GitGuardian**: restano i tre falsi positivi di B1, nessuno nuovo.
 
 #### B7. Accessi reali, browser e quadro dei criteri
@@ -874,7 +874,7 @@ Sullo stack definitivo `protoforge-production`:
 
 **Sviluppo in HTTP nello stesso browser, AC15-21.** Con lo stesso profilo di Chrome, dopo `https://localhost` e `https://localhost:9443`, il frontend di sviluppo si è aperto su `http://localhost:5173` ed è rimasto in HTTP. Nessuna delle 105 risposte precedenti conteneva HSTS. Il certificato era riconosciuto: con uno non riconosciuto il browser ignorerebbe HSTS e la prova non varrebbe. Provata la pagina iniziale, senza lo stack di sviluppo acceso.
 
-**Quadro dei criteri della PR B.** Tipi di prova come nei [criteri](#criteri-di-accettazione). La colonna Windows riporta ciò che risulta dalla [revisione di Davide](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026), su `df3e386`: dove è scritto «non risulta», i suoi testi non ne parlano. Le prove via API erano con la codifica impostata a mano, prima della correzione.
+**Quadro dei criteri della PR B**, al 28 dicembre; quello finale è nella [chiusura](#esito-dei-criteri). Tipi di prova come nei [criteri](#criteri-di-accettazione). La colonna Windows riporta ciò che risulta dalla [revisione di Davide](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026), su `df3e386`: dove è scritto «non risulta», i suoi testi non ne parlano. Le prove via API erano con la codifica impostata a mano, prima della correzione.
 
 | ID | Esito | Tipo e sistema | Chi | Windows, Davide |
 | --- | --- | --- | --- | --- |
@@ -914,7 +914,7 @@ Sullo stack definitivo `protoforge-production`:
 
 - **Windows** è provato solo da Davide, nella [revisione](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026): non la parte `copies`, gli accessi reali e AC15-33.
 - **Stessa email per Google e GitHub** non provata qui: le due email sono diverse. Resta la prova di [TSK-14](TSK-14-accesso-completo.md).
-- **Riavvio del PC con lo stack acceso** non provato.
+- **Riavvio del PC con lo stack acceso** non provato in B7; [riuscito](#riavvio-del-pc-con-lo-stack-acceso) il 29 dicembre.
 - **Password persa dell'unico amministratore**: nessun recupero semplice. Conviene crearne un secondo.
 
 #### Revisione di Davide della PR B — 28 e 29 dicembre 2026
@@ -950,13 +950,15 @@ Memoria di Docker 7,57 GiB; minimo libero su Windows 2461 MiB. Non è AC15-33. *
 
 *Perché il limite è accettabile.* Nginx inoltra soltanto verso i servizi interni indicati nella sua configurazione: nessuna richiesta del browser può fargli scegliere un'altra destinazione. Il blocco è una seconda difesa, utile se Nginx fosse compromesso. Servizi, database e broker restano su reti interne anche con Docker Desktop. La configurazione delle reti non è cambiata.
 
-*Prova.* La regola è in `production-checks.py`, con il motore simulato nelle forme note. **Con Docker Desktop vero la prova corretta non è ancora stata eseguita**: spetta al ricontrollo. L'esito dell'ultimo commit su Linux è nella descrizione della PR.
+*Prova.* La regola è in `production-checks.py`, con il motore simulato nelle forme note. Con Docker Desktop vero la prova corretta è riuscita nel [ricontrollo del 29 dicembre](#ricontrollo-di-davide-e-correzione-della-prova).
 
 ### Passi di Federico per B7
 
 **Svolti il 28 dicembre 2026** da Federico, da un browser guidato sotto il suo controllo e da programmi: chi ha fatto che cosa, con gli esiti, è in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri). I passi restano per chi deve ripeterli.
 
-**Da dove lavorare:** dal clone principale, non da un worktree temporaneo. Segreti e copie restano nella cartella da cui si lavora: eliminandola si perderebbero. Prima del merge, nel clone principale senza modifiche in corso:
+**Da dove lavorare:** dal clone principale, non da un worktree temporaneo. Segreti e copie restano nella cartella da cui si lavora: eliminandola si perderebbero.
+
+**Chi li ripete adesso** lavora da `main` aggiornato e usa le immagini pubblicate, come nella [guida](../development.md#5-accendere-lo-stack): il blocco qui sotto non serve e il commit dei passi 6 e 7 è quello di `origin/main`. Per B7, prima del merge, nel clone principale senza modifiche in corso:
 
 ```bash
 git fetch origin
@@ -964,7 +966,7 @@ git switch --detach origin/feat/tsk-15-stack
 python3 tools/development/build-images.py
 ```
 
-*Risultato atteso:* sei immagini con il commit del branch. Serve Node 26, come per il frontend. **Restare su questa versione fino al merge**: `main` non ignora ancora `infra/production/secrets/` e `infra/production/backups/`, quindi da lì un `git add` li includerebbe. I comandi della tabella sono per il terminale di Linux.
+*Risultato atteso:* sei immagini con il commit del branch. Serve Node 26, come per il frontend. Fino al merge bisognava **restare su questa versione**: `main` non ignorava ancora `infra/production/secrets/` e `infra/production/backups/`, quindi da lì un `git add` li avrebbe inclusi. I comandi della tabella sono per il terminale di Linux.
 
 Seguire l'ordine. I dettagli sono nella [guida](../development.md#guida-dal-pc-vuoto-allo-stack-acceso). **Non copiare mai in chat, nella PR o in una schermata**: contenuto di `infra/production/secrets/` e `infra/production/backups/`, password, client secret, codici nella barra degli indirizzi dopo il login, `rootCA-key.pem`, email e nomi reali. Basta scrivere «riuscito» o il messaggio d'errore.
 
@@ -989,14 +991,193 @@ Seguire l'ordine. I dettagli sono nella [guida](../development.md#guida-dal-pc-v
 | 17 | `ferma`, poi `ripristina --copia infra/production/backups/<nome> --progetto protoforge-prova-1`; controllare i dati; tornare all'originale | Stessi dati e utenti in entrambi | Mai `down -v` su `protoforge-production` |
 | 18 | `ferma`; avviare lo sviluppo come sempre e aprire `http://localhost:5173` nello stesso browser | La pagina si apre in HTTP | Verifica che HSTS non sia rimasto |
 
-Dopo il merge restano B8, cioè la memoria con le immagini pubblicate, e la chiusura. Le prove su Windows sono nella [revisione di Davide](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
+B8, cioè la memoria con le immagini pubblicate, è nella [chiusura](#chiusura-documentale--29-dicembre-2026). Le prove su Windows sono nella [revisione di Davide](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
 
 #### Da dove riprendere
 
-PR #54 rivista da Davide; le due [correzioni richieste](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026) attendono il suo ricontrollo. Dopo il merge, nell'ordine:
+Nessun passo di TSK-15 è in sospeso: esiti, limiti e seguiti sono nella [chiusura](#chiusura-documentale--29-dicembre-2026). Per usare lo stack definitivo vedere [dove si trova e che cosa conservare](#stack-protoforge-production-e-copie).
 
-1. Portare il clone principale su `main` aggiornato, che da allora ignora segreti e copie.
-2. Fare un backup, poi passare `protoforge-production` alle immagini pubblicate con `avvia --commit <commit di main>`.
-3. Svolgere B8, cioè AC15-33, e aprire la PR di chiusura.
+### Chiusura documentale — 29 dicembre 2026
 
-Lo stack definitivo esiste, con le immagini locali di `ca19e16`. Le copie da conservare sono due, sul PC di Federico: `protoforge-production-20261228-145834`, il punto di partenza della dimostrazione, prima di ogni commessa; `protoforge-production-20261228-151431`, dopo US02 e US03.
+Responsabile e autore di TSK-15 **Federico**, revisore **Davide**. Il branch `docs/tsk-15-chiusura` parte da origin/main `9ff6dd3d92048b34884b609e9ff962fead120ddd`, verificato con fetch, in un worktree separato dal clone principale. Oltre ai documenti cambia **una prova**, `production-stack.py`, con la sua regola in `production-checks.py`: il motivo è [più sotto](#ricontrollo-di-davide-e-correzione-della-prova). Servizi, frontend, configurazione dello stack, contratti e criteri sono invariati.
+
+| Integrazione verificata | Valore |
+| --- | --- |
+| Preparazione | [PR #51](https://github.com/Frero0/ProtoForge/pull/51), squash `47d4d7885c4b9f19a743f9c03b520b39a3b5a42c`; genitore unico `1a29db2e707135cf4bf371e735174ebe34caf4ab`; albero `d61c4ea6ffe535694dd1aa9410d313aa11b134a5`, identico a quello dell'head approvato da Davide `1b9c79df7478bf028506c3af0ac06f1204d124d8` |
+| PR A, immagini | [PR #52](https://github.com/Frero0/ProtoForge/pull/52), squash `5575915a3dcac17a677114a774ab9eca1996247f`; genitore unico `47d4d78`; albero `6762e0467760809f519c05ba857c4d7cfcd75445`, identico a quello dell'head approvato da Davide `a515331ed93ddabfb70c67b27c491fb4db248483` |
+| PR B, stack completo | [PR #54](https://github.com/Frero0/ProtoForge/pull/54), squash `9ff6dd3d92048b34884b609e9ff962fead120ddd`; genitore unico `5575915`; albero `a60a40f0db1d0bfe32144eaf58d07fc2a9fa6c9a`, identico a quello dell'head [approvato da Davide](https://github.com/Frero0/ProtoForge/pull/54#pullrequestreview-6542384027) `d2b6a561e20ea405bc0f32f996437a35fd927644` |
+| CI su main | [run 52488243898](https://github.com/Frero0/ProtoForge/actions/runs/52488243898) da push su `9ff6dd3`, verde al primo tentativo in tutti i job, compresi `stack-run` nelle due parti e `publish` |
+
+TSK-15 è **Conclusa nella presente registrazione**; prima dell'integrazione di questa PR la registrazione è proposta; con l'integrazione diventa corrente, senza PR di stato successive. Con TSK-15 si completa la fase 8.
+
+#### Immagini pubblicate — 29 dicembre 2026
+
+Etichetta `9ff6dd3d92048b34884b609e9ff962fead120ddd`, impronte dal log di `publish`:
+
+| Immagine | Impronta nel registro |
+| --- | --- |
+| `protoforge-production` | `sha256:4d5516cda9c4086f176ada8a5c6f958b316dffd5cb19b3cb083c37a49913fbc1` |
+| `protoforge-inventory` | `sha256:fa057b720af928a397233af83f33342720f3a5ad9f21c8a56652b0991bac8c86` |
+| `protoforge-quality` | `sha256:c51af7cd87915af0b9801a4cfeb1674b1cc856e47bcd269edb2050299f45c10f` |
+| `protoforge-maintenance` | `sha256:07076f4f2d14892ff228c8858510565f52b8562ae44e5b75b6671237caf46c5c` |
+| `protoforge-frontend` | `sha256:f9b588b873ad091e3902019bb03d5a6d18d8b9cccb4ee5fa0a7d7017982e8680` |
+| `protoforge-keycloak` | `sha256:f3ddd7baff22a17223e3ec2fe397cfb1101d270f2f22897e2bcdc27e5255f3e5` |
+
+Sul PC Linux `protoforge-production` è passato da `ca19e16` a queste immagini con `avvia --commit`, dopo un backup. Il comando le ha scaricate **senza accesso al registro** in circa 9 secondi; le impronte sono uguali a quelle del log. Il tempo non vale per un PC vuoto: probabilmente parte degli strati era già presente. Su Windows lo scaricamento non è stato eseguito.
+
+#### Riavvio del PC con lo stack acceso
+
+Riuscito su Linux il 29 dicembre 2026. I container di `protoforge-production` sono ripartiti da soli pochi secondi dopo l'accensione. Al primo controllo, dopo circa due minuti e mezzo, erano **otto su otto sani**, senza alcun comando; applicazione e console rispondevano. Su Windows non è stato provato.
+
+#### Prova definitiva della memoria, AC15-33
+
+**Riuscita** su Linux il 29 dicembre 2026, in una sola esecuzione. **Su Windows non è stata eseguita.**
+
+**Condizioni.**
+
+- PC della [presa in carico](#piano-dellincaricato), con 14.629 MiB di memoria, alla corrente, acceso da 4 minuti.
+- Aperti VS Code, con un programma nel suo terminale da circa 250 MiB, e Firefox. Era attivo anche un programma **in background** partito con il sistema, il servizio di MathWorks, circa 310 MiB: è rimasto acceso e il suo consumo è compreso nella misura.
+- 8.429 MiB disponibili prima di accendere lo stack; swap del PC a zero.
+- Immagini pubblicate di `9ff6dd3`, con le impronte verificate, e file Compose definitivo.
+- **Stack usa e getta**, eliminato alla fine: quello definitivo, fermo durante la prova, ha soltanto utenti reali, che entrano con Google e GitHub, e il carico richiede un utente di prova.
+- Cinque minuti di riposo, dieci di carico, una lettura ogni cinque secondi. Il programma di misura non è nella repository: accende lo stack e percorre US02 e US03 con le fasi di `production-stack.py`.
+
+**Carico.** 49.004 letture delle API, 61.244 pagine e file del frontend, 396 accessi e 425 rinnovi, tutto attraverso Nginx, senza risposte inattese; US02 e US03 completate tramite API.
+
+| Voce del criterio | Esito |
+| --- | --- |
+| Limiti applicati a tutti, swap vietato ai container | Sì |
+| Otto container sani a ogni lettura | Sì |
+| Nessun container chiuso per memoria o riavviato | Sì |
+| Almeno 1,5 GiB disponibili sul PC sotto carico | Sì: minimo **5.759 MiB** |
+| Nessun evento `oom` o `oom_kill` durante il carico | Sì: contatori a zero in tutti i container, prima e dopo |
+
+Valori in MiB, compresa la cache dei file. *Riposo* è la media, *carico* il massimo; il *picco* parte dall'accensione.
+
+| Container | Riposo | Carico | Picco | Limite | Margine fra picco e limite |
+| --- | --- | --- | --- | --- | --- |
+| postgres | 281 | 332 | 338 | 384 | 46 |
+| rabbitmq | 142 | 148 | 188 | 512 | 324 |
+| keycloak | 655 | 720 | 726 | 1024 | 298 |
+| inventory | 257 | 285 | 288 | 512 | 224 |
+| production | 283 | 364 | 366 | 512 | 146 |
+| quality | 260 | 329 | 332 | 512 | 180 |
+| maintenance | 261 | 332 | 335 | 512 | 177 |
+| nginx | 6 | 16 | 16 | 128 | 112 |
+
+**Il margine di PostgreSQL, 46 MiB, comprende la cache dei file**, cioè copie di dati già su disco che il sistema può liberare quando serve memoria. Senza cache il massimo sotto carico è stato 211 MiB. Nessun container ha toccato il proprio limite.
+
+Lo **swap del PC** è rimasto a zero dall'inizio alla fine. Margine e swap si registrano ma non decidono l'esito.
+
+#### Ricontrollo di Davide e correzione della prova
+
+[Review APPROVATA](https://github.com/Frero0/ProtoForge/pull/54#pullrequestreview-6542384027) del 29 dicembre su `d2b6a56`, stesso PC Windows. I due problemi della review precedente sono risolti, senza impostare variabili.
+
+| Prova su Windows | Esito |
+| --- | --- |
+| `build-images.py` | Riuscita in 106 secondi. Un primo tentativo si era fermato perché il terminale usava Node 22 |
+| `production-checks.py` | Riuscita in 358 secondi: 18 gruppi, escluso il caso dei permessi di Linux |
+| `production-stack.py --part operation`, primo tentativo | **Fallito** dopo 233 secondi, nella fase `session` |
+| La stessa, ripetuta per intero | Riuscita in 701 secondi: **18 fasi su 18**. Escono verso Internet Keycloak e Nginx, con l'avviso previsto per Docker Desktop |
+
+Minimo di memoria libera su Windows: 2.339 MiB, con 7,57 GiB assegnati a Docker. Non è AC15-33. Browser, backup e ripristino non sono stati ripetuti, perché il codice dello stack era invariato.
+
+**Perché il primo tentativo è fallito.** Keycloak comunica due cose diverse: la **durata** scritta nel token, dall'emissione alla scadenza, e il **tempo residuo** nella risposta, calcolato un attimo dopo. Il token durava i 1.800 secondi previsti, ma ne restavano 1.799. La prova pretendeva lo stesso numero per entrambi: sbagliava la prova, non lo stack.
+
+**Correzione, in questa PR.** La durata del token resta **esatta**: 300 secondi per l'accesso, 1.800 per il rinnovo. Il tempo residuo può essere inferiore fino a 5 secondi, mai superiore. La regola è in `production-checks.py`, provata con valori pieni, 1.799 e 1.795 accettati; 1.794, 1.801 e una durata del token sbagliata rifiutati.
+
+*Prova dell'autore su Linux*, con le immagini costruite da `8ca61ab`: `production-checks.py` riuscito, 19 gruppi; `production-stack.py --part operation` riuscito, 18 fasi su 18 in 196 secondi. Su Windows la versione corretta non è stata eseguita.
+
+#### Persone
+
+- **Federico:** autore di preparazione, PR A, PR B e chiusura; accessi reali, conferme e giudizio sulle schermate.
+- **Davide:** revisore delle PR #51, #52 e #54, con prove su Windows. Non ha partecipato alle decisioni dell'ADR-0011.
+
+#### Esito dei criteri
+
+Tipi di prova come nei [criteri](#criteri-di-accettazione). «Browser guidato» è spiegato in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri). Dove è scritto «non risulta», i testi di Davide non ne parlano. Le prove su Windows della PR A sono su `5cfa63d`, confermate su `a515331`; quelle della PR B su `df3e386` e, per le due prove automatiche ripetute, su `d2b6a56`.
+
+| ID | Autore, Linux e CI | Davide, Windows | Esito |
+| --- | --- | --- | --- |
+| AC15-01 | C; locale | Costruzione e utente effettivo delle sei immagini | Riuscito |
+| AC15-02 | C, dopo i merge delle PR A e B | Non eseguito | Riuscito |
+| AC15-03 | C | Log della CI riletti; confronto con i file locali | Riuscito |
+| AC15-04 | C; lettura del workflow | Lettura del workflow e della CI | Riuscito |
+| AC15-05 | I; C; browser automatizzato | I; B | Riuscito |
+| AC15-06 | C; locale, sui quattro servizi | Riuscito sui quattro servizi | Riuscito |
+| AC15-07 | I; C | I; risposta da un altro container | Riuscito |
+| AC15-08 | C; locale | Riuscito | Riuscito; una ricerca riconosce solo forme note |
+| AC15-09 | C, con un run rosso voluto | CI e run rosso riletti | Riuscito |
+| AC15-10 | C; S, anche sullo stack definitivo | S | Riuscito |
+| AC15-11 | I; C; S | I | Riuscito |
+| AC15-12 | I; S | I, senza i permessi di Linux; S | Riuscito |
+| AC15-13 | C; S | S | Riuscito |
+| AC15-14 | C; S | In parte: console e `master` chiusi sull'ingresso | Riuscito |
+| AC15-15 | C e S via API; browser guidato | Via API; B | Riuscito |
+| AC15-16 | C e S via API; browser guidato | Via API; B | Riuscito |
+| AC15-17 | C; browser guidato | Non risulta | Riuscito |
+| AC15-18 | C; browser guidato | In parte: Qualità spenta, B | Riuscito |
+| AC15-19 | C; S | Non risulta | Riuscito |
+| AC15-20 | C; S | Non risulta | Riuscito |
+| AC15-21 | C; S; browser guidato con certificato riconosciuto | B | Riuscito; **R non svolta**, nessuna prova di persona |
+| AC15-22 | C; S; browser guidato con attesa vera | S, nella ripetizione; B con 391 secondi di attesa | Riuscito, con la correzione della prova |
+| AC15-23 | R, con navigazione guidata | Non eseguito | Riuscito |
+| AC15-24 | C; S | S | Riuscito |
+| AC15-25 | C; S; R, con navigazione guidata | S | Riuscito |
+| AC15-26 | C e S con un amministratore di prova; R con quello reale, con navigazione guidata | S con un amministratore di prova | Riuscito; ricreazione dei container solo con quello di prova |
+| AC15-27 | C; S | S | Riuscito |
+| AC15-28 | I; C | I | Riuscito |
+| AC15-29 | C; S | S | Riuscito |
+| AC15-30 | C; S, compreso il riavvio del PC | S, senza riavvio del PC | Riuscito |
+| AC15-31 | C; S | S | Riuscito |
+| AC15-32 | C; S con dati di prova e reali | In parte: backup e ripristino con i comandi, non la parte `copies` | Riuscito |
+| AC15-33 | S, con le immagini pubblicate | **Non eseguito** | [Riuscito su Linux](#prova-definitiva-della-memoria-ac15-33) |
+| AC15-34 | I; C | I | Riuscito |
+| AC15-35 | C; S | Non risulta | Riuscito |
+| AC15-36 | C; S; ricerca nel diff | S | Riuscito; una ricerca non esclude ogni caso |
+| AC15-37 | Comandi eseguiti e rilettura | In parte: i passi segnati nella guida | Riuscito su Linux, in parte su Windows |
+| AC15-38 | R con Chrome e Firefox snap | Chrome | Riuscito; Chromium snap non provato |
+| AC15-39 | R | — | Riuscito: schermate chiare |
+| AC15-40 | Scheda e PR | Evidenze distinte e prove non eseguite dichiarate | Riuscito |
+
+#### Limiti
+
+- **Windows, non eseguiti:** AC15-33, accessi reali con Google e GitHub, parte `copies`, riavvio del PC con lo stack acceso, scaricamento delle immagini pubblicate.
+- **Blocco di Nginx verso Internet non garantito con Docker Desktop:** [limite accettato](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026). Con Docker Engine su Linux esce soltanto Keycloak.
+- **Le copie non sono cifrate:** le protegge solo l'accesso alla cartella.
+- **Un solo amministratore** sullo stack definitivo: se perde la password non c'è un recupero semplice.
+- **Aggiornamento a uno schema dei dati diverso** non provato: finora le versioni usate hanno lo stesso schema.
+- **Google e GitHub con la stessa email:** collegamento provato solo con provider simulati, in [TSK-14](TSK-14-accesso-completo.md#limiti).
+- **Memoria:** una sola misura, su un solo PC, con dieci minuti di carico.
+- **Chiusura della commessa:** il comando non esiste. US02 arriva alla commessa **chiudibile**, come registrato in [US02](../requirements/US02.md).
+
+#### Seguiti
+
+I quattro [seguiti di TSK-14](TSK-14-accesso-completo.md#seguiti) affidati a TSK-15 sono chiusi: Keycloak in modalità `start` con database persistente, indirizzi definitivi in HTTPS, applicazioni nuove dei provider, nessun utente di prova.
+
+**Senza un task assegnato:**
+
+- **`tools/testing/identity-providers-config.py`** legge l'uscita di un programma Python senza fissarne la codifica: su Windows può avere lo stesso [problema delle lettere accentate](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026) già corretto in `production-stack.py`;
+- creare un secondo amministratore sullo stack definitivo;
+- decidere se cifrare le copie, prima di spostarle dal PC;
+- provare l'aggiornamento quando una versione cambierà lo schema dei dati, dopo un backup;
+- riconsiderare il blocco di Nginx se la dimostrazione usasse Docker Desktop;
+- l'intestazione `WWW-Authenticate` dei servizi riporta un indirizzo in `http://`, che il frontend non usa;
+- chiudere dal pannello di GitGuardian i tre falsi positivi della PR #54, se ancora aperti.
+
+#### Stack protoforge-production e copie
+
+È sul PC Linux di Federico, con le immagini pubblicate di `9ff6dd3`, e contiene utenti e provider **reali**.
+
+- Si ferma con `ferma` e si riaccende con `avvia`, dal clone principale, dove sono i segreti. **Mai** `down`.
+- **Conservare** la cartella dei segreti: senza, database e copie non si aprono.
+
+Copie da conservare sullo stesso PC:
+
+| Copia | Contenuto |
+| --- | --- |
+| `protoforge-production-20261228-145834` | **Punto di partenza della dimostrazione**, prima di ogni commessa |
+| `protoforge-production-20261228-151431` | Dopo US02 e US03 |
+| `protoforge-production-20261229-092634` | Prima del passaggio alle immagini pubblicate |
+
+Segue TSK-16. Questa chiusura non lo prepara, non lo assegna e non lo avvia.

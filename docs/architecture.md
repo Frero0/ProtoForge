@@ -2,7 +2,7 @@
 
 ## Perimetro
 
-Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design del verticale. Sono realizzati i quattro servizi, i loro eventi, il frontend di US02 e US03 e l'accesso con provider esterni; restano da realizzare l'ingresso Nginx e il deploy completo.
+Riferimento confermato nel verbale: ultima PR2 avanzata (SRC-03), Giovanni per la manutenzione. PR2 Semplice e PR1 restano fonti storiche; versioni e link sono in [SOURCES](../context/SOURCES.md). Questo documento descrive il design del verticale. Sono realizzati i quattro servizi, i loro eventi, il frontend di US02 e US03, l'accesso con provider esterni, l'ingresso Nginx e il deploy completo in Compose.
 
 L'organizzazione tecnica accettata del backend è in [ADR-0002](adr/0002-struttura-backend-proposta.md). La preparazione documentale accettata è in [ADR-0001](adr/0001-contesto-e-collaborazione.md).
 
@@ -53,7 +53,7 @@ Ogni servizio deve verificare firma, issuer, audience e scadenza del JWT, oltre 
 
 Produzione è in `backend/services/production/`. Il bootstrap espone GET `/health` pubblico e GET `/api/production/diagnostics` con ruolo realm `production`; le altre richieste vengono negate. Spring Security verifica il JWT con chiavi dell'emittente, tempi e audience configurata, poi converte esplicitamente `realm_access.roles` in autorità. TSK-02 non introduce dati o API di dominio; l’incremento seguente è descritto sotto.
 
-`infra/compose.yaml` avvia Keycloak dimostrativo, PostgreSQL con i database distinti di Produzione, Magazzino, Qualità e Manutenzione, e RabbitMQ, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva le prove completate su Linux e Windows. Il deploy completo descritto sotto rimane da realizzare.
+`infra/compose.yaml` avvia Keycloak dimostrativo, PostgreSQL con i database distinti di Produzione, Magazzino, Qualità e Manutenzione, e RabbitMQ, con realm e client pubblico PKCE importati dal JSON versionato. La [guida di sviluppo](development.md) contiene comandi e limiti; la [scheda TSK-02](tasks/TSK-02-bootstrap-production.md#evidenze) conserva le prove completate su Linux e Windows. Il deploy completo, con un file Compose proprio, è descritto [sotto](#avvio-e-decisioni-da-dettagliare).
 
 ## Prima commessa persistente
 
@@ -65,7 +65,7 @@ PostgreSQL 18.7 conserva il database di Produzione su volume. Il ruolo applicati
 
 ## Avvio e decisioni da dettagliare
 
-Oggi Compose avvia solo l'infrastruttura locale; servizi e frontend si avviano dai comandi della [guida](development.md). Il deploy completo, deciso nell'[ADR-0011](adr/0011-stack-production-proposta.md) e da realizzare con [TSK-15](tasks/TSK-15-stack-production.md), avrà un file Compose proprio con Nginx, che serve il frontend ed è l'unico ingresso degli utenti, i quattro servizi di dominio, PostgreSQL, RabbitMQ e Keycloak. PostgreSQL avrà cinque database con utenti distinti: uno per servizio e uno per Keycloak. Magazzino, database e broker resteranno interni; la console di Keycloak starà su una porta locale separata. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
+Per lo sviluppo Compose avvia solo l'infrastruttura locale; servizi e frontend si avviano dai comandi della [guida](development.md). Il deploy completo, deciso nell'[ADR-0011](adr/0011-stack-production-proposta.md) e realizzato con [TSK-15](tasks/TSK-15-stack-production.md), si accende con un [solo comando](development.md#stack-production-completo). Il suo file, `infra/production/compose.yaml`, contiene Nginx, che serve il frontend ed è l'unico ingresso degli utenti, i quattro servizi di dominio, PostgreSQL, RabbitMQ e Keycloak. PostgreSQL ha cinque database con utenti distinti: uno per servizio e uno per Keycloak. Magazzino, database e broker restano interni; la console di Keycloak sta su una porta locale separata. I quattro servizi di dominio sono distinti dai componenti infrastrutturali.
 
 Le versioni sono accettate in [ADR-0003](adr/0003-versioni-bootstrap-proposta.md). Il [bootstrap TSK-02](tasks/TSK-02-bootstrap-production.md) riusa lo scheletro iniziale come Produzione, verifica wrapper/plugin e introduce Keycloak locale con una prova concreta degli accessi. Per la prima commessa sono accettati [ADR-0004](adr/0004-persistenza-prima-commessa-proposta.md) e [contratto](../contracts/production/README.md), applicati e verificati in TSK-03. La base del frontend è decisa in [ADR-0006](adr/0006-base-frontend-proposta.md); i contratti di riserva, pianificazione, eventi, Qualità, rilavorazione, Manutenzione e macchine ferme sono in `contracts/`. L'outbox è realizzata con TSK-10. Gli addizionali gRPC/Kubernetes e la SAGA restano successivi al nucleo; A03 è ancora da selezionare.
 

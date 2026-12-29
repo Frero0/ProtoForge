@@ -15,9 +15,9 @@ I quattro servizi sono realizzati, ciascuno con il proprio database PostgreSQL e
 - **Qualità**, in `backend/services/quality/`: lotti e verifiche dei pezzi, collegati a Produzione con eventi RabbitMQ.
 - **Manutenzione**, in `backend/services/maintenance/`: fermi e ripristini delle macchine, comunicati a Produzione con eventi RabbitMQ.
 
-Il **frontend**, in `frontend/`, copre accesso, commessa, riserva, lavorazioni, verifiche, rilavorazione, fermi, ripristini e ripianificazione. Si entra con gli utenti di prova oppure, se configurati, con Google e GitHub, con le prove nella [scheda TSK-14](docs/tasks/TSK-14-accesso-completo.md#chiusura-documentale--26-dicembre-2026). Una commessa si segue dal browser fino a quando risulta chiudibile, con le prove nella [scheda TSK-11](docs/tasks/TSK-11-schermate-lavorazioni-qualita.md#chiusura-documentale--23-dicembre-2026); un guasto si segue dal fermo alla ripresa, con le prove nella [scheda TSK-13](docs/tasks/TSK-13-schermate-fermi-ripianificazione.md#chiusura-documentale--26-dicembre-2026). Resta da realizzare l'avvio completo in Compose.
+Il **frontend**, in `frontend/`, copre accesso, commessa, riserva, lavorazioni, verifiche, rilavorazione, fermi, ripristini e ripianificazione. Si entra con gli utenti di prova oppure, se configurati, con Google e GitHub, con le prove nella [scheda TSK-14](docs/tasks/TSK-14-accesso-completo.md#chiusura-documentale--26-dicembre-2026). Una commessa si segue dal browser fino a quando risulta chiudibile, con le prove nella [scheda TSK-11](docs/tasks/TSK-11-schermate-lavorazioni-qualita.md#chiusura-documentale--23-dicembre-2026); un guasto si segue dal fermo alla ripresa, con le prove nella [scheda TSK-13](docs/tasks/TSK-13-schermate-fermi-ripianificazione.md#chiusura-documentale--26-dicembre-2026). Lo **stack completo** si accende con un solo comando e si apre su `https://localhost`: Nginx, frontend, quattro servizi, Keycloak, PostgreSQL e RabbitMQ in Compose production, con le prove nella [scheda TSK-15](docs/tasks/TSK-15-stack-production.md#chiusura-documentale--29-dicembre-2026) e la [guida passo per passo](docs/development.md#guida-dal-pc-vuoto-allo-stack-acceso).
 
-Per avviare i servizi seguire [sviluppo](docs/development.md); per il punto operativo leggere [STATE](context/STATE.md) e, per l'ordine dei lavori, la [sequenza delle fasi](docs/project-sequence.md).
+Per avviare i singoli servizi seguire [sviluppo](docs/development.md); per il punto operativo leggere [STATE](context/STATE.md) e, per l'ordine dei lavori, la [sequenza delle fasi](docs/project-sequence.md).
 
 Il riferimento è l'ultima Project Review 2 avanzata; struttura e direzione tecnica sono registrate negli ADR.
 
@@ -36,7 +36,7 @@ I quattro servizi di dominio previsti sono **Produzione**, **Qualità**, **Magaz
 - Servizi backend con Spring e Spring Security; ogni servizio possiede i propri dati.
 - REST per richieste con risposta immediata, RabbitMQ per eventi di dominio.
 - Keycloak per autenticazione OAuth2/OIDC, con Google e GitHub come provider esterni.
-- Docker Compose per l'avvio locale dei componenti.
+- Docker Compose per i componenti dello sviluppo locale e, con un file separato, per lo stack completo in modalità production; Nginx è l'ingresso.
 
 Il [documento di architettura](docs/architecture.md) riassume responsabilità e vincoli della PR2. L'organizzazione del codice è confermata in ADR-0002. Le versioni del bootstrap sono accettate in [ADR-0003](docs/adr/0003-versioni-bootstrap-proposta.md); la base del frontend, React con Vite, in [ADR-0006](docs/adr/0006-base-frontend-proposta.md).
 

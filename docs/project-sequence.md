@@ -1,6 +1,6 @@
 ---
 stato: piano-operativo
-aggiornato: 2026-12-27
+aggiornato: 2026-12-29
 ---
 # Come costruiremo ProtoForge
 
@@ -45,7 +45,7 @@ Deciso da Federico il 26 dicembre 2026, con l'obiettivo della discussione nella 
 
 | Posto | Task | Perché qui |
 | --- | --- | --- |
-| 1–2 | TSK-14, TSK-15 | Riguardano i requisiti obbligatori aperti alla ricognizione del 26 dicembre: login esterni, realizzati con TSK-14, e stack completo |
+| 1–2 | TSK-14, TSK-15 | Riguardano i requisiti obbligatori aperti alla ricognizione del 26 dicembre: login esterni, realizzati con TSK-14, e stack completo, realizzato con TSK-15 |
 | 3–5 | TSK-16, TSK-18, TSK-17 | Sono i tre addizionali, richiesti per puntare al 30. TSK-18 precede TSK-17 per non riscrivere i manifest |
 | 6 | TSK-21 | Dopo TSK-17, per confrontare la libreria con il mesh |
 | 7 | TSK-19 | Dopo la lezione che le linee guida annunciano |
@@ -212,11 +212,11 @@ Colleghiamo i percorsi delle due storie in una webapp coerente: navigazione, log
 
 **TSK-14 · Accesso completo.** Il disegno finale prevede Keycloak con Google e GitHub come provider esterni. Definiamo e proviamo scadenza del token, uscita e rinnovo della sessione applicativa. Il browser non custodisce segreti di client riservati; utente e token restano in memoria. Primo accesso senza ruoli, collegamento degli account, rinnovo, sessione finita e uscita sono decisi nell'[ADR-0010](adr/0010-accesso-completo-proposta.md); criteri e operazioni manuali sono nella [scheda](tasks/TSK-14-accesso-completo.md); evidenze, limiti e seguiti nella sua [chiusura](tasks/TSK-14-accesso-completo.md#chiusura-documentale--26-dicembre-2026). La configurazione production dell'autenticazione passa a TSK-15. TSK-14 completa l'accesso locale di TSK-05: non introduce per la prima volta l'autenticazione.
 
-**TSK-15 · Nginx e stack completo.** Nginx fornisce l'ingresso in HTTPS su `https://localhost` e il frontend; Compose descrive l'avvio completo in modalità production. Gli indirizzi loopback e Keycloak start-dev del bootstrap sono comodità locali da adattare al deploy. Configurazioni, reti e dati persistenti devono sopravvivere ai riavvii previsti. I primi collegamenti e le build delle immagini disponibili vanno verificati già nelle fasi precedenti: TSK-15 chiude lo stack, non lo inizia. Riceve anche i [seguiti di TSK-14](tasks/TSK-14-accesso-completo.md#seguiti) su Keycloak, indirizzi, HTTPS, client dei provider e utenti di prova. Le scelte sono nell'[ADR-0011](adr/0011-stack-production-proposta.md); la [scheda](tasks/TSK-15-stack-production.md) divide il lavoro in due PR, prima le immagini e poi lo stack, e contiene memoria misurata, criteri e operazioni manuali.
+**TSK-15 · Nginx e stack completo.** Nginx fornisce l'ingresso in HTTPS su `https://localhost` e il frontend; Compose descrive l'avvio completo in modalità production. Gli indirizzi loopback e Keycloak start-dev del bootstrap sono comodità locali da adattare al deploy. Configurazioni, reti e dati persistenti devono sopravvivere ai riavvii previsti. I primi collegamenti e le build delle immagini disponibili vanno verificati già nelle fasi precedenti: TSK-15 chiude lo stack, non lo inizia. Riceve anche i [seguiti di TSK-14](tasks/TSK-14-accesso-completo.md#seguiti) su Keycloak, indirizzi, HTTPS, client dei provider e utenti di prova. Le scelte sono nell'[ADR-0011](adr/0011-stack-production-proposta.md); la [scheda](tasks/TSK-15-stack-production.md) divide il lavoro in due PR, prima le immagini e poi lo stack, e contiene memoria misurata, criteri e operazioni manuali; evidenze, limiti e seguiti sono nella sua [chiusura](tasks/TSK-15-stack-production.md#chiusura-documentale--29-dicembre-2026).
 
 **Risultato:** il team avvia il verticale completo e percorre le due storie dal browser, compresi conflitti e accessi negati. I test end-to-end verificano l'intero percorso; build delle immagini, versioni e istruzioni di arresto sono riproducibili.
 
-**Responsabilità.** Per TSK-14 Federico è autore e ha verificato la preparazione in una sessione separata; Davide ha revisionato l'applicativo, dalla PR #49. Per TSK-15 Federico è autore e Davide revisore; se Davide non è disponibile, rivede Federico in una sessione separata, registrata come tale. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato.
+**Responsabilità.** Per TSK-14 Federico è autore e ha verificato la preparazione in una sessione separata; Davide ha revisionato l'applicativo, dalla PR #49. Per TSK-15 Federico è autore e Davide ha revisionato preparazione e applicativo, PR #51, #52 e #54. Il [registro](tasks/BOARD.md) resta autorevole per assegnazione e stato.
 
 ## 9 · Addizionali
 
