@@ -20,9 +20,9 @@ function initials(name: string) {
 }
 
 // Pagine già ridisegnate: usano tutta l'area di lavoro invece del riquadro comune.
-// Ogni parametro vale un solo segmento: gli esiti restano nel riquadro.
+// Ogni parametro vale un solo segmento.
 const fullWidthPages = ['/commesse', '/commesse/nuova', '/commesse/:orderId', '/commesse/:orderId/riserve/:requestId',
-  '/commesse/:orderId/lavorazioni'];
+  '/commesse/:orderId/lavorazioni', '/commesse/:orderId/esiti'];
 export function Layout({ children }: { children: ReactNode }) {
   const session = useSession();
   const { pathname } = useLocation();

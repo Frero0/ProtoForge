@@ -7,8 +7,6 @@ export interface PieceOutcome { pieceId: string; status: OutcomeStatus; inspecti
   inspectedAt: string; reworks: Rework[] }
 export interface QualityCounts { awaitingOutcome: number; accepted: number; rejected: number; inRework: number; awaitingReinspection: number }
 export interface WorkOrderQuality { workOrderId: string; workOrderCode: string; quantity: number; closable: boolean; counts: QualityCounts; pieces: PieceOutcome[] }
-export const outcomeStatusLabels: Record<OutcomeStatus, string> = { REJECTED: 'Respinto, da decidere', IN_REWORK: 'In rilavorazione',
-  AWAITING_REINSPECTION: 'Rilavorato, attende la nuova verifica', ACCEPTED: 'Accettato' };
 export const reworkFor = (piece: PieceOutcome | undefined, inspectionNumber: number) => piece?.reworks.find(item => item.inspectionNumber === inspectionNumber);
 
 const isRework = (value: unknown): value is Rework => record(value) && closed(value, 'reworkId inspectionNumber status requestedAt completedAt') && isOrderId(value.reworkId)

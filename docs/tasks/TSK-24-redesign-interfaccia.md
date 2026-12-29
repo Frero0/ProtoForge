@@ -25,7 +25,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-03.3 | Dettaglio commessa, con il riquadro della riserva | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.4 | Riserva materiali, pagina del tentativo | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.5 | Lavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
-| UI-03.6 | Esiti e rilavorazioni | Da avviare |
+| UI-03.6 | Esiti e rilavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-04 | Qualità | Da avviare |
 
 Le fasi successive a UI-04 non sono ancora definite.
@@ -62,6 +62,8 @@ UI-03.4: in alto un pannello con lo stato del tentativo e, subito sotto, i coman
 
 UI-03.5: due colonne, piano ordinato a sinistra e modulo di assegnazione a destra, come nel mockup della PR2; una sola colonna quando lo spazio è stretto. Nel piano la descrizione precede il codice; stato, «prossima» e «da ripianificare» sono etichette distinte, ricavate dalle stesse indicazioni di prima. I nomi accompagnano gli ID solo se l'elenco delle risorse già letto contiene quell'ID. Il modulo mostra per ogni risorsa disponibilità, motivo e codici eseguiti o qualifiche; tutte restano selezionabili. La conferma e l'esito del completamento compaiono nella lavorazione interessata, l'esito dell'assegnazione sotto il suo pulsante. Date e quantità seguono le convenzioni già approvate, solo a schermo: la notazione italiana si trova ora in `workOrders/presentation.ts`, condivisa con la riserva. Stili in `WorkPlanning.module.css`; i componenti condivisi per lettura, conferma ed esito non cambiano. Comandi, conferme, preselezione da Macchine ferme e chiamate invariati.
 
+UI-03.6: i sei conteggi in una fascia unica, con segno e colore solo dove ci sono pezzi in quello stato. I pezzi sono divisi per stato, nell'ordine operativo già previsto; gli accettati stanno in un gruppo richiudibile, una riga per pezzo, con le stesse informazioni. Le pagine da 20 restano, ma ogni gruppo ha le proprie. Conferma ed esito compaiono nel pezzo interessato e lo seguono quando cambia gruppo; se diventa accettato, l'esito resta sopra gli elenchi, perché nel gruppo richiuso non si vedrebbe. Il difetto usa le etichette di Qualità con il codice accanto; un codice sconosciuto resta com'è. Stili in `WorkOrderOutcomes.module.css`; il riquadro che segue il pezzo è in `components/MovingBox.tsx` e la data in `components/Instant.tsx`, ora condivisa con Lavorazioni. Comandi, conferme, significato dei conteggi, condizione di «Commessa chiudibile» e chiamate invariati.
+
 ## Evidenze e passaggio di consegne
 UI-03.1, 29 dicembre 2026, Windows, Node 26.15.0:
 - 1.185 test superati in 38 file, TypeScript e build riusciti; lint con il solo avviso già presente in `RequireSession.tsx`.
@@ -96,10 +98,17 @@ UI-03.5, 29 dicembre 2026, Windows, Node 26.15.0:
 - Conferma ed esiti dell'assegnazione e del completamento ricevono il focus come prima; gli esiti provati sono interamente visibili a 1440, 1280 e 390 px.
 - Non eseguito: prova con Keycloak reale e API accese; lettore di schermo; Linux.
 
+UI-03.6, 29 dicembre 2026, Windows, Node 26.15.0:
+- 1.197 test superati in 38 file, con cinque prove nuove: gruppi e accettati richiusi, difetto in italiano e codice sconosciuto, posizione di conferma ed esito con il focus, pagine per gruppo e notazione italiana, integrità della paginazione. Due attese esistenti leggono ora i titoli dei gruppi e dei pezzi; le altre sono invariate. TypeScript e build riusciti; lint con il solo avviso già presente.
+- Browser con l'applicazione reale, sessione simulata e il simulatore dei test, a 1440 e 390 px: i 33 stati già censiti più accettati aperti, storico aperto e difetto sconosciuto. Alcuni anche a 1100, 820 e 320 px. Nessun errore, nessuno scorrimento orizzontale, comandi alti almeno 44 px.
+- Paginazione: 164 pezzi in quattro gruppi e dodici pagine compaiono una volta sola, nell'ordine di prima; cambiare pagina non genera chiamate né modifica i conteggi. Se un pezzo cambia gruppo mentre si guarda l'ultima pagina, compare solo nel nuovo.
+- Con 12 pezzi respinti, a 1440 e 390 px: decisione, completamento, rifiuto e ripetizione lasciano l'esito interamente visibile, con il focus, nel pezzo giusto. Esc riporta il focus al pulsante. Se il pezzo viene poi accettato da un aggiornamento automatico, la pagina non scorre: il focus resta sull'esito, che può trovarsi fuori vista.
+- Non eseguito: prova con Keycloak reale e API accese; lettore di schermo; Linux.
+
 Icone della build, 29 dicembre 2026, Windows, Node 26.15.0. Vite incorporava nel codice, come indirizzi `data:`, i file sotto i 4 KB: tredici delle quattordici immagini del design system. La Content-Security-Policy dell'immagine pubblicata ammette solo file della stessa origine e le bloccava; in sviluppo non si notava. Ora `build.assetsInlineLimit: 0` in `vite.config.ts` mantiene ogni asset come file; la regola di sicurezza non cambia.
 - Build servita dall'immagine nginx e dal `nginx.conf` del progetto, in un container temporaneo, con accesso e risposte dei servizi simulati: 13 viste a 1440 e 390 px, comprese home pubblica, home con uno o più ruoli e attesa del ruolo. Prima 302 immagini bloccate su 308, dopo nessuna e nessuna violazione segnalata dal browser. Marchio, icone, illustrazione, favicon e font arrivano con il tipo corretto.
 - Le 26 schermate sono identiche, pixel per pixel, a quelle della build precedente con la regola disattivata nel solo browser di prova. I 14 file pubblicati sono uguali ai sorgenti.
 - 1.192 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente. In un'esecuzione precedente `WorkPlanning.test.tsx` non si era caricato per un errore di Vite sui file di `contracts/` («Denied ID»); non si è ripetuto nella suite completa successiva né in 16 caricamenti di prova. Causa non accertata.
 - Non eseguito: immagine completa costruita dalla CI, Keycloak e API reali, altri browser.
 
-Prossimo punto: UI-03.6, Esiti e rilavorazioni.
+Prossimo punto: UI-04, Qualità.

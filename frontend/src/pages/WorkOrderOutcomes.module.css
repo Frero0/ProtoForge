@@ -1,0 +1,134 @@
+/* Solo Esiti e rilavorazioni. Intestazione e pulsanti secondari sono quelli del dettaglio, in WorkOrderDetail.module.css.
+   I componenti condivisi (lettura, conferma, esito, pagine) restano com'erano altrove: qui cambia solo il loro aspetto. */
+.rejected { --tone: var(--detail-error); --shade: #fff5f4; --sign: var(--pf-color-white); }
+.reworking { --tone: var(--pf-color-orange); --shade: var(--pf-color-amber); --sign: var(--pf-color-ink); }
+.awaiting { --tone: var(--pf-color-muted); --shade: var(--pf-color-canvas); --sign: var(--pf-color-white); }
+.accepted { --tone: var(--pf-color-primary); --shade: var(--pf-color-soft); --sign: var(--pf-color-white); }
+.mark { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--sign); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mark circle { fill: var(--tone); stroke: none; }
+
+.overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--pf-space-24); }
+.reading { display: contents; }
+.reading > * { grid-column: 1 / -1; margin: 0 0 var(--pf-space-24); }
+.reading > :last-child { grid-column: auto; gap: var(--pf-space-8) var(--pf-space-16); margin: 0; font-size: 14px; line-height: 22px; }
+.reading:not(:last-child) > :last-child { grid-column: 2; flex-direction: column; align-items: flex-start; }
+.reading:not(:last-child) > :last-child, .counts { grid-row: 2; }
+.counts { grid-column: 1; display: grid; grid-template-columns: repeat(6, auto); margin: 0; border-radius: var(--pf-radius-panel); background: var(--pf-color-hero); }
+.counts > div { min-width: 0; padding: var(--pf-space-16) var(--pf-space-20); border-left: 1px solid var(--pf-color-line); }
+.counts > div:first-child { border-left: 0; }
+.counts dt { color: var(--pf-color-muted); font-size: 14px; line-height: 22px; }
+.counts dd { display: flex; align-items: center; gap: var(--pf-space-8); margin: 4px 0 0; font: 700 23px/28px var(--pf-font-title); font-variant-numeric: tabular-nums; }
+.counts .rejected dd { color: var(--detail-error); }
+
+.reading [role="alert"], .outcome > div { padding: var(--pf-space-16) var(--pf-space-20); border: 1px solid var(--pf-color-orange); border-radius: var(--pf-radius-control); background: var(--pf-color-amber); }
+.reading [role="alert"], .refused > div { border-color: var(--detail-error); background: #fff5f4; }
+.outcome > [role="status"] { border-color: var(--pf-color-primary); background: var(--pf-color-soft); }
+/* Il focus porta qui: il margine lascia vedere tutto il riquadro e il pezzo a cui si riferisce. */
+.outcome > div { margin: 0; scroll-margin-block: 160px 72px; }
+.reading h2, .outcome h2, .confirm h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
+.reading [role="alert"] p, .outcome p { margin: 0; font-size: 14px; line-height: 22px; }
+.reading [role="alert"] p + p, .outcome p + p { margin-top: var(--pf-space-8); }
+
+/* Pulsanti dei componenti condivisi: secondari, tranne la conferma. */
+.reading button, .outcome button, .confirm button, .group nav button {
+  min-height: var(--pf-target);
+  padding: 10px 18px;
+  border: 1px solid var(--pf-color-field);
+  border-radius: var(--pf-radius-control);
+  background: var(--pf-color-white);
+  color: var(--pf-color-deep);
+  font: 600 14px/20px var(--pf-font-body);
+}
+.reading button:hover:not(:disabled), .outcome button:hover, .confirm button:hover, .group nav button:hover:not(:disabled) { background: var(--pf-color-soft); color: var(--pf-color-deep); }
+.reading button:disabled, .group nav button:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
+.outcome button { margin-top: var(--pf-space-12); }
+
+.closable { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px var(--pf-space-16); padding: var(--pf-space-20) var(--pf-space-24); border: 1px solid var(--pf-color-primary); border-left-width: 6px; border-radius: var(--pf-radius-panel); background: var(--pf-color-soft); }
+.closable .mark { grid-row: span 2; width: 36px; height: 36px; }
+.closable h2 { margin: 0; font: 700 23px/30px var(--pf-font-title); letter-spacing: -.42px; }
+.closable p { margin: 0; }
+
+.pieces { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pf-space-16); }
+.pieces > h2 { margin: var(--pf-space-8) 0 0; font: 700 23px/30px var(--pf-font-title); letter-spacing: -.42px; }
+.pieces > h2 + p { margin-top: calc(-1 * var(--pf-space-8)); }
+/* Il posto di riserva dell'esito, quando è vuoto, non occupa spazio. */
+.pieces > div:not(.group):not(:has(.outcome)) { display: none; }
+.empty { margin: 0; padding: var(--pf-space-24) var(--pf-space-32); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); color: var(--pf-color-muted); }
+.pieces > .empty { max-width: none; }
+
+.group { overflow: hidden; border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); }
+.group h3 { display: flex; align-items: center; gap: var(--pf-space-12); margin: 0; font: 700 18px/26px var(--pf-font-title); }
+.group > h3, .group > summary { padding: 14px var(--pf-space-24); border-bottom: 1px solid var(--pf-color-line); background: var(--shade); }
+.total { min-width: 28px; padding: 1px 9px; border: 1px solid var(--pf-color-line); border-radius: 999px; background: var(--pf-color-white); font: 600 14px/22px var(--pf-font-body); text-align: center; }
+.group > ul { margin: 0; }
+.group > ul > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 var(--pf-space-32); padding: var(--pf-space-20) var(--pf-space-24); border-bottom: 1px solid var(--pf-color-line); }
+.group > ul:last-child > li:last-child { border-bottom: 0; }
+.group > nav { gap: var(--pf-space-12) var(--pf-space-16); margin: 0; padding: var(--pf-space-16) var(--pf-space-24); font-size: 14px; }
+
+.piece { min-width: 0; font-size: 14px; line-height: 22px; }
+.piece h4 { margin: 0 0 4px; font: 700 17px/26px var(--pf-font-title); }
+.piece p { margin: 0; }
+.piece .defect { margin-top: 4px; }
+.defect strong { font-weight: 600; }
+.piece .defect code { color: var(--pf-color-muted); font-size: 13px; }
+.history { margin-top: var(--pf-space-12); padding-left: var(--pf-space-12); border-left: 2px solid var(--pf-color-line); }
+.history > p { color: var(--pf-color-muted); font-size: 13px; line-height: 20px; }
+.history ul { margin: 0; padding: 0; list-style: none; }
+
+.group .action { align-self: center; min-width: 236px; margin: 0; }
+.group .action:disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; }
+/* Il completamento è definitivo: colore e segno lo distinguono dalla decisione, come in Lavorazioni. */
+.complete, .confirm > div > :last-child button:last-child { border: 1px solid var(--pf-color-primary); background: var(--pf-color-primary); color: var(--pf-color-white); }
+.complete { display: inline-flex; align-items: center; justify-content: center; gap: var(--pf-space-8); min-height: var(--pf-target); padding: 10px 18px; border-radius: var(--pf-radius-control); font: 600 14px/20px var(--pf-font-body); }
+.complete svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.complete:hover:not(:disabled), .confirm > div > :last-child button:last-child:hover { background: var(--pf-color-selected); color: var(--pf-color-white); }
+
+/* Conferma ed esito occupano tutta la larghezza del pezzo, sotto i suoi dati. */
+.group > ul > li > div:not(.piece) { grid-column: 1 / -1; margin-top: var(--pf-space-16); }
+.confirm > div { margin: 0; padding: var(--pf-space-20); border: 1px solid var(--pf-color-primary); border-radius: var(--pf-radius-control); background: var(--pf-color-hero); }
+.confirm p { margin: 0; }
+.confirm > div > :last-child { gap: var(--pf-space-12); margin: var(--pf-space-16) 0 0; }
+
+/* Accettati: una riga per pezzo, con le stesse informazioni degli altri. */
+.group > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--pf-space-16); min-height: 56px; list-style: none; cursor: pointer; }
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid var(--pf-color-deep); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.group[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.group:not([open]) > summary { border-bottom: 0; }
+.group > summary:focus-visible { outline-offset: -4px; }
+.accepted > ul > li { padding-block: var(--pf-space-8); }
+.accepted .piece { display: grid; grid-template-columns: minmax(180px, auto) minmax(0, 1fr); grid-column: 1 / -1; align-items: baseline; column-gap: var(--pf-space-24); }
+.accepted .piece h4 { margin: 0; font-size: 15px; line-height: 24px; }
+.accepted .history { grid-column: 2; margin-top: 4px; }
+
+.invalid h1 { margin-bottom: var(--pf-space-12); }
+.invalid a { display: inline-flex; align-items: center; min-height: var(--pf-target); color: var(--pf-color-deep); font-weight: 600; }
+
+@container (max-width: 960px) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .reading:not(:last-child) > :last-child { grid-column: 1; grid-row: 3; flex-direction: row; align-items: center; margin-top: var(--pf-space-16); }
+  .counts > div { padding-inline: var(--pf-space-16); }
+}
+@container (max-width: 720px) {
+  .counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .counts > div:nth-child(3n + 1) { border-left: 0; }
+  .counts > div:nth-child(n + 4) { border-top: 1px solid var(--pf-color-line); }
+  .group > ul > li { grid-template-columns: minmax(0, 1fr); }
+  .group .action { justify-self: start; margin-top: var(--pf-space-16); }
+}
+@container (max-width: 480px) {
+  .counts > div { padding: var(--pf-space-12); }
+  .group > h3, .group > summary { padding-inline: var(--pf-space-16); }
+  .group > ul > li, .group > nav { padding-inline: var(--pf-space-16); }
+  .group .action, .confirm button { width: 100%; }
+  .confirm > div, .outcome > div { padding: var(--pf-space-16); }
+  .closable { padding: var(--pf-space-16); }
+  .accepted .piece { grid-template-columns: minmax(0, 1fr); }
+  .accepted .history { grid-column: 1; }
+}
+@container (max-width: 330px) {
+  .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .counts > div:nth-child(n) { border-left: 0; }
+  .counts > div:nth-child(even) { border-left: 1px solid var(--pf-color-line); }
+  .counts > div:nth-child(n + 3) { border-top: 1px solid var(--pf-color-line); }
+}

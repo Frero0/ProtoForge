@@ -7,11 +7,12 @@ import type { Command } from '../commands/CommandRun';
 import { useCommand } from '../commands/useCommand';
 import { CommandOutcome } from '../components/CommandOutcome';
 import { ConfirmBox } from '../components/ConfirmBox';
+import { Instant } from '../components/Instant';
 import { PageStatus } from '../components/PageStatus';
 import { useReader } from '../reading/useReader';
 import { isOrderId, orderPath, outcomesPath, stoppedMachinesPath } from '../routing';
 import { assignmentCommand, completionCommand, type PlanState } from '../workPlanning/commands';
-import { italian, readableInstant } from '../workOrders/presentation';
+import { italian } from '../workOrders/presentation';
 import { lastAssignment, type Pair, type WorkOperation, type WorkResources } from '../workPlanning/model';
 import { preselect, replanFrom, type Preselection } from '../workPlanning/replan';
 import { groupLabels, machineChoice, operatorChoice, type Choice, type Group } from '../workPlanning/resources';
@@ -29,9 +30,6 @@ type Place = 'form' | number;
 const marks: Record<Group, string> = { available: 'M4.5 8.3 7 10.8l4.5-5.3', busy: 'M8 4.2v4.6M8 11.6v.1', unsuitable: 'M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2' };
 function Mark({ group }: { group: Group }) {
   return <svg className={styles.mark} viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" /><path d={marks[group]} /></svg>;
-}
-function Instant({ value }: { value: string }) {
-  return <time dateTime={value} title={value}>{readableInstant(value, true)}</time>;
 }
 // Il nome accompagna l'ID solo se l'elenco già letto contiene proprio quell'ID.
 const nameOf = (items: { id: string; name: string }[], id: string) => items.find(item => item.id === id)?.name;
