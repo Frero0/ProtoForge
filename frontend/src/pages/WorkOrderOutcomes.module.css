@@ -24,6 +24,7 @@
 .reading [role="alert"], .outcome > div { padding: var(--pf-space-16) var(--pf-space-20); border: 1px solid var(--pf-color-orange); border-radius: var(--pf-radius-control); background: var(--pf-color-amber); }
 .reading [role="alert"], .refused > div { border-color: var(--detail-error); background: #fff5f4; }
 .outcome > [role="status"] { border-color: var(--pf-color-primary); background: var(--pf-color-soft); }
+.lapsed > [role="status"] { border-color: var(--pf-color-orange); background: var(--pf-color-amber); }
 /* Il focus porta qui: il margine lascia vedere tutto il riquadro e il pezzo a cui si riferisce. */
 .outcome > div { margin: 0; scroll-margin-block: 160px 72px; }
 .reading h2, .outcome h2, .confirm h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
@@ -52,8 +53,8 @@
 .pieces { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pf-space-16); }
 .pieces > h2 { margin: var(--pf-space-8) 0 0; font: 700 23px/30px var(--pf-font-title); letter-spacing: -.42px; }
 .pieces > h2 + p { margin-top: calc(-1 * var(--pf-space-8)); }
-/* Il posto di riserva dell'esito, quando è vuoto, non occupa spazio. */
-.pieces > div:not(.group):not(:has(.outcome)) { display: none; }
+/* I posti di riserva di conferma ed esito, quando sono vuoti, non occupano spazio. */
+.pieces > div:not(.group):not(:has(.outcome, .confirm)) { display: none; }
 .empty { margin: 0; padding: var(--pf-space-24) var(--pf-space-32); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); color: var(--pf-color-muted); }
 .pieces > .empty { max-width: none; }
 
@@ -87,6 +88,9 @@
 /* Conferma ed esito occupano tutta la larghezza del pezzo, sotto i suoi dati. */
 .group > ul > li > div:not(.piece) { grid-column: 1 / -1; margin-top: var(--pf-space-16); }
 .confirm > div { margin: 0; padding: var(--pf-space-20); border: 1px solid var(--pf-color-primary); border-radius: var(--pf-radius-control); background: var(--pf-color-hero); }
+/* Il pezzo è in un'altra pagina: la conferma resta nel suo gruppo, accanto all'elenco. */
+.group > div { padding: var(--pf-space-20) var(--pf-space-24); border-bottom: 1px solid var(--pf-color-line); }
+.group > nav:focus-visible { outline-offset: -4px; }
 .confirm p { margin: 0; }
 .confirm > div > :last-child { gap: var(--pf-space-12); margin: var(--pf-space-16) 0 0; }
 
@@ -120,7 +124,7 @@
 @container (max-width: 480px) {
   .counts > div { padding: var(--pf-space-12); }
   .group > h3, .group > summary { padding-inline: var(--pf-space-16); }
-  .group > ul > li, .group > nav { padding-inline: var(--pf-space-16); }
+  .group > ul > li, .group > div, .group > nav { padding-inline: var(--pf-space-16); }
   .group .action, .confirm button { width: 100%; }
   .confirm > div, .outcome > div { padding: var(--pf-space-16); }
   .closable { padding: var(--pf-space-16); }

@@ -91,6 +91,41 @@ describe('esiti e rilavorazione', () => {
     plant.decide(big, id(161), 1); await pass(5000); expect(shown(groups[0])).toEqual(all.filter(n => n % 4 === 1).slice(20, 40).map(id)); expect(shown(groups[1])).toEqual([id(161), id(162)]); expect(titles(4).filter(title => title === id(161))).toHaveLength(1);
     expect(counts()).toEqual(['200', '36', '41', '40', '42', '41']); expect(plant.commands()).toHaveLength(0);
   });
+  describe('conferma aperta, pagine e riletture', () => {
+    const big = '00000000-0000-4000-8000-00000000aaaa'; const id = (n: number) => `PF-GRANDE-P${String(n).padStart(3, '0')}`; const rework = (n: number) => { plant.outcomeReceived(big, id(n), 1, 'REJECTED', 'SURFACE_DEFECT'); plant.decide(big, id(n), 1); };
+    const turn = (name: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Pagine: In rilavorazione' })).getByRole('button', { name })); const dialog = () => screen.queryByRole('dialog');
+    // Venti pezzi in rilavorazione, dal 2 al 21: il 21 è l'ultimo della prima pagina e l'arrivo dell'1 lo sposta sulla seconda.
+    beforeEach(async () => { plant.add(big, 'PF-GRANDE', 200, ['CUT']); for (let n = 2; n <= 21; n++) rework(n); openApp(outcomesPath(big), plant); await pass(); });
+    const pushed = async () => { click(`Completa la rilavorazione di ${id(21)}`); await pass(); expect(button('Annulla')).toHaveFocus(); const opened = dialog(); rework(1); await pass(5000); expect(titles(4)).not.toContain(id(21)); return opened; };
+    it('resta aperta, con il focus, se una rilettura sposta il pezzo sulla pagina successiva; cambiare pagina non la riapre', async () => {
+      const opened = await pushed(); expect(dialog()).toBe(opened); expect(opened).toBeInTheDocument(); expect(button('Annulla')).toHaveFocus();
+      const next = within(screen.getByRole('navigation', { name: 'Pagine: In rilavorazione' })).getByRole('button', { name: 'Successiva' }); next.focus(); turn('Successiva'); await pass(); expect(titles(4)).toEqual([id(21)]); expect(dialog()).toBe(opened); expect(button('Annulla')).not.toHaveFocus(); expect(plant.commands()).toHaveLength(0);
+      click('Conferma completamento'); await pass(); expect(plant.commands().map(call => call.path.split('/').slice(6).join('/'))).toEqual([`${id(21)}/reworks/1/completion`]); expect(dialog()).toBeNull();
+    });
+    it('annullata fuori pagina non lascia il focus perso e non si riapre', async () => {
+      await pushed(); fireEvent.keyDown(button('Annulla'), { key: 'Escape' }); await pass(); expect(dialog()).toBeNull(); expect(document.body).not.toHaveFocus(); turn('Successiva'); await pass(); expect(titles(4)).toEqual([id(21)]); expect(dialog()).toBeNull(); expect(plant.commands()).toHaveLength(0);
+    });
+    it('annullata dopo un cambio di pagina riporta il focus al pulsante del pezzo', async () => {
+      await pushed(); turn('Successiva'); await pass(); click('Annulla'); expect(button(`Completa la rilavorazione di ${id(21)}`)).toHaveFocus();
+    });
+    it('non più valida si chiude spiegandolo, recupera il focus e non torna nemmeno se una lettura ripropone lo stato di prima', async () => {
+      const before = jsonResponse(plant.outcomes(plant.order(big))); click(`Completa la rilavorazione di ${id(21)}`); await pass(); plant.completeRework(big, id(21), 1); await pass(5000); expect(dialog()).toBeNull();
+      expect(screen.getByRole('status')).toHaveTextContent(`Conferma chiusa`); expect(screen.getByRole('status')).toHaveFocus(); expect(screen.getByRole('heading', { level: 4, name: id(21) }).closest('li')).toContainElement(screen.getByRole('status'));
+      plant.respond('GET', '/quality', () => before); await pass(5000); expect(button(`Completa la rilavorazione di ${id(21)}`)).toBeInTheDocument(); expect(dialog()).toBeNull(); expect(plant.commands()).toHaveLength(0);
+    });
+    it('segue il pezzo anche verso la pagina precedente, restando fuori dall’elenco ma nel suo gruppo', async () => {
+      rework(22); rework(23); await pass(5000); turn('Successiva'); expect(titles(4)).toEqual([id(22), id(23)]); click(`Completa la rilavorazione di ${id(22)}`); await pass(); const opened = dialog()!; plant.completeRework(big, id(2), 1); await pass(5000);
+      const list = screen.getByRole('list', { name: 'In rilavorazione' }); expect(within(list).getAllByRole('heading', { level: 4 }).map(item => item.textContent)).toEqual([id(23)]); expect(dialog()).toBe(opened); expect(button('Annulla')).toHaveFocus(); expect(list).not.toContainElement(opened);
+      expect(opened.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); expect(list.parentElement).toContainElement(opened); turn('Precedente'); expect(screen.getByRole('heading', { level: 4, name: id(22) }).closest('li')).toContainElement(opened);
+    });
+    it('la chiusura non toglie il focus a chi è altrove; l’avviso sparisce alla conferma successiva', async () => {
+      click(`Completa la rilavorazione di ${id(21)}`); await pass(); const refresh = button('Aggiorna'); refresh.focus(); plant.completeRework(big, id(21), 1); await pass(5000); expect(screen.getByRole('status')).toHaveTextContent('Conferma chiusa'); expect(refresh).toHaveFocus();
+      click(`Completa la rilavorazione di ${id(3)}`); await pass(); expect(screen.queryByText('Conferma chiusa')).toBeNull(); expect(dialog()).toBeInTheDocument(); expect(plant.commands()).toHaveLength(0);
+    });
+    it('aprirla per un altro pezzo la sostituisce e riparte da Annulla', async () => {
+      click(`Completa la rilavorazione di ${id(2)}`); await pass(); button('Conferma completamento').focus(); click(`Completa la rilavorazione di ${id(3)}`); await pass(); expect(screen.getAllByRole('dialog')).toHaveLength(1); expect(dialog()).toHaveAccessibleName(`Confermi la fine della rilavorazione di ${id(3)}?`); expect(button('Annulla')).toHaveFocus();
+    });
+  });
   it('un closable incoerente non viene creduto', async () => {
     const wrong = reworkData.semanticCounterexamples.find(item => item.id === 'closable-with-rejection')!.value as { workOrderId: string }; for (let i = 0; i < 2; i++) plant.respond('GET', '/quality', () => jsonResponse(wrong));
     openApp(outcomesPath(wrong.workOrderId), plant); await pass(); expect(screen.getByRole('alert')).toHaveTextContent('risposta inattesa'); expect(screen.queryByText('Commessa chiudibile')).not.toBeInTheDocument();

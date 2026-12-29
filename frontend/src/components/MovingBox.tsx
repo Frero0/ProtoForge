@@ -15,10 +15,13 @@ class Box {
     to?.append(this.element);
   }
   release() { this.move(this.home); }
-  /** Spostare un elemento gli toglie il focus: si restituisce senza far scorrere la pagina, che può cambiare anche da sola. */
-  restore() {
+  /**
+   * Spostare un elemento gli toglie il focus: si restituisce senza far scorrere la pagina, che può cambiare anche da sola.
+   * Con `reveal` la pagina scorre se serve: chi sta rispondendo a una domanda deve continuare a vederla.
+   */
+  restore(reveal = false) {
     const focused = this.focused; this.focused = undefined;
-    if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
+    if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: !reveal });
   }
 }
 export type MovingBox = Box;
@@ -34,8 +37,8 @@ export function BoxHome({ box, children }: { box: MovingBox; children: ReactNode
   useLayoutEffect(() => { box.settleAt(place.current); return () => box.settleAt(null); }, [box]);
   return <><div ref={place} />{createPortal(children, box.element)}</>;
 }
-export function BoxPlace({ box }: { box: MovingBox }) {
+export function BoxPlace({ box, reveal }: { box: MovingBox; reveal?: boolean }) {
   const place = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { box.move(place.current); box.restore(); return () => box.release(); }, [box]);
+  useLayoutEffect(() => { box.move(place.current); box.restore(reveal); return () => box.release(); }, [box, reveal]);
   return <div ref={place} />;
 }

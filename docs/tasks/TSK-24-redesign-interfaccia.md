@@ -26,7 +26,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-03.4 | Riserva materiali, pagina del tentativo | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.5 | Lavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.6 | Esiti e rilavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
-| UI-04 | Qualità | Da avviare |
+| UI-04 | Qualità; comprende il focus perso ai limiti degli elenchi a pagine | Da avviare |
 
 Le fasi successive a UI-04 non sono ancora definite.
 
@@ -121,5 +121,14 @@ Orario dell'ultima lettura, 29 dicembre 2026, Windows, Node 26.15.0. Approvato d
 - Browser con il simulatore dei test e un orologio simulato, a 1440, 1100, 820, 390 e 320 px: 17 orari diversi in Esiti e 5 in Lavorazioni. Prima la fascia variava fino a 19 px in Esiti e 16 in Lavorazioni; dopo, orario, pulsante, fascia e celle restano nella stessa posizione. Nessuno scorrimento orizzontale.
 - In un minuto, prima e dopo: 12 letture automatiche in Esiti, nessuna in Lavorazioni.
 - 1.197 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
+
+UI-03-R2, conferma e pagine in Esiti, 29 dicembre 2026, Windows, Node 26.15.0. Approvato da Davide. Rilievo P2 della revisione su `a11553f`: con almeno 21 pezzi in un gruppo, una rilettura poteva spostare il pezzo su un'altra pagina mentre la conferma del completamento era aperta. La conferma stava nella riga del pezzo e spariva con lei, ma la richiesta restava in memoria: il focus andava perso e la conferma ricompariva cambiando pagina.
+- Ora la conferma segue il pezzo. Se il pezzo è in un'altra pagina, resta nel suo gruppo, prima o dopo l'elenco, dal lato in cui si trova il pezzo. Se aveva il focus lo conserva e resta visibile.
+- Se il pezzo non è più nella rilavorazione mostrata, la conferma si chiude con l'avviso «Conferma chiusa», che riceve il focus solo se era andato perso. La richiesta si cancella: nessuna lettura la riapre.
+- «Annulla» riporta il focus al pulsante del pezzo o, se è in un'altra pagina, ai comandi di pagina del gruppo.
+- Regole, comandi e letture non cambiano: il completamento parte solo da «Conferma completamento».
+- Sette test nuovi. Dei primi cinque, quattro fallivano sul codice di `a11553f`. Prova nel browser con il simulatore a 1440 e 390 px, e a 320 px per lo spostamento alla pagina successiva: conferma e focus visibili dopo ogni rilettura, un solo comando e solo dopo la conferma.
+- 1.204 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
+- Da affrontare durante UI-04: quando «Precedente» o «Successiva» si disattiva perché si è arrivati alla prima o all'ultima pagina, il focus da tastiera si perde. Il difetto è in `components/Paged.tsx`, vale per tutti gli elenchi a pagine ed era già su main.
 
 Prossimo punto: UI-04, Qualità.
