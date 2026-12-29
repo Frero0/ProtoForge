@@ -1,5 +1,6 @@
 import { matchPath, NavLink, useLocation } from 'react-router';
 import type { Menu } from '../auth/oidc';
+import { roleLabels } from '../design/roleLabels';
 import active from '../design/assets/active.svg';
 import brand from '../design/assets/brand.svg';
 import chevron from '../design/assets/chevron.svg';
@@ -19,24 +20,22 @@ const links = [
   { to: maintenancePath, label: 'Manutenzione', role: 'maintenance' },
   { to: '/diagnostica', label: 'Diagnostica', role: 'production', icon: diagnostics },
 ] as const;
-const areaLabels: Record<keyof Menu, string> = { production: 'Produzione', quality: 'Qualità', maintenance: 'Manutenzione' };
 
 function sectionLabel(menu: Menu) {
-  const areas = Object.keys(areaLabels) as (keyof Menu)[];
+  const areas = Object.keys(roleLabels) as (keyof Menu)[];
   const visible = areas.filter(area => menu[area]);
-  return visible.length === 1 ? areaLabels[visible[0]] : 'Area riservata';
+  return visible.length === 1 ? roleLabels[visible[0]] : 'Area riservata';
 }
 
-export function WorkspaceNavigation({ menu, sidebar }: { menu: Menu; sidebar?: boolean }) {
-  const navigation = <nav aria-label="Navigazione principale" className={sidebar ? styles.nav : undefined}>
+export function WorkspaceNavigation({ menu }: { menu: Menu }) {
+  const navigation = <nav aria-label="Navigazione principale" className={styles.nav}>
     {links.filter(link => !('role' in link) || menu[link.role]).map(link =>
       <NavLink key={link.to} to={link.to} end={link.to === '/'}>
-        {sidebar && 'icon' in link && <img src={link.icon} alt="" />}
+        {'icon' in link && <img src={link.icon} alt="" />}
         {link.label}
-        {sidebar && <img className={styles.active} src={active} alt="" />}
+        <img className={styles.active} src={active} alt="" />
       </NavLink>)}
   </nav>;
-  if (!sidebar) return navigation;
   return <aside className={styles.sidebar}>
     <NavLink to="/" className={styles.brand}><span><img src={brand} alt="" /></span>ProtoForge</NavLink>
     <div>
@@ -51,8 +50,8 @@ export function WorkspaceLocation({ menu }: { menu: Menu }) {
   const { pathname } = useLocation();
   const link = links.find(item => matchPath({ path: item.to, end: item.to === '/' }, pathname));
   if (!link) return null;
-  const area = 'role' in link ? areaLabels[link.role] : sectionLabel(menu);
+  const area = 'role' in link ? roleLabels[link.role] : sectionLabel(menu);
   return <div className={styles.location}>
-    <span>{area}</span><img src={chevron} alt="" /><strong>{link.label}</strong>
+    {area !== link.label && <><span>{area}</span><img src={chevron} alt="" /></>}<strong>{link.label}</strong>
   </div>;
 }

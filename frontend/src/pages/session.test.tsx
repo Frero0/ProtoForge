@@ -19,10 +19,10 @@ async function machine() { keycloak = new Keycloak('maintenance'); const page = 
 beforeEach(() => { vi.useFakeTimers({ now }); plant = new Plant(); });
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe('sessione finita: la pagina già aperta resta', () => {
-  it('401: modulo, dati, menu e nome restano; le letture si fermano e nulla è salvato nel browser', async () => {
+  it('401: modulo e dati restano; menu e identità scompaiono e le letture si fermano', async () => {
     const store = vi.spyOn(Storage.prototype, 'setItem'); await machine(); fill(); const written = field(); plant.respond('GET', '/api/', unauthorized); await pass(5000);
     expect(notice()).toBeInTheDocument(); expect(screen.getAllByRole('alert')).toHaveLength(1); expect(screen.getByRole('alert')).toHaveTextContent('I dati già letti restano visibili, ma possono non essere più attuali. Se stavi compilando un modulo, copia il testo: dopo l’accesso va ricompilato.');
-    expect(field()).toBe(written); expect(written).toHaveValue(text); expect(written).toBeEnabled(); expect(screen.getByText('Nessun fermo registrato.')).toBeInTheDocument(); expect(menu()).toEqual(['Inizio', 'Manutenzione']); expect(screen.getByText('Persona demo')).toBeInTheDocument();
+    expect(field()).toBe(written); expect(written).toHaveValue(text); expect(written).toBeEnabled(); expect(screen.getByText('Nessun fermo registrato.')).toBeInTheDocument(); expect(screen.queryByRole('navigation')).not.toBeInTheDocument(); expect(screen.queryByText('Persona demo')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Esci' })).not.toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Aggiorna' })).toBeDisabled(); const reads = plant.calls.length; await elapse(600000); expect(plant.calls).toHaveLength(reads); expect(keycloak.count('token')).toBe(0); expect(store).not.toHaveBeenCalled();
   });
   it('rinnovo rifiutato: stesso avviso e modulo conservato; il focus resta nel campo', async () => {

@@ -8,6 +8,7 @@ import { NavLink, useLocation } from 'react-router';
 import { useSession } from '../auth/SessionContext';
 import { displayIdentity, menuFor } from '../auth/oidc';
 import logoutIcon from '../design/assets/logout.svg';
+import brand from '../design/assets/brand.svg';
 import { WorkspaceLocation, WorkspaceNavigation } from './WorkspaceNavigation';
 import styles from './Layout.module.css';
 import type { ReactNode } from 'react';
@@ -21,36 +22,27 @@ function initials(name: string) {
 export function Layout({ children }: { children: ReactNode }) {
   const session = useSession();
   const { pathname } = useLocation();
-  const identity = session.user ? displayIdentity(session.user.access_token, session.user.profile) : null;
-  const menu = menuFor(session.user?.access_token);
-  const productionHome = session.status === 'authenticated' && menu.production && pathname === '/';
-  const skipLink = <a className={styles.skip} href="#contenuto">Vai al contenuto</a>;
+  const user = session.status === 'authenticated' ? session.user : null;
+  const account = user && { identity: displayIdentity(user.access_token, user.profile), menu: menuFor(user.access_token) };
+  const homeStyle = account ? styles.workspaceHome : styles.publicMain;
 
-  if (identity) return <div className={styles.workspace}>
-    {skipLink}
-    <WorkspaceNavigation menu={menu} sidebar />
+  return <div className={account ? styles.workspace : styles.publicApp}>
+    <a className={styles.skip} href="#contenuto">Vai al contenuto</a>
+    {account && <WorkspaceNavigation menu={account.menu} />}
     <div className={styles.workspaceBody}>
-      <header className={styles.workspaceHeader}>
-        <WorkspaceLocation menu={menu} />
+      {account ? <header className={styles.workspaceHeader}>
+        <WorkspaceLocation menu={account.menu} />
         <div className={styles.workspaceAccount}>
-          <span className={styles.avatar} aria-hidden="true">{initials(identity.name)}</span>
-          <div className={styles.identity}><strong>{identity.name}</strong><small>{identity.role}</small></div>
-          {session.status === 'authenticated' && <button className={styles.logout} onClick={() => void session.logout()}>
+          <span className={styles.avatar} aria-hidden="true">{initials(account.identity.name)}</span>
+          <div className={styles.identity}><strong>{account.identity.name}</strong><small>{account.identity.role}</small></div>
+          <button className={styles.logout} onClick={() => void session.logout()}>
             <img src={logoutIcon} alt="" />Esci
-          </button>}
+          </button>
         </div>
-      </header>
-      <main id="contenuto" className={productionHome ? styles.workspaceHome : styles.main} tabIndex={-1}>{children}</main>
+      </header> : <header className={styles.publicHeader}>
+        <NavLink className={styles.publicBrand} to="/"><span><img src={brand} alt="" /></span>ProtoForge</NavLink>
+      </header>}
+      <main id="contenuto" className={pathname === '/' ? homeStyle : styles.main} tabIndex={-1}>{children}</main>
     </div>
-  </div>;
-
-  return <div className={styles.app}>
-    {skipLink}
-    <header className={styles.header}>
-      <NavLink className={styles.brand} to="/">ProtoForge<span>Laboratorio di produzione</span></NavLink>
-      <WorkspaceNavigation menu={menu} />
-    </header>
-    <main id="contenuto" className={styles.main} tabIndex={-1}>{children}</main>
-    <footer className={styles.footer}>{import.meta.env.DEV ? 'ProtoForge · Ambiente locale di sviluppo' : 'ProtoForge'}</footer>
   </div>;
 }
