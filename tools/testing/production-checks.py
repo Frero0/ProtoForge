@@ -65,7 +65,7 @@ def internet(engine, out):
     if not desktop:
         return 'verso Internet esce soltanto Keycloak'
     return (f'con «{engine}» il blocco di Nginx verso Internet NON è garantito: in questa prova Nginx {"esce" if "nginx" in out else "non esce"}. '
-            'Keycloak esce, come previsto; gli altri sei container no')
+            'Keycloak esce, come previsto; nessuno degli altri sei container può uscire')
 
 
 # -- certificati usa e getta --------------------------------------------------------------------------------------
