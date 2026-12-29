@@ -90,7 +90,7 @@
 .confirm > div { margin: 0; padding: var(--pf-space-20); border: 1px solid var(--pf-color-primary); border-radius: var(--pf-radius-control); background: var(--pf-color-hero); }
 /* Il pezzo è in un'altra pagina: la conferma resta nel suo gruppo, accanto all'elenco. */
 .group > div { padding: var(--pf-space-20) var(--pf-space-24); border-bottom: 1px solid var(--pf-color-line); }
-.group > nav:focus-visible { outline-offset: -4px; }
+.group > ul:focus-visible, .group > nav:focus-visible { outline-offset: -4px; }
 .confirm p { margin: 0; }
 .confirm > div > :last-child { gap: var(--pf-space-12); margin: var(--pf-space-16) 0 0; }
 

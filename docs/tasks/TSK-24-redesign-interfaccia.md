@@ -26,7 +26,8 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-03.4 | Riserva materiali, pagina del tentativo | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.5 | Lavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.6 | Esiti e rilavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
-| UI-04 | Qualità; comprende il focus perso ai limiti degli elenchi a pagine | Da avviare |
+| UI-04.0 | Focus da tastiera ai limiti degli elenchi a pagine, nel componente condiviso | Realizzata; approvata da Davide il 29 dicembre 2026 |
+| UI-04 | Redesign delle pagine Qualità | Da avviare |
 
 Le fasi successive a UI-04 non sono ancora definite.
 
@@ -38,8 +39,9 @@ Le fasi successive a UI-04 non sono ancora definite.
 
 ## Branch
 - Base di partenza: main aggiornato, `9ac933475e5f7fdf66ddd898b22696f08480fa5a`.
-- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate.
+- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`.
 - Branch di lavoro di UI-03: `ui/commesse`, creato da `ui/redesign` in `dbca116`. Eccezione alla base main: UI-03 usa il design system e il layout di UI-01 e UI-02, non ancora integrati su main.
+- Branch di lavoro di UI-04: `ui/qualita`, creato da `ui/redesign` in `458dc36618c0a843e87f9a0f186b2f12f6d1cb97`, per lo stesso motivo.
 - Destinazione della PR: main, a partire da `ui/redesign`. Nessuna PR è aperta.
 
 ## Criteri di accettazione
@@ -129,7 +131,7 @@ UI-03-R2, conferma e pagine in Esiti, 29 dicembre 2026, Windows, Node 26.15.0. A
 - Regole, comandi e letture non cambiano: il completamento parte solo da «Conferma completamento».
 - Sette test nuovi. Dei primi cinque, quattro fallivano sul codice di `a11553f`. Prova nel browser con il simulatore a 1440 e 390 px, e a 320 px per lo spostamento alla pagina successiva: conferma e focus visibili dopo ogni rilettura, un solo comando e solo dopo la conferma.
 - 1.204 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
-- Da affrontare durante UI-04: quando «Precedente» o «Successiva» si disattiva perché si è arrivati alla prima o all'ultima pagina, il focus da tastiera si perde. Il difetto è in `components/Paged.tsx`, vale per tutti gli elenchi a pagine ed era già su main.
+- Rinviato a UI-04 e affrontato in UI-04.0: quando «Precedente» o «Successiva» si disattiva perché si è arrivati alla prima o all'ultima pagina, il focus da tastiera si perde. Il difetto è in `components/Paged.tsx`, vale per tutti gli elenchi a pagine ed era già su main.
 
 UI-03-R2, stili condivisi, 29 dicembre 2026. Approvato da Davide, commit `9a0a7db`. Rilievo P3: Lavorazioni, Esiti e Riserva importavano stili generici dai moduli della home e del dettaglio. Le regole usate da più pagine sono ora in `frontend/src/pages/Shared.module.css`; i moduli della home e del dettaglio contengono solo ciò che usano le rispettive pagine.
 - Le regole sono spostate senza modifiche. Otto selettori che legavano una classe condivisa a una pagina sono riscritti con classi locali o con l'elemento, con lo stesso effetto.
@@ -138,4 +140,13 @@ UI-03-R2, stili condivisi, 29 dicembre 2026. Approvato da Davide, commit `9a0a7d
 
 Esito della review di Codex, 29 dicembre 2026: P2 e P3 approvati entrambi sul commit `9a0a7db`, come riferito da Davide.
 
-Prossimo punto: UI-04, Qualità.
+UI-04.0, focus negli elenchi a pagine, 29 dicembre 2026, Windows, Node 26.15.0. Approvato da Davide. Quando il pulsante di pagina con il focus si disattivava, alla prima o all'ultima pagina o per una rilettura, chi usa la tastiera perdeva la posizione. Accadeva in Qualità, Manutenzione ed Esiti. La correzione è in `components/Paged.tsx`.
+- Il focus passa all'indicazione «Pagina 3 di 3». Se una rilettura lascia una pagina sola, passa all'elenco. Non va al pulsante opposto, perché un altro Invio riporterebbe indietro.
+- La finestra scorre fino al focus solo se la persona ha cambiato pagina, non per una rilettura. Chi ha il focus altrove lo conserva. Nessuna fermata in più con Tab.
+- In `WorkOrderOutcomes.module.css` il contorno del focus sull'elenco è interno, come già per i comandi di pagina, perché il gruppo taglia ciò che sporge.
+- Sei test nuovi in `Paged.test.tsx`. Dei primi cinque, quattro fallivano sul codice di `458dc36`; il sesto riguarda lo scorrimento, aggiunto dopo.
+- Browser con il simulatore dei test a 1440 e 390 px, da tastiera e con il mouse, su cinque elenchi: focus mai perso, ogni elemento mostrato una volta, nessuna chiamata API al cambio di pagina, letture automatiche invariate. In Esiti la conferma del completamento resta aperta e visibile cambiando pagina; un solo comando, dopo la conferma.
+- Aspetto a riposo identico al pixel a `ui/commesse` nelle tre pagine, a entrambe le larghezze. Cambia solo il contorno del focus, visibile da tastiera.
+- 1.210 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati lettore di schermo e altri browser.
+
+Prossimo punto: UI-04, redesign delle pagine Qualità, da avviare su indicazione di Davide.
