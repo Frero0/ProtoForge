@@ -68,6 +68,12 @@ def internet(engine, out):
             'Keycloak esce, come previsto; nessuno degli altri sei container può uscire')
 
 
+def lifetime(what, expected, token, remaining):
+    """La durata scritta nel token, exp - iat, è esatta. Il tempo residuo della risposta si calcola dopo: può mancare qualche secondo."""
+    require(token == expected, f'{what}: durata del token {token} secondi, attesi {expected}')
+    require(expected - 5 <= remaining <= expected, f'{what}: tempo residuo {remaining} secondi, attesi da {expected - 5} a {expected}')
+
+
 # -- certificati usa e getta --------------------------------------------------------------------------------------
 
 def openssl(*arguments):
@@ -512,7 +518,21 @@ def egress(bench):
     ok('Uscita', 'verso Internet solo Keycloak su Linux; con Docker Desktop, nelle due forme, anche Nginx ma nessun altro, con il limite dichiarato')
 
 
-CASES = [generation, permissions, sound, each_secret, every_public_value, malformed, first_start, certificates, broker, ports, commit, docker_off, all_together, versions, memory, networks, encoding, egress]
+def lifetimes(bench):
+    """La regola sulle durate, senza Keycloak."""
+    def refused(*values):
+        try:
+            lifetime('prova', *values)
+        except Failed:
+            return True
+        return False
+    require(not any(refused(*values) for values in ((300, 300, 300), (1800, 1800, 1800), (1800, 1800, 1799), (1800, 1800, 1795))), 'durata giusta rifiutata')
+    require(refused(1800, 1800, 1794) and refused(1800, 1800, 1801), 'tempo residuo troppo corto o oltre la durata accettato')
+    require(refused(1800, 1799, 1799) and refused(1800, 1801, 1800) and refused(300, 299, 299), 'durata del token sbagliata accettata')
+    ok('AC15-22', 'durata del token esatta; tempo residuo fino a 5 secondi in meno, mai di più')
+
+
+CASES = [generation, permissions, sound, each_secret, every_public_value, malformed, first_start, certificates, broker, ports, commit, docker_off, all_together, versions, memory, networks, encoding, egress, lifetimes]
 
 
 def main():

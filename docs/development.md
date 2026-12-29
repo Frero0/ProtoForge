@@ -1,6 +1,6 @@
 ---
 stato: riserva-materiali-verificata-su-linux
-aggiornato: 2026-12-23
+aggiornato: 2026-12-29
 ---
 # Ambiente di sviluppo
 
@@ -1041,7 +1041,7 @@ Vanno eseguiti uno dopo l'altro, non insieme: lavorano sullo stesso realm. Ogni 
 
 ## Immagini e configurazione production — TSK-15
 
-La [scheda TSK-15](tasks/TSK-15-stack-production.md) e l'[ADR-0011](adr/0011-stack-production-proposta.md) definiscono decisioni, criteri ed evidenze. Un'**immagine** è un pacchetto pronto da eseguire, con il programma e tutto ciò che gli serve. Questa sezione descrive le sei immagini, la loro configurazione e il [comando che accende lo stack completo](#stack-production-completo).
+La [scheda TSK-15](tasks/TSK-15-stack-production.md) e l'[ADR-0011](adr/0011-stack-production-proposta.md) definiscono decisioni, criteri ed evidenze; esiti, limiti e seguiti sono nella [chiusura](tasks/TSK-15-stack-production.md#chiusura-documentale--29-dicembre-2026). Un'**immagine** è un pacchetto pronto da eseguire, con il programma e tutto ciò che gli serve. Questa sezione descrive le sei immagini, la loro configurazione e il [comando che accende lo stack completo](#stack-production-completo).
 
 ### Indirizzi del frontend
 
@@ -1140,7 +1140,7 @@ Le prove non toccano lo stack definitivo:
 | `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, US02, US03, riavvio, guasti, memoria, backup e ripristino | Circa 6 minuti; con `--part operation` o `--part copies` circa 3 |
 | `python3 tools/testing/realm-parity.py --project <progetto>` | Realm production uguale a quello dello stack locale acceso, salvo le differenze elencate nel file. Aggiunge al realm locale ruoli e utenti degli script di sviluppo | Pochi secondi |
 
-Su Windows `production-checks.py` ha richiesto 351 secondi e `production-stack.py --part operation` circa 12 minuti. La parte `copies` usa segnali e permessi di Linux: su Windows non va eseguita.
+Su Windows `production-checks.py` richiede circa 6 minuti e `production-stack.py --part operation` circa 12: 701 secondi per l'esecuzione completa, con tutte le 18 fasi. La parte `copies` usa segnali e permessi di Linux: su Windows non va eseguita.
 
 **Uscita verso Internet.** Con Docker Engine su Linux esce soltanto Keycloak, per gli accessi con Google e GitHub. Con Docker Desktop il blocco di Nginx **non è garantito**: può uscire anche lui, nessun altro. Il limite è accettato perché Nginx inoltra soltanto verso i servizi interni indicati nella sua configurazione; i dettagli sono nella [scheda](tasks/TSK-15-stack-production.md#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
 
@@ -1152,9 +1152,9 @@ Lo **stack** è l'insieme degli otto programmi di ProtoForge, ciascuno in un **c
 
 **Che cosa è già stato provato.** Accanto a ogni passo c'è uno di questi segni:
 
-- **[Provato]**: eseguito su Linux il 28 dicembre 2026, su stack di prova o sullo stack definitivo. Esiti e autori sono nel [quadro della scheda](tasks/TSK-15-stack-production.md#b7-accessi-reali-browser-e-quadro-dei-criteri).
+- **[Provato]**: eseguito su Linux il 28 e 29 dicembre 2026, su stack di prova o sullo stack definitivo. Esiti e autori sono nella scheda: [prove del 28](tasks/TSK-15-stack-production.md#b7-accessi-reali-browser-e-quadro-dei-criteri) e [quadro finale](tasks/TSK-15-stack-production.md#esito-dei-criteri).
 - **[Non provato]**: nessuno lo ha ancora eseguito.
-- **[Anche Windows]**: eseguito anche da Davide su Windows 11 con Docker Desktop, il 28 dicembre 2026. Senza questo segno, su Windows il passo **non** è provato.
+- **[Anche Windows]**: eseguito anche da Davide su Windows 11 con Docker Desktop, il 28 e 29 dicembre 2026. Senza questo segno, su Windows il passo **non** è provato.
 
 #### 1. Installare ciò che serve
 
@@ -1227,7 +1227,7 @@ Serve una volta sola, per entrare nella **console**, la pagina da cui si gestisc
    python3 tools/production/stack.py avvia --commit <commit completo>
    ```
 
-   *Risultato:* in circa mezzo minuto, più il tempo di scaricare le immagini la prima volta, «Stack acceso: ogni container è sano». Il commit resta registrato: dopo basta `avvia`. **[Provato]** con immagini già sul PC. **[Anche Windows]**, in circa un minuto
+   *Risultato:* in circa mezzo minuto, più il tempo di scaricare le immagini la prima volta, «Stack acceso: ogni container è sano». Il commit resta registrato: dopo basta `avvia`. **[Provato]**, anche scaricando le immagini pubblicate, senza accesso al registro. **[Anche Windows]** con immagini costruite sul PC, in circa un minuto
 4. Aprire `https://localhost`. *Risultato:* la pagina di ProtoForge, senza avvisi sul certificato. **[Provato]** con Chrome e Firefox. **[Anche Windows]** con Chrome
 
 #### 6. Creare il proprio amministratore
@@ -1272,9 +1272,9 @@ python3 tools/production/stack.py scorte
 
 - Fermare: `python3 tools/production/stack.py ferma`. *Risultato:* «Stack fermo». Dati, utenti e ruoli restano. **[Provato]** **[Anche Windows]**
 - Riaccendere: `python3 tools/production/stack.py avvia`. *Risultato:* di nuovo «Stack acceso». **[Provato]** **[Anche Windows]**
-- Controllare: `python3 tools/production/stack.py stato`. *Risultato:* otto righe con «sano». **[Provato]**
+- Controllare: `python3 tools/production/stack.py stato`. *Risultato:* otto righe con «sano». **[Provato]** **[Anche Windows]**
 
-Se il PC si riavvia con lo stack acceso, i container ripartono insieme a Docker. **[Non provato]**
+Se il PC si riavvia con lo stack acceso, i container ripartono da soli insieme a Docker: aspettare qualche minuto e controllare con `stato`. **[Provato]**
 
 Non usare `docker compose down -v` su questo stack: **cancella dati, utenti e ruoli**.
 
@@ -1321,7 +1321,7 @@ Il ripristino crea **uno stack nuovo** accanto a quello di partenza, che resta c
 
 1. Fare una [copia](#10-fare-una-copia): i dati aggiornati non tornano alla versione precedente.
 2. Aggiornare la repository e leggere il nuovo commit, come al [punto 5](#5-accendere-lo-stack).
-3. Eseguire `python3 tools/production/stack.py avvia --commit <nuovo commit>`. *Risultato:* «Stack acceso», con gli stessi dati. **[Provato]** con le stesse immagini sotto un altro commit; **[Non provato]** con una versione davvero diversa
+3. Eseguire `python3 tools/production/stack.py avvia --commit <nuovo commit>`. *Risultato:* «Stack acceso», con gli stessi dati. **[Provato]** fra due versioni con lo stesso schema dei dati; **[Non provato]** con una versione che lo cambia
 
 #### Problemi comuni
 

@@ -1,6 +1,6 @@
 ---
 stato: ricognizione
-aggiornato: 2026-12-26
+aggiornato: 2026-12-29
 ---
 # Tecnologie del corso e strumenti per la dimostrazione
 
@@ -30,8 +30,8 @@ Distinguere obblighi delle linee guida, scelte della PR2 e strumenti presenti ne
 | PostgreSQL | Dipendenza nel POM; esempi Docker A pp. 18–21 | Dati posseduti dal servizio, connessioni, persistenza e isolamento. Il client SQL preciso è una scelta del team |
 | REST / HTTP | Sezione REST e successive applicazioni split | Contratti, metodi, codici di stato, validazione e fallimenti; verifiche tramite Postman |
 | Docker CLI, Docker Desktop, reti | Docker A pp. 9–11; Docker B pp. 6–15; sezione 9 | Build immagini, container, porte, reti, volumi, log e arresto. Desktop è in uso sul PC Windows; non è una dipendenza del progetto per chi usa la CLI |
-| Docker Compose | Esempi e materiali della sezione 9 | Avvio coordinato e configurazione riproducibile; verificare i comandi quando introdotti |
-| Nginx | Indicazioni sugli esempi split/frontend nella sezione 9 | Ingresso HTTP e frontend in container; asset statici, proxy e percorso della richiesta. Scelta finale da registrare |
+| Docker Compose | Esempi e materiali della sezione 9 | Avvio coordinato e configurazione riproducibile: infrastruttura locale nello sviluppo, stack completo in production con TSK-15 |
+| Nginx | Indicazioni sugli esempi split/frontend nella sezione 9 | Ingresso HTTPS e frontend in container; asset statici, proxy e percorso della richiesta. Scelta registrata nell'[ADR-0011](adr/0011-stack-production-proposta.md) e realizzata con TSK-15 |
 | RabbitMQ e management UI | Sezione 11; RabbitMQ Part B p. 2, porta 15672 | Eventi del verticale (TSK-10, TSK-12); osservare exchange, queue, binding, consumer e messaggi. Capire ack, ridelivery e duplicati |
 | gRPC e Protocol Buffers | Sezione 10, inclusi streaming; dispense gRPC A/B | Contratto .proto, stub e tipi di chiamata: scambio unario in TSK-16, streaming in TSK-23 salvo diversa scelta in TSK-16 |
 | Kafka | Sezione 11: codice di esempio logger e materiali Kafka | Laboratorio pianificato in TSK-22: topic, partizioni, offset e consumer group sull'esempio ufficiale; consumer scalato con chiave di partizione. Non è un plus del progetto |
