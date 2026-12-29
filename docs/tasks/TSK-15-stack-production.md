@@ -355,8 +355,8 @@ Ogni tappa termina con test verdi, commit, push e aggiornamento della tabella; B
 | B | B3. Nginx | Percorsi, errori, nessuna ripetizione, nomi risolti di nuovo, HSTS | AC15-14, 17, 18, 19, 20, 21 | Svolta |
 | B | B4. Compose production | Reti, porte, salute, riavvio, limiti senza swap, volumi, versioni. Prima lettura della memoria con immagini locali, non definitiva | AC15-10, 13, 30, 31, 34 | Svolta |
 | B | B5. Prova completa in CI | Stack da zero con segreti usa e getta | AC15-15, 22, 29, 35, 36 | Svolta |
-| B | B6. Backup e guida | Copia, ripristino in un progetto nuovo, istruzioni | AC15-32, 37 | Svolta; guida completata con B7, tranne Windows |
-| B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Svolta su Linux; restano la revisione e Windows |
+| B | B6. Backup e guida | Copia, ripristino in un progetto nuovo, istruzioni | AC15-32, 37 | Svolta; guida completata con B7 e, in parte, su Windows |
+| B | B7. Consegna | Accessi reali, browser automatizzato, Windows, giudizio | AC15-16, 23, 38, 39, 40 | Svolta; [revisione su Windows](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026) con due correzioni, in attesa del ricontrollo |
 | B | B8. Prova definitiva, **dopo il merge** della PR B e prima della chiusura | Memoria con le immagini pubblicate; l'esito entra nella PR di chiusura | AC15-33 | Da iniziare |
 
 **Fra le due PR.** Dopo il merge della PR A, `main` ha pubblicato le prime immagini, risultate [già pubbliche](#4-pacchetti-pubblici). La PR B usa in CI immagini costruite nella propria esecuzione, quindi non ne dipende. Sui PC, prima del merge, si usano [immagini costruite in locale](#immagini-locali-dal-branch); quelle pubblicate servono per AC15-33 e per la dimostrazione.
@@ -470,7 +470,7 @@ I passi 2 e 3 sono un [comando unico](../development.md#costruire-e-provare-le-i
 
 Serve uno **stack proprio**, con nome, segreti e utenti creati per l'occasione. Lo stack `protoforge-production` e gli account reali di Federico non si usano. Nel rapporto: head, sistema, browser, casi eseguiti e **non** eseguiti.
 
-**Prima di cominciare.** Circa 4 GiB di memoria disponibile (`free -m`; con Docker Desktop, memoria assegnata a Docker), porte 443 e 9443 libere, un solo stack acceso. Servono Docker, Java 25, Node 26.15.0, Python 3.12 o più recente e `openssl` nel PATH. Chiudere i programmi pesanti **prima** di costruire: sul PC Windows la costruzione della PR A aveva lasciato liberi 842 MiB.
+**Prima di cominciare.** Circa 4 GiB di memoria disponibile (`free -m`; con Docker Desktop, memoria assegnata a Docker), porte 443 e 9443 libere, un solo stack acceso. Servono Docker, Java 25, Node 26.15.0, Python 3.12 o più recente e `openssl` nel PATH. Chiudere i programmi pesanti **prima** di costruire: sul PC Windows la costruzione della PR A aveva lasciato liberi 842 MiB; durante lo stack della PR B il minimo è stato 2461 MiB.
 
 **Su Linux.** Dalla cartella di un worktree pulito sull'head della PR:
 
@@ -497,8 +497,8 @@ Fra il primo e il secondo comando servono certificato e password del primo ammin
 
 | # | Prova | Attenzione |
 | --- | --- | --- |
-| 1 | Passi 1 e 2 di Linux | La costruzione della PR A era durata circa 4 minuti |
-| 2 | `python tools/testing/production-stack.py --part operation` | Mai eseguito su Windows; su Linux dura circa 3 minuti. La parte `copies` **non va eseguita**: usa segnali e permessi di Linux |
+| 1 | Passi 1 e 2 di Linux | Sul PC di Davide 126 secondi la costruzione, **351 secondi** `production-checks.py` |
+| 2 | `python tools/testing/production-stack.py --part operation` | **Circa 12 minuti** sul PC di Davide, 3 su Linux. Non serve impostare variabili. La fase di rete deve riuscire e dire che il blocco di Nginx verso Internet non è garantito. La parte `copies` **non va eseguita**: usa segnali e permessi di Linux |
 | 3 | mkcert, segreti e avvio dello stack con i tre comandi sopra | AC15-10, 37, 38. Annotare avvisi del browser e se i container leggono i file dei segreti |
 | 4 | `ferma`, `avvia`, `stato` | AC15-30 |
 | 5 | `backup --destinazione <cartella privata>`, poi `ferma` e `ripristina --copia <cartella della copia> --progetto protoforge-revisione-b2` | AC15-32: sostituisce la parte `copies` |
@@ -690,7 +690,7 @@ Scelte d'autore, da guardare nella revisione:
 - **Almeno 12 caratteri**, e nessuno spazio, accento, `$` o `\`, nella password scritta a mano: alcuni programmi interpreterebbero questi caratteri. Un a capo di Windows alla fine è ammesso.
 - **Un segreto perso non si ricrea se lo stack ha già dati**: quello nuovo non li aprirebbe. Il programma chiede di rimetterlo dalla propria copia.
 - **La password del primo amministratore sta in una cartella propria**, che Keycloak riceve intera: dopo la prima accensione il file può mancare senza che Compose rifiuti l'avvio.
-- **Su Linux i file sono leggibili da tutti dentro una cartella accessibile solo al proprietario**, come nei [punti tecnici](#segreti-e-file). Su Windows il programma non cambia i permessi: valgono quelli della cartella personale. **Non provato su Windows.**
+- **Su Linux i file sono leggibili da tutti dentro una cartella accessibile solo al proprietario**, come nei [punti tecnici](#segreti-e-file). Su Windows il programma non cambia i permessi: valgono quelli della cartella personale. Su Windows i container leggono i file: lo stack [si è acceso](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
 
 #### B2. Keycloak e identità
 
@@ -741,7 +741,7 @@ Scelte d'autore:
 
 | ID | Esito | Prova |
 | --- | --- | --- |
-| AC15-10 | Riuscito sul PC Linux; Windows non eseguito | S: da zero a otto container sani in 30 secondi con un comando. Un servizio che non può partire viene nominato, con il suo log e senza segreti |
+| AC15-10 | Riuscito sul PC Linux; su Windows nella [revisione](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026) | S: da zero a otto container sani in 30 secondi con un comando. Un servizio che non può partire viene nominato, con il suo log e senza segreti |
 | AC15-13 | Riuscito sul PC Linux | S: sole porte 443 e 9443, su `127.0.0.1` |
 | AC15-29 | Riuscito sul PC Linux e in CI | S: scorte caricate, secondo tentativo rifiutato, contenuto identico |
 | AC15-30 | Riuscito sul PC Linux | S: dopo arresto e riavvio, e dopo la ricreazione con gli stessi volumi, restano commessa, scorte, riserva, persona, ruoli e provider. Un evento di Manutenzione in attesa nel broker è consegnato a Produzione in entrambi i casi |
@@ -749,7 +749,7 @@ Scelte d'autore:
 | AC15-34 | Riuscito | I e C: versioni uguali; una differenza simulata per ciascun componente è riconosciuta |
 | AC15-36 | Completato con [B5](#b5-prova-completa-in-ci) e [B6](#b6-backup-e-guida) | S: 19 segreti cercati in `docker inspect`, argomenti dei processi, log e uscite del programma, nessuno presente |
 
-Prove in più, senza un criterio proprio: 56 direzioni fra i container, di cui 34 aperte e tutte necessarie; uscita verso Internet del solo Keycloak; a ogni container soltanto i propri segreti; limiti e assenza di swap letti dal kernel; utente non root e file system in sola lettura per tutti.
+Prove in più, senza un criterio proprio: 56 direzioni fra i container, di cui 34 aperte e tutte necessarie; uscita verso Internet del solo Keycloak, **con Docker Engine su Linux** (con Docker Desktop il blocco di Nginx [non è garantito](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026)); a ogni container soltanto i propri segreti; limiti e assenza di swap letti dal kernel; utente non root e file system in sola lettura per tutti.
 
 **Memoria, prima lettura non definitiva.** Immagini locali del commit `6a88c39`, stack appena acceso, 18000 letture in dieci secondi da otto connessioni:
 
@@ -776,7 +776,7 @@ Scelte d'autore:
 
 #### Limiti di B1–B4
 
-- **Windows non eseguito**, né per il programma né per lo stack.
+- **Windows non eseguito** in queste tappe: vedere la [revisione](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
 - **Browser**: Chrome sul PC Linux, con il controllo del certificato disattivato **solo in quella finestra di prova**, perché l'autorità era usa e getta. Il certificato riconosciuto senza avvisi e gli accessi reali sono in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri).
 - **Provider con credenziali finte** in queste tappe.
 - **Rifiuto 401 dei servizi**: l'intestazione `WWW-Authenticate` contiene un indirizzo `http://localhost`, costruito dal servizio che non conosce l'ingresso HTTPS. Il frontend non lo usa. Codice dei servizi non toccato.
@@ -815,7 +815,7 @@ Scelte d'autore:
 | ID | Esito | Prova |
 | --- | --- | --- |
 | AC15-32 | Riuscito | C, S, con dati di prova: vedere sotto |
-| AC15-37 | Guida scritta e riletta; provati su Linux i comandi segnati | S. mkcert, accessi reali e passi nella console sono provati in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri); resta tutto Windows |
+| AC15-37 | Guida scritta e riletta; provati su Linux i comandi segnati | S. mkcert, accessi reali e passi nella console sono provati in [B7](#b7-accessi-reali-browser-e-quadro-dei-criteri), una parte su Windows nella [revisione](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026) |
 
 Casi di AC15-32, tutti riusciti:
 
@@ -837,7 +837,7 @@ Scelte d'autore:
 
 #### Limiti e prove non eseguite in B5–B6
 
-- **Windows non eseguito.** L'avviso per Docker Desktop è provato solo in simulazione.
+- **Windows non eseguito** in queste tappe: vedere la [revisione](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026). L'avviso sulla memoria per Docker Desktop è provato solo in simulazione.
 - **Aggiornamento del commit** provato con le stesse immagini sotto un altro nome, non con una versione diversa dello schema dei dati.
 - **La copia non è cifrata**: la protegge solo l'accesso alla cartella. Su Windows valgono i permessi della cartella personale.
 - **Scaricamento delle immagini dal registro attraverso `avvia`** non provato: le prove usano immagini già sul PC. Lo scaricamento da solo è riuscito il 28 dicembre.
@@ -874,48 +874,83 @@ Sullo stack definitivo `protoforge-production`:
 
 **Sviluppo in HTTP nello stesso browser, AC15-21.** Con lo stesso profilo di Chrome, dopo `https://localhost` e `https://localhost:9443`, il frontend di sviluppo si è aperto su `http://localhost:5173` ed è rimasto in HTTP. Nessuna delle 105 risposte precedenti conteneva HSTS. Il certificato era riconosciuto: con uno non riconosciuto il browser ignorerebbe HSTS e la prova non varrebbe. Provata la pagina iniziale, senza lo stack di sviluppo acceso.
 
-**Quadro dei criteri della PR B.** Tipi di prova come nei [criteri](#criteri-di-accettazione); Windows non è eseguito per nessuno.
+**Quadro dei criteri della PR B.** Tipi di prova come nei [criteri](#criteri-di-accettazione). La colonna Windows riporta ciò che risulta dalla [revisione di Davide](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026), su `df3e386`: dove è scritto «non risulta», i suoi testi non ne parlano. Le prove via API erano con la codifica impostata a mano, prima della correzione.
 
-| ID | Esito | Tipo e sistema | Chi |
-| --- | --- | --- | --- |
-| AC15-10 | Riuscito | C; S su Linux, anche sullo stack definitivo | CI; autore, programmi |
-| AC15-11 | Riuscito | I; C; S: sullo stack definitivo nominate le tre voci mancanti | CI; autore, programmi |
-| AC15-12 | Riuscito | I; S, anche sullo stack definitivo | CI; autore, programmi |
-| AC15-13 | Riuscito | C; S | CI; autore, programmi |
-| AC15-14 | Riuscito | C; S | CI; autore, programmi |
-| AC15-15 | Riuscito; **B alla revisione** | C e S via API; S nel browser | CI; autore, programmi; browser guidato |
-| AC15-16 | Riuscito; **B alla revisione** | C e S via API; S nel browser | CI; autore, programmi; browser guidato |
-| AC15-17 | Riuscito | C; S nel browser | CI; browser guidato |
-| AC15-18 | Riuscito | C; S nel browser | CI; browser guidato |
-| AC15-19 | Riuscito | C; S | CI; autore, programmi |
-| AC15-20 | Riuscito | C; S | CI; autore, programmi |
-| AC15-21 | Riuscito | C; S; S nel browser con certificato riconosciuto. **R non svolta**: nessuna prova di persona | CI; browser guidato |
-| AC15-22 | Riuscito; **B alla revisione** | C; S nel browser, con attesa vera | CI; browser guidato |
-| AC15-23 | Riuscito | R, con navigazione guidata | Federico; browser guidato |
-| AC15-24 | Riuscito | C; S | CI; autore, programmi |
-| AC15-25 | Riuscito | C; S; R per l'uso della console, con navigazione guidata | CI; autore, programmi; Federico; browser guidato |
-| AC15-26 | Riuscito | C e S con un amministratore di prova; R con quello reale, con navigazione guidata. Ricreazione dei container provata solo con quello di prova | CI; autore, programmi; Federico; browser guidato |
-| AC15-27 | Riuscito | C; S | CI; autore, programmi |
-| AC15-28 | Riuscito | I; C | CI; autore, programmi |
-| AC15-29 | Riuscito | C; S. Sullo stack definitivo un solo caricamento | CI; autore, programmi |
-| AC15-30 | Riuscito | C; S | CI; autore, programmi |
-| AC15-31 | Riuscito | C; S | CI; autore, programmi |
-| AC15-32 | Riuscito | C; S con dati di prova e con dati reali | CI; autore, programmi |
-| AC15-33 | **Da fare dopo il merge** | S, con le immagini pubblicate | — |
-| AC15-34 | Riuscito | I; C | CI; autore, programmi |
-| AC15-35 | Riuscito | C; S | CI; autore, programmi |
-| AC15-36 | Riuscito | C; S; ricerca nel diff | CI; autore, programmi |
-| AC15-37 | Riuscito su Linux; **Windows non eseguito** | Comandi eseguiti; i passi non provati sono segnati nella guida | Federico; browser guidato; autore, programmi |
-| AC15-38 | Riuscito su Linux; **Windows non eseguito** | R: Chrome e Firefox snap. Chromium snap non provato | Federico |
-| AC15-39 | Riuscito | R | Federico |
-| AC15-40 | Riuscito | Questa scheda e la PR; Windows dichiarato non eseguito fino alla revisione | Autore |
+| ID | Esito | Tipo e sistema | Chi | Windows, Davide |
+| --- | --- | --- | --- | --- |
+| AC15-10 | Riuscito | C; S su Linux, anche sullo stack definitivo | CI; autore, programmi | Riuscito: otto container sani in 64 s |
+| AC15-11 | Riuscito | I; C; S: sullo stack definitivo nominate le tre voci mancanti | CI; autore, programmi | Riuscito, I |
+| AC15-12 | Riuscito | I; S, anche sullo stack definitivo | CI; autore, programmi | Riuscito, I e S |
+| AC15-13 | Riuscito | C; S | CI; autore, programmi | Riuscito |
+| AC15-14 | Riuscito | C; S | CI; autore, programmi | In parte: console e `master` chiusi sull'ingresso |
+| AC15-15 | Riuscito | C e S via API; S nel browser; B | CI; autore, programmi; browser guidato; revisione | Riuscito, via API e **B** |
+| AC15-16 | Riuscito | C e S via API; S nel browser; B | CI; autore, programmi; browser guidato; revisione | Riuscito, via API e **B** |
+| AC15-17 | Riuscito | C; S nel browser | CI; browser guidato | Non risulta |
+| AC15-18 | Riuscito | C; S nel browser | CI; browser guidato | In parte: Qualità spenta, **B** |
+| AC15-19 | Riuscito | C; S | CI; autore, programmi | Non risulta |
+| AC15-20 | Riuscito | C; S | CI; autore, programmi | Non risulta |
+| AC15-21 | Riuscito | C; S; S nel browser con certificato riconosciuto. **R non svolta**: nessuna prova di persona | CI; browser guidato | Riuscito, **B** |
+| AC15-22 | Riuscito | C; S nel browser, con attesa vera; B | CI; browser guidato; revisione | Riuscito, **B** con 391 s di attesa |
+| AC15-23 | Riuscito | R, con navigazione guidata | Federico; browser guidato | Non eseguito |
+| AC15-24 | Riuscito | C; S | CI; autore, programmi | Riuscito |
+| AC15-25 | Riuscito | C; S; R per l'uso della console, con navigazione guidata | CI; autore, programmi; Federico; browser guidato | Riuscito |
+| AC15-26 | Riuscito | C e S con un amministratore di prova; R con quello reale, con navigazione guidata. Ricreazione dei container provata solo con quello di prova | CI; autore, programmi; Federico; browser guidato | Riuscito con un amministratore di prova |
+| AC15-27 | Riuscito | C; S | CI; autore, programmi | Riuscito |
+| AC15-28 | Riuscito | I; C | CI; autore, programmi | Riuscito, I |
+| AC15-29 | Riuscito | C; S. Sullo stack definitivo un solo caricamento | CI; autore, programmi | Riuscito |
+| AC15-30 | Riuscito | C; S | CI; autore, programmi | Riuscito |
+| AC15-31 | Riuscito | C; S | CI; autore, programmi | Riuscito |
+| AC15-32 | Riuscito | C; S con dati di prova e con dati reali | CI; autore, programmi | In parte: backup e ripristino con i comandi; parte `copies` non eseguita |
+| AC15-33 | **Da fare dopo il merge** | S, con le immagini pubblicate | — | Non eseguito |
+| AC15-34 | Riuscito | I; C | CI; autore, programmi | Riuscito, I |
+| AC15-35 | Riuscito | C; S | CI; autore, programmi | Non risulta |
+| AC15-36 | Riuscito | C; S; ricerca nel diff | CI; autore, programmi | Riuscito |
+| AC15-37 | Riuscito su Linux; in parte su Windows | Comandi eseguiti; i passi non provati sono segnati nella guida | Federico; browser guidato; autore, programmi | In parte: solo i passi segnati nella guida |
+| AC15-38 | Riuscito | R su Linux: Chrome e Firefox snap. Chromium snap non provato | Federico | Riuscito con Chrome |
+| AC15-39 | Riuscito | R | Federico | — |
+| AC15-40 | Riuscito | Questa scheda e la PR | Autore; revisione | Riuscito |
 
 **Limiti di B7.**
 
-- **Windows non eseguito**, fino alla revisione di Davide.
+- **Windows** è provato solo da Davide, nella [revisione](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026): non la parte `copies`, gli accessi reali e AC15-33.
 - **Stessa email per Google e GitHub** non provata qui: le due email sono diverse. Resta la prova di [TSK-14](TSK-14-accesso-completo.md).
 - **Riavvio del PC con lo stack acceso** non provato.
 - **Password persa dell'unico amministratore**: nessun recupero semplice. Conviene crearne un secondo.
+
+#### Revisione di Davide della PR B — 28 e 29 dicembre 2026
+
+[Review](https://github.com/Frero0/ProtoForge/pull/54#pullrequestreview-6534188052) del 28 dicembre su `df3e386be6c590101ddfd9f4d2ad074240d0d1af`, base `5575915a3dcac17a677114a774ab9eca1996247f`. Esito: **modifiche richieste**, per due problemi. [Ricontrollo](https://github.com/Frero0/ProtoForge/pull/54#issuecomment-8178843641) del 29 dicembre sullo stesso head, per chiarire il secondo.
+
+Windows 11 Home build 26300; Docker Desktop 4.43.2, motore 28.3.2, Compose 2.38.2; Python 3.13.1; Java 25.0.5.1; Node 26.15.0; Chrome 159. Stack proprio e utente di prova.
+
+| Prova su Windows | Esito |
+| --- | --- |
+| `build-images.py` | Riuscita in 126 secondi |
+| `production-checks.py` | Riuscita in 351 secondi: 16 gruppi, escluso il caso dei permessi di Linux |
+| `production-stack.py --part operation`, come documentato | **Fallita** al secondo caricamento delle scorte: primo problema |
+| La stessa, con la codifica impostata a mano | Supera le scorte e **si ferma sulla rete**: secondo problema. Le 56 direzioni fra container sono corrette |
+| La stessa, con codifica a mano e senza la fase di rete | Riuscita in 705 secondi: 17 fasi su 18 |
+| Avvio e HTTPS | Otto container sani in 64 secondi; Chrome riconosce il certificato su 443 e 9443 |
+| US02 e US03 nel browser | Riuscite, con navigazione automatizzata |
+| Rinnovo | Dopo 391 secondi senza interventi: token rinnovato, «Aggiorna» senza nuovo accesso |
+| Qualità spenta | 502 e «Qualità non è raggiungibile»; poi torna sana |
+| Sviluppo nello stesso profilo di Chrome | `http://localhost:5173` resta in HTTP |
+| Riavvio, backup e ripristino | Riusciti: 55 secondi il backup, 51 il ripristino, cinque database uguali alla copia |
+
+Memoria di Docker 7,57 GiB; minimo libero su Windows 2461 MiB. Non è AC15-33. **Non eseguiti su Windows:** parte `copies`, accessi reali con Google e GitHub, AC15-33.
+
+**Primo problema, la codifica.** Quando l'uscita di un programma Python è raccolta da un altro, su Windows Python non scrive in UTF-8. La prova legge UTF-8 e «già dei dati» arrivava rovinato. Il rifiuto di `stack.py` era giusto: sbagliava la prova. *Correzione:* tutti i programmi Python avviati da `production-stack.py` passano da un solo punto, che fissa UTF-8 per chi scrive e per chi legge; non serve impostare nulla. *Prova:* su Linux, con `PYTHONIOENCODING=cp1252`, la versione precedente si ferma nello stesso punto. Un caso di `production-checks.py` ripete la simulazione e verifica che senza la correzione fallisca.
+
+**Secondo problema, Nginx verso Internet.** Il blocco sta nella rete su cui Nginx riceve le connessioni del PC, che non traduce gli indirizzi. Davide ha accertato che con Docker Desktop non basta: da una rete uguale una richiesta HTTPS vera riceve 200. Lì le connessioni verso l'esterno le apre un programma di Windows, fuori da quella regola. Quindi:
+
+| Motore | Chi esce verso Internet |
+| --- | --- |
+| Docker Engine su Linux, e CI | Soltanto Keycloak: la prova fallisce se esce un altro |
+| Docker Desktop | Keycloak; anche Nginx **può** uscire. La prova fallisce se esce un altro dei sei container e dichiara che il blocco di Nginx non è garantito |
+
+*Perché il limite è accettabile.* Nginx inoltra soltanto verso i servizi interni indicati nella sua configurazione: nessuna richiesta del browser può fargli scegliere un'altra destinazione. Il blocco è una seconda difesa, utile se Nginx fosse compromesso. Servizi, database e broker restano su reti interne anche con Docker Desktop. La configurazione delle reti non è cambiata.
+
+*Prova.* La regola è in `production-checks.py`, con il motore simulato nelle forme note. **Con Docker Desktop vero la prova corretta non è ancora stata eseguita**: spetta al ricontrollo. L'esito dell'ultimo commit su Linux è nella descrizione della PR.
 
 ### Passi di Federico per B7
 
@@ -954,11 +989,11 @@ Seguire l'ordine. I dettagli sono nella [guida](../development.md#guida-dal-pc-v
 | 17 | `ferma`, poi `ripristina --copia infra/production/backups/<nome> --progetto protoforge-prova-1`; controllare i dati; tornare all'originale | Stessi dati e utenti in entrambi | Mai `down -v` su `protoforge-production` |
 | 18 | `ferma`; avviare lo sviluppo come sempre e aprire `http://localhost:5173` nello stesso browser | La pagina si apre in HTTP | Verifica che HSTS non sia rimasto |
 
-Dopo il merge restano B8, cioè la memoria con le immagini pubblicate, e la chiusura. Le prove su Windows sono di Davide, oppure si dichiarano non eseguite.
+Dopo il merge restano B8, cioè la memoria con le immagini pubblicate, e la chiusura. Le prove su Windows sono nella [revisione di Davide](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
 
 #### Da dove riprendere
 
-PR #54 pronta per la [revisione](#istruzioni-per-il-revisore-della-pr-b). Dopo il merge, nell'ordine:
+PR #54 rivista da Davide; le due [correzioni richieste](#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026) attendono il suo ricontrollo. Dopo il merge, nell'ordine:
 
 1. Portare il clone principale su `main` aggiornato, che da allora ignora segreti e copie.
 2. Fare un backup, poi passare `protoforge-production` alle immagini pubblicate con `avvia --commit <commit di main>`.

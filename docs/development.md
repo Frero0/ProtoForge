@@ -1140,6 +1140,10 @@ Le prove non toccano lo stack definitivo:
 | `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, US02, US03, riavvio, guasti, memoria, backup e ripristino | Circa 6 minuti; con `--part operation` o `--part copies` circa 3 |
 | `python3 tools/testing/realm-parity.py --project <progetto>` | Realm production uguale a quello dello stack locale acceso, salvo le differenze elencate nel file. Aggiunge al realm locale ruoli e utenti degli script di sviluppo | Pochi secondi |
 
+Su Windows `production-checks.py` ha richiesto 351 secondi e `production-stack.py --part operation` circa 12 minuti. La parte `copies` usa segnali e permessi di Linux: su Windows non va eseguita.
+
+**Uscita verso Internet.** Con Docker Engine su Linux esce soltanto Keycloak, per gli accessi con Google e GitHub. Con Docker Desktop il blocco di Nginx **non è garantito**: può uscire anche lui, nessun altro. Il limite è accettato perché Nginx inoltra soltanto verso i servizi interni indicati nella sua configurazione; i dettagli sono nella [scheda](tasks/TSK-15-stack-production.md#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
+
 ### Guida: dal PC vuoto allo stack acceso
 
 Lo **stack** è l'insieme degli otto programmi di ProtoForge, ciascuno in un **container**, cioè un ambiente isolato gestito da Docker. Alla fine l'applicazione si apre su `https://localhost`, solo da questo PC.
@@ -1149,7 +1153,8 @@ Lo **stack** è l'insieme degli otto programmi di ProtoForge, ciascuno in un **c
 **Che cosa è già stato provato.** Accanto a ogni passo c'è uno di questi segni:
 
 - **[Provato]**: eseguito su Linux il 28 dicembre 2026, su stack di prova o sullo stack definitivo. Esiti e autori sono nel [quadro della scheda](tasks/TSK-15-stack-production.md#b7-accessi-reali-browser-e-quadro-dei-criteri).
-- **[Non provato]**: nessuno lo ha ancora eseguito. **Su Windows nessun passo è ancora stato provato.**
+- **[Non provato]**: nessuno lo ha ancora eseguito.
+- **[Anche Windows]**: eseguito anche da Davide su Windows 11 con Docker Desktop, il 28 dicembre 2026. Senza questo segno, su Windows il passo **non** è provato.
 
 #### 1. Installare ciò che serve
 
@@ -1168,14 +1173,14 @@ I **segreti** sono password e chiavi interne. Li crea il programma: non serve co
    python3 tools/production/stack.py segreti
    ```
 
-   *Risultato:* l'elenco dei file creati in `infra/production/secrets/`, senza i valori, e ciò che resta da aggiungere. **[Provato]**
+   *Risultato:* l'elenco dei file creati in `infra/production/secrets/`, senza i valori, e ciò che resta da aggiungere. **[Provato]** **[Anche Windows]**
 2. Controllare che Git non li veda: `git status --short --ignored`. *Risultato:* compare `!! infra/production/secrets/`; `!!` significa «ignorato». **[Provato]**
 
 Non copiare questi file in chat, nelle PR o nelle schermate.
 
 #### 3. Creare il certificato
 
-Il **certificato** permette al browser di aprire `https://localhost` senza avvisi. Lo crea **mkcert**, che registra su questo PC un'autorità valida solo qui. **[Provato: tutto questo punto]** su Ubuntu 26.04, con Chrome e con Firefox installato come snap
+Il **certificato** permette al browser di aprire `https://localhost` senza avvisi. Lo crea **mkcert**, che registra su questo PC un'autorità valida solo qui. **[Provato: tutto questo punto]** su Ubuntu 26.04, con Chrome e con Firefox installato come snap. **[Anche Windows]** con Chrome
 
 1. Installare mkcert dalla [pagina ufficiale](https://github.com/FiloSottile/mkcert#installation). Su Linux serve anche `certutil`, dal pacchetto `libnss3-tools`. Su Ubuntu 26.04 bastano `sudo apt update` e `sudo apt install mkcert libnss3-tools`.
 2. Chiudere i browser ed eseguire `mkcert -install`, senza `sudo` davanti. *Risultato:* mkcert dice che l'autorità locale è installata. Può chiedere la password del PC.
@@ -1222,8 +1227,8 @@ Serve una volta sola, per entrare nella **console**, la pagina da cui si gestisc
    python3 tools/production/stack.py avvia --commit <commit completo>
    ```
 
-   *Risultato:* in circa mezzo minuto, più il tempo di scaricare le immagini la prima volta, «Stack acceso: ogni container è sano». Il commit resta registrato: dopo basta `avvia`. **[Provato]** con immagini già sul PC
-4. Aprire `https://localhost`. *Risultato:* la pagina di ProtoForge, senza avvisi sul certificato. **[Provato]** con Chrome e Firefox
+   *Risultato:* in circa mezzo minuto, più il tempo di scaricare le immagini la prima volta, «Stack acceso: ogni container è sano». Il commit resta registrato: dopo basta `avvia`. **[Provato]** con immagini già sul PC. **[Anche Windows]**, in circa un minuto
+4. Aprire `https://localhost`. *Risultato:* la pagina di ProtoForge, senza avvisi sul certificato. **[Provato]** con Chrome e Firefox. **[Anche Windows]** con Chrome
 
 #### 6. Creare il proprio amministratore
 
@@ -1252,7 +1257,7 @@ Facoltativo: senza, lo stack funziona ma nessuno può registrarsi da sé.
 
    Chiede la password senza mostrarla. *Risultato:* `Provider google: creato` e lo stesso per GitHub. **[Provato]**
 4. Aprire `https://localhost` ed entrare con uno dei due. *Risultato:* «In attesa di abilitazione». **[Provato]** con entrambi
-5. Nella console, realm `protoforge`, **Users**, aprire il nuovo utente. In **Role mapping** assegnare `production`, `quality` o `maintenance`. **[Provato]**
+5. Nella console, realm `protoforge`, **Users**, aprire il nuovo utente. In **Role mapping** assegnare `production`, `quality` o `maintenance`. **[Provato]** **[Anche Windows]** con un utente di prova
 6. Nella pagina di attesa scegliere «Controlla di nuovo». *Risultato:* si entra, senza rifare l'accesso. **[Provato]**
 
 #### 8. Caricare le scorte
@@ -1261,12 +1266,12 @@ Facoltativo: senza, lo stack funziona ma nessuno può registrarsi da sé.
 python3 tools/production/stack.py scorte
 ```
 
-*Risultato:* «Scorte iniziali caricate». Si fa una volta sola: la seconda viene rifiutata senza cambiare nulla. **[Provato]**
+*Risultato:* «Scorte iniziali caricate». Si fa una volta sola: la seconda viene rifiutata senza cambiare nulla. **[Provato]** **[Anche Windows]**
 
 #### 9. Fermare e riaccendere
 
-- Fermare: `python3 tools/production/stack.py ferma`. *Risultato:* «Stack fermo». Dati, utenti e ruoli restano. **[Provato]**
-- Riaccendere: `python3 tools/production/stack.py avvia`. *Risultato:* di nuovo «Stack acceso». **[Provato]**
+- Fermare: `python3 tools/production/stack.py ferma`. *Risultato:* «Stack fermo». Dati, utenti e ruoli restano. **[Provato]** **[Anche Windows]**
+- Riaccendere: `python3 tools/production/stack.py avvia`. *Risultato:* di nuovo «Stack acceso». **[Provato]** **[Anche Windows]**
 - Controllare: `python3 tools/production/stack.py stato`. *Risultato:* otto righe con «sano». **[Provato]**
 
 Se il PC si riavvia con lo stack acceso, i container ripartono insieme a Docker. **[Non provato]**
@@ -1281,14 +1286,14 @@ Non usare `docker compose down -v` su questo stack: **cancella dati, utenti e ru
    python3 tools/production/stack.py backup
    ```
 
-   *Risultato:* «Copia completata», con il nome di una cartella in `infra/production/backups/`, e lo stack di nuovo acceso. Per meno di un minuto l'applicazione non risponde. **[Provato]**
+   *Risultato:* «Copia completata», con il nome di una cartella in `infra/production/backups/`, e lo stack di nuovo acceso. Per meno di un minuto l'applicazione non risponde. **[Provato]** **[Anche Windows]**
 2. Se dice che ci sono **eventi in attesa**, aspettare qualche secondo e ripetere: sono messaggi non ancora arrivati fra i servizi. Se nomina una coda che finisce in `.dlq`, un messaggio è stato scartato e va esaminato prima. **[Provato]**
 
 La copia contiene email, segreti dei provider e chiavi di firma. Resta su questo PC: non si invia e non si allega. **Da sola non basta**: conservare in un posto privato anche una copia di `infra/production/secrets/`.
 
 #### 11. Ripristinare una copia
 
-Il ripristino crea **uno stack nuovo** accanto a quello di partenza, che resta com'è. I due usano gli stessi indirizzi, quindi se ne accende uno alla volta. **[Provato: tutto questo punto]**
+Il ripristino crea **uno stack nuovo** accanto a quello di partenza, che resta com'è. I due usano gli stessi indirizzi, quindi se ne accende uno alla volta. **[Provato: tutto questo punto]** **[Anche Windows]** il ripristino e il ritorno allo stack di partenza, non il resto
 
 1. Fermare lo stack acceso: `python3 tools/production/stack.py ferma`.
 2. Ripristinare, scegliendo un nome mai usato:
