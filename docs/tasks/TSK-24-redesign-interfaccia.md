@@ -22,8 +22,8 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-02 | Home pubblica, Qualità, Manutenzione, più ruoli e attesa; layout separato prima dell'accesso | Realizzata, `dbca116` |
 | UI-03.1 | Ricerca commessa | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.2 | Nuova commessa | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
-| UI-03.3 | Dettaglio commessa | Da avviare |
-| UI-03.4 | Riserva materiali | Da avviare |
+| UI-03.3 | Dettaglio commessa, con il riquadro della riserva | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
+| UI-03.4 | Riserva materiali, pagina del tentativo | Da avviare |
 | UI-03.5 | Lavorazioni | Da avviare |
 | UI-03.6 | Esiti e rilavorazioni | Da avviare |
 | UI-04 | Qualità | Da avviare |
@@ -56,6 +56,8 @@ UI-03.1: titolo con breve descrizione e pulsante «Nuova commessa»; una scheda 
 
 UI-03.2: i cinque campi esistenti in due gruppi, «Dati della commessa» e «Riferimenti tecnici e commerciali»; azione di creazione ed esito dell'invio nella parte finale del modulo; stili in `NewWorkOrder.module.css`. Logica di invio, validazione e focus invariata.
 
+UI-03.3: codice e stato della commessa nell'intestazione, riepilogo con quantità, data e ID, collegamenti a lavorazioni ed esiti; due colonne con specifica e lavorazioni previste da una parte, riserva e preventivo dall'altra; stili in `WorkOrderDetail.module.css`. Su richiesta di Davide stati e data sono tradotti solo a schermo, in `workOrders/presentation.ts`, e la riga «HTTP 200 · Dati salvati in Produzione» non compare più; gli errori conservano il codice HTTP. La data resta in UTC e il valore originale è nell'elemento `time`. Il riquadro della riserva non deduce lo stato dei materiali dal tentativo ricordato dal browser. Lettura, richiesta di riserva e contratti invariati.
+
 ## Evidenze e passaggio di consegne
 UI-03.1, 29 dicembre 2026, Windows, Node 26.15.0:
 - 1.185 test superati in 38 file, TypeScript e build riusciti; lint con il solo avviso già presente in `RequireSession.tsx`.
@@ -69,4 +71,10 @@ UI-03.2, 29 dicembre 2026, Windows, Node 26.15.0:
 - Confronto automatico a 1440 e 390 px: home, diagnostica, macchine ferme, qualità, manutenzione, dettaglio in errore e collegamento non valido sono identici a `dbca116`; la ricerca è identica a UI-03.1.
 - Non eseguito: creazione reale con Keycloak e API accese; lettore di schermo; Linux.
 
-Prossimo punto: UI-03.3, Dettaglio commessa.
+UI-03.3, 29 dicembre 2026, Windows, Node 26.15.0:
+- 1.186 test superati in 38 file, TypeScript e build riusciti; lint con il solo avviso già presente. I test del dettaglio cercano ora stati e data tradotti, l'assenza dei valori grezzi e della riga HTTP, e il valore originale nell'attributo `datetime`.
+- Browser con l'applicazione reale, sessione e risposte simulate, a 1440 e 390 px: commessa appena creata, caricamento, errori 404, 403, 503, 502 e risposta inattesa, ID non valido, sessione scaduta; per la riserva nessun tentativo, tentativo noto o chiuso, invio, rifiuto, esito incerto, memoria locale non valida e risposta arrivata a sessione finita. Stato ordinario anche a 1100, 820 e 320 px; testi alla lunghezza massima o quasi a 1440 e 320 px. Nessuno scorrimento orizzontale. Due clic ravvicinati generano una sola richiesta.
+- Confronto automatico con `81229e4` a 1440 e 390 px su 15 viste: aspetto identico. Lavorazioni, esiti, macchine ferme, qualità e manutenzione sono confrontate nello stato di errore di lettura, non con dati caricati.
+- Non eseguito: prova con Keycloak reale e API accese; lettore di schermo; Linux.
+
+Prossimo punto: UI-03.4, pagina del tentativo di riserva.

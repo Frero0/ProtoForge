@@ -1,0 +1,11 @@
+import type { WorkOrder } from './model';
+// Solo testi a schermo: i valori del contratto restano quelli ricevuti dal servizio.
+export const orderStatusLabels: Record<WorkOrder['status'], string> = { CREATED: 'Creata' };
+export const quoteStatusLabels: Record<WorkOrder['quote']['status'], string> = { ACCEPTED: 'Accettato' };
+const day = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const time = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+/** Data italiana leggibile. Resta in UTC, come l'istante inviato dal servizio. */
+export function readableInstant(value: string) {
+  const instant = new Date(value);
+  return `${day.format(instant)}, ${time.format(instant)} UTC`;
+}

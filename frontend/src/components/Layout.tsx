@@ -4,7 +4,7 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/manrope/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../design/tokens.css';
-import { NavLink, useLocation } from 'react-router';
+import { matchPath, NavLink, useLocation } from 'react-router';
 import { useSession } from '../auth/SessionContext';
 import { displayIdentity, menuFor } from '../auth/oidc';
 import logoutIcon from '../design/assets/logout.svg';
@@ -20,14 +20,15 @@ function initials(name: string) {
 }
 
 // Pagine già ridisegnate: usano tutta l'area di lavoro invece del riquadro comune.
-const fullWidthPages = ['/commesse', '/commesse/nuova'];
+// Il parametro vale un solo segmento: lavorazioni, esiti e riserve restano nel riquadro.
+const fullWidthPages = ['/commesse', '/commesse/nuova', '/commesse/:orderId'];
 export function Layout({ children }: { children: ReactNode }) {
   const session = useSession();
   const { pathname } = useLocation();
   const user = session.status === 'authenticated' ? session.user : null;
   const account = user && { identity: displayIdentity(user.access_token, user.profile), menu: menuFor(user.access_token) };
   const homeStyle = account ? styles.workspaceHome : styles.publicMain;
-  const mainStyle = pathname === '/' ? homeStyle : account && fullWidthPages.includes(pathname) ? styles.workspaceHome : styles.main;
+  const mainStyle = pathname === '/' ? homeStyle : account && fullWidthPages.some(path => matchPath(path, pathname)) ? styles.workspaceHome : styles.main;
 
   return <div className={account ? styles.workspace : styles.publicApp}>
     <a className={styles.skip} href="#contenuto">Vai al contenuto</a>

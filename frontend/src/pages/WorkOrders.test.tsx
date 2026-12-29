@@ -8,6 +8,7 @@ import { SessionContext, type Session } from '../auth/SessionContext';
 import { fakeToken } from '../test/session';
 import { demo, jsonResponse, problemResponse } from '../test/productionFixtures';
 import { fieldLabels, orderFields } from '../workOrders/model';
+import { readableInstant } from '../workOrders/presentation';
 const order = demo.examples.createdResponse;
 let transport: ReturnType<typeof vi.fn<typeof fetch>>;
 function session(status: Session['status'] = 'authenticated', state?: unknown): Session {
@@ -23,7 +24,7 @@ function fillForm() {
   for (const field of orderFields) fireEvent.change(screen.getByLabelText(fieldLabels[field]), { target: { value: String(demo.examples.create[field]) } });
 }
 function submit() { fireEvent.submit(screen.getByRole('button', { name: 'Crea commessa' }).closest('form')!); }
-const detailReady = () => screen.findByText('HTTP 200 · Dati salvati in Produzione');
+const detailReady = () => screen.findByRole('heading', { name: 'Specifica salvata' });
 beforeEach(() => {
   transport = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(jsonResponse(order)));
   vi.stubGlobal('fetch', transport);
@@ -45,7 +46,7 @@ describe('ricerca e modulo controllato', () => {
   it('cerca un UUID valido e apre il dettaglio corretto', async () => {
     start('/commesse'); fireEvent.change(screen.getByLabelText('ID commessa'), { target: { value: order.id } });
     fireEvent.click(screen.getByRole('button', { name: 'Cerca per ID' })); await detailReady();
-    expect(screen.getByRole('heading', { name: 'Dettaglio commessa' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: `Dettaglio commessa ${order.code}` })).toBeInTheDocument();
     expect(transport).toHaveBeenLastCalledWith(`http://localhost:5173/api/production/work-orders/${order.id}`, expect.objectContaining({ method: 'GET' }));
   });
   it('mostra tutti i campi vuoti, con aiuti e senza imporre i placeholder come valori', () => {
@@ -131,13 +132,15 @@ describe('ricerca e modulo controllato', () => {
 });
 
 describe('dettaglio e recupero', () => {
-  it('mostra caricamento e poi tutti i campi con UTC esplicito e operazioni ordinate', async () => {
+  it('mostra caricamento e poi tutti i campi, con stati e data leggibili, UTC esplicito e operazioni ordinate', async () => {
     const unsorted = structuredClone(order); unsorted.specification.operations.reverse();
     transport.mockImplementation(() => Promise.resolve(jsonResponse(unsorted)));
     start(`/commesse/${order.id}`); expect(screen.getByRole('status')).toHaveTextContent('Caricamento'); await detailReady();
-    for (const value of [order.id, order.code, order.status, order.specification.id, order.specification.title,
-      order.specification.materialCode, order.specification.tolerances, order.quote.id, order.quote.status]) expect(screen.getByText(value)).toBeInTheDocument();
-    expect(screen.getByText(`${order.createdAt} · UTC`)).toHaveAttribute('datetime', order.createdAt);
+    for (const value of [order.id, order.code, 'Creata', order.specification.id, order.specification.title,
+      order.specification.materialCode, order.specification.tolerances, order.quote.id, 'Accettato']) expect(screen.getByText(value)).toBeInTheDocument();
+    expect(screen.getByText(readableInstant(order.createdAt))).toHaveAttribute('datetime', order.createdAt);
+    expect(readableInstant('2026-12-31T23:30:15.123Z')).toBe('31 dicembre 2026, 23:30 UTC');
+    expect(screen.queryByText(/HTTP|CREATED|ACCEPTED/)).not.toBeInTheDocument();
     const ordered = [...order.specification.operations].sort((a, b) => a.sequence - b.sequence);
     const items = screen.getAllByRole('listitem'); expect(items).toHaveLength(ordered.length);
     ordered.forEach((op, index) => {
