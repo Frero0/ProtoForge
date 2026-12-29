@@ -33,7 +33,7 @@ Le fasi successive a UI-04 non sono ancora definite.
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
 - Il task non era previsto nella [sequenza](../project-sequence.md) e non ne modifica l'ordine di esecuzione.
-- Ogni pagina ridisegnata usa un proprio file di stili. `WorkOrders.module.css` è condiviso da molte schermate: modificarlo cambierebbe anche quelle non ancora affrontate.
+- Ogni pagina ridisegnata usa un proprio file di stili. `WorkOrders.module.css` è condiviso da molte schermate: modificarlo cambierebbe anche quelle non ancora affrontate. Unica eccezione, chiesta da Davide: la correzione del pulsante «Aggiorna».
 - Aperto: revisore dell'applicativo, da indicare prima della PR secondo la [revisione indipendente](README.md#revisione-indipendente). La revisione visiva non la sostituisce.
 
 ## Branch
@@ -110,5 +110,12 @@ Icone della build, 29 dicembre 2026, Windows, Node 26.15.0. Vite incorporava nel
 - Le 26 schermate sono identiche, pixel per pixel, a quelle della build precedente con la regola disattivata nel solo browser di prova. I 14 file pubblicati sono uguali ai sorgenti.
 - 1.192 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente. In un'esecuzione precedente `WorkPlanning.test.tsx` non si era caricato per un errore di Vite sui file di `contracts/` («Denied ID»); non si è ripetuto nella suite completa successiva né in 16 caricamenti di prova. Causa non accertata.
 - Non eseguito: immagine completa costruita dalla CI, Keycloak e API reali, altri browser.
+
+Pulsante «Aggiorna», 29 dicembre 2026, Windows, Node 26.15.0. Approvato da Davide. Al passaggio del mouse il testo diventava bianco su sfondo bianco: `.quiet:hover` in `WorkOrders.module.css` cambiava solo il testo, contando sullo sfondo blu del layout, che però `.quiet` copre. Il difetto era già su main. Ora la stessa regola indica anche lo sfondo, il blu degli altri pulsanti, e non vale per i pulsanti disattivati.
+- Misure nel browser a 1440 e 390 px, con il simulatore dei test, su Macchine ferme, elenco dei lotti, lotto, pezzo, elenco delle macchine e scheda della macchina: contrasto al passaggio del mouse da 1 a 11,1. Colori a riposo, contorno del focus e altezza invariati; focus e mouse insieme restano leggibili. Il pulsante disattivato conserva i colori di riposo, attenuati come prima.
+- Lo stile è lo stesso di «Precedente», «Successiva», «Chiudi l'avviso», «Scarta il testo» e «Scarta il modulo», corretti insieme. I primi tre sono stati provati, gli ultimi due no.
+- Lavorazioni ed Esiti hanno stili propri e non cambiano. Le altre sei pagine a riposo sono identiche al pixel, a entrambe le larghezze.
+- 1.197 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
+- Osservato, non corretto: in Lavorazioni ed Esiti la fascia accanto ad «Aggiorna» cambia larghezza, fino a 19 px, secondo le cifre dell'orario di lettura.
 
 Prossimo punto: UI-04, Qualità.
