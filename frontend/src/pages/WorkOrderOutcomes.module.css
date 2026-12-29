@@ -10,7 +10,8 @@
 .overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--pf-space-24); }
 .reading { display: contents; }
 .reading > * { grid-column: 1 / -1; margin: 0 0 var(--pf-space-24); }
-.reading > :last-child { grid-column: auto; gap: var(--pf-space-8) var(--pf-space-16); margin: 0; font-size: 14px; line-height: 22px; }
+/* Cifre della stessa larghezza: l'orario cambia a ogni lettura e non deve spostare la fascia accanto. */
+.reading > :last-child { grid-column: auto; gap: var(--pf-space-8) var(--pf-space-16); margin: 0; font-size: 14px; line-height: 22px; font-variant-numeric: tabular-nums; }
 .reading:not(:last-child) > :last-child { grid-column: 2; flex-direction: column; align-items: flex-start; }
 .reading:not(:last-child) > :last-child, .counts { grid-row: 2; }
 .counts { grid-column: 1; display: grid; grid-template-columns: repeat(6, auto); margin: 0; border-radius: var(--pf-radius-panel); background: var(--pf-color-hero); }

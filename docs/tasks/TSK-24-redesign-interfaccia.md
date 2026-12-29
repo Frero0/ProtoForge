@@ -116,6 +116,10 @@ Pulsante «Aggiorna», 29 dicembre 2026, Windows, Node 26.15.0. Approvato da Dav
 - Lo stile è lo stesso di «Precedente», «Successiva», «Chiudi l'avviso», «Scarta il testo» e «Scarta il modulo», corretti insieme. I primi tre sono stati provati, gli ultimi due no.
 - Lavorazioni ed Esiti hanno stili propri e non cambiano. Le altre sei pagine a riposo sono identiche al pixel, a entrambe le larghezze.
 - 1.197 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
-- Osservato, non corretto: in Lavorazioni ed Esiti la fascia accanto ad «Aggiorna» cambia larghezza, fino a 19 px, secondo le cifre dell'orario di lettura.
+
+Orario dell'ultima lettura, 29 dicembre 2026, Windows, Node 26.15.0. Approvato da Davide. In Lavorazioni ed Esiti le cifre avevano larghezze diverse e la fascia accanto si spostava a ogni lettura. Ora gli stili delle due pagine usano cifre a larghezza fissa; componente, testo e letture non cambiano.
+- Browser con il simulatore dei test e un orologio simulato, a 1440, 1100, 820, 390 e 320 px: 17 orari diversi in Esiti e 5 in Lavorazioni. Prima la fascia variava fino a 19 px in Esiti e 16 in Lavorazioni; dopo, orario, pulsante, fascia e celle restano nella stessa posizione. Nessuno scorrimento orizzontale.
+- In un minuto, prima e dopo: 12 letture automatiche in Esiti, nessuna in Lavorazioni.
+- 1.197 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
 
 Prossimo punto: UI-04, Qualità.
