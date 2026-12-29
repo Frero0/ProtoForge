@@ -27,7 +27,8 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-03.5 | Lavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-03.6 | Esiti e rilavorazioni | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-04.0 | Focus da tastiera ai limiti degli elenchi a pagine, nel componente condiviso | Realizzata; approvata da Davide il 29 dicembre 2026 |
-| UI-04 | Redesign delle pagine Qualità | Da avviare |
+| UI-04.1 | Lotti da verificare | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
+| UI-04 | Altre pagine Qualità: lotto e verifica del pezzo | Da avviare |
 
 Le fasi successive a UI-04 non sono ancora definite.
 
@@ -149,4 +150,15 @@ UI-04.0, focus negli elenchi a pagine, 29 dicembre 2026, Windows, Node 26.15.0. 
 - Aspetto a riposo identico al pixel a `ui/commesse` nelle tre pagine, a entrambe le larghezze. Cambia solo il contorno del focus, visibile da tastiera.
 - 1.210 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati lettore di schermo e altri browser.
 
-Prossimo punto: UI-04, redesign delle pagine Qualità, da avviare su indicazione di Davide.
+UI-04.1, Lotti da verificare, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. La pagina usa il design system e tutta l'area di lavoro, come Commesse. Gli stili sono in `OpenLots.module.css`.
+- Ogni lotto è una scheda con codice, data di apertura e i cinque conteggi già presenti. «Da verificare» e «Da riverificare», che tengono il lotto nell'elenco, sono più grandi; gli zeri sono attenuati.
+- I lotti con pezzi tornati dalla rilavorazione hanno un avviso arancione con il loro numero. L'ordine resta quello del servizio, dal meno recente.
+- Il collegamento resta uno solo, sul codice, e ora copre tutta la scheda; «Apri il lotto» lo rende visibile.
+- Date e numeri sono in notazione italiana; l'istante originale resta nell'attributo della data. Sopra l'elenco compare quanti lotti contiene.
+- L'elenco non ha paginazione né filtri, come da [contratto](../../contracts/quality/README.md#elenco-dei-lotti-aperti): nessuno dei due è stato aggiunto.
+- Lettura ogni 5 secondi, elenco vuoto, errori, sessione finita e permessi invariati; nessun comando inviato.
+- Browser con il simulatore dei test: elenco, elenco vuoto ed errore a 1440 e 390 px; codice di 32 caratteri e lotto da un milione di pezzi a sette larghezze da 320 a 1440 px, senza scorrimento orizzontale. Tastiera, clic e riletture a 1440 e 390 px.
+- Le pagine del lotto e del pezzo sono identiche a `ui/commesse`, al pixel e negli stili, a 1440 e 390 px.
+- Un test nuovo; quelli esistenti non sono cambiati. 1.211 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
+
+Prossimo punto: UI-04.2, dettaglio del lotto, avviata da Davide il 29 dicembre 2026.

@@ -22,6 +22,14 @@ describe('elenco dei lotti', () => {
     await open('/qualita'); expect(screen.getAllByRole('article')).toHaveLength(1); expect(screen.getByRole('link', { name: 'PF-DEMO-005' })).toHaveAttribute('href', lotPath(PFD005));
     plant.openLot(PF026); await pass(5000); expect(screen.getByRole('link', { name: 'PF-026' })).toBeInTheDocument(); expect(plant.commands()).toHaveLength(0);
   });
+  it('per ogni lotto mostra tutti i conteggi e un solo collegamento, e segnala i pezzi tornati dalla rilavorazione', async () => {
+    plant.openLot(PF026); accept(1); reject(2); reject(3); rework(3); await open('/qualita'); const [first, second] = screen.getAllByRole('article');
+    const counts = (lot: HTMLElement) => within(lot).getAllByRole('term').map(term => `${term.textContent} ${term.nextElementSibling!.textContent}`);
+    expect(first).toHaveAccessibleName('Lotto PF-DEMO-005'); expect(counts(first)).toEqual(['Pezzi 5', 'Da verificare 2', 'Da riverificare 1', 'Accettati 1', 'Respinti 1']); expect(first).toHaveTextContent('1 pezzo rilavorato da riverificare');
+    expect(second).toHaveAccessibleName('Lotto PF-026'); expect(counts(second)).toEqual(['Pezzi 20', 'Da verificare 20', 'Da riverificare 0', 'Accettati 0', 'Respinti 0']); expect(second).not.toHaveTextContent('rilavorat');
+    for (const lot of [first, second]) expect(within(lot).getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByText('2 lotti')).toBeInTheDocument(); reject(4); rework(4); await pass(5000); expect(first).toHaveTextContent('2 pezzi rilavorati da riverificare'); expect(plant.commands()).toHaveLength(0);
+  });
   it('un elenco vuoto non è un errore e la lettura continua', async () => {
     plant = new Plant(); await open('/qualita'); expect(screen.getByText(/Nessun lotto da verificare/)).toBeInTheDocument(); const before = reads(); await pass(10000); expect(reads()).toBe(before + 2);
   });
