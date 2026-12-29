@@ -404,8 +404,8 @@ def session(lab):
     person.sign_in(*lab.person)
     first = person.tokens
     access_claims, refresh_claims = claims(first['access_token']), claims(first['refresh_token'])
-    found = [first['expires_in'], access_claims['exp'] - access_claims['iat'], first['refresh_expires_in'], refresh_claims['exp'] - refresh_claims['iat']]
-    require(found == [300, 300, 1800, 1800], f'durate inattese: {found}')
+    checks.lifetime('token di accesso', 300, access_claims['exp'] - access_claims['iat'], first['expires_in'])
+    checks.lifetime('refresh token', 1800, refresh_claims['exp'] - refresh_claims['iat'], first['refresh_expires_in'])
     longest = parity.from_file()['realm.ssoSessionMaxLifespan']
     require(longest == 28800 and 'offline_access' not in first['scope'], 'durata massima della sessione inattesa')
     lab.expect(200, SITE + '/api/production/machine-stoppages', token=first['access_token'])
