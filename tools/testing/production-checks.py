@@ -46,6 +46,28 @@ def put(path, text):
     path.write_bytes(text.encode())
 
 
+def python(script, *arguments, **environment):
+    """Come avviare un programma Python della repository e leggerne l'uscita: ogni avvio delle prove passa da qui.
+
+    Se l'uscita non è un terminale, Python scrive nella codifica del sistema, che su Windows non è UTF-8: qui si fissa la stessa
+    per chi scrive e per chi legge."""
+    return dict(args=[sys.executable, '-u', str(ROOT / script), *map(str, arguments)], env={**os.environ, **environment, 'PYTHONIOENCODING': 'utf-8'},
+                text=True, encoding='utf-8', errors='replace')
+
+
+def internet(engine, out):
+    """Chi può uscire verso Internet, secondo il motore che Docker dichiara: l'esito da mostrare, oppure un fallimento.
+
+    Conta dove gira il motore, non il sistema da cui si lancia la prova. Dopo il nome può esserci una variante."""
+    desktop = engine.lower().startswith('docker desktop')
+    allowed = {'keycloak', 'nginx'} if desktop else {'keycloak'}
+    require('keycloak' in out and set(out) <= allowed, f'uscita verso Internet con «{engine}» da: {sorted(out)}; ammessi: {sorted(allowed)}')
+    if not desktop:
+        return 'verso Internet esce soltanto Keycloak'
+    return (f'con «{engine}» il blocco di Nginx verso Internet NON è garantito: in questa prova Nginx {"esce" if "nginx" in out else "non esce"}. '
+            'Keycloak esce, come previsto; gli altri sei container no')
+
+
 # -- certificati usa e getta --------------------------------------------------------------------------------------
 
 def openssl(*arguments):
@@ -448,7 +470,49 @@ def networks(bench):
     ok('Reti', 'accettati solo intervalli privati per --rete; versioni di PostgreSQL confrontate')
 
 
-CASES = [generation, permissions, sound, each_secret, every_public_value, malformed, first_start, certificates, broker, ports, commit, docker_off, all_together, versions, memory, networks]
+def encoding(bench):
+    """Un PC che non usa UTF-8, simulato: un messaggio con lettere accentate deve arrivare intero alla prova che lo cerca."""
+    before = os.environ.get('PYTHONIOENCODING')
+    os.environ['PYTHONIOENCODING'] = 'cp1252'
+    try:
+        # Una cartella che Git non ignora: il programma la rifiuta subito, senza Docker e senza creare nulla.
+        launch = python('tools/production/stack.py', 'segreti', '--progetto', PROJECT, '--segreti', ROOT / 'docs/prova')
+        good = subprocess.run(**launch, capture_output=True)
+        bad = subprocess.run(**{**launch, 'env': dict(os.environ)}, capture_output=True)
+    finally:
+        if before is None:
+            del os.environ['PYTHONIOENCODING']
+        else:
+            os.environ['PYTHONIOENCODING'] = before
+    require(not (ROOT / 'docs/prova').exists(), 'il comando rifiutato ha creato la cartella')
+    require(good.returncode and 'è nella repository' in good.stderr, f'messaggio illeggibile: {good.stderr!r}')
+    require(bad.returncode and 'è nella repository' not in bad.stderr, 'la simulazione non riproduce il difetto')
+    # Un avvio scritto a parte tornerebbe a dipendere dal PC.
+    require('sys.executable' not in (ROOT / 'tools/testing/production-stack.py').read_text(encoding='utf-8'), 'production-stack.py avvia Python senza passare da python()')
+    ok('Codifica', 'messaggi letti interi anche se il PC non usa UTF-8; senza la correzione lo stesso caso fallisce')
+
+
+def egress(bench):
+    """La regola sull'uscita verso Internet, senza Docker."""
+    linux, forms = 'Ubuntu 26.04.1 LTS', ('Docker Desktop', 'Docker Desktop (containerized)')
+    def refused(engine, *out):
+        try:
+            internet(engine, set(out))
+        except Failed:
+            return True
+        return False
+    require(internet(linux, {'keycloak'}) == 'verso Internet esce soltanto Keycloak', 'esito inatteso su Linux')
+    require(refused(linux, 'keycloak', 'nginx') and refused(linux), 'su Linux accettata l\'uscita di Nginx o l\'assenza di quella di Keycloak')
+    for engine in forms:
+        for out, words in (({'keycloak', 'nginx'}, 'Nginx esce'), ({'keycloak'}, 'Nginx non esce')):
+            text = internet(engine, out)
+            require('NON è garantito' in text and words in text and 'soltanto' not in text, f'{engine}: limite non dichiarato')
+        require(refused(engine, 'keycloak', 'nginx', 'production') and refused(engine, 'keycloak', 'postgres') and refused(engine, 'nginx'),
+                f'{engine}: accettato un container in più o Keycloak senza uscita')
+    ok('Uscita', 'verso Internet solo Keycloak su Linux; con Docker Desktop, nelle due forme, anche Nginx ma nessun altro, con il limite dichiarato')
+
+
+CASES = [generation, permissions, sound, each_secret, every_public_value, malformed, first_start, certificates, broker, ports, commit, docker_off, all_together, versions, memory, networks, encoding, egress]
 
 
 def main():

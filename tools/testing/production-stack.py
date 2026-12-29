@@ -97,7 +97,7 @@ class Lab:
     def run(self, *arguments, refused=False):
         """Il programma come lo usa una persona. Ciò che scrive si conserva, per cercarvi segreti alla fine."""
         started = time.monotonic()
-        result = stack.command(*self.program(*arguments))
+        result = subprocess.run(**self.program(*arguments), capture_output=True)
         text = result.stdout + result.stderr
         self.shown += text
         require((result.returncode != 0) == refused, f'stack.py {arguments[0]}: esito inatteso {result.returncode}\n{self.clean(text)[-3000:]}')
@@ -105,11 +105,11 @@ class Lab:
 
     def program(self, *arguments, project=None):
         where = () if '--segreti' in arguments else ('--segreti', str(self.folder))
-        return sys.executable, '-u', str(ROOT / 'tools/production/stack.py'), *arguments, '--progetto', project or self.project, *where
+        return checks.python('tools/production/stack.py', *arguments, '--progetto', project or self.project, *where)
 
     def interrupted(self, words, how, *arguments):
         """Avvia il programma e lo interrompe appena scrive certe parole. Restituisce tutto ciò che ha scritto."""
-        process = subprocess.Popen(self.program(*arguments), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+        process = subprocess.Popen(**self.program(*arguments), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         text = ''
         for line in process.stdout:
             text += line
@@ -301,8 +301,9 @@ def networks(lab):
         # Con l'indirizzo numerico: un nome non risolto non basterebbe a dire che l'uscita è chiusa.
         address = socket.getaddrinfo('github.com', 443, socket.AF_INET)[0][4][0]
         out = {service for service, yes in zip(SERVICES, pool.map(lambda s: reaches(s, address, 443), SERVICES)) if yes}
-    require(out == {'keycloak'} and reaches('keycloak', 'github.com', 443), f'uscita verso Internet da: {sorted(out)}')
-    ok('AC15-10', 'verso Internet esce soltanto Keycloak')
+    outcome = checks.internet(docker('info', '--format', '{{.OperatingSystem}}').strip(), out)
+    require(reaches('keycloak', 'github.com', 443), 'Keycloak non raggiunge github.com per nome')
+    ok('AC15-10', outcome)
 
 
 def identity(lab):
@@ -359,8 +360,8 @@ def providers(lab):
     file = lab.folder / stack.PROVIDERS
     checks.put(file, f'GOOGLE_CLIENT_ID=cliente-finto\nGOOGLE_CLIENT_SECRET={fake}\nGITHUB_CLIENT_ID=\nGITHUB_CLIENT_SECRET=\n')
     def configure(*options):
-        result = stack.command(sys.executable, str(ROOT / 'tools/development/provision-identity-providers.py'), '--production', '--config', str(file),
-                               '--admin', lab.admin[0], *options, env=dict(os.environ, KEYCLOAK_ADMIN_PASSWORD=lab.admin[1]))
+        result = subprocess.run(**checks.python('tools/development/provision-identity-providers.py', '--production', '--config', file, '--admin', lab.admin[0],
+                                                *options, KEYCLOAK_ADMIN_PASSWORD=lab.admin[1]), capture_output=True)
         lab.shown += result.stdout + result.stderr
         return result
     unknown = configure()
@@ -678,7 +679,7 @@ def backup(lab):
 def restore_refused(lab):
     new = lab.projects[1]
     def refused(copy, *words, options=(), project=new):
-        text = stack.command(*lab.program('ripristina', '--copia', str(copy), *options, project=project))
+        text = subprocess.run(**lab.program('ripristina', '--copia', str(copy), *options, project=project), capture_output=True)
         shown = text.stdout + text.stderr
         lab.shown += shown
         require(text.returncode and all(word in shown for word in words), f'atteso {words}:\n{lab.clean(shown)}')
@@ -703,7 +704,7 @@ def restore_refused(lab):
     refused(half, 'interrotta a metà')
     ok('AC15-32', 'copia incompleta rifiutata: file mancante, riepilogo mancante, backup interrotto')
     other = lab.folder.with_name('altri-segreti')
-    stack.command(*lab.program('segreti', '--segreti', str(other), project=new))
+    subprocess.run(**lab.program('segreti', '--segreti', str(other), project=new), capture_output=True)
     refused(lab.copy, 'INVENTORY_CLIENT_SECRET non è quello', f'{stack.SUBJECT} non è quello', options=('--segreti', str(other)))
     ok('AC15-32', 'segreti diversi riconosciuti prima di creare qualcosa')
     refused(lab.copy, f'già occupata dallo stack {lab.project}', 'ferma')

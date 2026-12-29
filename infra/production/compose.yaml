@@ -91,7 +91,7 @@ services:
       - ./keycloak/start.sh:/opt/protoforge/start.sh:ro
       - ./keycloak/protoforge-realm.json:/opt/keycloak/data/import/protoforge-realm.json:ro
     tmpfs: ["/tmp:size=64m", "/opt/keycloak/data:uid=1000,gid=0,mode=0770,size=64m"]
-    # Solo Keycloak esce verso Internet, per completare gli accessi con Google e GitHub.
+    # Keycloak esce verso Internet, per completare gli accessi con Google e GitHub. Per gli altri vedere «entrance», più sotto.
     networks: [materials, production-entrance, quality-entrance, maintenance-entrance, internet]
     mem_limit: 1024m
     memswap_limit: 1024m
@@ -199,7 +199,9 @@ services:
 # «internal» toglie l'uscita verso l'esterno. Le sottoreti sono piccole ed esplicite perché Docker, da solo, ne offre circa
 # trenta in tutto: due stack completi insieme a quelli di sviluppo le esaurirebbero. Il prefisso lo sceglie stack.py.
 networks:
-  # Qui Nginx riceve le connessioni del PC. Senza traduzione degli indirizzi non può aprirne verso Internet.
+  # Qui Nginx riceve le connessioni del PC. Con Docker Engine su Linux, senza traduzione degli indirizzi, non può aprirne verso
+  # Internet. Con Docker Desktop può: lì le connessioni verso l'esterno le apre un programma del PC, fuori da questa regola.
+  # Limite accettato: Nginx inoltra soltanto verso i servizi interni indicati nella sua configurazione.
   entrance:
     driver_opts: {com.docker.network.bridge.enable_ip_masquerade: "false"}
     ipam: {config: [{subnet: "${PROTOFORGE_SUBNET:?usare tools/production/stack.py}.0/28"}]}
