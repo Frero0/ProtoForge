@@ -33,8 +33,9 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-05.1 | Elenco delle macchine di Manutenzione | Realizzata; approvata graficamente da Davide il 29 dicembre 2026 |
 | UI-05.2 | Dettaglio della macchina, con fermo e ripristino | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-05.3 | Macchine ferme, viste da Produzione | Realizzata; approvata da Davide il 29 dicembre 2026 |
+| UI-06.1 | Diagnostica di Produzione | Realizzata; approvata da Davide il 29 dicembre 2026 |
 
-Le fasi successive a UI-05.3 non sono ancora definite.
+Le fasi successive a UI-06.1 non sono ancora definite.
 
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
@@ -44,10 +45,11 @@ Le fasi successive a UI-05.3 non sono ancora definite.
 
 ## Branch
 - Base di partenza: main aggiornato, `9ac933475e5f7fdf66ddd898b22696f08480fa5a`.
-- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`, e tutta UI-04, integrata nello stesso giorno in fast-forward da `458dc36` a `4932340`.
+- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`, e tutta UI-04, integrata nello stesso giorno in fast-forward da `458dc36` a `4932340`, e tutta UI-05, sempre in fast-forward, da `4932340` a `e24a635`.
 - Branch di lavoro di UI-03: `ui/commesse`, creato da `ui/redesign` in `dbca116`. Eccezione alla base main: UI-03 usa il design system e il layout di UI-01 e UI-02, non ancora integrati su main.
 - Branch di lavoro di UI-04: `ui/qualita`, creato da `ui/redesign` in `458dc36618c0a843e87f9a0f186b2f12f6d1cb97`, per lo stesso motivo.
 - Branch di lavoro di UI-05: `ui/manutenzione`, creato da `ui/redesign` in `4932340dc934177d475a89f33941d8c221107503`, per lo stesso motivo.
+- Branch di lavoro di UI-06: `ui/diagnostica`, creato da `ui/redesign` in `e24a635c6f218ac3c0b4b280badd0791b825c595`, per lo stesso motivo.
 - Destinazione della PR: main, a partire da `ui/redesign`. Nessuna PR è aperta.
 
 ## Criteri di accettazione
@@ -237,13 +239,13 @@ UI-05.3, Macchine ferme, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da D
 - Browser con il simulatore dei test: 16 situazioni a 1440 e 390 px, fra cui assenza di alternative, alternativa che si libera, uno o due ritorni in servizio, errori, attesa, sessione finita, piano preselezionato e piano cambiato. Provati tastiera, focus e larghezze fra 320 e 1600 px. Nessun comando inviato. Undici situazioni delle altre pagine, a 1440, 700 e 390 px, sono identiche a prima, anche nel pacchetto di produzione.
 - Due test nuovi. In due test esistenti il controllo sulla frase unica della lavorazione è diventato un controllo su stato, commessa, lavorazione e operatore, perché ora sono campi distinti. 1.224 test superati in 39 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-Riepilogo di UI-05, 29 dicembre 2026. Tre commit locali in `ui/manutenzione` sopra `4932340`, non ancora integrati in `ui/redesign`:
+Riepilogo di UI-05, 29 dicembre 2026. Tre commit locali sopra `4932340`, creati in `ui/manutenzione` e integrati in `ui/redesign`:
 
 | Commit | Contenuto | Test superati |
 | --- | --- | --- |
 | `0905478` | UI-05.1, elenco delle macchine | 1.219 |
 | `5625d94` | UI-05.2, dettaglio della macchina | 1.222 |
-| Quello che contiene questa tabella, `feat(frontend): ridisegna Macchine ferme` | UI-05.3, Macchine ferme | 1.224 |
+| `e24a635` | UI-05.3, Macchine ferme | 1.224 |
 
 Per ognuno sono riusciti anche TypeScript, build e lint, e le schermate sono state provate con il simulatore dei test su desktop e mobile, come descritto sopra.
 
@@ -252,6 +254,16 @@ Verifiche ancora mancanti per UI-05:
 - Lettore di schermo, altri browser e dispositivi touch reali; il mobile è stato provato come larghezza della finestra.
 - Linux e immagine completa costruita dalla CI; il pacchetto di produzione è stato provato in locale, senza l'immagine nginx.
 - Aspetto del dettaglio commessa con i dati e del tentativo di riserva dopo le modifiche a `Shared.module.css`, già aperto da UI-04.
-- Revisione indipendente di tutta UI-05, e poi quella sulla PR, con il revisore ancora da indicare.
+- Revisione indipendente sulla PR, con il revisore ancora da indicare.
 
-Prossimo punto: revisione indipendente di UI-05. Delle pagine principali resta da ridisegnare Diagnostica.
+Esito della review indipendente di Codex, 29 dicembre 2026: positivo sul commit `e24a635`, come riferito da Davide.
+
+UI-06.1, Diagnostica di Produzione, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide. Gli stili propri sono in `Diagnostics.module.css`.
+- In alto l'esito della verifica, con segno, colore, messaggio e codice HTTP; accanto, «Ripeti la verifica». Sotto, due schede: account e ruolo; raggiungibilità di Produzione e permesso di accesso.
+- Raggiungibilità e permesso si ricavano dalla sola risposta già ricevuta. Il permesso è «Autorizzato» o «Negato» solo se Produzione lo ha detto; altrimenti resta «Non verificato».
+- La pagina dichiara che l'esito riguarda solo Produzione. Nessun controllo su altri servizi, nessuna statistica.
+- Richiesta, controllo della risposta, messaggi e permessi non cambiano. Resta una sola lettura, `GET /api/production/diagnostics`, ripetuta soltanto su richiesta.
+- Browser con il simulatore: 14 situazioni a 1440 e 390 px, compresi attesa, 401, 403, 404, 503, servizio non raggiungibile, rete assente, tempo scaduto, risposta inattesa, più ruoli e sessione finita. Provati tastiera, ripetizione e larghezze fra 320 e 1600 px. Undici situazioni delle altre pagine, a 1440, 700 e 390 px, sono identiche a `e24a635` nel pacchetto di produzione.
+- Dieci test nuovi; quelli esistenti non sono cambiati. 1.234 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Alla prima esecuzione tre file non si erano caricati per l'errore intermittente «Denied ID» di Vite sui file di `contracts/`; ripetuta l'intera suite, è passata. Non provati Keycloak e API reali, lettore di schermo e altri browser.
+
+Prossimo punto: uniformazione delle schermate secondarie.
