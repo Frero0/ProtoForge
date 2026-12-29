@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProxyOptions } from 'vite';
 import config from '../vite.config';
 const proxy = (config as { server: { proxy: Record<string, ProxyOptions> } }).server.proxy;
@@ -20,4 +20,10 @@ describe('proxy di sviluppo', () => {
       expect(response.writeHead).toHaveBeenCalledWith(502, expect.objectContaining({ 'X-ProtoForge-Proxy-Error': 'unavailable' }));
       expect(response.end).toHaveBeenCalledWith(JSON.stringify({ code }));
     });
+});
+describe('cartelle leggibili', () => {
+  const allowed = async () => { vi.resetModules(); return ((await import('../vite.config')).default as { server: { fs?: object } }).server.fs; };
+  afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
+  it('nei test aggiunge soltanto contracts/', async () => expect(await allowed()).toEqual({ allow: ['.', '../contracts'] }));
+  it('fuori dai test lascia la regola predefinita di Vite', async () => { vi.stubEnv('VITEST', undefined); expect(await allowed()).toBeUndefined(); });
 });

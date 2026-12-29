@@ -27,6 +27,9 @@ export default defineConfig({
   build: { assetsInlineLimit: 0 },
   server: {
     host: 'localhost', port: 5173, strictPort: true,
+    // Solo nei test, che leggono i dati di esempio da contracts/: se Vitest 5.1.2 riprende dalla cache un modulo che li
+    // importa, non ne registra il permesso di lettura e Vite li nega («Denied ID»). Sviluppo e build restano su frontend/.
+    ...(process.env.VITEST ? { fs: { allow: ['.', '../contracts'] } } : {}),
     proxy: {
       '^/api/production/': service('http://127.0.0.1:8080', 'PRODUCTION_UNAVAILABLE'),
       '^/api/quality/': service('http://127.0.0.1:8082', 'QUALITY_UNAVAILABLE'),

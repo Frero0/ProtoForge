@@ -36,6 +36,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-06.1 | Diagnostica di Produzione | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-06.2 | Schermate secondarie: indirizzi errati, accesso, sessione, errore di visualizzazione | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-07.1 | Rifiniture finali: scheda dei messaggi, titolo in uscita, testo dell'accesso non riuscito, attesa in Qualità | Realizzata; approvata da Davide il 29 dicembre 2026 |
+| UI-07.2 | Correzione dell'errore «Denied ID» nei test; nessuna schermata | Realizzata; approvata da Davide il 29 dicembre 2026 |
 
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
@@ -299,8 +300,32 @@ UI-07.1, rifiniture finali, 29 dicembre 2026, Windows, Node 26.15.0. Approvata d
 - Dopo un accesso non riuscito il testo è «Accesso non completato. Puoi riprovare.», corretto sia accanto ad «Accedi di nuovo» sia nella pagina iniziale. In `auth/` cambia solo questa stringa, come autorizzato da Davide.
 - Nelle tre pagine di Qualità l'attesa della prima lettura ha il riquadro e l'indicatore già usati in Manutenzione. Con i dati caricati le pagine non cambiano.
 - Browser con sessione e servizi simulati, 35 situazioni a 1440 e 390 px: 58 confronti identici a `a25b227`; gli altri 12 sono le sei situazioni modificate, alle due larghezze.
-- Un test nuovo. 1.238 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
+- Commit locale `94665af` in `ui/rifiniture`. Un test nuovo. 1.238 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente. Non provati Keycloak e API reali, lettore di schermo e altri browser.
 
-Resta aperto l'errore «Denied ID» nei test: causa trovata, correzione separata in UI-07.2.
+UI-07.2, errore «Denied ID» nei test, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, in un commit separato da UI-07.1.
+- Causa: difetto di Vitest 5.1.2, usato con Vite 8.4.2. Vitest conserva su disco i moduli già trasformati. Quando ne riprende uno che importa un file `?raw` fuori da `frontend/`, registra il permesso di lettura per il percorso senza `?raw`, mentre Vite controlla anche quello completo. Se il file importato non è a sua volta in cache, la lettura è negata.
+- Accadeva in due casi: più processi di test avviati insieme a cache vuota; un file di `contracts/` modificato dopo un'esecuzione dei test. Nel secondo caso l'errore si ripeteva finché non si svuotava la cache.
+- Correzione: durante i test `vite.config.ts` ammette in lettura anche `contracts/`, e nessun'altra cartella. La condizione è la variabile `VITEST`, impostata da Vitest.
+- Prima e dopo, nello stesso worktree: quattro processi a cache vuota, errore in 6 giri su 9 e poi in 0 su 10; file importato tolto dalla cache, errore e poi nessun errore. Il contratto modificato è provato in una copia separata: errore e poi nessun errore. I contratti del progetto non sono stati toccati.
+- Attiva solo nei test: per sviluppo, build e anteprima la configurazione risolta è uguale a prima, il pacchetto di produzione è identico e il server di sviluppo continua a negare `contracts/` (403). Nei test `docs/`, `context/` e gli altri file fuori da `frontend/` restano negati.
+- Due test nuovi fissano questi confini. 1.240 test superati in 40 file, sia in quattro processi a cache vuota condivisa sia con `npm test` in un solo processo; TypeScript, build e lint riusciti, con il solo avviso già presente.
+- Limiti sulla CI: non eseguita, né provato Linux. Dal workflow risulta un'installazione da zero con un solo processo di test, situazione in cui l'errore non compariva nemmeno prima. La correzione serve soprattutto in locale e proteggerebbe la CI se in futuro dividesse i test o conservasse la cache.
+- Il difetto resta in Vitest: importare in `?raw` da un'altra cartella esterna lo ripresenterebbe. La riga si può togliere quando Vitest lo corregge.
 
-Prossimo punto: UI-07.2 e revisione indipendente di UI-07.1.
+Riepilogo di UI-07, 29 dicembre 2026. Due commit locali in `ui/rifiniture` sopra `a25b227`, non ancora integrati in `ui/redesign`:
+
+| Commit | Contenuto | Test superati |
+| --- | --- | --- |
+| `94665af` | UI-07.1, rifiniture finali | 1.238 |
+| Quello che contiene questa tabella, `fix(test): ammette contracts/ in lettura durante i test` | UI-07.2, errore «Denied ID» nei test | 1.240 |
+
+Verifiche ancora mancanti per UI-07:
+- Uscita e accesso non riuscito con Keycloak vero, con il titolo e il testo nuovi.
+- Attesa della prima lettura in Qualità con il servizio reale.
+- Lettore di schermo, altri browser e dispositivi touch reali.
+- Suite di test su Linux e sulla CI con la correzione di UI-07.2.
+- Revisione indipendente di UI-07, e poi quella sulla PR, con il revisore ancora da indicare.
+
+Restano aperte anche le verifiche elencate per UI-05 e UI-06.
+
+Prossimo punto: revisione indipendente di UI-07.
