@@ -99,6 +99,9 @@ jobs:
           ./mvnw -B -version | tee "$RUNNER_TEMP/maven-version.txt"
           grep -qF 'Apache Maven 3.10.2 ' "$RUNNER_TEMP/maven-version.txt"
           docker version --format 'Docker server {{.Server.Version}}'
+      - name: Plugin gRPC di Pact, con versione e impronta fisse
+        working-directory: .
+        run: python3 tools/development/install-pact-plugin.py
       - name: Maven verify
         run: ./mvnw -B verify
       - name: Impronta di ciò che è stato provato
@@ -186,6 +189,9 @@ jobs:
       - name: Definizioni di RabbitMQ uguali al contratto
         working-directory: .
         run: python3 tools/development/rabbitmq-definitions.py --check
+      - name: Plugin gRPC di Pact, con versione e impronta fisse
+        working-directory: .
+        run: python3 tools/development/install-pact-plugin.py
       - name: Maven verify
         run: ./mvnw -B verify
       - name: Impronta di ciò che è stato provato
