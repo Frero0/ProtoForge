@@ -23,7 +23,8 @@ import org.springframework.grpc.server.lifecycle.GrpcServerLifecycle;
 /** AC16-14: the pact verified by Production notices a field removed or with another number, and tolerates an added one. */
 @ExtendWith(PactPlugin.class)
 @SpringBootTest(classes = TrialSpecifications.class, webEnvironment = SpringBootTest.WebEnvironment.NONE,
-    properties = {"spring.grpc.server.address=127.0.0.1", "spring.grpc.server.port=0"})
+    // The plugin writes its own log, next to itself, with the level of this logger: otherwise it grows by a megabyte per run.
+    properties = {"spring.grpc.server.address=127.0.0.1", "spring.grpc.server.port=0", "logging.level.io.pact.plugins=warn"})
 class SpecificationPactSensitivityTest {
     @Autowired GrpcServerLifecycle server;
     @Autowired TrialSpecifications trial;
