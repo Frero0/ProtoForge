@@ -1,15 +1,19 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { SessionContext, type Session } from '../auth/SessionContext';
+import { openApp } from '../test/app';
+import { Plant } from '../test/plant';
 import { fakeSession } from '../test/session';
 import caliper from '../design/assets/caliper.svg';
 import gear from '../design/assets/gear.svg';
 import printer from '../design/assets/printer.svg';
 import protoforge from '../design/assets/protoforge.svg';
-function start(value: Session, path = '/') {
-  render(<SessionContext.Provider value={value}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></SessionContext.Provider>);
+/** Le pagine aperte leggono dal trasporto simulato: nessuna richiesta raggiunge i servizi avviati in locale. */
+function start(value: Session, path = '/', plant = new Plant()) {
+  openApp(path, plant, value);
   return within(screen.getByRole('navigation', { name: 'Navigazione principale' })).getAllByRole('link').map(link => link.textContent);
 }
 describe('menu, intestazione e pagina iniziale secondo il ruolo', () => {
@@ -148,6 +152,37 @@ describe('percorso nell’intestazione', () => {
     start(fakeSession({ roles: roles.split(',') }), path); expect(trail()).toEqual(expected);
     const current = within(screen.getByRole('navigation', { name: 'Percorso' })).getAllByRole('listitem').at(-1)!;
     expect(within(current).getByText(expected.at(-1)!)).toHaveAttribute('aria-current', 'page');
+  });
+  // La pagina e il percorso leggono lo stesso identificativo: il router decodifica ogni segmento una volta sola.
+  it.each([
+    ['production', `/commesse/%31${id.slice(1)}/lavorazioni`, 'Lavorazioni', [area, orders, order, 'Lavorazioni']],
+    ['production', `/%63ommesse/${id}/%65siti`, 'Esiti e rilavorazioni', [area, orders, order, 'Esiti e rilavorazioni']],
+    ['production', '/commesse/%6euova', 'Nuova commessa', [area, orders, 'Nuova commessa']],
+    ['quality', `/qualita/commesse/%31${id.slice(1)}/pezzi/PF%2D026-P020`, 'Pezzo PF-026-P020', ['Qualità → /qualita', `Lotto → /qualita/commesse/${id}`, 'Pezzo PF-026-P020']],
+    ['maintenance', '/manutenzione/macchine/MC%2DSAW-01', 'Macchina MC-SAW-01', ['Manutenzione → /manutenzione', 'Macchina MC-SAW-01']],
+    // Decodifica impossibile, barra o a capo nell'identificativo, doppia codifica: non validi per entrambi.
+    ['production', '/commesse/%E0%A4%A/lavorazioni', 'ID non valido', [area, orders, 'ID non valido']],
+    ['production', `/commesse/%31${id.slice(1)}/riserve/%`, 'ID non valido', [area, orders, 'ID non valido']],
+    ['production', `/commesse/${id}%2Fesiti`, 'ID non valido', [area, orders, 'ID non valido']],
+    ['production', `/commesse/%2531${id.slice(1)}`, 'ID non valido', [area, orders, 'ID non valido']],
+    ['quality', `/qualita/commesse/%31${id.slice(1)}/pezzi/PF-026-P020%0A`, 'ID non valido', ['Qualità → /qualita', `Lotto → /qualita/commesse/${id}`, 'ID non valido']],
+    ['maintenance', '/manutenzione/macchine/MC%20SAW', 'ID non valido', ['Manutenzione → /manutenzione', 'ID non valido']],
+  ])('%s su %s, codificato: la pagina è «%s»', (role, path, title, expected) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {}); // Il router segnala gli indirizzi che non riesce a decodificare.
+    start(fakeSession({ roles: [role] }), path);
+    expect(screen.getByRole('heading', { name: title, level: 1 })).toBeInTheDocument(); expect(trail()).toEqual(expected);
+  });
+  it('su più righe le aree dei collegamenti non si sovrappongono', () => {
+    // jsdom non dispone gli elementi e Vitest non carica gli stili: si confrontano le misure scritte nei file.
+    const styles = readFileSync('src/components/WorkspaceNavigation.module.css', 'utf8'), tokens = readFileSync('src/design/tokens.css', 'utf8');
+    const rule = (selector: string) => styles.split(`\n${selector} {`)[1].split('}')[0]; const px = (text: string, pattern: RegExp) => Number(pattern.exec(text)![1]);
+    const target = px(tokens, /--pf-target: (\d+)px/), line = px(rule('.location'), /14px\/(\d+)px/);
+    expect(rule('.location a')).toContain('min-height: var(--pf-target)'); expect(target).toBeGreaterThanOrEqual(44);
+    expect(rule('.location ol')).toContain(`gap: calc(var(--pf-target) - ${line}px) `);
+  });
+  it('le pagine aperte leggono dal trasporto simulato', async () => {
+    const plant = new Plant(); start(fakeSession({ roles: ['maintenance'] }), '/manutenzione/macchine/MC-SAW-01', plant);
+    await waitFor(() => expect(plant.calls.map(call => `${call.method} ${call.path}`)).toContain('GET /api/maintenance/machines/MC-SAW-01/stoppages'));
   });
   it('manca dove non c’è una voce del menu e prima dell’accesso', () => {
     start(fakeSession({ roles: ['production'] }), '/inesistente'); expect(screen.queryByRole('navigation', { name: 'Percorso' })).not.toBeInTheDocument(); cleanup();

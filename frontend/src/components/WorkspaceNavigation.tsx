@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Link, matchPath, NavLink, useLocation, type Params } from 'react-router';
+import { Link, matchRoutes, NavLink, useLocation, type Params } from 'react-router';
 import type { Menu } from '../auth/oidc';
 import { roleLabels } from '../design/roleLabels';
 import active from '../design/assets/active.svg';
@@ -63,23 +63,24 @@ const pages: [string, (ids: Params) => Step[]][] = [
   ['/qualita/commesse/:orderId/pezzi/:pieceId', ids => [lot(ids.orderId), { label: `Pezzo ${ids.pieceId}`, valid: isPieceId(ids.pieceId) }]],
   ['/manutenzione/macchine/:machineId', ids => [{ label: `Macchina ${ids.machineId}`, valid: isMachineId(ids.machineId) }]],
 ];
+const sections = links.filter(link => link.to !== '/');
+/** Voci, pagine e indirizzi sconosciuti sotto una voce: sceglie matchRoutes, con la precedenza e la decodifica del router. */
+const places = [
+  ...links.map(link => ({ path: link.to as string, link, stepsFor: (): Step[] => [] })),
+  ...pages.map(([path, stepsFor]) => ({ path, link: sections.find(({ to }) => path.startsWith(`${to}/`))!, stepsFor })),
+  ...sections.map(link => ({ path: `${link.to}/*`, link, stepsFor: (): Step[] => [{ label: 'Pagina non trovata' }] })),
+];
 
 /** Il percorso si ferma al primo identificativo non valido, come la pagina: nessun collegamento lo contiene. */
-function stepsBelow(section: string, pathname: string): Step[] {
-  if (matchPath(section, pathname)) return [];
-  for (const [path, stepsFor] of pages) {
-    const found = matchPath(path, pathname);
-    if (!found) continue;
-    const steps = stepsFor(found.params);
-    const wrong = steps.findIndex(step => step.valid === false);
-    return wrong < 0 ? steps : [...steps.slice(0, wrong), { label: 'ID non valido' }];
-  }
-  return [{ label: 'Pagina non trovata' }];
+function untilWrong(steps: Step[]): Step[] {
+  const wrong = steps.findIndex(step => step.valid === false);
+  return wrong < 0 ? steps : [...steps.slice(0, wrong), { label: 'ID non valido' }];
 }
 
 function locationSteps(menu: Menu, pathname: string): Step[] {
-  const link = links.find(item => matchPath({ path: item.to, end: item.to === '/' }, pathname));
-  if (!link) return [];
+  const found = matchRoutes(places, pathname)?.[0];
+  if (!found) return [];
+  const { link, stepsFor } = found.route;
   const areas = areasOf(menu);
   const role = 'role' in link ? link.role : undefined;
   const area = role ? roleLabels[role] : sectionLabel(menu);
@@ -87,7 +88,7 @@ function locationSteps(menu: Menu, pathname: string): Step[] {
   const steps: Step[] = area === link.label ? [] : [{ label: area, to: role && areas.length === 1 && areas[0] === role ? homePath : undefined }];
   steps.push({ label: link.label, to: link.to });
   // Senza ruoli, a qualunque indirizzo si vede l'attesa: il percorso non nomina la pagina che non si apre.
-  if (areas.length) steps.push(...stepsBelow(link.to, pathname));
+  if (areas.length) steps.push(...untilWrong(stepsFor(found.params)));
   // Le pagine di un'area che il menu non propone restano testo.
   return !role || menu[role] ? steps : steps.map(({ label }) => ({ label }));
 }

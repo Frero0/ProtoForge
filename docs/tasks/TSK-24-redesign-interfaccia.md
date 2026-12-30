@@ -38,6 +38,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-07.1 | Rifiniture finali: scheda dei messaggi, titolo in uscita, testo dell'accesso non riuscito, attesa in Qualità | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-07.2 | Correzione dell'errore «Denied ID» nei test; nessuna schermata | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-08 | Ultime rifiniture: barra laterale sempre visibile, illustrazioni di Qualità e Manutenzione, marchio nella home pubblica, percorso cliccabile | Realizzata; approvata da Davide il 30 dicembre 2026 |
+| UI-08-R1 | Tre rilievi della revisione su `0ace87b`: aree cliccabili del percorso, indirizzi codificati, test senza rete | Realizzata; approvata da Davide il 30 dicembre 2026 |
 
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
@@ -330,7 +331,7 @@ Verifiche ancora mancanti per UI-07:
 
 Restano aperte anche le verifiche elencate per UI-05 e UI-06.
 
-UI-08, ultime rifiniture, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, compreso il marchio nella home pubblica. Un solo commit locale in `ui/final-polish` sopra `4a11da8`, quello che contiene questa scheda aggiornata; non ancora integrato in `ui/redesign`.
+UI-08, ultime rifiniture, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, compreso il marchio nella home pubblica. Commit locale `0ace87b` in `ui/final-polish` sopra `4a11da8`; non ancora integrato in `ui/redesign`.
 - **Barra laterale.** Oltre 800 px resta ferma mentre la pagina scorre, alta quanto la finestra. Se il menu è più alto della finestra scorre al suo interno, e la voce raggiunta con la tastiera diventa visibile. Dimensioni, colori e contenuti sono quelli di prima; fino a 800 px non cambia nulla.
 - **Illustrazioni.** `caliper.svg` per Qualità, un calibro che misura un componente, e `gear.svg` per Manutenzione, un ingranaggio con la chiave sul dado. Stessa area di disegno, griglia, colori e spessori di `printer.svg`. Produzione e più ruoli conservano la stampante.
 - **Home pubblica.** Su richiesta di Davide la stampante lascia il posto al marchio: `protoforge.svg` riunisce il simbolo esistente, ripreso da `brand.svg` senza ridisegnarlo, e la scritta «ProtoForge» con le poche linee di costruzione e una quota, su una griglia che sfuma ai bordi. La scritta usa il Manrope Bold del design system convertito in tracciati, perché un SVG caricato come immagine non può usare i caratteri della pagina. Oltre 1100 px il disegno è largo 640 px invece di 480. Testi, pulsante e misure del riquadro non cambiano.
@@ -339,7 +340,16 @@ UI-08, ultime rifiniture, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da 
 - **File.** `WorkspaceNavigation.tsx` e il suo modulo di stile, `Home.tsx` e il suo modulo, i tre disegni e i test. Routing, guardie e autenticazione non cambiano. Nessuna dipendenza nuova.
 - **Test.** 33 nuovi in `Layout.test.tsx`. Quattro controlli esistenti sono stati adattati perché ora l'intestazione contiene un secondo elemento di navigazione e un elenco: cercano nel contenuto principale, o indicano il nome del menu, e verificano le stesse cose. 1.273 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
 - **Browser**, con sessione e servizi simulati: storico di una macchina lungo 3.800 px, finestra alta 380 px, larghezze 320, 390, 800, 801, 1024 e 1440 px senza scorrimento orizzontale; tutti i collegamenti del percorso seguiti da tastiera in 12 situazioni. Le home Produzione e con più ruoli sono identiche a prima, pixel per pixel, a 1440 e 390 px. Nella home pubblica cambia solo il disegno: posizione e misure di testi, pulsante e riquadro sono uguali a 320, 390, 700, 801, 900, 1101 e 1440 px. Pacchetto di produzione aperto in locale con la stessa Content-Security-Policy dell'immagine nginx: i disegni si caricano senza violazioni.
-- **Su schermi stretti** un percorso di quattro livelli occupa due righe: l'intestazione di quelle pagine è più alta di 22 px.
+- **Su schermi stretti** un percorso di quattro livelli occupa due o tre righe e l'intestazione di quelle pagine è più alta: 44 px per ogni riga in più, dopo UI-08-R1.
 - **Non provati:** Keycloak e API reali, lettore di schermo, altri browser e dispositivi touch, Linux e CI.
 
-Prossimo punto: prove manuali di Davide con i servizi reali e revisione indipendente di UI-08, poi integrazione in `ui/redesign`.
+UI-08-R1, rilievi della revisione di Codex su `0ace87b`, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, in un commit locale separato in `ui/final-polish` sopra `0ace87b`, quello che contiene questa scheda aggiornata. I tre rilievi sono stati riprodotti prima di correggerli.
+- **P2, aree cliccabili del percorso.** Quando il percorso andava a capo, le righe distavano 22 px e le aree di 44 px si coprivano: toccando la parte bassa di «Produzione» si apriva «Dettaglio commessa». Accadeva fino a 540 px e di nuovo poco sopra gli 800 px. Ora fra le righe c'è lo spazio che manca per arrivare a 44 px. Le aree restano di 44 px e su una riga sola non cambia nulla.
+- **P3, indirizzi codificati.** Con un identificativo valido ma codificato, per esempio `MC%2DSAW-01`, la pagina si apriva e il percorso diceva «ID non valido»; con la sezione codificata il percorso mancava. Il percorso ora usa `matchRoutes`, la funzione del router, con la stessa decodifica e la stessa precedenza. I suoi collegamenti contengono l'identificativo decodificato e controllato. Router, route, guardie e regole di validazione non cambiano.
+- **P3, test isolati.** I test di `Layout.test.tsx` che aprono pagine interne facevano 15 richieste reali a `localhost:5173`, tutte di sola lettura e con un token finto. Ora passano da `openApp` e dal trasporto simulato `Plant`, come gli altri test delle pagine. Le asserzioni esistenti non cambiano.
+- **Test.** 13 nuovi: undici indirizzi codificati, malformati o non validi, in cui titolo della pagina e percorso devono concordare; le misure delle aree scritte negli stili; la lettura dal trasporto simulato. Il test sulle misure non sostituisce la prova nel browser, perché jsdom non dispone gli elementi. 1.286 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
+- **Rete.** Suite completa eseguita con i servizi demo accesi e un registratore delle connessioni: nessuna richiesta. Lo stesso registratore ne contava 15 prima della correzione.
+- **Browser**, con dati simulati: sette percorsi a 20 larghezze da 320 a 1440 px, nessuna sovrapposizione e nessuno scorrimento orizzontale; 405 clic al centro e ai bordi e 27 attivazioni da tastiera, tutti alla destinazione del collegamento. A 1440 px l'intestazione è identica a prima, pixel per pixel.
+- **Non provati:** dispositivi touch reali, altri browser, lettore di schermo, Keycloak e API reali, Linux e CI.
+
+Prossimo punto: nuova revisione indipendente di UI-08 con le correzioni, poi integrazione in `ui/redesign`.
