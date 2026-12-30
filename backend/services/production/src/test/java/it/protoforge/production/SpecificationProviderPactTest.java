@@ -23,17 +23,13 @@ import org.springframework.grpc.server.lifecycle.GrpcServerLifecycle;
 class SpecificationProviderPactTest {
     static final String PACTS = "../../../contracts/work-order-specification/pacts";
     @Autowired GrpcServerLifecycle server;
-    @Autowired TrialSpecifications trial;
 
     static PluginTestTarget target(GrpcServerLifecycle server) {
         return new PluginTestTarget(new HashMap<>(Map.of("host", "127.0.0.1", "port", server.getPort(), "transport", "grpc")));
     }
 
     @BeforeEach
-    void prepare(PactVerificationContext context) {
-        trial.answer = TrialSpecifications.EXAMPLE;
-        context.setTarget(target(server));
-    }
+    void prepare(PactVerificationContext context) { context.setTarget(target(server)); }
 
     @TestTemplate
     @ExtendWith(PactVerificationInvocationContextProvider.class)

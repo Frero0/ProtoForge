@@ -13,6 +13,7 @@ import it.protoforge.specification.v1.GetWorkOrderSpecificationResponse;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,10 @@ import org.springframework.grpc.server.lifecycle.GrpcServerLifecycle;
 class SpecificationPactSensitivityTest {
     @Autowired GrpcServerLifecycle server;
     @Autowired TrialSpecifications trial;
+
+    /** The server is shared with the other classes, which run in any order and expect the example. */
+    @AfterEach
+    void restore() { trial.answer = TrialSpecifications.EXAMPLE; }
 
     @Test
     void everyNeededFieldIsProtected() {
