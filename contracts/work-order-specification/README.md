@@ -77,7 +77,9 @@ La lettura del lotto finisce **prima** della chiamata: durante l'attesa Qualità
 | 5 | Commessa esistente | `NOT_FOUND` |
 | 6 | — | `OK` |
 
-Un errore inatteso è `INTERNAL`. Se le chiavi di Keycloak non sono raggiungibili, il token non è giudicabile: è un guasto tecnico, `UNAVAILABLE`, non un rifiuto. Le descrizioni che accompagnano gli stati sono fisse: niente token, SQL o testo dell'eccezione. Ogni altro metodo gRPC è negato.
+Un errore inatteso è `INTERNAL`. Se le chiavi di Keycloak non sono raggiungibili, il token non è giudicabile: è un guasto tecnico, `UNAVAILABLE`, non un rifiuto. Le descrizioni che accompagnano gli stati sono fisse: niente token, SQL o testo dell'eccezione.
+
+**Ogni altro metodo gRPC** riceve `UNIMPLEMENTED`: il server non lo conosce. L'ordine della tabella vale per la chiamata prevista. Un metodo sconosciuto è respinto ancora prima, dalla libreria, senza guardare il token: non esiste nulla da proteggere e la risposta non rivela dati. L'esecuzione lo prova nella tappa 2.
 
 ## Dagli stati gRPC alle risposte REST
 
@@ -151,7 +153,7 @@ Il token non compare mai in log, errori, evidenze o file di contratto.
 | specification-beside-inspection | Due commesse con specifiche diverse e un pezzo respinto per le dimensioni |
 | lot-checked-first | ID non valido o lotto assente: Produzione non viene chiamata |
 | production-stopped | Qualità si avvia e lavora con Produzione spenta; al ritorno la lettura riprende |
-| production-slow | Limite di 3 secondi, una sola chiamata, verifiche registrabili nel frattempo |
+| production-slow | Produzione riceve la chiamata e non risponde: limite di 3 secondi, una sola chiamata, verifiche registrabili nel frattempo |
 | production-database-down | Guasto del database di Produzione, distinto da quello di Qualità |
 | quality-database-down | Guasto del database di Qualità: Produzione non viene chiamata |
 | token-refused-by-production | Un rifiuto di Produzione non chiude la sessione |

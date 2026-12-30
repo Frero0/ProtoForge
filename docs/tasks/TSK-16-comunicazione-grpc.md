@@ -1,5 +1,5 @@
 ---
-stato_documento: pronta
+stato_documento: in-corso
 aggiornato: 2026-12-30
 ---
 # TSK-16 — Comunicazione ulteriore con gRPC
@@ -23,7 +23,7 @@ Termini usati qui:
 
 Riferimenti: [ADR-0012 Accettata](../adr/0012-comunicazione-grpc-proposta.md) per le decisioni; [contratto](../../contracts/work-order-specification/README.md) per campi, stati e scenari; [US02](../requirements/US02.md), AC02-01 e AC02-06; [ADR-0005](../adr/0005-riserva-materiali-proposta.md) per i permessi fra servizi; [ADR-0011](../adr/0011-stack-production-proposta.md) per lo stack e la memoria.
 
-Responsabile e autore **Federico**, revisore **Davide**. Assegnazione e stato autorevoli nel [registro](BOARD.md); Pronta decorre dall'integrazione di questa preparazione.
+Responsabile e autore **Federico**, revisore **Davide**. Assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la [PR #58](https://github.com/Frero0/ProtoForge/pull/58) in `a1d1aae`; l'esecuzione è in corso.
 
 ## Ambito
 
@@ -97,7 +97,7 @@ Due livelli di certezza, da non confondere:
 - **Il ruolo è scritto sulla classe.** *Letto.* `WorkOrders` ha `@PreAuthorize("hasRole('production')")`: con il ruolo `quality` la lettura esistente è vietata. Serve un caso d'uso proprio, con il proprio controllo. Non si allarga quello esistente, che restituisce anche il preventivo.
 - **Rotte REST chiuse.** *Letto.* `SecurityConfiguration` elenca le rotte aperte, tutte per `production`, e nega le altre. Non va modificata.
 - **Stessi controlli sul token.** *Da provare.* Il server gRPC non passa dai filtri HTTP. Firma, emittente, audience, scadenza e ruoli vanno verificati con lo stesso decodificatore e la stessa lettura dei ruoli di REST.
-- **Solo ciò che serve.** *Da provare.* Un metodo gRPC non previsto è negato. La *reflection*, cioè la possibilità di chiedere al server che cosa offre, resta spenta: chi prova a mano usa il file `.proto`.
+- **Solo ciò che serve.** *Letto nel codice di grpc-java 1.84.1:* il server risponde `UNIMPLEMENTED` a un metodo che non conosce prima di eseguire i controlli sul token, quindi con o senza token. *Letto in Spring Boot 4.2.0:* appena esiste un servizio gRPC, lo starter ne aggiunge da solo altri due, la *reflection*, cioè la possibilità di chiedere al server che cosa offre, e lo stato di salute. Vanno spenti entrambi, altrimenti sarebbero metodi conosciuti in più; chi prova a mano usa il file `.proto`. *Da provare nella tappa 2.*
 - **Ascolto in sviluppo.** *Da provare.* I servizi oggi ascoltano su `127.0.0.1`. Anche la 9090 deve farlo, senza aprirsi alla rete di casa o dell'università.
 
 ### Identità
@@ -110,7 +110,8 @@ Due livelli di certezza, da non confondere:
 - **Nessuna ripetizione, nemmeno nascosta.** *Letto nel codice di grpc-java 1.84.1.* La libreria ha una funzione di ripetizione, che senza configurazione si limita ai casi in cui la richiesta non è stata elaborata, e un comando per spegnerla. *Da provare:* spegnerla e contare le chiamate arrivate.
 - **Attesa crescente dopo un guasto.** *Letto nella documentazione di gRPC.* Dopo collegamenti falliti il canale aspetta prima di ritentare: 1 secondo, poi sempre di più, fino a circa 2 minuti. In quel tempo le chiamate falliscono subito. Senza una correzione, «Riprova» continuerebbe a fallire con Produzione già accesa. La libreria offre un comando che azzera l'attesa, ma lo segna come sperimentale: *da provare* questo o un altro modo.
 - **Container ricreato.** *Da provare.* Produzione può tornare con un altro indirizzo interno: il canale deve chiederlo di nuovo, senza riavviare Qualità.
-- **Connessioni al database.** *Da provare.* Durante l'attesa di Produzione, Qualità non tiene una transazione aperta. Altrimenti poche pagine aperte occuperebbero tutte le connessioni e bloccherebbero le verifiche.
+- **Memoria degli indirizzi.** *Letto* nel codice di grpc-java 1.84.1 e nel file `java.security` dell'immagine Java 25 usata dallo stack. Ci sono **due** memorie distinte. Java conserva per 30 secondi un indirizzo trovato e per 10 secondi l'esito «nome non trovato», che capita mentre il container non esiste. Il canale gRPC conserva per conto proprio, altri 30 secondi, un indirizzo trovato, e in quel tempo ignora ogni richiesta di cercarlo di nuovo, anche quella che accompagna l'azzeramento dell'attesa. Con un container ricreato i 10 secondi di AC16-11 possono quindi essere superati **anche azzerando l'attesa fra i collegamenti**. Le due memorie si regolano in modi diversi: per Java è una proprietà di sicurezza, per gRPC una proprietà di sistema, e il nome `networkaddress.cache.ttl` è lo stesso. *Da provare:* come ridurle, e la ripresa con un indirizzo **davvero cambiato**.
+- **Connessioni al database.** *Letto.* Qualità non imposta un numero di connessioni: vale quello predefinito di HikariCP 7.1.0, **10**, condiviso con la ricezione e l'invio degli eventi. *Da provare.* Durante l'attesa di Produzione, Qualità non tiene una transazione aperta. Altrimenti poche pagine aperte occuperebbero tutte le connessioni e bloccherebbero le verifiche.
 
 ### Rete
 
@@ -142,7 +143,7 @@ Nella [prova definitiva di TSK-15](TSK-15-stack-production.md#prova-definitiva-d
 | Uso | Branch e base | Destinazione |
 | --- | --- | --- |
 | Preparazione documentale | `docs/tsk-16-preparazione`, da origin/main `9ac933475e5f7fdf66ddd898b22696f08480fa5a`, verificato con fetch il 30 dicembre 2026 | PR verso main; Pronta decorre dall'integrazione |
-| Esecuzione applicativa | Da main aggiornato dopo questa integrazione; nome e revisione si annotano alla presa in carico | PR verso main con `ci` verde e branch aggiornato |
+| Esecuzione applicativa | `feat/tsk-16-grpc`, da origin/main `a1d1aae73c6758415b891530b19701ad5d886e22`, verificato con fetch il 30 dicembre 2026 | PR verso main con `ci` verde e branch aggiornato |
 | Chiusura documentale | Da main dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
 
 Worktree separati dal clone principale. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e non modifica il branch dell'autore.
@@ -167,15 +168,15 @@ Gli scenari sono nel [dataset](../../contracts/work-order-specification/work-ord
 | AC16-01 | Un solo `.proto`; i due servizi generano il proprio codice con un build da zero, su Linux e Windows; dopo il build Git non vede file nuovi; nessuna libreria condivisa | Build in CI; W |
 | AC16-02 | La specifica letta è quella salvata nella commessa, uguale carattere per carattere a quella che vede `production`; nessun dato del preventivo | G, `specification-beside-inspection` |
 | AC16-03 | Produzione rifiuta token assente, scaduto, con firma, emittente o audience errati (`UNAUTHENTICATED`) e persone senza il ruolo `quality` (`PERMISSION_DENIED`), prima di ogni altro controllo | G, `permissions.grpc` |
-| AC16-04 | Con il ruolo `quality` le rotte REST di Produzione rispondono ancora 403; ogni altro metodo gRPC è negato; reflection spenta | G; S |
+| AC16-04 | Con il ruolo `quality` le rotte REST di Produzione rispondono ancora 403; ogni altro metodo gRPC riceve `UNIMPLEMENTED`, con o senza token; reflection e stato di salute gRPC spenti | G; S |
 | AC16-05 | ID non valido, commessa assente, database spento ed errore inatteso danno gli stati previsti, con descrizioni fisse | G, `production-database-down` |
-| AC16-06 | La rotta di Qualità restituisce la specifica nel formato dell'OpenAPI; tutti i controesempi sono rifiutati dallo schema | I; P |
+| AC16-06 | La rotta di Qualità restituisce la specifica nel formato dell'OpenAPI; tutti i `validationCounterexamples` sono rifiutati dallo schema. Il controesempio in `semanticCounterexamples` è valido per lo schema e lo rifiuta il controllo di Qualità, AC16-09 | I; P |
 | AC16-07 | Precedenza rispettata: 401, 403, 400, 503 del database, 404 senza lotto. In questi casi a Produzione arrivano **zero** chiamate | I; G per Qualità, `lot-checked-first` e `quality-database-down` |
 | AC16-08 | Ogni esito negativo di Produzione diventa 503 SPECIFICATION_UNAVAILABLE, mai 401, 403 o 404. Il log riporta la categoria | I, `statusMapping`; P, `token-refused-by-production` |
 | AC16-09 | Una risposta incompleta o di un'altra commessa non viene mostrata; un campo sconosciuto è ignorato e non arriva al browser | I, `grpcResponses` |
 | AC16-10 | Con Produzione che non risponde, Qualità risponde entro 3 secondi più un margine dichiarato, dopo **una sola** chiamata | P, `production-slow` |
 | AC16-11 | Qualità si avvia e resta sana con Produzione spenta e registra verifiche. Al ritorno di Produzione, anche in un container ricreato, la lettura riesce entro 10 secondi senza riavviare Qualità | P, `production-stopped`; S |
-| AC16-12 | Con più letture in attesa di Produzione delle connessioni disponibili al database, una verifica si registra senza ritardo apprezzabile | P, `production-slow` |
+| AC16-12 | Con **almeno 20 letture** in attesa di Produzione, più delle 10 connessioni al database di Qualità, una verifica si registra **entro 2 secondi** | P, `production-slow` |
 | AC16-13 | Nessun token, nemmeno in parte, in log, risposte d'errore, file di contratto ed evidenze, anche nei casi di rifiuto | P e S: ricerca automatica dei token usati |
 | AC16-14 | Test di contratto riusciti dai due lati; togliere un campo usato o cambiarne il numero li fa fallire. Versione e impronta fissate, nessuna statistica inviata. Oppure evidenza del motivo per cui Pact non regge ed esempi condivisi al suo posto | C su Linux e in CI; W |
 | AC16-15 | La pagina del pezzo mostra tolleranze, materiale, titolo, ID e revisione sopra il modulo. In due periodi di lettura automatica, e tornando sulla scheda del browser, la specifica non viene richiesta di nuovo, nemmeno se la prima lettura è fallita | Test del frontend; B |
@@ -183,7 +184,7 @@ Gli scenari sono nel [dataset](../../contracts/work-order-specification/work-ord
 | AC16-17 | La nuova rete contiene solo Qualità e Produzione, è interna e non pubblica porte; Nginx non inoltra la 9090. La prova delle reti cambia del solo collegamento Qualità–Produzione, più il controllo della 9090. È scritto quali container la raggiungono | S |
 | AC16-18 | Lo stack completo si accende da zero con le immagini della CI e mostra la specifica attraverso Nginx; `config` di Compose non contiene `depends_on` da Qualità a Produzione | S |
 | AC16-19 | Memoria entro il criterio dell'ADR-0011, con i limiti attuali; picchi di Produzione e Qualità registrati accanto a quelli di TSK-15 | M |
-| AC16-20 | Invariati: `infra/compose.yaml`, realm, segreti, eventi, riserve, verifiche, OpenAPI e dataset esistenti | Confronto con la base; CI |
+| AC16-20 | Invariati: `infra/compose.yaml`, realm, segreti, eventi, riserve, verifiche, OpenAPI e dataset che esistevano prima di TSK-16. Il contratto della specifica nasce con questo task e si può precisare | Confronto con la base; CI |
 | AC16-21 | US02 e US03 funzionano come prima; tutti i job di CI verdi; la rotta nuova è nella collection Postman, con successo ed errori | CI; Postman |
 | AC16-22 | Su Windows riescono build, test dei due servizi, test di contratto e stack completo, oppure è scritto che cosa non è stato eseguito | W |
 | AC16-23 | La [dimostrazione](#dimostrazione-allesame) è stata provata per intero e i suoi comandi sono nella guida | B e prova di Federico |
@@ -201,7 +202,7 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Prova degli strumenti | Codice generato dal `.proto` nei due build; una chiamata minima con Boot 4.2.0 e Java 25; un test Pact minimo su Linux e in CI; poi la breve prova di Davide su Windows | AC16-01, 14 | Da fare |
+| 1. Prova degli strumenti | Codice generato dal `.proto` nei due build; una chiamata minima con Boot 4.2.0 e Java 25; un test Pact minimo su Linux e in CI; poi la breve prova di Davide su Windows | AC16-01, 14 | In corso |
 | 2. Produzione | Caso d'uso di lettura, server, token, permessi, errori | AC16-02…05 | Da fare |
 | 3. Qualità | Client, rotta, precedenza, conversioni, tempi, ripresa | AC16-06…10 | Da fare |
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | Da fare |
@@ -253,4 +254,18 @@ Il branch `docs/tsk-16-preparazione` parte da origin/main `9ac933475e5f7fdf66ddd
 
 Fonti e limiti di lettura in [SOURCES](../../context/SOURCES.md#preparazione-di-tsk-16-del-30-dicembre-2026).
 
-**Prossimo punto:** dopo l'integrazione, presa in carico e prima tappa.
+### Presa in carico e precisazioni — 30 dicembre 2026
+
+Branch `feat/tsk-16-grpc` da origin/main `a1d1aae73c6758415b891530b19701ad5d886e22`, in un worktree separato. Il piano è quello delle tappe qui sopra; la PR applicativa si apre subito, come bozza.
+
+La [review di Davide sulla PR #58](https://github.com/Frero0/ProtoForge/pull/58#pullrequestreview-6558673603) ha approvato la preparazione e indicato sette punti non bloccanti, tutti recepiti. Le decisioni dell'ADR-0012 non cambiano.
+
+| N. | Precisazione | Dove |
+| --- | --- | --- |
+| 1 | Soglia misurabile: almeno 20 letture in attesa, verifica entro 2 secondi. Le connessioni di Qualità sono 10 | AC16-12, [Collegamento e tempi](#collegamento-e-tempi), scenario `production-slow` |
+| 2 | Memoria degli indirizzi di Java e di grpc-java fra i punti da provare; tempi ricontrollati sulle fonti | [Collegamento e tempi](#collegamento-e-tempi) |
+| 3 | `production-slow`: Produzione **riceve la chiamata gRPC** e non risponde. Se accettasse solo il collegamento, la richiesta non partirebbe | Dataset |
+| 4 | Un metodo gRPC che il server non conosce riceve `UNIMPLEMENTED`, prima del controllo del token | AC16-04, contratto, dataset |
+| 5 | Permessi gRPC: chi ha `production` e `quality` è ammesso | Dataset |
+| 6 | Spring Cloud Contract senza un task: decide Federico entro la chiusura di TSK-16 | [STATE](../../context/STATE.md#questioni-aperte) |
+| 7 | «Tutti i controesempi» sono i `validationCounterexamples`; nel glossario la lettura di Qualità è da realizzare | AC16-06, [glossario](../domain/glossary.md) |
