@@ -1,0 +1,338 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProtoForge — specifica della commessa per chi verifica",
+    "version": "0.1.0",
+    "description": "Contratto di TSK-16 (ADR-0012). Rotta di Qualità; i dati arrivano da Produzione con la chiamata gRPC di work-order-specification-v1.proto. Regole nel README adiacente."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Percorsi relativi al servizio Qualità."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Specifica",
+      "description": "Specifica della commessa accanto alla verifica (US02)."
+    }
+  ],
+  "paths": {
+    "/api/quality/work-orders/{orderId}/specification": {
+      "parameters": [
+        {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "description": "UUID della commessa (TSK-03)."
+        }
+      ],
+      "get": {
+        "tags": [
+          "Specifica"
+        ],
+        "operationId": "getWorkOrderSpecification",
+        "x-service": "quality",
+        "summary": "Legge la specifica della commessa",
+        "description": "Qualità controlla prima il proprio lotto, poi chiede la specifica a Produzione. Nessuna scrittura e nessuna copia salvata.",
+        "security": [
+          {
+            "qualityBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "quality"
+        ],
+        "responses": {
+          "200": {
+            "description": "Specifica salvata nella commessa alla creazione.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderSpecification"
+                },
+                "examples": {
+                  "pf026": {
+                    "value": {
+                      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                      "specificationId": "SPEC-DEMO-026",
+                      "specificationRevision": 1,
+                      "title": "Supporto dimostrativo",
+                      "materialCode": "MAT-DEMO-AL",
+                      "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+                    }
+                  },
+                  "pfDemo005": {
+                    "value": {
+                      "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+                      "specificationId": "SPEC-DEMO-005",
+                      "specificationRevision": 2,
+                      "title": "Piastra dimostrativa",
+                      "materialCode": "MAT-DEMO-ST",
+                      "tolerances": "Esempio didattico: ±0,2 mm sulla quota indicata nella specifica simulata."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "UUID non valido.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Richiesta non valida",
+                      "status": 400,
+                      "code": "VALIDATION_ERROR"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata per Qualità. Mai usato per un rifiuto di Produzione. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm quality. Mai usato per un rifiuto di Produzione. Corpo non contrattualizzato."
+          },
+          "404": {
+            "description": "Nessun lotto per la commessa. Produzione non viene chiamata.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "LOT_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "LOT_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lotto non aperto per la commessa",
+                      "status": 404,
+                      "code": "LOT_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: database di Qualità non disponibile. SPECIFICATION_UNAVAILABLE: Produzione non ha dato una risposta utilizzabile. Ripetere la lettura è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE",
+                            "SPECIFICATION_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  },
+                  "SPECIFICATION_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Specifica della commessa non disponibile",
+                      "status": 503,
+                      "code": "SPECIFICATION_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "qualityBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience protoforge-quality; ruolo realm quality, verificato alle rotte e ai metodi applicativi."
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?![\\s\\S])",
+        "minLength": 36,
+        "maxLength": 36
+      },
+      "WorkOrderSpecification": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "La stessa commessa del percorso."
+          },
+          "specificationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,63}(?![\\s\\S])",
+            "description": "Identificativo della specifica."
+          },
+          "specificationRevision": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Revisione della specifica usata dalla commessa."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Titolo della specifica."
+          },
+          "materialCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Codice del materiale richiesto."
+          },
+          "tolerances": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Tolleranze, testo libero come nella specifica."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "specificationId",
+          "specificationRevision",
+          "title",
+          "materialCode",
+          "tolerances"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "LOT_NOT_FOUND",
+              "DATABASE_UNAVAILABLE",
+              "SPECIFICATION_UNAVAILABLE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ]
+      }
+    }
+  }
+}
