@@ -98,7 +98,7 @@ Due livelli di certezza, da non confondere:
 - **Rotte REST chiuse.** *Letto.* `SecurityConfiguration` elenca le rotte aperte, tutte per `production`, e nega le altre. Non va modificata.
 - **Stessi controlli sul token.** *Da provare.* Il server gRPC non passa dai filtri HTTP. Firma, emittente, audience, scadenza e ruoli vanno verificati con lo stesso decodificatore e la stessa lettura dei ruoli di REST.
 - **Solo ciò che serve.** *Letto nel codice di grpc-java 1.84.1:* il server risponde `UNIMPLEMENTED` a un metodo che non conosce prima di eseguire i controlli sul token, quindi con o senza token. *Letto in Spring Boot 4.2.0:* appena esiste un servizio gRPC, lo starter ne aggiunge da solo altri due, la *reflection*, cioè la possibilità di chiedere al server che cosa offre, e lo stato di salute. Vanno spenti entrambi, altrimenti sarebbero metodi conosciuti in più; chi prova a mano usa il file `.proto`. *Da provare nella tappa 2.*
-- **Ascolto in sviluppo.** *Da provare.* I servizi oggi ascoltano su `127.0.0.1`. Anche la 9090 deve farlo, senza aprirsi alla rete di casa o dell'università.
+- **Ascolto in sviluppo.** *Letto in Spring Boot 4.2.0:* senza un indirizzo, lo starter ascolta su tutte le interfacce. I servizi oggi ascoltano su `127.0.0.1`: anche la 9090 deve farlo, senza aprirsi alla rete di casa o dell'università. *Da provare nella tappa 2.*
 
 ### Identità
 
@@ -130,8 +130,9 @@ Due livelli di certezza, da non confondere:
 
 ### Test di contratto
 
-- **Il plugin di Pact è un programma a parte.** *Letto.* Dichiara Linux e Windows x86_64; lo streaming non è supportato. Si installa in una cartella dell'utente. La versione si sceglie nella prima tappa; la sua pagina non parla di impronte pubblicate, quindi se mancano la si calcola sul file scaricato e la si fissa.
-- **Statistiche.** *Letto.* I build attuali impostano già `pact_do_not_track`. *Da provare* che valga anche per il plugin.
+- **Il plugin di Pact è un programma a parte.** *Provato su Linux.* Dichiara Linux e Windows x86_64; lo streaming non è supportato. Versione, impronte e installazione sono nelle [evidenze della prima tappa](#prima-tappa--prova-degli-strumenti-su-linux--30-dicembre-2026).
+- **Statistiche.** *Provato su Linux.* `pact_do_not_track`, già impostato dai build, vale per le librerie e per il plugin.
+- **Token.** Nella tappa 4 il contratto riguarderà anche i metadati della chiamata. Nel file Pact e nel log del plugin non deve finire nessun token, nemmeno di prova: con il livello `debug` il plugin scrive nel log ciò che riceve.
 - **File Pact.** Stanno accanto al contratto, uguali a quelli rigenerati dai test, come per gli [eventi](../../contracts/events/README.md).
 
 ### Memoria
@@ -202,7 +203,7 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Prova degli strumenti | Codice generato dal `.proto` nei due build; una chiamata minima con Boot 4.2.0 e Java 25; un test Pact minimo su Linux e in CI; poi la breve prova di Davide su Windows | AC16-01, 14 | In corso |
+| 1. Prova degli strumenti | Codice generato dal `.proto` nei due build; una chiamata minima con Boot 4.2.0 e Java 25; un test Pact minimo su Linux e in CI; poi la breve prova di Davide su Windows | AC16-01, 14 | In corso: [riuscita su Linux](#prima-tappa--prova-degli-strumenti-su-linux--30-dicembre-2026), manca la [prova su Windows](#prova-su-windows-della-prima-tappa) |
 | 2. Produzione | Caso d'uso di lettura, server, token, permessi, errori | AC16-02…05 | Da fare |
 | 3. Qualità | Client, rotta, precedenza, conversioni, tempi, ripresa | AC16-06…10 | Da fare |
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | Da fare |
@@ -269,3 +270,122 @@ La [review di Davide sulla PR #58](https://github.com/Frero0/ProtoForge/pull/58#
 | 5 | Permessi gRPC: chi ha `production` e `quality` è ammesso | Dataset |
 | 6 | Spring Cloud Contract senza un task: decide Federico entro la chiusura di TSK-16 | [STATE](../../context/STATE.md#questioni-aperte) |
 | 7 | «Tutti i controesempi» sono i `validationCounterexamples`; nel glossario la lettura di Qualità è da realizzare | AC16-06, [glossario](../domain/glossary.md) |
+
+### Prima tappa — prova degli strumenti su Linux — 30 dicembre 2026
+
+**Esito: gli strumenti funzionano su Linux e in CI.** Gli starter gRPC e Pact reggono con le versioni attuali, senza cambiarne nessuna. La tappa resta aperta: manca la [prova su Windows](#prova-su-windows-della-prima-tappa).
+
+| Strumento | Versione | Da dove viene |
+| --- | --- | --- |
+| Spring Boot, Java | 4.2.0; Temurin 25.0.4.1 sul PC, 25.0.5.1 in CI | Invariate |
+| grpc-java, spring-grpc | 1.84.1, 1.1.2 | Gestite da Spring Boot |
+| protobuf-java e `protoc` | 4.36.2 | Gestite da Spring Boot |
+| protobuf-maven-plugin | 5.1.12 | Gestita da Spring Boot |
+| Pact JVM, JUnit | 4.7.7, 6.1.3 | Invariate |
+| Plugin protobuf/gRPC di Pact | **0.8.1** | [Rilascio ufficiale](https://github.com/pact-foundation/pact-protobuf-plugin/releases/tag/v-0.8.1) del 5 ottobre 2026 |
+
+**Codice generato.** I due build leggono lo stesso `.proto` in `contracts/` e scrivono le classi in `target/generated-sources/protobuf`. Nel POM c'è solo la cartella del contratto: generatore e versioni arrivano dal parent di Spring Boot. Dopo un build da zero `git status` è pulito. In `.gitattributes` non serve una regola nuova: `* text=auto eol=lf` vale già per i `.proto`. Provato anche con un clone configurato come su Windows (`core.autocrlf=true`): il file è identico al byte.
+
+**Chiamata minima.** `GrpcServerStarterTest` in Produzione apre il server con lo starter; `GrpcClientStarterTest` in Qualità usa il client dello starter. Entrambe le chiamate passano dalla rete su `127.0.0.1`, con una porta libera. Il servizio di prova sta soltanto nei test.
+
+**I servizi non offrono ancora nulla in gRPC.** Lo starter apre la 9090 solo se trova un servizio gRPC, che ancora non c'è: non è servita nessuna configurazione per tenerla spenta. Provato con i due JAR avviati normalmente: Produzione e Qualità ascoltano soltanto sulla propria porta REST.
+
+**Perché la 0.8.1.** È l'ultima stabile e usa la stessa linea 1.2 del componente con cui Pact JVM 4.7.7 parla ai plugin.
+
+**Installazione.** `tools/development/install-pact-plugin.py` scarica il rilascio, controlla le impronte prima di aprire il file e lo mette in `.protoforge/pact-plugins`, nella cartella dell'utente. Una cartella propria è necessaria: Pact sceglie da solo una versione **più recente** se la trova in quella comune. Le impronte SHA-256 pubblicate dal progetto coincidono con quelle calcolate sui file scaricati:
+
+| File | SHA-256 |
+| --- | --- |
+| `pact-protobuf-plugin-linux-x86_64.gz` | `d0fc6b3d99b17995ed5bf024f03f51790f332741c7acf745b97619dd4ee43fe0` |
+| `pact-protobuf-plugin-windows-x86_64.exe.gz` | `9fb1b3ada938a88b932491df00015dd6f0ec1bd2ff9d6519e640020032da5cc2` |
+| `pact-plugin.json` | `ef99f043a98942018046800e7a3f1d344365bcddd406200b26130a3fb4ad91c4` |
+
+Per `pact-plugin.json` il progetto non pubblica un file di impronta: vale quella indicata da GitHub nel rilascio, uguale a quella calcolata. Lo script fissa anche l'impronta dei due programmi estratti, calcolata qui. Provati: impronta sbagliata, sistema non previsto, file installato alterato. Il ramo Windows è stato provato solo simulando il sistema su Linux, senza avviare il programma.
+
+**Senza plugin i test falliscono** con un messaggio che indica lo script. Il controllo serve davvero: lasciato solo, Pact scaricherebbe il plugin da Internet.
+
+**Test di contratto.** `SpecificationConsumerPactTest` in Qualità dichiara i sei campi usati e genera il file; `SpecificationProviderPactTest` in Produzione lo verifica chiamando il server di prova. Il file versionato è [`pacts/quality-production.json`](../../contracts/work-order-specification/pacts/quality-production.json), accanto al contratto.
+
+**Il test si accorge degli errori.** `SpecificationPactSensitivityTest`, per ciascuno dei sei campi, toglie il campo e poi gli cambia numero: la verifica fallisce in tutti i dodici casi. Un campo aggiunto è tollerato. Cambiando a mano nel `.proto` il numero di `tolerances` falliscono i test dei due servizi; togliendolo, Qualità non si compila.
+
+*Trovato con questa prova:* la regola «è un intero» accettava una revisione mancante, perché in `proto3` arriva come zero, che è un intero. La regola ora chiede un numero da 1 in su.
+
+**Il file Pact.** Non contiene percorsi, utenti o date. Rigenerato 12 volte, è sempre identico al byte. Contiene il **nome e il testo intero** del `.proto`, commenti compresi:
+
+- cambiare anche solo un commento del `.proto` richiede di rigenerarlo;
+- fine riga diversi lo cambierebbero: per questo conta la regola di `.gitattributes`;
+- su Windows Pact chiude il file con un fine riga diverso. Il test confronta perciò il contenuto, non i byte.
+
+**Statistiche.** Le librerie di Pact ne mandano di due tipi, sull'uso di Pact e sul caricamento del plugin, a meno che `pact_do_not_track` valga `true`; il plugin legge la stessa variabile, che riceve dal build. Prova, registrando ogni collegamento di Maven, dei test e del plugin: con il divieto, soltanto `127.0.0.1` e `::1`. Controprova in una rete isolata, senza uscita, con il divieto tolto: gli avvisi compaiono e le librerie cercano `google-analytics.com`. Nessun dato è uscito. La stessa controprova mostra che i test riescono senza Internet.
+
+**Stabilità.** 12 esecuzioni su 12 riuscite, in ciascun servizio.
+
+**Un errore dei test, corretto.** Il primo run di CI è fallito in Produzione: due classi di test condividono il server di prova e una lasciava l'ultima risposta alterata. In CI le classi girano in un altro ordine, perciò sul PC non si vedeva. Ora la risposta viene ripristinata; provati i due ordini opposti. Il plugin non c'entrava.
+
+**Build completi da zero, sul PC:** `./mvnw -B clean verify` riuscito in Produzione, 152 test, e in Qualità, 52 test, nessuno saltato. I test esistenti non sono stati modificati.
+
+**CI:** [run](https://github.com/Frero0/ProtoForge/actions/runs/52737654096) su `0ed64fb`, l'ultimo commit con codice della tappa: tutti i job verdi, stack completo compreso; `publish` è saltato, come in ogni PR. L'installazione del plugin è nei soli job `production` e `quality`.
+
+**Limiti noti**
+
+- Durante i test la libreria di Pact apre per pochi secondi una porta su **tutte** le interfacce del PC, per ricevere i messaggi del plugin. Non si può disattivare senza modificare la libreria. Riguarda soltanto i test, non i servizi.
+- Il plugin scrive un proprio log accanto a sé. Il livello è limitato: pochi KB a esecuzione. Si può cancellare.
+- Il plugin per Windows non ha una firma digitale e usa la libreria `VCRUNTIME140.dll` di Microsoft.
+
+### Prova su Windows della prima tappa
+
+**Questi comandi non sono ancora stati provati su Windows.** I passi equivalenti sono riusciti su Linux, in un clone nuovo. Tutti partono dalla radice della repository, in PowerShell, sul branch `feat/tsk-16-grpc` in un worktree separato. Docker Desktop deve essere acceso per il passo 2.
+
+**1. Installare il plugin**
+
+```powershell
+python tools/development/install-pact-plugin.py
+```
+
+*Atteso:* tre righe `SHA-256`, con le impronte della tabella sopra per `pact-plugin.json` e per il file `windows-x86_64`, e `a0cfa364d9db8405433fabf0369be0bf46b91dd4134a6ca54f524e9e260ead6e` per `pact-protobuf-plugin.exe`; poi «Installato in …». Ripetuto, dice «già installato e integro».
+
+**2. Build da zero dei due servizi**
+
+```powershell
+cd backend\services\production
+.\mvnw.cmd -B clean verify
+cd ..\quality
+.\mvnw.cmd -B clean verify
+cd ..\..\..
+```
+
+*Atteso:* `BUILD SUCCESS` due volte; `Tests run: 152` in Produzione e `Tests run: 52` in Qualità, senza `Failures`, `Errors` o `Skipped`.
+
+**3. Soli test gRPC e Pact**
+
+```powershell
+cd backend\services\production
+.\mvnw.cmd -B clean test '-Dtest=Grpc*Test,Specification*Test'
+cd ..\quality
+.\mvnw.cmd -B clean test '-Dtest=Grpc*Test,Specification*Test'
+cd ..\..\..
+```
+
+*Atteso:* `BUILD SUCCESS` due volte, con 3 test in Produzione e 2 in Qualità.
+
+**4. File generati e file Pact**
+
+```powershell
+git status --short
+git diff --no-index --ignore-cr-at-eol --stat contracts/work-order-specification/pacts/quality-production.json backend/services/quality/target/grpc-pacts/quality-production.json
+```
+
+*Atteso:* il primo comando non mostra nulla. Il secondo non mostra differenze; può comparire un avviso sui fine riga `CRLF`, che non è un errore.
+
+**Osservato su Linux**
+
+| Misura | Valore |
+| --- | --- |
+| Spazio | Plugin 9 MB; librerie e generatori nuovi in `.m2` circa 35 MB; `target` circa 95 MB per servizio |
+| Installazione del plugin | 1 secondo, 4 MB scaricati |
+| Passo 2 | 76 secondi Produzione, 47 Qualità, eseguiti insieme e con le dipendenze già scaricate |
+| Passo 3 | 8 secondi Produzione, 5 Qualità |
+
+**Se qualcosa non va.** Può comparire la richiesta del firewall di Windows per Java: si può rifiutare, i test usano solo collegamenti interni al PC. Se l'antivirus blocca `pact-protobuf-plugin.exe`, o se manca `VCRUNTIME140.dll`, non aggirare il blocco: è un esito della prova, da riportare con il messaggio esatto.
+
+**Da riportare nella PR:** SHA provato, versioni di Windows, Java e Python, esito dei quattro passi, tempi, avvisi.

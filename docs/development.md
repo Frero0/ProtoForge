@@ -462,6 +462,7 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | `frontend` | Node da `frontend/.node-version`, poi npm 12.2.3; installazione pulita e quattro controlli; alla fine verifica che manifest, lockfile e albero di `frontend/` non siano cambiati | `npm ci --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
 | `quality`, `maintenance` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
+| `production`, `quality` | In più, prima del build, installano il [plugin gRPC di Pact](#specifica-della-commessa-con-grpc--tsk-16) | `python3 tools/development/install-pact-plugin.py` |
 | `identity` | Avvia solo Keycloak da `infra/compose.yaml` ed esegue le due [prove dell'accesso](#accesso-completo--tsk-14), con provider simulati e credenziali finte | `python3 tools/testing/identity-access.py`, poi `python3 tools/testing/identity-providers-config.py` |
 | `images` | Riceve JAR e frontend provati dai job precedenti, costruisce le sei immagini production senza ricompilare e le [prova](#costruire-e-provare-le-immagini) | `python3 tools/development/build-images.py --compiled`, poi `python3 tools/testing/images.py` per gruppi e `python3 tools/testing/publish-images.py`, con `--complete` e con `--simulate-desktop` |
 | `ci` | Gira sempre dopo gli altri sette e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
@@ -1358,3 +1359,35 @@ I casi sono dodici. Tre inviano davvero le immagini a un registro usa e getta, c
 **Con Docker Desktop i tre casi con un invio non si eseguono.** Lì il motore di Docker lavora in una macchina virtuale, dove `127.0.0.1` non è quello del PC: non raggiunge il registro di prova. La prima riga dice che cosa dichiara il motore e quale ramo si segue. Per ciascun caso escluso si legge «non eseguito con Docker Desktop: si prova su Linux e in CI» e il riepilogo finale dice `Casi riusciti: 9. Non eseguiti: 3. PROVA NON COMPLETA.` Il comando termina comunque senza errore. Non serve cambiare la configurazione di Docker né aprire il registro alla rete.
 
 Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con `--simulate-desktop`, solo su Linux, si prova questo comportamento facendo dichiarare a Docker di essere Docker Desktop, nelle forme conosciute, oppure un motore Linux: è una simulazione e non sostituisce la prova su Windows.
+
+## Specifica della commessa con gRPC — TSK-16
+
+In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Per ora ci sono gli strumenti; i servizi non offrono ancora nulla in gRPC.
+
+**Codice generato.** Durante il build, Produzione e Qualità ricavano le classi Java dall'unico file `.proto`, in `contracts/work-order-specification/`. Finiscono in `target/generated-sources/protobuf` e non si versionano. Se l'IDE non le trova, eseguire `./mvnw -B compile` nella cartella del servizio.
+
+### Test di contratto della specifica
+
+I test usano il plugin protobuf/gRPC di Pact, un programma a parte. **Si installa una volta per PC**, prima del build di Produzione e Qualità, dalla radice della repository:
+
+```bash
+python3 tools/development/install-pact-plugin.py
+```
+
+In PowerShell usare `python`. Lo script scarica una versione fissa, ne controlla l'impronta e la mette in `.protoforge/pact-plugins`, nella cartella dell'utente. Senza plugin i test di contratto gRPC falliscono e indicano questo comando. Vanno eseguiti con Maven, che imposta la cartella del plugin e vieta l'invio di statistiche: avviati dall'IDE possono fermarsi con un messaggio che lo ricorda.
+
+Per eseguire soltanto le prove gRPC, in `backend/services/production` o in `backend/services/quality`:
+
+```bash
+./mvnw -B test '-Dtest=Grpc*Test,Specification*Test'
+```
+
+**Rigenerare il file Pact.** Se cambia ciò che Qualità usa, o il file `.proto`, `SpecificationConsumerPactTest` fallisce e indica quale file copiare. Dalla radice della repository:
+
+```bash
+cp backend/services/quality/target/grpc-pacts/quality-production.json contracts/work-order-specification/pacts/
+```
+
+La cartella non è `target/pacts`, dove il file degli eventi fra gli stessi due servizi ha lo stesso nome.
+
+Per togliere il plugin, cancellare la cartella `.protoforge` dell'utente.

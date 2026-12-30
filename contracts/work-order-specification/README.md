@@ -16,6 +16,7 @@ Le decisioni sono nell'[ADR-0012](../../docs/adr/0012-comunicazione-grpc-propost
 - [File .proto](work-order-specification-v1.proto): chiamata gRPC fra Qualità e Produzione.
 - [OpenAPI 3.1](work-order-specification-v1.openapi.json): rotta REST di Qualità.
 - [Dataset](work-order-specification-demo-data.json): esempi, controesempi, permessi, stati e scenari di guasto.
+- [File Pact](pacts/quality-production.json): ciò che Qualità usa della risposta, generato e verificato dai test.
 
 Le API non esistono ancora: le realizza l'esecuzione di TSK-16.
 
@@ -128,7 +129,7 @@ In `proto3`, la versione del linguaggio usata qui, un campo mancante non dà err
 - Togliere un campo che Qualità usa, o cambiarne il significato, è **incompatibile**: nasce `v2`, in un package nuovo accanto a `v1`.
 - Un campo nuovo diventa visibile nel browser solo aggiornando insieme OpenAPI, Qualità e frontend.
 
-I [test di contratto](../../docs/adr/0012-comunicazione-grpc-proposta.md#9-test-di-contratto) controllano che Produzione dia ciò che Qualità usa. I relativi file nascono con l'esecuzione.
+I [test di contratto](../../docs/adr/0012-comunicazione-grpc-proposta.md#9-test-di-contratto) controllano che Produzione dia ciò che Qualità usa. Il file [`pacts/quality-production.json`](pacts/quality-production.json) lo genera il test di Qualità e lo verifica Produzione. Contiene il testo intero del `.proto`: cambiandone anche solo un commento va [rigenerato](../../docs/development.md#test-di-contratto-della-specifica).
 
 ## Sicurezza
 
