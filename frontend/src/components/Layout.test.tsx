@@ -1,9 +1,13 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { SessionContext, type Session } from '../auth/SessionContext';
 import { fakeSession } from '../test/session';
+import caliper from '../design/assets/caliper.svg';
+import gear from '../design/assets/gear.svg';
+import printer from '../design/assets/printer.svg';
+import protoforge from '../design/assets/protoforge.svg';
 function start(value: Session, path = '/') {
   render(<SessionContext.Provider value={value}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></SessionContext.Provider>);
   return within(screen.getByRole('navigation', { name: 'Navigazione principale' })).getAllByRole('link').map(link => link.textContent);
@@ -77,7 +81,7 @@ describe('layout pubblico e transizioni della sessione', () => {
     expect(screen.getByRole('button', { name: 'Accedi con Keycloak' })).toBeEnabled();
 
     rerender(view(authenticated));
-    expect(screen.getByRole('navigation')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Navigazione principale' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Produzione', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Esci' })).toBeEnabled();
 
@@ -92,5 +96,69 @@ describe('layout pubblico e transizioni della sessione', () => {
     render(view({ ...signedIn(), status: 'ended' }));
     expectPublicLayout();
     expect(screen.getByRole('button', { name: 'Accedi con Keycloak' })).toBeEnabled();
+  });
+});
+
+describe('illustrazione della pagina iniziale', () => {
+  const picture = () => screen.getByRole('main').querySelector('section img');
+  it.each([[['production'], printer], [['quality'], caliper], [['maintenance'], gear], [['quality', 'maintenance'], printer]])('ruoli %j', (roles, image) => {
+    start(fakeSession({ roles })); expect(picture()).toHaveAttribute('src', image); expect(picture()).toHaveAttribute('alt', '');
+  });
+  it('prima dell’accesso mostra il marchio', () => {
+    render(<SessionContext.Provider value={fakeSession({ status: 'anonymous' })}><MemoryRouter><App /></MemoryRouter></SessionContext.Provider>);
+    expect(picture()).toHaveAttribute('src', protoforge);
+  });
+});
+describe('percorso nell’intestazione', () => {
+  const id = '1e230650-4da9-4c06-9647-f41fd5062001', other = '9a950650-4da9-4c06-9647-f41fd5062001';
+  const trail = () => within(screen.getByRole('navigation', { name: 'Percorso' })).getAllByRole('listitem')
+    .map(item => { const link = within(item).queryByRole('link'); return link ? `${item.textContent} → ${link.getAttribute('href')}` : item.textContent; });
+  const area = 'Produzione → /', orders = 'Commesse → /commesse', order = `Dettaglio commessa → /commesse/${id}`;
+  it.each([
+    ['production', '/', ['Produzione', 'Inizio']],
+    ['production', '/commesse', [area, 'Commesse']],
+    ['production', '/commesse/nuova', [area, orders, 'Nuova commessa']],
+    ['production', `/commesse/${id}`, [area, orders, 'Dettaglio commessa']],
+    ['production', `/commesse/${id}/lavorazioni`, [area, orders, order, 'Lavorazioni']],
+    ['production', `/commesse/${id}/esiti`, [area, orders, order, 'Esiti e rilavorazioni']],
+    ['production', `/commesse/${id}/riserve/${other}`, [area, orders, order, 'Riserva materiali']],
+    ['production', '/macchine-ferme', [area, 'Macchine ferme']],
+    ['production', '/diagnostica', [area, 'Diagnostica']],
+    ['quality', '/', ['Qualità', 'Inizio']],
+    ['quality', '/qualita', ['Qualità']],
+    ['quality', `/qualita/commesse/${id}`, ['Qualità → /qualita', 'Lotto']],
+    ['quality', `/qualita/commesse/${id}/pezzi/PF-026-P020`, ['Qualità → /qualita', `Lotto → /qualita/commesse/${id}`, 'Pezzo PF-026-P020']],
+    ['maintenance', '/manutenzione', ['Manutenzione']],
+    ['maintenance', '/manutenzione/macchine/MC-SAW-01', ['Manutenzione → /manutenzione', 'Macchina MC-SAW-01']],
+    // Più ruoli: l'area non ha una pagina propria e resta testo.
+    ['production,quality', '/', ['Area riservata', 'Inizio']],
+    ['production,quality', `/commesse/${id}/esiti`, ['Produzione', orders, order, 'Esiti e rilavorazioni']],
+    ['production,quality', `/qualita/commesse/${id}`, ['Qualità → /qualita', 'Lotto']],
+    // Un'area che il menu non propone non offre collegamenti.
+    ['quality', `/commesse/${id}/lavorazioni`, ['Produzione', 'Commesse', 'Dettaglio commessa', 'Lavorazioni']],
+    ['production', `/qualita/commesse/${id}/pezzi/PF-026-P020`, ['Qualità', 'Lotto', 'Pezzo PF-026-P020']],
+    ['altro', `/commesse/${id}/lavorazioni`, ['Produzione', 'Commesse']],
+    // Indirizzi errati: nessun collegamento contiene l'identificativo non valido.
+    ['production', '/commesse/non-valido/lavorazioni', [area, orders, 'ID non valido']],
+    ['production', `/commesse/${id}/riserve/non-valido`, [area, orders, order, 'ID non valido']],
+    ['quality', `/qualita/commesse/${id}/pezzi/p1`, ['Qualità → /qualita', `Lotto → /qualita/commesse/${id}`, 'ID non valido']],
+    ['maintenance', '/manutenzione/macchine/mc-saw-01', ['Manutenzione → /manutenzione', 'ID non valido']],
+    ['production', `/commesse/${id}/altro`, [area, orders, 'Pagina non trovata']],
+  ])('%s su %s', (roles, path, expected) => {
+    start(fakeSession({ roles: roles.split(',') }), path); expect(trail()).toEqual(expected);
+    const current = within(screen.getByRole('navigation', { name: 'Percorso' })).getAllByRole('listitem').at(-1)!;
+    expect(within(current).getByText(expected.at(-1)!)).toHaveAttribute('aria-current', 'page');
+  });
+  it('manca dove non c’è una voce del menu e prima dell’accesso', () => {
+    start(fakeSession({ roles: ['production'] }), '/inesistente'); expect(screen.queryByRole('navigation', { name: 'Percorso' })).not.toBeInTheDocument(); cleanup();
+    render(<SessionContext.Provider value={fakeSession({ status: 'anonymous' })}><MemoryRouter><App /></MemoryRouter></SessionContext.Provider>);
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+  it('apre la sezione precedente e porta il focus al contenuto', () => {
+    start(fakeSession({ roles: ['production'] }), '/commesse/nuova');
+    const link = within(screen.getByRole('navigation', { name: 'Percorso' })).getByRole('link', { name: 'Commesse' });
+    link.focus(); fireEvent.click(link);
+    expect(screen.getByRole('heading', { name: 'Commesse', level: 1 })).toBeInTheDocument();
+    expect(trail()).toEqual([area, 'Commesse']); expect(screen.getByRole('main')).toHaveFocus();
   });
 });

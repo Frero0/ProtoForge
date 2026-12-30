@@ -37,6 +37,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 | UI-06.2 | Schermate secondarie: indirizzi errati, accesso, sessione, errore di visualizzazione | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-07.1 | Rifiniture finali: scheda dei messaggi, titolo in uscita, testo dell'accesso non riuscito, attesa in Qualità | Realizzata; approvata da Davide il 29 dicembre 2026 |
 | UI-07.2 | Correzione dell'errore «Denied ID» nei test; nessuna schermata | Realizzata; approvata da Davide il 29 dicembre 2026 |
+| UI-08 | Ultime rifiniture: barra laterale sempre visibile, illustrazioni di Qualità e Manutenzione, marchio nella home pubblica, percorso cliccabile | Realizzata; approvata da Davide il 30 dicembre 2026 |
 
 ## Dipendenze e decisioni
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
@@ -46,12 +47,13 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 
 ## Branch
 - Base di partenza: main aggiornato, `9ac933475e5f7fdf66ddd898b22696f08480fa5a`.
-- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`, e tutta UI-04, integrata nello stesso giorno in fast-forward da `458dc36` a `4932340`, e tutta UI-05, sempre in fast-forward, da `4932340` a `e24a635`, e tutta UI-06, da `e24a635` a `a25b227`.
+- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`, e tutta UI-04, integrata nello stesso giorno in fast-forward da `458dc36` a `4932340`, e tutta UI-05, sempre in fast-forward, da `4932340` a `e24a635`, e tutta UI-06, da `e24a635` a `a25b227`. Il 30 dicembre 2026 comprende anche UI-07, in fast-forward da `a25b227` a `4a11da8`.
 - Branch di lavoro di UI-03: `ui/commesse`, creato da `ui/redesign` in `dbca116`. Eccezione alla base main: UI-03 usa il design system e il layout di UI-01 e UI-02, non ancora integrati su main.
 - Branch di lavoro di UI-04: `ui/qualita`, creato da `ui/redesign` in `458dc36618c0a843e87f9a0f186b2f12f6d1cb97`, per lo stesso motivo.
 - Branch di lavoro di UI-05: `ui/manutenzione`, creato da `ui/redesign` in `4932340dc934177d475a89f33941d8c221107503`, per lo stesso motivo.
 - Branch di lavoro di UI-06: `ui/diagnostica`, creato da `ui/redesign` in `e24a635c6f218ac3c0b4b280badd0791b825c595`, per lo stesso motivo.
 - Branch di lavoro di UI-07: `ui/rifiniture`, creato da `ui/redesign` in `a25b22767d231a4fafd661d691259b89bcb7e137`, per lo stesso motivo.
+- Branch di lavoro di UI-08: `ui/final-polish`, creato da `ui/redesign` in `4a11da8e0ea73c0338d6754d95ca5f3aef9e3b87`, per lo stesso motivo.
 - Destinazione della PR: main, a partire da `ui/redesign`. Nessuna PR è aperta.
 
 ## Criteri di accettazione
@@ -312,20 +314,32 @@ UI-07.2, errore «Denied ID» nei test, 29 dicembre 2026, Windows, Node 26.15.0.
 - Limiti sulla CI: non eseguita, né provato Linux. Dal workflow risulta un'installazione da zero con un solo processo di test, situazione in cui l'errore non compariva nemmeno prima. La correzione serve soprattutto in locale e proteggerebbe la CI se in futuro dividesse i test o conservasse la cache.
 - Il difetto resta in Vitest: importare in `?raw` da un'altra cartella esterna lo ripresenterebbe. La riga si può togliere quando Vitest lo corregge.
 
-Riepilogo di UI-07, 29 dicembre 2026. Due commit locali in `ui/rifiniture` sopra `a25b227`, non ancora integrati in `ui/redesign`:
+Riepilogo di UI-07, 29 dicembre 2026. Due commit locali in `ui/rifiniture` sopra `a25b227`, integrati in `ui/redesign` in fast-forward il 30 dicembre 2026:
 
 | Commit | Contenuto | Test superati |
 | --- | --- | --- |
 | `94665af` | UI-07.1, rifiniture finali | 1.238 |
-| Quello che contiene questa tabella, `fix(test): ammette contracts/ in lettura durante i test` | UI-07.2, errore «Denied ID» nei test | 1.240 |
+| `4a11da8` | UI-07.2, errore «Denied ID» nei test | 1.240 |
 
 Verifiche ancora mancanti per UI-07:
 - Uscita e accesso non riuscito con Keycloak vero, con il titolo e il testo nuovi.
 - Attesa della prima lettura in Qualità con il servizio reale.
 - Lettore di schermo, altri browser e dispositivi touch reali.
 - Suite di test su Linux e sulla CI con la correzione di UI-07.2.
-- Revisione indipendente di UI-07, e poi quella sulla PR, con il revisore ancora da indicare.
+- Revisione indipendente sulla PR, con il revisore ancora da indicare. Quella di Codex su UI-07, commit `4a11da8`, ha dato esito positivo, come riferito da Davide.
 
 Restano aperte anche le verifiche elencate per UI-05 e UI-06.
 
-Prossimo punto: revisione indipendente di UI-07.
+UI-08, ultime rifiniture, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, compreso il marchio nella home pubblica. Un solo commit locale in `ui/final-polish` sopra `4a11da8`, quello che contiene questa scheda aggiornata; non ancora integrato in `ui/redesign`.
+- **Barra laterale.** Oltre 800 px resta ferma mentre la pagina scorre, alta quanto la finestra. Se il menu è più alto della finestra scorre al suo interno, e la voce raggiunta con la tastiera diventa visibile. Dimensioni, colori e contenuti sono quelli di prima; fino a 800 px non cambia nulla.
+- **Illustrazioni.** `caliper.svg` per Qualità, un calibro che misura un componente, e `gear.svg` per Manutenzione, un ingranaggio con la chiave sul dado. Stessa area di disegno, griglia, colori e spessori di `printer.svg`. Produzione e più ruoli conservano la stampante.
+- **Home pubblica.** Su richiesta di Davide la stampante lascia il posto al marchio: `protoforge.svg` riunisce il simbolo esistente, ripreso da `brand.svg` senza ridisegnarlo, e la scritta «ProtoForge» con le poche linee di costruzione e una quota, su una griglia che sfuma ai bordi. La scritta usa il Manrope Bold del design system convertito in tracciati, perché un SVG caricato come immagine non può usare i caratteri della pagina. Oltre 1100 px il disegno è largo 640 px invece di 480. Testi, pulsante e misure del riquadro non cambiano.
+- **Percorso nell'intestazione.** Prima si fermava alla voce del menu, anche nelle pagine interne. Ora arriva alla pagina corrente, che è testo; i livelli precedenti sono collegamenti alle route esistenti, con gli identificativi già presenti nell'indirizzo. Dopo un clic il focus passa al contenuto, perché il collegamento usato non esiste più.
+- **Quando un livello resta testo.** Il nome dell'area porta alla pagina iniziale solo a chi ha quell'unico ruolo, perché per lui è la pagina di quell'area; con più ruoli non esiste una pagina dell'area. Nelle aree che il menu non propone tutto il percorso è testo. Un identificativo errato non entra in nessun collegamento: si legge «ID non valido», e per un indirizzo inesistente sotto una voce del menu «Pagina non trovata». Il percorso è solo testo e collegamenti: non decide permessi.
+- **File.** `WorkspaceNavigation.tsx` e il suo modulo di stile, `Home.tsx` e il suo modulo, i tre disegni e i test. Routing, guardie e autenticazione non cambiano. Nessuna dipendenza nuova.
+- **Test.** 33 nuovi in `Layout.test.tsx`. Quattro controlli esistenti sono stati adattati perché ora l'intestazione contiene un secondo elemento di navigazione e un elenco: cercano nel contenuto principale, o indicano il nome del menu, e verificano le stesse cose. 1.273 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
+- **Browser**, con sessione e servizi simulati: storico di una macchina lungo 3.800 px, finestra alta 380 px, larghezze 320, 390, 800, 801, 1024 e 1440 px senza scorrimento orizzontale; tutti i collegamenti del percorso seguiti da tastiera in 12 situazioni. Le home Produzione e con più ruoli sono identiche a prima, pixel per pixel, a 1440 e 390 px. Nella home pubblica cambia solo il disegno: posizione e misure di testi, pulsante e riquadro sono uguali a 320, 390, 700, 801, 900, 1101 e 1440 px. Pacchetto di produzione aperto in locale con la stessa Content-Security-Policy dell'immagine nginx: i disegni si caricano senza violazioni.
+- **Su schermi stretti** un percorso di quattro livelli occupa due righe: l'intestazione di quelle pagine è più alta di 22 px.
+- **Non provati:** Keycloak e API reali, lettore di schermo, altri browser e dispositivi touch, Linux e CI.
+
+Prossimo punto: prove manuali di Davide con i servizi reali e revisione indipendente di UI-08, poi integrazione in `ui/redesign`.

@@ -1,4 +1,5 @@
-import { matchPath, NavLink, useLocation } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Link, matchPath, NavLink, useLocation, type Params } from 'react-router';
 import type { Menu } from '../auth/oidc';
 import { roleLabels } from '../design/roleLabels';
 import active from '../design/assets/active.svg';
@@ -9,7 +10,8 @@ import diagnostics from '../design/assets/nav-diagnostics.svg';
 import home from '../design/assets/nav-home.svg';
 import jobs from '../design/assets/nav-jobs.svg';
 import machine from '../design/assets/nav-machine.svg';
-import { maintenancePath, stoppedMachinesPath } from '../routing';
+import { homePath, isMachineId, isOrderId, isPieceId, lotPath, maintenancePath, orderPath, stoppedMachinesPath } from '../routing';
+import { focusIfLost } from './focus';
 import styles from './WorkspaceNavigation.module.css';
 
 const links = [
@@ -21,9 +23,10 @@ const links = [
   { to: '/diagnostica', label: 'Diagnostica', role: 'production', icon: diagnostics },
 ] as const;
 
+const areasOf = (menu: Menu) => (Object.keys(roleLabels) as (keyof Menu)[]).filter(area => menu[area]);
+
 function sectionLabel(menu: Menu) {
-  const areas = Object.keys(roleLabels) as (keyof Menu)[];
-  const visible = areas.filter(area => menu[area]);
+  const visible = areasOf(menu);
   return visible.length === 1 ? roleLabels[visible[0]] : 'Area riservata';
 }
 
@@ -46,12 +49,64 @@ export function WorkspaceNavigation({ menu }: { menu: Menu }) {
   </aside>;
 }
 
+interface Step { label: string; to?: string; valid?: boolean }
+const order = (id = ''): Step => ({ label: 'Dettaglio commessa', to: orderPath(id), valid: isOrderId(id) });
+const lot = (id = ''): Step => ({ label: 'Lotto', to: lotPath(id), valid: isOrderId(id) });
+/** Le pagine sotto le voci del menu, con gli stessi indirizzi e controlli di App. */
+const pages: [string, (ids: Params) => Step[]][] = [
+  ['/commesse/nuova', () => [{ label: 'Nuova commessa' }]],
+  ['/commesse/:orderId', ids => [order(ids.orderId)]],
+  ['/commesse/:orderId/lavorazioni', ids => [order(ids.orderId), { label: 'Lavorazioni' }]],
+  ['/commesse/:orderId/esiti', ids => [order(ids.orderId), { label: 'Esiti e rilavorazioni' }]],
+  ['/commesse/:orderId/riserve/:requestId', ids => [order(ids.orderId), { label: 'Riserva materiali', valid: isOrderId(ids.requestId) }]],
+  ['/qualita/commesse/:orderId', ids => [lot(ids.orderId)]],
+  ['/qualita/commesse/:orderId/pezzi/:pieceId', ids => [lot(ids.orderId), { label: `Pezzo ${ids.pieceId}`, valid: isPieceId(ids.pieceId) }]],
+  ['/manutenzione/macchine/:machineId', ids => [{ label: `Macchina ${ids.machineId}`, valid: isMachineId(ids.machineId) }]],
+];
+
+/** Il percorso si ferma al primo identificativo non valido, come la pagina: nessun collegamento lo contiene. */
+function stepsBelow(section: string, pathname: string): Step[] {
+  if (matchPath(section, pathname)) return [];
+  for (const [path, stepsFor] of pages) {
+    const found = matchPath(path, pathname);
+    if (!found) continue;
+    const steps = stepsFor(found.params);
+    const wrong = steps.findIndex(step => step.valid === false);
+    return wrong < 0 ? steps : [...steps.slice(0, wrong), { label: 'ID non valido' }];
+  }
+  return [{ label: 'Pagina non trovata' }];
+}
+
+function locationSteps(menu: Menu, pathname: string): Step[] {
+  const link = links.find(item => matchPath({ path: item.to, end: item.to === '/' }, pathname));
+  if (!link) return [];
+  const areas = areasOf(menu);
+  const role = 'role' in link ? link.role : undefined;
+  const area = role ? roleLabels[role] : sectionLabel(menu);
+  // Un'area non ha una pagina propria: è la pagina iniziale solo per chi ha quell'unico ruolo.
+  const steps: Step[] = area === link.label ? [] : [{ label: area, to: role && areas.length === 1 && areas[0] === role ? homePath : undefined }];
+  steps.push({ label: link.label, to: link.to });
+  // Senza ruoli, a qualunque indirizzo si vede l'attesa: il percorso non nomina la pagina che non si apre.
+  if (areas.length) steps.push(...stepsBelow(link.to, pathname));
+  // Le pagine di un'area che il menu non propone restano testo.
+  return !role || menu[role] ? steps : steps.map(({ label }) => ({ label }));
+}
+
 export function WorkspaceLocation({ menu }: { menu: Menu }) {
   const { pathname } = useLocation();
-  const link = links.find(item => matchPath({ path: item.to, end: item.to === '/' }, pathname));
-  if (!link) return null;
-  const area = 'role' in link ? roleLabels[link.role] : sectionLabel(menu);
-  return <div className={styles.location}>
-    {area !== link.label && <><span>{area}</span><img src={chevron} alt="" /></>}<strong>{link.label}</strong>
-  </div>;
+  const followed = useRef(false);
+  // Il collegamento usato diventa testo: chi naviga da tastiera riparte dal contenuto.
+  useEffect(() => {
+    if (followed.current) focusIfLost(document.getElementById('contenuto'));
+    followed.current = false;
+  }, [pathname]);
+  const steps = locationSteps(menu, pathname);
+  if (!steps.length) return null;
+  return <nav className={styles.location} aria-label="Percorso"><ol>
+    {steps.map(({ label, to }, index) => <li key={index}>
+      {index === steps.length - 1 ? <strong aria-current="page">{label}</strong>
+        : to ? <Link to={to} onClick={() => { followed.current = true; }}>{label}</Link> : <span>{label}</span>}
+      {index < steps.length - 1 && <img src={chevron} alt="" />}
+    </li>)}
+  </ol></nav>;
 }

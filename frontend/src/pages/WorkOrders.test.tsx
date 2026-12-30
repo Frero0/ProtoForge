@@ -142,7 +142,7 @@ describe('dettaglio e recupero', () => {
     expect(readableInstant('2026-12-31T23:30:15.123Z')).toBe('31 dicembre 2026, 23:30 UTC');
     expect(screen.queryByText(/HTTP|CREATED|ACCEPTED/)).not.toBeInTheDocument();
     const ordered = [...order.specification.operations].sort((a, b) => a.sequence - b.sequence);
-    const items = screen.getAllByRole('listitem'); expect(items).toHaveLength(ordered.length);
+    const items = within(screen.getByRole('main')).getAllByRole('listitem'); expect(items).toHaveLength(ordered.length);
     ordered.forEach((op, index) => {
       expect(items[index]).toHaveAttribute('value', String(op.sequence));
       expect(within(items[index]).getByText(op.code)).toBeInTheDocument(); expect(within(items[index]).getByText(op.description)).toBeInTheDocument();

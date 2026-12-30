@@ -7,6 +7,14 @@
   background: var(--pf-color-deep);
   color: var(--pf-color-inverse);
   font-family: var(--pf-font-body);
+  /* Resta ferma mentre scorre la pagina; un menu più alto della finestra scorre al suo interno. */
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pf-color-inverse) transparent;
 }
 .brand {
   display: flex;
@@ -59,18 +67,17 @@
   border-top: 1px solid var(--pf-color-selected);
   font: 400 14px/22px var(--pf-font-body);
 }
-.location {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  column-gap: var(--pf-space-12);
-  color: var(--pf-color-muted);
-  font: 400 14px/22px var(--pf-font-body);
-}
-.location strong { color: var(--pf-color-ink); font-weight: 600; }
+.location { min-width: 0; color: var(--pf-color-muted); font: 400 14px/22px var(--pf-font-body); }
+.location ol { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--pf-space-12); margin: 0; padding: 0; list-style: none; }
+.location li { display: flex; align-items: center; gap: var(--pf-space-12); min-width: 0; }
+.location strong { min-width: 0; color: var(--pf-color-ink); font-weight: 600; overflow-wrap: anywhere; }
+/* Area di tocco di 44 px senza alzare la riga. */
+.location a { display: inline-flex; align-items: center; min-height: var(--pf-target); margin: -11px -4px; padding-inline: 4px; color: var(--pf-color-primary); text-decoration: none; }
+.location a:hover { text-decoration: underline; }
+.location a:focus-visible { outline-offset: 0; }
 
 @media (max-width: 800px) {
-  .sidebar { gap: var(--pf-space-12); padding: 12px 16px; }
+  .sidebar { position: static; height: auto; overflow: visible; gap: var(--pf-space-12); padding: 12px 16px; }
   .group, .reserved { display: none; }
   .nav { display: flex; flex-wrap: wrap; }
   .nav a { min-height: var(--pf-target); gap: 8px; padding-inline: 10px; }

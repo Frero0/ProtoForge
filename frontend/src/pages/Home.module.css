@@ -28,7 +28,7 @@
   text-transform: uppercase;
 }
 .eyebrow::before { content: ''; flex: 0 0 18px; height: 3px; background: var(--pf-color-orange); }
-.printer { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.illustration { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 .operations h2 {
   margin: 0 0 4px;
   font: 700 32px/40px var(--pf-font-title);
@@ -39,7 +39,7 @@
 
 @media (max-width: 1100px) {
   .intro { width: 60%; }
-  .printer { right: -80px; }
+  .illustration { right: -80px; }
   .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
 }
 
@@ -47,13 +47,15 @@
   .home { gap: var(--pf-space-24); }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .intro { width: auto; padding: 24px 20px 4px; }
-  .printer { position: static; justify-self: center; transform: translateX(-24px); margin-block: -18px -24px; }
+  .illustration { position: static; justify-self: center; transform: translateX(-24px); margin-block: -18px -24px; }
   .intro .eyebrow { font-size: 12px; letter-spacing: .7px; }
   .operations h2 { font-size: 28px; line-height: 36px; }
   .cards { grid-template-columns: 1fr; gap: var(--pf-space-16); }
 }
 
 .publicHero { min-height: 390px; }
+@media (min-width: 801px) { .publicHero .illustration { right: -40px; } }
+@media (min-width: 1101px) { .publicHero .illustration { right: 0; width: 640px; } }
 .publicHero .intro { padding-block: 36px; }
 .publicHero .intro h1 { max-width: 20ch; }
 .intro .sessionMessage { margin-top: var(--pf-space-16); }
@@ -62,5 +64,5 @@
   .publicHero { min-height: 0; }
   .publicHero .intro { padding-block: 24px 12px; }
   .publicHero .intro h1 { font-size: clamp(30px, 8vw, 42px); }
-  .publicHero .printer { margin-block: -18px -24px; }
+  .publicHero .illustration { margin-block: -18px -24px; }
 }

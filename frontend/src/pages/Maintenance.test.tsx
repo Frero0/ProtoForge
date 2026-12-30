@@ -45,7 +45,7 @@ describe('pagina della macchina', () => {
   it('riepiloga il fermo aperto con gli stessi dati dello storico; ripristinato, il riepilogo sparisce', async () => {
     const text = 'Lama rotta\n  da sostituire'; const summary = () => screen.queryByRole('region', { name: 'Fermo aperto' }); await open(); expect(summary()).not.toBeInTheDocument();
     plant.stop(SAW, { reason: 'PLANNED_MAINTENANCE', description: text }); await pass(5000); const values = within(summary()!).getAllByRole('definition').map(item => item.textContent);
-    expect(values).toEqual(['1', 'Manutenzione programmata', expect.stringMatching(/ UTC$/), text]); expect(screen.getByRole('listitem')).toHaveTextContent(values[2]!);
+    expect(values).toEqual(['1', 'Manutenzione programmata', expect.stringMatching(/ UTC$/), text]); expect(within(screen.getByRole('main')).getByRole('listitem')).toHaveTextContent(values[2]!);
     plant.restore(SAW); await pass(5000); expect(summary()).not.toBeInTheDocument(); expect(sent()).toHaveLength(0);
   });
   it('lo storico parte dal fermo più recente, a pagine da 20, con motivo, testi e istanti', async () => {
@@ -108,7 +108,7 @@ describe('testi secondo il contratto', () => {
     });
   it.each(['a'.repeat(500), '🔩'.repeat(500), '\u00a0', '  spazi e\na capo  '])('%j: inviato, mostrato e riconosciuto senza rifilature', async value => {
     await open(); expect(field('Descrizione')).not.toHaveAttribute('maxlength'); await sendStoppage({ ...report, description: value }); expect(sent()[0].body).toEqual({ ...report, description: value });
-    expect(records()[0].description).toBe(value); expect([...screen.getByRole('listitem').querySelectorAll('p')].map(item => item.textContent)).toContain(value);
+    expect(records()[0].description).toBe(value); expect([...within(screen.getByRole('main')).getByRole('listitem').querySelectorAll('p')].map(item => item.textContent)).toContain(value);
   });
   it('conta le emoji una volta e avvisa di non inserire dati personali; il motivo è obbligatorio', async () => {
     await open(); type('Descrizione', '🔩🔩'); expect(field('Descrizione')).toHaveAccessibleDescription('Da 1 a 500 caratteri, ora 2. Non inserire dati personali.');
