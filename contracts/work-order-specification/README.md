@@ -132,7 +132,7 @@ I [test di contratto](../../docs/adr/0012-comunicazione-grpc-proposta.md#9-test-
 
 **REST.** JWT con audience `protoforge-quality` e ruolo realm `quality`, alla rotta e al metodo applicativo, come le altre letture di Qualità.
 
-**gRPC.** Qualità mette nella chiamata il token ricevuto dalla persona, nei metadati `authorization: Bearer <token>`. I metadati sono l'equivalente delle intestazioni HTTP. Produzione lo verifica da capo. Il ruolo `quality` ottiene soltanto questa lettura: le rotte REST di Produzione gli rispondono ancora 403. Il ruolo `production` non serve qui e viene rifiutato: ha già la propria lettura.
+**gRPC.** Qualità mette nella chiamata il token ricevuto dalla persona, nei metadati `authorization: Bearer <token>`. I metadati sono l'equivalente delle intestazioni HTTP. Produzione lo verifica da capo. Il ruolo `quality` ottiene soltanto questa lettura: le rotte REST di Produzione gli rispondono ancora 403. Chi ha soltanto il ruolo `production` viene rifiutato: ha già la propria lettura in REST. Chi ha più ruoli, fra cui `quality`, è ammesso.
 
 Il token identifica la **persona**, non il servizio che chiama: Produzione non può distinguere Qualità da un altro programma con lo stesso token. È un limite accettato nell'[ADR-0012](../../docs/adr/0012-comunicazione-grpc-proposta.md#6-identità).
 

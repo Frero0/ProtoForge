@@ -78,7 +78,7 @@ Non sono decisioni di Federico: sono proposte della preparazione, da guardare ne
 - **Prima il lotto:** senza lotto in Qualità, 404 LOT_NOT_FOUND e nessuna chiamata a Produzione. [Ordine dei controlli](../../contracts/work-order-specification/README.md#che-cosa-fa-qualità-in-ordine).
 - **Un solo codice per ogni guasto della chiamata:** 503 SPECIFICATION_UNAVAILABLE, distinto da 503 DATABASE_UNAVAILABLE. La causa va nel log. [Conversione degli stati](../../contracts/work-order-specification/README.md#dagli-stati-grpc-alle-risposte-rest).
 - **503 e non 502 o 504:** il 502 è quello che Nginx usa quando Qualità stessa non risponde. [Motivo](../../contracts/work-order-specification/README.md#perché-503-e-non-502-o-504).
-- **Ruolo `production` rifiutato in gRPC:** ha già la propria lettura in REST.
+- **Chi ha soltanto `production` è rifiutato in gRPC:** ha già la propria lettura in REST.
 - **Nessuna copia in Qualità** e lettura del lotto conclusa prima della chiamata.
 - **Ripresa entro 10 secondi** da quando Produzione è di nuovo sana.
 - **Quando parte la lettura:** appena la pagina ha letto il pezzo per la prima volta. Se il lotto non è ancora aperto, non parte.
@@ -166,7 +166,7 @@ Gli scenari sono nel [dataset](../../contracts/work-order-specification/work-ord
 | --- | --- | --- |
 | AC16-01 | Un solo `.proto`; i due servizi generano il proprio codice con un build da zero, su Linux e Windows; dopo il build Git non vede file nuovi; nessuna libreria condivisa | Build in CI; W |
 | AC16-02 | La specifica letta è quella salvata nella commessa, uguale carattere per carattere a quella che vede `production`; nessun dato del preventivo | G, `specification-beside-inspection` |
-| AC16-03 | Produzione rifiuta token assente, scaduto, con firma, emittente o audience errati (`UNAUTHENTICATED`) e ruoli diversi da `quality` (`PERMISSION_DENIED`), prima di ogni altro controllo | G, `permissions.grpc` |
+| AC16-03 | Produzione rifiuta token assente, scaduto, con firma, emittente o audience errati (`UNAUTHENTICATED`) e persone senza il ruolo `quality` (`PERMISSION_DENIED`), prima di ogni altro controllo | G, `permissions.grpc` |
 | AC16-04 | Con il ruolo `quality` le rotte REST di Produzione rispondono ancora 403; ogni altro metodo gRPC è negato; reflection spenta | G; S |
 | AC16-05 | ID non valido, commessa assente, database spento ed errore inatteso danno gli stati previsti, con descrizioni fisse | G, `production-database-down` |
 | AC16-06 | La rotta di Qualità restituisce la specifica nel formato dell'OpenAPI; tutti i controesempi sono rifiutati dallo schema | I; P |

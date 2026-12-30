@@ -31,7 +31,7 @@ Campi, stati e controlli sono nel [contratto](../../contracts/work-order-specifi
 
 Qualità chiede a Produzione la **specifica di una commessa**, in sola lettura.
 
-*Motivo.* Serve a una persona, nel momento in cui decide. Chi verifica ha bisogno della risposta per proseguire bene, quindi una chiamata sincrona è adatta. È l'unico caso trovato in cui manca oggi un dato necessario a un'azione già prevista da [US02](../requirements/US02.md).
+*Motivo.* Serve a una persona, nel momento in cui decide. Chi verifica ha bisogno della risposta per proseguire bene, quindi una chiamata sincrona è adatta. Fra gli scambi esaminati è l'unico in cui manca un dato necessario a un'azione già prevista da [US02](../requirements/US02.md).
 
 *Perché non nell'evento.* Il completamento della lavorazione arriva già a Qualità con un evento, e si potrebbe aggiungervi la specifica. Non lo facciamo per tre ragioni:
 
@@ -41,7 +41,7 @@ Qualità chiede a Produzione la **specifica di una commessa**, in sola lettura.
 
 *Scartate.* **Produzione chiede a Manutenzione i dettagli di un fermo**: utile, ma meno necessario, perché Produzione conosce già macchina, motivo e inizio, che bastano per ripianificare. **Produzione chiede a Magazzino le disponibilità**: si sovrappone alla riserva REST, e un rifiuto mostra già le quantità mancanti.
 
-*Conseguenze.* Per questa lettura Qualità dipende da Produzione. L'[ADR-0009](0009-manutenzione-fermi-proposta.md#3-macchine-riferite-per-id) ha scartato chiamate sincrone verso Produzione e verso Manutenzione perché un guasto avrebbe impedito di **registrare** un fatto o di decidere con dati certi. Qui il guasto toglie solo un'informazione a schermo: la verifica si registra lo stesso ([decisione 8](#8-tempi-e-guasti)).
+*Conseguenze.* Per questa lettura Qualità dipende da Produzione. L'ADR-0009 ha scartato due chiamate sincrone: verso [Produzione](0009-manutenzione-fermi-proposta.md#3-macchine-riferite-per-id), perché un suo guasto avrebbe impedito di **registrare** un fermo, e verso [Manutenzione](0009-manutenzione-fermi-proposta.md#9-gara-fra-evento-e-comandi), perché Produzione ne sarebbe dipesa per assegnare e completare, senza nemmeno evitare la gara. Qui il guasto toglie solo un'informazione a schermo: la verifica si registra lo stesso ([decisione 8](#8-tempi-e-guasti)).
 
 ### 2. Meccanismo
 
@@ -135,7 +135,7 @@ Se non regge, si registra l'evidenza e si passa a **esempi condivisi provati dai
 
 *Scartata.* **Spring Cloud Contract**: parte da chi risponde, mentre qui conta ciò di cui ha bisogno chi legge; il suo supporto a gRPC non è stato verificato.
 
-*Conseguenza.* Il plugin non prova lo streaming: TSK-23 dovrà scegliere altro.
+*Conseguenze.* Il plugin non prova lo streaming: TSK-23 dovrà scegliere altro. Spring Cloud Contract, citato nelle slide del corso accanto a Pact, non ha più un task previsto: se la [regola del 15 dicembre](../course-tooling.md#regola-del-team-del-15-dicembre-2026) ne richieda un uso altrove è una questione aperta, che questo ADR non decide.
 
 ### 10. Schermata
 
