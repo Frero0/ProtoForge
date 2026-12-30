@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-26
+aggiornato: 2026-12-30
 ---
 # Fonti e riferimenti
 
@@ -50,6 +50,19 @@ La [nota datata](../docs/course-updates/2026-12-26.md) riporta esito, contenuto 
 | SRC-35 | [GitLab del corso, gruppo `circuit-breaker`](https://gitlab2.educ.di.unito.it/taass/taass2627/circuit-breaker) | Creato l'8 dicembre, non collegato da Moodle. Repository `sf-ordini-cb`, `sf-tavoli-cb` e `kubernetes`; versioni e commit letti sono nella nota. Compatibilità con ProtoForge non verificata |
 | SRC-36 | [GitLab del corso, `rmq/sf-ordini-rmq`](https://gitlab2.educ.di.unito.it/taass/taass2627/rmq/sf-ordini-rmq) | Ramo `pipeline`, commit 3cdadf70 del 2 dicembre: test unitari sulle transizioni di stato |
 | SRC-37 | Foglio organizzativo del corso | Prima sessione di discussione a gennaio/febbraio |
+
+## Preparazione di TSK-16 del 30 dicembre 2026
+
+Controllo del **30 dicembre 2026** per [TSK-16](../docs/tasks/TSK-16-comunicazione-grpc.md) e [ADR-0012](../docs/adr/0012-comunicazione-grpc-proposta.md). Sono letture: nessun esempio è stato eseguito e la compatibilità con ProtoForge non è provata.
+
+| ID | Fonte | Evidenza e limite |
+| --- | --- | --- |
+| SRC-38 | Dispense [06-gRPC-ParteA.pdf](https://drive.google.com/file/d/14C3u0vl9lhGDcucDqTilmcVfTwn1OpPX/view) e [06-gRPC-ParteB.pdf](https://drive.google.com/file/d/1bjfM_PiXy5_CLdDZZPEx4_4eoll-CxKd/view), copie su Drive | Testo letto, immagini no. Parte A: chiamate sincrone e loro limiti, `.proto`, stub, numeri dei campi, regole di compatibilità. Parte B: streaming, confronto con REST; indica gRPC per le chiamate interne e REST verso i browser |
+| SRC-39 | [Linee guida 9 CFU originali](https://docs.google.com/document/d/1gO4TD3zfiVLTq7z8gQInRWR7OafDf_5VB5zYmm5Fhmo/edit) | Rilette. Per l'addizionale sulla comunicazione i meccanismi ammessi sono gRPC, RabbitMQ e Kafka. Lo streaming gRPC è fra i plus. Un requisito è completato solo se il team sa risponderne |
+| SRC-40 | GitLab del corso, gruppo [`grpc`](https://gitlab2.educ.di.unito.it/taass/taass2627/grpc): `sf-tavoli-grpc`, main `39db167d` e 2-complete `159ee4ac`; `sf-ordini-grpc`, 2-complete `289c69c7` | Letti in parte: Boot 4.1.1, Java 25, starter gRPC di Spring Boot, server sulla porta 9090, un intercettore che converte gli errori in stati gRPC. Il file `.proto` è copiato nei due progetti: ProtoForge ne tiene uno solo. Non eseguiti |
+| SRC-41 | Spring Boot: [documentazione gRPC](https://docs.spring.io/spring-boot/reference/io/grpc.html) e [BOM 4.2.0](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-dependencies/4.2.0/spring-boot-dependencies-4.2.0.pom) | BOM: grpc-java 1.84.1, spring-grpc 1.1.2, protobuf-java 4.36.2, protobuf-maven-plugin 5.1.12. La documentazione indica Netty come server predefinito, sulla porta 9090, e un server alternativo dentro il contenitore web. La pagina corrente riporta già la versione 4.2.1: ProtoForge usa 4.2.0. Letta in parte, sicurezza e client solo in sintesi |
+| SRC-42 | [Plugin Pact per protobuf e gRPC](https://github.com/pactflow/pact-protobuf-plugin) | Dichiara Linux e Windows x86_64 e l'installazione a mano di una versione fissa; streaming non supportato. La pagina non parla di impronte pubblicate. Non provato |
+| SRC-43 | gRPC: [attesa fra i collegamenti](https://github.com/grpc/grpc/blob/master/doc/connection-backoff.md), [chiamate durante l'attesa](https://github.com/grpc/grpc/blob/master/doc/wait-for-ready.md); sorgenti di [grpc-java 1.84.1](https://github.com/grpc/grpc-java/tree/v1.84.1/api/src/main/java/io/grpc), `ManagedChannel` e `ManagedChannelBuilder` | Attesa da 1 a 120 secondi dopo collegamenti falliti, durante la quale le chiamate falliscono subito; ripetizione disattivabile; azzeramento dell'attesa segnato come sperimentale. Comportamento con gli starter non provato |
 
 ## Riferimenti agli strumenti
 - [Codex: AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
