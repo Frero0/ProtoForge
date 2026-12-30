@@ -1,6 +1,6 @@
 ---
 stato_documento: in-corso
-aggiornato: 2026-12-29
+aggiornato: 2026-12-30
 ---
 # TSK-24 - Redesign grafico dell'interfaccia
 
@@ -44,18 +44,18 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
 - Il task non era previsto nella [sequenza](../project-sequence.md) e non ne modifica l'ordine di esecuzione.
 - Ogni pagina ridisegnata usa un proprio file di stili. `WorkOrders.module.css` è condiviso da molte schermate: modificarlo cambierebbe anche quelle non ancora affrontate. Unica eccezione, chiesta da Davide: la correzione del pulsante «Aggiorna».
-- Aperto: revisore dell'applicativo, da indicare prima della PR secondo la [revisione indipendente](README.md#revisione-indipendente). La revisione visiva non la sostituisce.
+- Aperto: chi svolge la [revisione indipendente](README.md#revisione-indipendente) sulla PR, da indicare lì. È necessaria prima del merge; la revisione visiva e quelle sulle singole fasi non la sostituiscono.
 
 ## Branch
 - Base di partenza: main aggiornato, `9ac933475e5f7fdf66ddd898b22696f08480fa5a`.
-- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`, e tutta UI-04, integrata nello stesso giorno in fast-forward da `458dc36` a `4932340`, e tutta UI-05, sempre in fast-forward, da `4932340` a `e24a635`, e tutta UI-06, da `e24a635` a `a25b227`. Il 30 dicembre 2026 comprende anche UI-07, in fast-forward da `a25b227` a `4a11da8`.
+- Branch di raccolta: `ui/redesign`, che riunisce le fasi consolidate. Comprende UI-01, UI-02 e tutta UI-03, integrata il 29 dicembre 2026 in fast-forward da `dbca116` a `458dc36`, e tutta UI-04, integrata nello stesso giorno in fast-forward da `458dc36` a `4932340`, e tutta UI-05, sempre in fast-forward, da `4932340` a `e24a635`, e tutta UI-06, da `e24a635` a `a25b227`. Il 30 dicembre 2026 comprende anche UI-07, in fast-forward da `a25b227` a `4a11da8`, e UI-08 con UI-08-R1, in fast-forward da `4a11da8` a `25fd690`.
 - Branch di lavoro di UI-03: `ui/commesse`, creato da `ui/redesign` in `dbca116`. Eccezione alla base main: UI-03 usa il design system e il layout di UI-01 e UI-02, non ancora integrati su main.
 - Branch di lavoro di UI-04: `ui/qualita`, creato da `ui/redesign` in `458dc36618c0a843e87f9a0f186b2f12f6d1cb97`, per lo stesso motivo.
 - Branch di lavoro di UI-05: `ui/manutenzione`, creato da `ui/redesign` in `4932340dc934177d475a89f33941d8c221107503`, per lo stesso motivo.
 - Branch di lavoro di UI-06: `ui/diagnostica`, creato da `ui/redesign` in `e24a635c6f218ac3c0b4b280badd0791b825c595`, per lo stesso motivo.
 - Branch di lavoro di UI-07: `ui/rifiniture`, creato da `ui/redesign` in `a25b22767d231a4fafd661d691259b89bcb7e137`, per lo stesso motivo.
 - Branch di lavoro di UI-08: `ui/final-polish`, creato da `ui/redesign` in `4a11da8e0ea73c0338d6754d95ca5f3aef9e3b87`, per lo stesso motivo.
-- Destinazione della PR: main, a partire da `ui/redesign`. Nessuna PR è aperta.
+- Destinazione della PR: main, a partire da `ui/redesign`. Pubblicazione del ramo e apertura della PR autorizzate da Davide il 30 dicembre 2026; il merge non è compreso. I rami delle fasi restano locali.
 
 ## Criteri di accettazione
 - Ricerca, validazioni, navigazione, permessi e messaggi esistenti si comportano come prima; i test esistenti passano senza indebolirli.
@@ -331,7 +331,7 @@ Verifiche ancora mancanti per UI-07:
 
 Restano aperte anche le verifiche elencate per UI-05 e UI-06.
 
-UI-08, ultime rifiniture, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, compreso il marchio nella home pubblica. Commit locale `0ace87b` in `ui/final-polish` sopra `4a11da8`; non ancora integrato in `ui/redesign`.
+UI-08, ultime rifiniture, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, compreso il marchio nella home pubblica. Commit `0ace87b` in `ui/final-polish` sopra `4a11da8`.
 - **Barra laterale.** Oltre 800 px resta ferma mentre la pagina scorre, alta quanto la finestra. Se il menu è più alto della finestra scorre al suo interno, e la voce raggiunta con la tastiera diventa visibile. Dimensioni, colori e contenuti sono quelli di prima; fino a 800 px non cambia nulla.
 - **Illustrazioni.** `caliper.svg` per Qualità, un calibro che misura un componente, e `gear.svg` per Manutenzione, un ingranaggio con la chiave sul dado. Stessa area di disegno, griglia, colori e spessori di `printer.svg`. Produzione e più ruoli conservano la stampante.
 - **Home pubblica.** Su richiesta di Davide la stampante lascia il posto al marchio: `protoforge.svg` riunisce il simbolo esistente, ripreso da `brand.svg` senza ridisegnarlo, e la scritta «ProtoForge» con le poche linee di costruzione e una quota, su una griglia che sfuma ai bordi. La scritta usa il Manrope Bold del design system convertito in tracciati, perché un SVG caricato come immagine non può usare i caratteri della pagina. Oltre 1100 px il disegno è largo 640 px invece di 480. Testi, pulsante e misure del riquadro non cambiano.
@@ -343,7 +343,7 @@ UI-08, ultime rifiniture, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da 
 - **Su schermi stretti** un percorso di quattro livelli occupa due o tre righe e l'intestazione di quelle pagine è più alta: 44 px per ogni riga in più, dopo UI-08-R1.
 - **Non provati:** Keycloak e API reali, lettore di schermo, altri browser e dispositivi touch, Linux e CI.
 
-UI-08-R1, rilievi della revisione di Codex su `0ace87b`, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, in un commit locale separato in `ui/final-polish` sopra `0ace87b`, quello che contiene questa scheda aggiornata. I tre rilievi sono stati riprodotti prima di correggerli.
+UI-08-R1, rilievi della revisione di Codex su `0ace87b`, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, nel commit separato `25fd690` in `ui/final-polish` sopra `0ace87b`. I tre rilievi sono stati riprodotti prima di correggerli.
 - **P2, aree cliccabili del percorso.** Quando il percorso andava a capo, le righe distavano 22 px e le aree di 44 px si coprivano: toccando la parte bassa di «Produzione» si apriva «Dettaglio commessa». Accadeva fino a 540 px e di nuovo poco sopra gli 800 px. Ora fra le righe c'è lo spazio che manca per arrivare a 44 px. Le aree restano di 44 px e su una riga sola non cambia nulla.
 - **P3, indirizzi codificati.** Con un identificativo valido ma codificato, per esempio `MC%2DSAW-01`, la pagina si apriva e il percorso diceva «ID non valido»; con la sezione codificata il percorso mancava. Il percorso ora usa `matchRoutes`, la funzione del router, con la stessa decodifica e la stessa precedenza. I suoi collegamenti contengono l'identificativo decodificato e controllato. Router, route, guardie e regole di validazione non cambiano.
 - **P3, test isolati.** I test di `Layout.test.tsx` che aprono pagine interne facevano 15 richieste reali a `localhost:5173`, tutte di sola lettura e con un token finto. Ora passano da `openApp` e dal trasporto simulato `Plant`, come gli altri test delle pagine. Le asserzioni esistenti non cambiano.
@@ -352,4 +352,11 @@ UI-08-R1, rilievi della revisione di Codex su `0ace87b`, 30 dicembre 2026, Windo
 - **Browser**, con dati simulati: sette percorsi a 20 larghezze da 320 a 1440 px, nessuna sovrapposizione e nessuno scorrimento orizzontale; 405 clic al centro e ai bordi e 27 attivazioni da tastiera, tutti alla destinazione del collegamento. A 1440 px l'intestazione è identica a prima, pixel per pixel.
 - **Non provati:** dispositivi touch reali, altri browser, lettore di schermo, Keycloak e API reali, Linux e CI.
 
-Prossimo punto: nuova revisione indipendente di UI-08 con le correzioni, poi integrazione in `ui/redesign`.
+Pubblicazione, 30 dicembre 2026. Davide autorizza la pubblicazione di `ui/redesign` e la PR verso main.
+- **Contenuto.** Tutte le fasi da UI-01 a UI-08-R1, 28 commit sopra `9ac9334`, che è ancora la testa di main: nessuna divergenza. Il commit che contiene questa registrazione aggiunge solo documenti.
+- **Controlli automatici** ripetuti su `25fd690` nel worktree di `ui/redesign`, Windows, Node 26.15.0 e npm 12.2.3: 1.286 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
+- **Contenuti riservati.** Cercati in tutte le righe aggiunte dai 28 commit: nessuna credenziale, percorso personale, schermata di revisione o file temporaneo. I soli token presenti sono valori finti dei test.
+- **Prove manuali.** Davide riferisce di averne svolte prima di autorizzare la pubblicazione. Scenari ed esiti non sono registrati qui: nessun percorso specifico, compresi US02, US03 e l'accesso completo con Keycloak, si considera per questo superato.
+- **Revisioni indipendenti.** Esito positivo di Codex su `9a0a7db`, `4932340`, `e24a635`, `a25b227` e `4a11da8`, come riferito da Davide. Su `0ace87b` tre rilievi, corretti in `25fd690`; del ricontrollo di queste correzioni non è registrato alcun esito.
+
+Prossimo punto: CI su Linux e revisione indipendente sulla PR, riferita al suo SHA esatto. Restano aperte le verifiche elencate per ogni fase.
