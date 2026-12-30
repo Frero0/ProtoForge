@@ -107,7 +107,7 @@ Il traffico è **in chiaro**, cioè non cifrato, su una **rete interna dedicata*
 
 *Motivo.* È lo stesso livello di protezione che hanno già le chiamate interne in REST, al database e al broker. I container sono sullo stesso PC e la rete non ha uscita.
 
-*Scartata.* **TLS interno in questo task**: richiede certificati per i servizi, con rinnovo e distribuzione, per un solo collegamento su dieci. La cifratura fra servizi si valuta con Istio in TSK-17, dove riguarda tutti.
+*Scartata.* **TLS interno in questo task**: richiede certificati per i servizi, con rinnovo e distribuzione, per un solo collegamento fra i molti interni. La cifratura fra servizi si valuta con Istio in TSK-17, dove riguarda tutti.
 
 *Conseguenze.* Chi controlla il PC può leggere il traffico, token compreso. La rete è dedicata, ma un container apre la porta su **tutte** le reti a cui è collegato, se non gli si dice altro: i vicini che Produzione ha già, fra cui Nginx, possono raggiungere la 9090. A proteggerla restano il controllo del token e il fatto che nessuno la inoltra. L'esecuzione prova a limitare l'ascolto e riporta l'esito: vedere la [scheda](../tasks/TSK-16-comunicazione-grpc.md#rete).
 
