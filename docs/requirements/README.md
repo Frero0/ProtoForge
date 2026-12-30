@@ -1,6 +1,6 @@
 ---
 stato: base-progettuale
-aggiornato: 2026-12-29
+aggiornato: 2026-12-30
 fonti: [SRC-01, SRC-02, SRC-03, SRC-04]
 ---
 # Requisiti e copertura
@@ -27,7 +27,7 @@ La copia delle linee guida consultata indica fino a 26 per un nucleo imprescindi
 
 | ID | Addizionale | Proposta da discutere |
 | --- | --- | --- |
-| A01 | Un ulteriore meccanismo di comunicazione fra quelli previsti | Valutare gRPC su un'interazione motivata, con TSK-16 |
+| A01 | Un ulteriore meccanismo di comunicazione fra quelli previsti | gRPC: Qualità legge in Produzione la specifica della commessa, per mostrare le tolleranze a chi verifica. Deciso nell'[ADR-0012](../adr/0012-comunicazione-grpc-proposta.md), da realizzare con [TSK-16](../tasks/TSK-16-comunicazione-grpc.md). **Non verificato** |
 | A02 | Deploy Kubernetes/Minikube, anche parziale | TSK-17, dopo un verticale stabile e dopo TSK-18; Istio è l'ultima tappa e non serve all'addizionale |
 | A03 | Servizio terzo non visto a lezione, esterno o self-hosted | Scegliere un uso utile, con TSK-18; non conteggiare automaticamente Keycloak |
 
@@ -36,7 +36,7 @@ Tutti i membri devono saper spiegare ciò che il team dichiara completato.
 
 ## Esito della chiamata del 27 novembre
 Il team punta al voto pieno per incrementi. Il verbale cita “gRPC/rabbit” e Kubernetes/Minikube, con outbox/SAGA come plus.
-RabbitMQ è già previsto da R04: non soddisfa da solo A01. Precisare l'uso di gRPC o di un altro meccanismo ulteriore.
+RabbitMQ è già previsto da R04: non soddisfa da solo A01. La dicitura è precisata dall'[ADR-0012](../adr/0012-comunicazione-grpc-proposta.md#2-meccanismo): per A01 si usa gRPC.
 A03 resta necessario rispetto alla copia delle linee guida consultata, ma il servizio terzo non è ancora scelto nel verbale. Questi punti non bloccano il rilievo degli ambienti e vanno chiusi nel piano degli addizionali.
 Nessun requisito passa a verificato per la sola registrazione di una decisione.
 

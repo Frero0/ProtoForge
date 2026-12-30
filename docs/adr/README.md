@@ -21,5 +21,6 @@ Il modello non rappresenta una decisione adottata.
 | [0009](0009-manutenzione-fermi-proposta.md) | Servizio Manutenzione, fermi e ripristini, disponibilità reale delle macchine, controllo di versione facoltativo | Accettata il 23 dicembre 2026 da Federico |
 | [0010](0010-accesso-completo-proposta.md) | Accesso con Google e GitHub, primo accesso senza ruoli, rinnovo, sessione finita e uscita | Accettata il 26 dicembre 2026 da Federico |
 | [0011](0011-stack-production-proposta.md) | Ingresso Nginx, HTTPS locale, Keycloak e segreti production, immagini, Compose, memoria, dati e prove; ruolo «operatore» tolto dal disegno | Accettata il 27 dicembre 2026 da Federico |
+| [0012](0012-comunicazione-grpc-proposta.md) | Specifica della commessa letta da Qualità in Produzione con gRPC: contratto `.proto`, identità, rete, tempi, guasti e test di contratto | Accettata il 30 dicembre 2026 da Federico |
 
 La data e lo stato nel documento sono autorevoli. Il verbale registra gli esiti; le decisioni tecniche consolidate appartengono agli ADR. Non accettare automaticamente un ADR al termine di un task documentale.

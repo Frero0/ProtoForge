@@ -1,6 +1,6 @@
 ---
 stato: ricognizione
-aggiornato: 2026-12-29
+aggiornato: 2026-12-30
 ---
 # Tecnologie del corso e strumenti per la dimostrazione
 
@@ -33,14 +33,14 @@ Distinguere obblighi delle linee guida, scelte della PR2 e strumenti presenti ne
 | Docker Compose | Esempi e materiali della sezione 9 | Avvio coordinato e configurazione riproducibile: infrastruttura locale nello sviluppo, stack completo in production con TSK-15 |
 | Nginx | Indicazioni sugli esempi split/frontend nella sezione 9 | Ingresso HTTPS e frontend in container; asset statici, proxy e percorso della richiesta. Scelta registrata nell'[ADR-0011](adr/0011-stack-production-proposta.md) e realizzata con TSK-15 |
 | RabbitMQ e management UI | Sezione 11; RabbitMQ Part B p. 2, porta 15672 | Eventi del verticale (TSK-10, TSK-12); osservare exchange, queue, binding, consumer e messaggi. Capire ack, ridelivery e duplicati |
-| gRPC e Protocol Buffers | Sezione 10, inclusi streaming; dispense gRPC A/B | Contratto .proto, stub e tipi di chiamata: scambio unario in TSK-16, streaming in TSK-23 salvo diversa scelta in TSK-16 |
+| gRPC e Protocol Buffers | Sezione 10, inclusi streaming; dispense gRPC A/B | Contratto .proto, stub e tipi di chiamata: lettura unaria della specifica in TSK-16 ([ADR-0012](adr/0012-comunicazione-grpc-proposta.md)), streaming in TSK-23. Esempi del corso `sf-tavoli-grpc` e `sf-ordini-grpc` letti in parte e non eseguiti (SRC-40) |
 | Kafka | Sezione 11: codice di esempio logger e materiali Kafka | Laboratorio pianificato in TSK-22: topic, partizioni, offset e consumer group sull'esempio ufficiale; consumer scalato con chiave di partizione. Non è un plus del progetto |
 | Redis | Sezione 12: esempio abbinato a versioni Kafka di Ordini e Pass | Laboratorio pianificato in TSK-22: stato e deduplicazione nell'esempio corretto, poi Redis condiviso fra più repliche; non è un plus del progetto. Non mischiare automaticamente branch RabbitMQ e Kafka |
 | Idempotenza, outbox, 2PC/saga | Sezione 12, dispense e registrazioni indicate | Idempotenza e decisione sull'outbox in TSK-10; saga e 2PC con evidenze in TSK-23. Spiegare failure window e compromessi |
 | Kubernetes, Minikube, kubectl e Headlamp | Sezione 13 riletta il 2/12: PDF completo, 31 pagine, aggiornamento 30/11 | TSK-17: manifest, configurazione, storage persistente, rete, Ingress, Job/CronJob e ispezione dei Pod anche con Headlamp |
 | CI/CD e GitHub Actions | Nuova sezione 14, slide del 30/11 pp. 7–12 e 22–26 | Build/test su PR e main in TSK-07; immagini versionate in TSK-15; strategie di rilascio dimostrate in TSK-17 |
 | JUnit, Mockito, Spring Boot Test/MockMvc, WireMock, H2, Testcontainers | Slide CI/CD pp. 13–19 | Distinguere regole isolate, servizio e infrastruttura reale. Testcontainers/PostgreSQL da TSK-03; H2 come test rapido in TSK-10, senza sostituire PostgreSQL; WireMock in TSK-21. Non introdurre tutte le dipendenze in blocco |
-| Pact e Spring Cloud Contract | Slide CI/CD pp. 20–21 | Test dei contratti negli scambi concreti fra componenti: TSK-10 per gli eventi, TSK-16 per il canale ulteriore; libreria scelta nella scheda |
+| Pact e Spring Cloud Contract | Slide CI/CD pp. 20–21 | Test dei contratti negli scambi concreti fra componenti: Pact per gli eventi in TSK-10; Pact con il plugin per gRPC, candidato da provare, in TSK-16. Spring Cloud Contract scartato per TSK-10 e TSK-16, con i motivi negli ADR [0008](adr/0008-qualita-eventi-proposta.md#alternative-considerate) e [0012](adr/0012-comunicazione-grpc-proposta.md#9-test-di-contratto) |
 | Log, metriche, tracce e OpenTelemetry | Slide CI/CD p. 27; osservabilità nei plus delle linee guida | TSK-19, previsto: una richiesta seguita fra servizi su un caso concreto |
 | Timeout, retry, bulkhead, circuit breaker, fallback, Resilience4j | Sezione 16, slide del 10 e 11/12; esempi GitLab `circuit-breaker` (SRC-35), con circuit breaker e timeout ma senza retry, bulkhead e fallback | TSK-21, dopo TSK-17, a partire dalla chiamata Produzione→Magazzino; fallback e stato in attesa decisi nella scheda |
 | Service mesh e Istio | Sezione 16, slide del 10 e 11/12; esempio GitLab `kubernetes`, versione `4.0-istio` (SRC-35) | Ultima tappa di TSK-17: Istio installato e un circuit breaker fra Produzione e Magazzino; se le risorse del PC non bastano, confronto documentato e motivato. Confronto con la libreria completato in TSK-21 |
