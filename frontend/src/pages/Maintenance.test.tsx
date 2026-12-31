@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { machinePath, maintenancePath } from '../routing';
 import { openApp, pass } from '../test/app';
 import { maintenanceData, Plant } from '../test/plant';
+import { jsonResponse } from '../test/productionFixtures';
 import { fakeSession } from '../test/session';
 let plant: Plant;
 const SAW = 'MC-SAW-01'; const report = { reason: 'BREAKDOWN', description: 'Lama rotta durante il taglio' }; const work = { workPerformed: 'Lama sostituita' };
@@ -26,11 +27,26 @@ describe('elenco delle macchine', () => {
     expect(within(saw).getByText((_text, element) => element?.textContent === 'Prima riga\n  seconda')).toBeInTheDocument(); expect(screen.getAllByText('· Disponibile', { exact: false })).toHaveLength(4);
     plant.restore(SAW); await pass(5000); expect(within(saw).getByRole('heading')).toHaveTextContent('Disponibile'); expect(saw).not.toHaveTextContent('Prima riga'); expect(sent()).toHaveLength(0);
   });
+  it('conta macchine e ferme, e ogni scheda ha nome, stato e un solo collegamento', async () => {
+    const total = () => screen.getByText(/^\d+ macchine$/).parentElement; plant.stop(SAW); openApp(maintenancePath, plant); await pass(); expect(total()).toHaveTextContent('5 macchine, 1 ferma');
+    for (const card of screen.getAllByRole('article')) expect(within(card).getAllByRole('link')).toHaveLength(1); expect(screen.getByRole('article', { name: `Macchina ${SAW}` })).toHaveTextContent('Sega a nastro 1');
+    plant.stop('MC-CNC-01'); await pass(5000); expect(total()).toHaveTextContent('5 macchine, 2 ferme'); plant.restore(SAW); plant.restore('MC-CNC-01'); await pass(5000); expect(total()).toHaveTextContent('5 macchine, nessuna ferma');
+  });
+  it('un elenco vuoto è fuori contratto: si segnala come risposta inattesa, senza dire che non ci sono macchine', async () => {
+    for (let i = 0; i < 2; i++) plant.respond('GET', '/api/maintenance/machines', () => jsonResponse({ machines: [] })); openApp(maintenancePath, plant); await pass(); expect(alert()).toHaveTextContent('Manutenzione ha restituito una risposta inattesa.');
+    expect(screen.queryByRole('article')).not.toBeInTheDocument(); expect(screen.queryByText(/nessuna ferma/)).not.toBeInTheDocument();
+  });
 });
 describe('pagina della macchina', () => {
   it('disponibile: modulo di fermo con il prossimo numero; ferma: modulo di ripristino', async () => {
     await open(); expect(screen.getByRole('form', { name: 'Fermo 1' })).toBeInTheDocument(); expect(screen.getByText('Nessun fermo registrato.')).toBeInTheDocument(); expect(screen.queryByLabelText('Lavoro svolto')).not.toBeInTheDocument();
     plant.stop(SAW); await pass(5000); expect(screen.getByRole('form', { name: 'Ripristino del fermo 1' })).toBeInTheDocument(); expect(screen.queryByLabelText('Motivo')).not.toBeInTheDocument(); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+  it('riepiloga il fermo aperto con gli stessi dati dello storico; ripristinato, il riepilogo sparisce', async () => {
+    const text = 'Lama rotta\n  da sostituire'; const summary = () => screen.queryByRole('region', { name: 'Fermo aperto' }); await open(); expect(summary()).not.toBeInTheDocument();
+    plant.stop(SAW, { reason: 'PLANNED_MAINTENANCE', description: text }); await pass(5000); const values = within(summary()!).getAllByRole('definition').map(item => item.textContent);
+    expect(values).toEqual(['1', 'Manutenzione programmata', expect.stringMatching(/ UTC$/), text]); expect(within(screen.getByRole('main')).getByRole('listitem')).toHaveTextContent(values[2]!);
+    plant.restore(SAW); await pass(5000); expect(summary()).not.toBeInTheDocument(); expect(sent()).toHaveLength(0);
   });
   it('lo storico parte dal fermo più recente, a pagine da 20, con motivo, testi e istanti', async () => {
     for (let n = 1; n <= 21; n++) { plant.stop(SAW, { reason: 'PLANNED_MAINTENANCE', description: `Descrizione ${n}` }); if (n < 21) plant.restore(SAW, { workPerformed: `Lavoro ${n}` }); }
@@ -73,6 +89,15 @@ describe('conferma', () => {
   it('durante l’invio il modulo è bloccato', async () => {
     await open(); plant.silent('PUT', '/stoppages/1'); fillStoppage(); click('Registra il fermo 1'); click('Conferma fermo'); await pass(); expect(button('Registra il fermo 1')).toBeDisabled(); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+  it('l’esito sta sotto il modulo che lo ha prodotto e passa sopra quando il modulo diventa quello successivo', async () => {
+    const after = (a: HTMLElement, b: HTMLElement) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    await open(); plant.lostBefore('PUT', '/stoppages/1'); await sendStoppage(); expect(alert()).toHaveTextContent('Esito incerto'); expect(after(button('Registra il fermo 1'), alert())).toBe(true);
+    click('Ripeti'); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Registrato'); expect(after(screen.getByRole('status'), screen.getByRole('form', { name: 'Ripristino del fermo 1' }))).toBe(true); expect(sent()).toHaveLength(2);
+  });
+  it('chi scrive mentre l’invio è in corso non perde il focus quando arriva l’esito', async () => {
+    await open(); const release = plant.slow('PUT', '/stoppages/1'); fillStoppage(); click('Registra il fermo 1'); click('Conferma fermo'); await pass(); const text = field('Descrizione'); text.focus(); type('Descrizione', 'Aggiunta');
+    release(); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Registrato'); expect(field('Descrizione')).toBe(text); expect(text).toHaveFocus(); expect(text).toHaveValue('Aggiunta');
+  });
   it('esito registrato: riceve il focus perso con la conferma', async () => { await open(); await sendStoppage(); expect(screen.getByRole('status')).toHaveFocus(); });
 });
 describe('testi secondo il contratto', () => {
@@ -83,7 +108,7 @@ describe('testi secondo il contratto', () => {
     });
   it.each(['a'.repeat(500), '🔩'.repeat(500), '\u00a0', '  spazi e\na capo  '])('%j: inviato, mostrato e riconosciuto senza rifilature', async value => {
     await open(); expect(field('Descrizione')).not.toHaveAttribute('maxlength'); await sendStoppage({ ...report, description: value }); expect(sent()[0].body).toEqual({ ...report, description: value });
-    expect(records()[0].description).toBe(value); expect([...screen.getByRole('listitem').querySelectorAll('p')].map(item => item.textContent)).toContain(value);
+    expect(records()[0].description).toBe(value); expect([...within(screen.getByRole('main')).getByRole('listitem').querySelectorAll('p')].map(item => item.textContent)).toContain(value);
   });
   it('conta le emoji una volta e avvisa di non inserire dati personali; il motivo è obbligatorio', async () => {
     await open(); type('Descrizione', '🔩🔩'); expect(field('Descrizione')).toHaveAccessibleDescription('Da 1 a 500 caratteri, ora 2. Non inserire dati personali.');

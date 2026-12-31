@@ -1,0 +1,11 @@
+/* Avvisi del lotto, dentro una pagina con la struttura di Shared.module.css. */
+.waiting { padding: var(--pf-space-20) var(--pf-space-24); border: 1px solid var(--pf-color-orange); border-radius: var(--pf-radius-panel); background: var(--pf-color-amber); }
+.waiting h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
+.waiting p { margin: 0; }
+.waiting p + p { margin-top: var(--pf-space-8); }
+
+.last, .accepted { display: flex; align-items: center; gap: var(--pf-space-12); padding: var(--pf-space-12) var(--pf-space-20); border: 1px solid var(--pf-color-primary); border-radius: var(--pf-radius-control); background: var(--pf-color-soft); }
+.last > p { margin: 0; font-size: 14px; line-height: 22px; }
+.accepted { padding: var(--pf-space-20) var(--pf-space-24); border-left-width: 6px; border-radius: var(--pf-radius-panel); }
+.accepted > p { margin: 0; font: 700 18px/26px var(--pf-font-title); }
+.accepted > svg { width: 28px; height: 28px; }

@@ -1,0 +1,36 @@
+<svg width="480" height="256" viewBox="0 0 480 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Illustrazione vettoriale / Calibro" clip-path="url(#area)">
+<path d="M12 0V256M36 0V256M60 0V256M84 0V256M108 0V256M132 0V256M156 0V256M180 0V256M204 0V256M228 0V256M252 0V256M276 0V256M300 0V256M324 0V256M348 0V256M372 0V256M396 0V256M420 0V256M444 0V256M468 0V256M0 8H480M0 32H480M0 56H480M0 80H480M0 104H480M0 128H480M0 152H480M0 176H480M0 200H480M0 224H480M0 248H480" stroke="#D6E6E8"/>
+<path d="M480 0H0V256H480V0Z" fill="url(#sfumatura)"/>
+<path d="M112 61H149M131 42V80M380 190H421M400 170V210M161 206V232M148 219H174" stroke="#9DBAC0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M252 100V214M190 144H314" stroke="#8FADB4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<path d="M176 46V34H336V40M372 60H384V108H372" stroke="#8FADB4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<path d="M172 64H391C392.7 64 394 65.3 394 67V85C394 86.7 392.7 88 391 88H172Z" fill="#DBEBED" stroke="#357986" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M214 72H284M366 72H388" stroke="#7DA4AC" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M214 88V80M220 88V83.5M226 88V83.5M232 88V83.5M238 88V83.5M244 88V80M250 88V83.5M256 88V83.5M262 88V83.5M268 88V83.5M274 88V80M280 88V83.5M370 88V83.5M376 88V83.5M382 88V83.5M388 88V83.5" stroke="#357986" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M206 88V192H198L172 142V88H166C163.8 88 162 86.2 162 84V68C162 65.8 163.8 64 166 64H180L188 42V64H206V88Z" fill="#DBEBED" stroke="#357986" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M181 100V139L198 173V100Z" fill="#EDF6F6" stroke="#7DA4AC" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M298 96V192H306L332 142V96H354C356.2 96 358 94.2 358 92V60C358 57.8 356.2 56 354 56H322L314 42V56H296C293.8 56 292 57.8 292 60V92C292 94.2 293.8 96 296 96Z" fill="#DBEBED" stroke="#357986" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M306 104V173L323 139V104Z" fill="#EDF6F6" stroke="#7DA4AC" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M302 72H352V88H302Z" fill="#EDF6F6" stroke="#7DA4AC" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M306 88V81M310 88V84M314 88V84M318 88V84M322 88V84M326 88V81M330 88V84M334 88V84M338 88V84M342 88V84M346 88V81" stroke="#357986" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M342 96V101H354V96M345 101V96M348 101V96M351 101V96" stroke="#357986" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="338" cy="64" r="3" fill="#357986"/>
+<circle cx="348" cy="64" r="3" fill="#EA8A35"/>
+<path d="M206 126H224V114H280V126H298V162H280V174H224V162H206Z" fill="#EDF6F6" stroke="#357986" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="252" cy="144" r="19" fill="#DBEBED" stroke="#357986" stroke-width="2"/>
+<circle cx="252" cy="144" r="10" fill="#EDF6F6" stroke="#7DA4AC" stroke-width="1"/>
+<path d="M215 138V150M289 138V150" stroke="#357986" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M206 198V216M298 198V216" stroke="#7DA4AC" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M208 209H296M214 205L208 209L214 213M290 205L296 209L290 213" stroke="#EA8A35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<linearGradient id="sfumatura" x1="0" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EAF3F4"/>
+<stop offset="0.24" stop-color="#EAF3F4" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="area">
+<rect width="480" height="256" fill="white"/>
+</clipPath>
+</defs>
+</svg>

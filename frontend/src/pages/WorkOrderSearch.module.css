@@ -1,0 +1,61 @@
+/* Solo la ricerca: gli stili comuni delle altre pagine restano in WorkOrders.module.css. */
+.page { --search-error: #a12621; display: grid; gap: var(--pf-space-32); min-width: 0; font: 400 16px/25px var(--pf-font-body); }
+
+.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pf-space-20) var(--pf-space-32); }
+.heading h1 { margin: 0 0 var(--pf-space-8); font: 700 clamp(32px, 4vw, 44px)/1.18 var(--pf-font-title); letter-spacing: -.03em; }
+.heading p { margin: 0; color: var(--pf-color-muted); }
+/* Il pulsante primario è quello condiviso, qui senza il suo margine. */
+.page .action { flex: none; margin: 0; text-decoration: none; }
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  overflow: hidden;
+  border: 1px solid var(--pf-color-line);
+  border-radius: var(--pf-radius-panel);
+  background: var(--pf-color-white);
+  box-shadow: var(--pf-shadow);
+}
+.about { padding: var(--pf-space-32); background: var(--pf-color-hero); }
+.icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--pf-radius-icon);
+  background: var(--pf-color-white);
+}
+.about h2 { margin: var(--pf-space-16) 0 6px; font: 700 23px/30px var(--pf-font-title); letter-spacing: -.42px; }
+.about p { margin: 0; color: var(--pf-color-muted); font-size: 14px; line-height: 22px; }
+
+.form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: var(--pf-space-8) var(--pf-space-12); min-width: 0; padding: var(--pf-space-32); }
+.form label, .hint, .error { grid-column: 1 / -1; }
+.form label { font-weight: 600; font-size: 14px; line-height: 20px; }
+.form input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--pf-target);
+  padding: 9px 14px;
+  border: 1px solid var(--pf-color-field);
+  border-radius: var(--pf-radius-control);
+  background: var(--pf-color-white);
+  color: var(--pf-color-ink);
+  font: 500 15px/24px var(--pf-font-mono);
+}
+.form input[aria-invalid="true"] { border-color: var(--search-error); box-shadow: inset 0 0 0 1px var(--search-error); }
+.hint, .error { margin: 0; font-size: 14px; line-height: 22px; }
+.hint { color: var(--pf-color-muted); }
+.error { color: var(--search-error); font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .card { grid-template-columns: minmax(0, 1fr); }
+  .about, .form { padding: var(--pf-space-24); }
+}
+@media (max-width: 480px) {
+  .page { gap: var(--pf-space-24); }
+  .about, .form { padding: var(--pf-space-20); }
+  .page .action { width: 100%; }
+  /* Aiuto ed errore restano accanto al campo; il pulsante chiude il modulo. */
+  .form { grid-template-columns: minmax(0, 1fr); }
+  .page .form button { order: 1; margin-top: var(--pf-space-8); }
+}

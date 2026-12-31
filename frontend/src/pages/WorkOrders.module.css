@@ -32,7 +32,8 @@
 .warning h2 { margin-top: 0; }
 .warning p:last-child { margin-bottom: 0; }
 .quiet { background: #fff; color: #164d88; }
-.quiet:hover { color: #fff; }
+/* Lo sfondo di .quiet prevale su quello del layout: al passaggio del mouse va indicato insieme al testo. */
+.quiet:hover:not(:disabled) { background: #103c6d; color: #fff; }
 .field select, .field textarea { width: 100%; min-width: 0; font: inherit; border: 1px solid #718398; border-radius: .35rem; padding: .65rem .75rem; background: #fff; color: #172534; }
 .field [aria-invalid="true"] { border: 2px solid #a12621; }
 .choices { margin: 1.5rem 0 0; padding: 0; border: 0; min-width: 0; }

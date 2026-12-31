@@ -90,7 +90,7 @@ export function SessionProvider({ manager, children }: { manager: UserManager; c
   const status: Session['status'] = auth.isLoading ? 'loading' : busy ? 'redirecting'
     : ended ? 'ended' : auth.user ? 'authenticated' : auth.error ? 'error' : 'anonymous';
   const session = useMemo<Session>(() => ({ status, user: ended ? last : auth.user,
-    message: message || (auth.error ? 'Accesso non completato. Puoi riprovare dalla pagina iniziale.' : left && status === 'anonymous' ? afterLogout : ''),
+    message: message || (auth.error ? 'Accesso non completato. Puoi riprovare.' : left && status === 'anonymous' ? afterLogout : ''),
     login, logout, expire, token, renewal: phase, renew }), [status, ended, last, left, auth.user, auth.error, message, login, logout, expire, token, phase, renew]);
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }

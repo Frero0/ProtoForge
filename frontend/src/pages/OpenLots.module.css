@@ -1,0 +1,3 @@
+/* Solo Lotti da verificare. Struttura, schede, lettura e stili comuni sono in Shared.module.css; i conteggi in LotSummary.module.css. */
+/* I conteggi occupano tutta la scheda. */
+.lot > dl { grid-column: 1 / -1; }

@@ -1,0 +1,6 @@
+/* Stato di una macchina: colori e segno. Chi usa il colore prende la classe, chi mostra il segno il componente. */
+.available { --tone: var(--pf-color-primary); --shade: var(--pf-color-soft); --sign: var(--pf-color-white); }
+/* Arancione, come in Lavorazioni per una macchina ferma. */
+.stopped { --tone: var(--pf-color-orange); --shade: var(--pf-color-amber); --sign: var(--pf-color-ink); }
+.mark { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--sign); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mark circle { fill: var(--tone); stroke: none; }

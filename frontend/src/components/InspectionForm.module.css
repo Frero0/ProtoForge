@@ -1,0 +1,26 @@
+/* Solo la scelta dell'esito della verifica. Campi e pulsante del modulo sono in FormPanel.module.css. */
+/* I due esiti: il pulsante di scelta resta visibile, quindi la selezione non dipende solo dal colore. */
+.outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pf-space-12); min-width: 0; margin: 0; padding: 0; border: 0; }
+.outcomes > legend { margin-bottom: var(--pf-space-8); padding: 0; font-weight: 600; font-size: 14px; line-height: 20px; }
+.outcomes > p { grid-column: 1 / -1; }
+.accepted { --tone: var(--pf-color-primary); --shade: var(--pf-color-soft); }
+.rejected { --tone: var(--detail-error); --shade: #fff5f4; }
+.outcome { display: flex; align-items: center; gap: var(--pf-space-12); min-width: 0; min-height: 64px; padding: var(--pf-space-12) var(--pf-space-16); border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-icon); background: var(--pf-color-white); font: 700 17px/26px var(--pf-font-title); cursor: pointer; }
+.outcome:hover { background: var(--pf-color-canvas); }
+.outcome > input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--tone); cursor: inherit; }
+.outcome > span { flex: 1; min-width: 0; }
+.outcome > svg { width: 24px; height: 24px; }
+.outcome:has(:checked) { border-color: var(--tone); background: var(--shade); box-shadow: inset 0 0 0 1px var(--tone); }
+.outcome > input:focus-visible { outline: 0; }
+.outcome:has(:focus-visible) { outline: 3px solid var(--pf-color-primary); outline-offset: 3px; }
+.outcomes:disabled > .outcome { cursor: wait; }
+.outcomes:disabled > .outcome:not(:has(:checked)) { background: var(--pf-color-canvas); color: var(--pf-color-muted); }
+
+/* Qui il segno toglierebbe spazio al nome, che si spezzerebbe: la scelta e il colore restano. */
+@container (min-width: 331px) and (max-width: 420px) {
+  .outcome { gap: var(--pf-space-8); padding-inline: var(--pf-space-12); }
+  .outcome > svg { display: none; }
+}
+@container (max-width: 330px) {
+  .outcomes { grid-template-columns: minmax(0, 1fr); }
+}

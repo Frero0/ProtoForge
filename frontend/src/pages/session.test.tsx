@@ -19,10 +19,10 @@ async function machine() { keycloak = new Keycloak('maintenance'); const page = 
 beforeEach(() => { vi.useFakeTimers({ now }); plant = new Plant(); });
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe('sessione finita: la pagina già aperta resta', () => {
-  it('401: modulo, dati, menu e nome restano; le letture si fermano e nulla è salvato nel browser', async () => {
+  it('401: modulo e dati restano; menu e identità scompaiono e le letture si fermano', async () => {
     const store = vi.spyOn(Storage.prototype, 'setItem'); await machine(); fill(); const written = field(); plant.respond('GET', '/api/', unauthorized); await pass(5000);
     expect(notice()).toBeInTheDocument(); expect(screen.getAllByRole('alert')).toHaveLength(1); expect(screen.getByRole('alert')).toHaveTextContent('I dati già letti restano visibili, ma possono non essere più attuali. Se stavi compilando un modulo, copia il testo: dopo l’accesso va ricompilato.');
-    expect(field()).toBe(written); expect(written).toHaveValue(text); expect(written).toBeEnabled(); expect(screen.getByText('Nessun fermo registrato.')).toBeInTheDocument(); expect(menu()).toEqual(['Inizio', 'Manutenzione']); expect(screen.getByText('Persona demo')).toBeInTheDocument();
+    expect(field()).toBe(written); expect(written).toHaveValue(text); expect(written).toBeEnabled(); expect(screen.getByText('Nessun fermo registrato.')).toBeInTheDocument(); expect(screen.queryByRole('navigation')).not.toBeInTheDocument(); expect(screen.queryByText('Persona demo')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Esci' })).not.toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Aggiorna' })).toBeDisabled(); const reads = plant.calls.length; await elapse(600000); expect(plant.calls).toHaveLength(reads); expect(keycloak.count('token')).toBe(0); expect(store).not.toHaveBeenCalled();
   });
   it('rinnovo rifiutato: stesso avviso e modulo conservato; il focus resta nel campo', async () => {
@@ -147,6 +147,10 @@ describe('uscita', () => {
   it('revoca il solo refresh token e poi chiude la sessione di Keycloak con l’ID token', async () => {
     const { leave } = await machine(); click('Esci'); await pass(); expect(keycloak.calls.map(({ path, body }) => [path, body.get('token'), body.get('token_type_hint')])).toEqual([['revoke', 'refresh-1', 'refresh_token']]);
     expect(leave).toHaveBeenCalledExactlyOnceWith({ id_token_hint: 'id-di-prova', post_logout_redirect_uri: 'http://localhost:5173/', state: { logout: true } }); expect(order().at(-1)).toBe('openid-configuration');
+  });
+  it('durante l’uscita la pagina non parla di accesso', async () => {
+    await machine(); click('Esci'); await pass(); expect(screen.getByRole('heading', { level: 1, name: 'Attendi un momento' })).toBeInTheDocument(); expect(screen.getByText('Uscita in corso…')).toBeInTheDocument();
+    expect(screen.queryByText(/[Aa]ccesso/)).not.toBeInTheDocument(); expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
   it.each([['5xx', () => new Response('', { status: 503 })], ['rete', () => { throw new TypeError('rete'); }]])('revoca non riuscita (%s) con Keycloak raggiungibile: l’uscita prosegue', async (_name, answer) => {
     const { leave } = await machine(); keycloak.once('revoke', answer); click('Esci'); await pass(); expect(leave).toHaveBeenCalledOnce();

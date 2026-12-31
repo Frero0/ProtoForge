@@ -1,0 +1,12 @@
+/* Solo l'elenco delle macchine. Struttura, schede, lettura e stili comuni sono in Shared.module.css. */
+.machine .title > p { color: var(--pf-color-ink); font-size: 16px; line-height: 25px; }
+
+.stoppage { grid-column: 1 / -1; padding: var(--pf-space-12) var(--pf-space-20); border-left: 4px solid var(--tone); border-radius: var(--pf-radius-control); background: var(--shade); }
+.stoppage p { max-width: none; margin: 0; }
+.stoppage strong { font-weight: 600; }
+/* Testo scritto dalle persone: spazi e a capo restano come registrati. */
+.stoppage .description { max-width: 80ch; margin-top: 4px; white-space: pre-wrap; }
+
+@container (max-width: 560px) {
+  .stoppage { padding: var(--pf-space-12) var(--pf-space-16); }
+}

@@ -1,0 +1,29 @@
+/* Solo Diagnostica. Struttura, schede e pulsanti sono in Shared.module.css. */
+/* `--tone` è il colore dell'esito, `--sign` quello del segno, `--shade` lo sfondo. */
+.good { --tone: var(--pf-color-primary); --sign: var(--pf-color-white); --shade: var(--pf-color-soft); }
+/* Arancione e segno come in Lavorazioni per ciò che richiede attenzione. */
+.warning { --tone: var(--pf-color-orange); --sign: var(--pf-color-ink); }
+.bad { --tone: var(--detail-error); --sign: var(--pf-color-white); --shade: #fff5f4; }
+.unknown { --tone: var(--pf-color-muted); --sign: var(--pf-color-white); }
+.pending { --tone: var(--pf-color-field); --shade: var(--pf-color-white); }
+.mark { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--sign); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mark circle { fill: var(--tone); stroke: none; }
+
+/* L'esito e il pulsante per ripeterlo. L'altezza minima tiene ferme le schede mentre si ripete la verifica. */
+.outcome { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--pf-space-16) var(--pf-space-20); min-height: 152px; padding: var(--pf-space-24) var(--pf-space-32) var(--pf-space-24) 26px; border: 1px solid var(--tone); border-left-width: 6px; border-radius: var(--pf-radius-panel); background: var(--shade); }
+.outcome > .mark, .spinner { width: 40px; height: 40px; }
+.outcome h2 { margin: 0; font: 700 23px/30px var(--pf-font-title); letter-spacing: -.42px; }
+.outcome p { margin: 4px 0 0; }
+.outcome code { display: inline-block; margin-top: var(--pf-space-8); padding: 3px 10px; border: 1px solid var(--pf-color-line); border-radius: 6px; background: var(--pf-color-white); font-size: 14px; }
+.spinner { box-sizing: border-box; border: 4px solid var(--pf-color-line); border-top-color: var(--pf-color-primary); border-radius: 50%; animation: turn .9s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--pf-space-20); }
+.finding { display: flex; align-items: center; gap: var(--pf-space-8); }
+
+@container (max-width: 560px) {
+  .outcome { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--pf-space-16) var(--pf-space-12); min-height: 240px; padding: var(--pf-space-16); }
+  .outcome > .mark, .spinner { width: 30px; height: 30px; }
+  .outcome > button { grid-column: 1 / -1; align-self: end; width: 100%; }
+}
