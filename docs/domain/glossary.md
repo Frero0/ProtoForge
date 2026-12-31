@@ -1,6 +1,6 @@
 ---
 stato: base-progettuale
-aggiornato: 2026-12-23
+aggiornato: 2026-12-30
 fonti: [SRC-01, SRC-02, SRC-03]
 ---
 # Glossario di dominio
@@ -21,6 +21,8 @@ fonti: [SRC-01, SRC-02, SRC-03]
 | Ripristino | Ritorno in disponibilità, senza avvio automatico dei lavori | Manutenzione |
 | Lavorazione coinvolta / da ripianificare | Lavorazione assegnata a una macchina ferma, finché non viene riassegnata o la macchina non è ripristinata | Produzione |
 | Specifica tecnica | Requisiti del pezzo, materiale, tolleranze e revisione | Progettazione, simulata nel verticale |
+| Specifica della commessa | Fotografia della specifica tecnica, salvata nella commessa alla creazione e non modificabile. È quella con cui il pezzo è prodotto e verificato | Produzione; Qualità la consulta senza conservarla (TSK-16) |
+| Tolleranza | Scostamento ammesso di una misura rispetto a quella prevista. Oltre, il pezzo è fuori tolleranza | Fa parte della specifica |
 | Proiezione | Copia locale di informazioni ricevute da un altro servizio | Servizio consumatore |
 
 I nomi delle directory e delle API possono essere in inglese. Il significato rimane quello definito qui; scegliere un lessico coerente nei contratti.

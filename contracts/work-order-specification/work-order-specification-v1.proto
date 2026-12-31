@@ -1,0 +1,36 @@
+// Specifica di una commessa letta da Qualità in Produzione (TSK-16, ADR-0012).
+// Regole, stati ed evoluzione sono nel README adiacente. Questo è l'unico file .proto dello scambio: ogni servizio
+// genera da qui il proprio codice durante il build.
+syntax = "proto3";
+
+package protoforge.production.specification.v1;
+
+// Riguardano soltanto il codice Java generato, non ciò che viaggia in rete.
+option java_multiple_files = true;
+option java_package = "it.protoforge.specification.v1";
+option java_outer_classname = "WorkOrderSpecificationProto";
+
+// Servizio offerto da Produzione, in sola lettura. Richiede il token di una persona con ruolo quality.
+service WorkOrderSpecifications {
+  // Chiamata unaria: una richiesta, una risposta.
+  rpc GetWorkOrderSpecification(GetWorkOrderSpecificationRequest) returns (GetWorkOrderSpecificationResponse);
+}
+
+message GetWorkOrderSpecificationRequest {
+  // UUID della commessa, 36 caratteri con i trattini.
+  string work_order_id = 1;
+}
+
+// Specifica salvata nella commessa alla sua creazione. Tutti i campi sono sempre valorizzati: in proto3 un campo assente
+// arriva vuoto o a zero, e chi legge deve considerarlo un errore.
+message GetWorkOrderSpecificationResponse {
+  // La stessa commessa della richiesta, in minuscolo.
+  string work_order_id = 1;
+  string specification_id = 2;
+  // Da 1 in su.
+  int32 specification_revision = 3;
+  string title = 4;
+  string material_code = 5;
+  // Testo libero, come nella specifica.
+  string tolerances = 6;
+}

@@ -1,0 +1,795 @@
+{
+  "purpose": "Dataset di accettazione di TSK-16 per la specifica della commessa letta da Qualità in Produzione (ADR-0012). Dati inventati, non seed operativo.",
+  "status": "accepted",
+  "sources": {
+    "workOrders": "contracts/production/work-orders-demo-data.json",
+    "quality": "contracts/quality/quality-inspections-demo-data.json"
+  },
+  "aliases": {
+    "PF026": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20
+    },
+    "PFD005": {
+      "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+      "workOrderCode": "PF-DEMO-005",
+      "quantity": 5
+    }
+  },
+  "examples": {
+    "pf026": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "specificationId": "SPEC-DEMO-026",
+      "specificationRevision": 1,
+      "title": "Supporto dimostrativo",
+      "materialCode": "MAT-DEMO-AL",
+      "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+    },
+    "pfDemo005": {
+      "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+      "specificationId": "SPEC-DEMO-005",
+      "specificationRevision": 2,
+      "title": "Piastra dimostrativa",
+      "materialCode": "MAT-DEMO-ST",
+      "tolerances": "Esempio didattico: ±0,2 mm sulla quota indicata nella specifica simulata."
+    },
+    "problems": {
+      "VALIDATION_ERROR": {
+        "type": "about:blank",
+        "title": "Richiesta non valida",
+        "status": 400,
+        "code": "VALIDATION_ERROR"
+      },
+      "LOT_NOT_FOUND": {
+        "type": "about:blank",
+        "title": "Lotto non aperto per la commessa",
+        "status": 404,
+        "code": "LOT_NOT_FOUND"
+      },
+      "DATABASE_UNAVAILABLE": {
+        "type": "about:blank",
+        "title": "Database temporaneamente non disponibile",
+        "status": 503,
+        "code": "DATABASE_UNAVAILABLE"
+      },
+      "SPECIFICATION_UNAVAILABLE": {
+        "type": "about:blank",
+        "title": "Specifica della commessa non disponibile",
+        "status": 503,
+        "code": "SPECIFICATION_UNAVAILABLE"
+      }
+    },
+    "grpc": {
+      "notation": "Rappresentazione JSON di protobuf: in rete viaggiano numeri di campo e valori, non questi nomi.",
+      "method": "protoforge.production.specification.v1.WorkOrderSpecifications/GetWorkOrderSpecification",
+      "calls": [
+        {
+          "order": "PF026",
+          "request": {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001"
+          },
+          "response": {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "title": "Supporto dimostrativo",
+            "materialCode": "MAT-DEMO-AL",
+            "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+          }
+        },
+        {
+          "order": "PFD005",
+          "request": {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005"
+          },
+          "response": {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "specificationId": "SPEC-DEMO-005",
+            "specificationRevision": 2,
+            "title": "Piastra dimostrativa",
+            "materialCode": "MAT-DEMO-ST",
+            "tolerances": "Esempio didattico: ±0,2 mm sulla quota indicata nella specifica simulata."
+          }
+        }
+      ]
+    }
+  },
+  "permissions": {
+    "criteria": [
+      "AC16-03",
+      "AC16-07"
+    ],
+    "rest": {
+      "routes": [
+        "GET /api/quality/work-orders/{orderId}/specification"
+      ],
+      "matrix": [
+        {
+          "caller": "nessun token",
+          "http": 401
+        },
+        {
+          "caller": "token malformato, scaduto o senza audience protoforge-quality",
+          "http": 401
+        },
+        {
+          "caller": "production-demo",
+          "http": 403
+        },
+        {
+          "caller": "maintenance-demo",
+          "http": 403
+        },
+        {
+          "caller": "viewer-demo",
+          "http": 403
+        },
+        {
+          "caller": "quality-demo",
+          "http": "esito di dominio della rotta"
+        },
+        {
+          "caller": "ruolo quality, token senza audience protoforge-production, lotto aperto",
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        }
+      ],
+      "precedence": "401/403 precedono ogni altro esito: chi non ha il ruolo non sa se la commessa esiste."
+    },
+    "grpc": {
+      "method": "GetWorkOrderSpecification",
+      "matrix": [
+        {
+          "caller": "nessun token",
+          "grpcStatus": "UNAUTHENTICATED"
+        },
+        {
+          "caller": "token malformato, scaduto, con firma o emittente errati",
+          "grpcStatus": "UNAUTHENTICATED"
+        },
+        {
+          "caller": "token valido senza audience protoforge-production",
+          "grpcStatus": "UNAUTHENTICATED"
+        },
+        {
+          "caller": "production-demo",
+          "grpcStatus": "PERMISSION_DENIED"
+        },
+        {
+          "caller": "maintenance-demo",
+          "grpcStatus": "PERMISSION_DENIED"
+        },
+        {
+          "caller": "viewer-demo",
+          "grpcStatus": "PERMISSION_DENIED"
+        },
+        {
+          "caller": "quality-demo",
+          "grpcStatus": "esito di dominio della chiamata"
+        }
+      ],
+      "precedence": "UNAUTHENTICATED e PERMISSION_DENIED precedono ogni altro stato."
+    },
+    "productionRest": {
+      "caller": "quality-demo",
+      "route": "GET /api/production/work-orders/{orderId}",
+      "http": 403,
+      "reason": "La lettura gRPC non apre le rotte REST di Produzione."
+    }
+  },
+  "validationCounterexamples": [
+    {
+      "id": "tolerances-missing",
+      "schema": "WorkOrderSpecification",
+      "reason": "Tutti i campi sono obbligatori",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 1,
+        "title": "Supporto dimostrativo",
+        "materialCode": "MAT-DEMO-AL"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "tolerances-empty",
+      "schema": "WorkOrderSpecification",
+      "reason": "Un testo vuoto non è una specifica",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 1,
+        "title": "Supporto dimostrativo",
+        "materialCode": "MAT-DEMO-AL",
+        "tolerances": ""
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "revision-zero",
+      "schema": "WorkOrderSpecification",
+      "reason": "La revisione parte da 1",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 0,
+        "title": "Supporto dimostrativo",
+        "materialCode": "MAT-DEMO-AL",
+        "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "revision-as-text",
+      "schema": "WorkOrderSpecification",
+      "reason": "La revisione è un intero",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": "1",
+        "title": "Supporto dimostrativo",
+        "materialCode": "MAT-DEMO-AL",
+        "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "quote-exposed",
+      "schema": "WorkOrderSpecification",
+      "reason": "Schema chiuso: il preventivo non riguarda chi verifica",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "specificationId": "SPEC-DEMO-026",
+        "specificationRevision": 1,
+        "title": "Supporto dimostrativo",
+        "materialCode": "MAT-DEMO-AL",
+        "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata.",
+        "quote": {
+          "id": "QUOTE-DEMO-026",
+          "status": "ACCEPTED",
+          "quantity": 20
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "specification-id-lowercase",
+      "schema": "WorkOrderSpecification",
+      "reason": "ID nel formato della commessa",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "specificationId": "spec-demo-026",
+        "specificationRevision": 1,
+        "title": "Supporto dimostrativo",
+        "materialCode": "MAT-DEMO-AL",
+        "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+      },
+      "expectedValid": false
+    }
+  ],
+  "semanticCounterexamples": [
+    {
+      "id": "another-work-order",
+      "schema": "WorkOrderSpecification",
+      "rule": "same-work-order",
+      "request": {
+        "order": "PF026"
+      },
+      "reason": "La risposta riguarda una commessa diversa da quella chiesta",
+      "value": {
+        "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+        "specificationId": "SPEC-DEMO-005",
+        "specificationRevision": 2,
+        "title": "Piastra dimostrativa",
+        "materialCode": "MAT-DEMO-ST",
+        "tolerances": "Esempio didattico: ±0,2 mm sulla quota indicata nella specifica simulata."
+      }
+    }
+  ],
+  "grpcResponses": {
+    "criteria": [
+      "AC16-09"
+    ],
+    "description": "Risposte OK ricevute da Qualità per la commessa PF026. Un campo assente equivale a vuoto o zero.",
+    "cases": [
+      {
+        "id": "complete",
+        "response": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "specificationId": "SPEC-DEMO-026",
+          "specificationRevision": 1,
+          "title": "Supporto dimostrativo",
+          "materialCode": "MAT-DEMO-AL",
+          "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+        },
+        "expect": {
+          "http": 200
+        }
+      },
+      {
+        "id": "unknown-field",
+        "response": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "specificationId": "SPEC-DEMO-026",
+          "specificationRevision": 1,
+          "title": "Supporto dimostrativo",
+          "materialCode": "MAT-DEMO-AL",
+          "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+        },
+        "unknownField": {
+          "number": 15,
+          "wireType": "LEN",
+          "value": "aggiunta futura"
+        },
+        "expect": {
+          "http": 200,
+          "body": {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "specificationId": "SPEC-DEMO-026",
+            "specificationRevision": 1,
+            "title": "Supporto dimostrativo",
+            "materialCode": "MAT-DEMO-AL",
+            "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+          }
+        },
+        "reason": "Il campo sconosciuto è ignorato e non arriva al browser"
+      },
+      {
+        "id": "tolerances-absent",
+        "response": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "specificationId": "SPEC-DEMO-026",
+          "specificationRevision": 1,
+          "title": "Supporto dimostrativo",
+          "materialCode": "MAT-DEMO-AL"
+        },
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        }
+      },
+      {
+        "id": "title-absent",
+        "response": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "specificationId": "SPEC-DEMO-026",
+          "specificationRevision": 1,
+          "materialCode": "MAT-DEMO-AL",
+          "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+        },
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        }
+      },
+      {
+        "id": "revision-absent",
+        "response": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "specificationId": "SPEC-DEMO-026",
+          "title": "Supporto dimostrativo",
+          "materialCode": "MAT-DEMO-AL",
+          "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+        },
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        }
+      },
+      {
+        "id": "empty-response",
+        "response": {},
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        }
+      },
+      {
+        "id": "another-work-order",
+        "response": {
+          "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+          "specificationId": "SPEC-DEMO-005",
+          "specificationRevision": 2,
+          "title": "Piastra dimostrativa",
+          "materialCode": "MAT-DEMO-ST",
+          "tolerances": "Esempio didattico: ±0,2 mm sulla quota indicata nella specifica simulata."
+        },
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        }
+      }
+    ]
+  },
+  "statusMapping": {
+    "criteria": [
+      "AC16-08"
+    ],
+    "description": "Ogni esito diverso da OK diventa lo stesso Problem. La categoria resta nel log di Qualità, senza token né descrizione ricevuta.",
+    "cases": [
+      {
+        "id": "unavailable",
+        "cause": "Produzione spenta, non raggiungibile o con il proprio database non disponibile",
+        "grpcStatus": "UNAVAILABLE",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "UNREACHABLE"
+      },
+      {
+        "id": "deadline",
+        "cause": "Nessuna risposta entro 3 secondi",
+        "grpcStatus": "DEADLINE_EXCEEDED",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "TIMEOUT"
+      },
+      {
+        "id": "token-refused",
+        "cause": "Token rifiutato da Produzione",
+        "grpcStatus": "UNAUTHENTICATED",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "REFUSED"
+      },
+      {
+        "id": "role-refused",
+        "cause": "Ruolo rifiutato da Produzione",
+        "grpcStatus": "PERMISSION_DENIED",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "REFUSED"
+      },
+      {
+        "id": "order-missing",
+        "cause": "Lotto presente in Qualità, commessa assente in Produzione",
+        "grpcStatus": "NOT_FOUND",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "INCONSISTENT"
+      },
+      {
+        "id": "request-refused",
+        "cause": "Identificativo rifiutato da Produzione",
+        "grpcStatus": "INVALID_ARGUMENT",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "INCONSISTENT"
+      },
+      {
+        "id": "method-missing",
+        "cause": "Produzione non conosce il metodo",
+        "grpcStatus": "UNIMPLEMENTED",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "UNEXPECTED"
+      },
+      {
+        "id": "internal",
+        "cause": "Errore inatteso di Produzione",
+        "grpcStatus": "INTERNAL",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "UNEXPECTED"
+      },
+      {
+        "id": "any-other",
+        "cause": "Ogni altro stato",
+        "grpcStatus": "UNKNOWN",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "UNEXPECTED"
+      },
+      {
+        "id": "unusable-response",
+        "cause": "Risposta OK incompleta o di un’altra commessa",
+        "grpcStatus": "OK",
+        "expect": {
+          "http": 503,
+          "code": "SPECIFICATION_UNAVAILABLE"
+        },
+        "logCategory": "INCONSISTENT"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "specification-beside-inspection",
+      "criteria": [
+        "AC16-02",
+        "AC16-06"
+      ],
+      "shows": "Specifica di due commesse diverse, poi un pezzo respinto per le dimensioni",
+      "setup": "PF026 e PFD005 con lotto aperto; Produzione accesa",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "body": "pf026",
+            "productionCalls": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "getSpecification",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "body": "pfDemo005",
+            "productionCalls": 1
+          }
+        },
+        {
+          "n": 3,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "DIMENSION_OUT_OF_TOLERANCE"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 4,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "body": "pf026",
+            "productionCalls": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "lot-checked-first",
+      "criteria": [
+        "AC16-07"
+      ],
+      "shows": "Senza lotto o con un ID non valido Produzione non viene chiamata",
+      "setup": "PF026 creata in Produzione, lavorazioni non completate",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getSpecification",
+          "orderId": "non-un-uuid",
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR",
+            "productionCalls": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 404,
+            "code": "LOT_NOT_FOUND",
+            "productionCalls": 0
+          }
+        },
+        {
+          "n": 3,
+          "action": "openLot",
+          "order": "PF026"
+        },
+        {
+          "n": 4,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "body": "pf026",
+            "productionCalls": 1
+          }
+        }
+      ]
+    }
+  ],
+  "stepNotes": "productionCalls conta le chiamate gRPC arrivate a Produzione in quel passo. openLot indica l’arrivo del completamento che apre il lotto.",
+  "faultScenarios": [
+    {
+      "id": "production-stopped",
+      "criteria": [
+        "AC16-11"
+      ],
+      "setup": "PF026 con lotto aperto; Produzione spenta, poi Qualità avviata",
+      "steps": [
+        {
+          "n": 1,
+          "action": "health",
+          "service": "quality",
+          "expect": {
+            "http": 200
+          }
+        },
+        {
+          "n": 2,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "SPECIFICATION_UNAVAILABLE",
+            "productionCalls": 0
+          }
+        },
+        {
+          "n": 3,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 4,
+          "action": "startService",
+          "service": "production"
+        },
+        {
+          "n": 5,
+          "action": "getSpecification",
+          "order": "PF026",
+          "withinSeconds": 10,
+          "expect": {
+            "http": 200,
+            "body": "pf026"
+          }
+        }
+      ],
+      "invariant": "Qualità non viene riavviata. L’attesa finale è un massimo: parte quando Produzione è sana e comprende più pressioni di «Riprova»."
+    },
+    {
+      "id": "production-slow",
+      "criteria": [
+        "AC16-10",
+        "AC16-12"
+      ],
+      "setup": "PF026 con lotto aperto; Produzione accetta la connessione e non risponde",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "SPECIFICATION_UNAVAILABLE",
+            "maxSeconds": 5,
+            "productionCalls": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P002",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        }
+      ],
+      "invariant": "Una sola chiamata per lettura. Il massimo comprende i 3 secondi della chiamata e un margine per la prova. Con più letture in attesa le verifiche si registrano."
+    },
+    {
+      "id": "production-database-down",
+      "criteria": [
+        "AC16-05"
+      ],
+      "setup": "PF026 con lotto aperto; database di Produzione non raggiungibile, quello di Qualità sì",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "SPECIFICATION_UNAVAILABLE",
+            "productionCalls": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P003",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        }
+      ],
+      "invariant": "Il codice non è DATABASE_UNAVAILABLE, che riguarda il database di Qualità."
+    },
+    {
+      "id": "quality-database-down",
+      "criteria": [
+        "AC16-07"
+      ],
+      "setup": "Database di Qualità non raggiungibile; Produzione accesa",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "DATABASE_UNAVAILABLE",
+            "productionCalls": 0
+          }
+        }
+      ],
+      "invariant": "Produzione non viene chiamata."
+    },
+    {
+      "id": "token-refused-by-production",
+      "criteria": [
+        "AC16-08"
+      ],
+      "setup": "PF026 con lotto aperto; token valido per Qualità, senza audience protoforge-production",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "SPECIFICATION_UNAVAILABLE",
+            "productionCalls": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "inspect",
+          "order": "PF026",
+          "pieceId": "PF-026-P004",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        }
+      ],
+      "invariant": "Mai 401 o 403: la sessione della persona resta aperta. Il token non compare nei log."
+    }
+  ]
+}
