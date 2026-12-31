@@ -555,6 +555,7 @@ Il plugin 0.8.1 regge i metadati: non è servita nessuna alternativa. Il file Pa
 - **Postman:** dieci richieste nuove nella collection di Qualità. Eseguita da terminale con Newman 6.2.3, installato fuori dalla repository, su uno stack di sviluppo nuovo con Keycloak reale: 70 richieste e 122 asserzioni, poi 2 e 4 con Produzione spenta, 1 e 2 con Produzione riaccesa, 3 e 6 dopo il riavvio di Produzione, Qualità, PostgreSQL e RabbitMQ. Nessun errore. **L'interfaccia grafica non è stata usata.**
 - **Build da zero:** `./mvnw -B clean verify` riuscito in Produzione, 170 test, e in Qualità, 66 test, nessuno saltato.
 - **Un errore di un test nuovo, corretto.** I run di CI sui commit intermedi `7c79878` e `21794e0` sono falliti in Qualità: `SpecificationPactSensitivityTest` contava sul plugin già caricato da un'altra classe, e in CI le classi girano in un altro ordine. Ora lo carica da sé; provato da solo e nei due ordini opposti. Contratto e servizi non c'entravano.
+- **Un errore di un test della tappa 3, corretto.** Il run di CI su `4af8aec` è fallito in `SpecificationGatewayTest`, nella prova delle letture ancora in corso: il server di prova segna la chiamata come arrivata un istante prima di scegliere la risposta, e il test cambiava la risposta proprio in quell'istante. Riprodotto con un ritardo temporaneo: prima falliva, ora riesce. Il codice di Qualità non è cambiato.
 - **Invariati rispetto a main:** `infra/`, `frontend/`, Magazzino, Manutenzione, eventi, realm e contratti precedenti a TSK-16.
 
 **Limiti noti**

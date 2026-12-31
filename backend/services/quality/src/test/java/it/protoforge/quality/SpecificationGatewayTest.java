@@ -182,9 +182,14 @@ class SpecificationGatewayTest {
         try (var production = new TrialProduction(); var context = client("127.0.0.1", production.port())) {
             var gateway = context.getBean(GrpcSpecificationGateway.class);
             var release = new CompletableFuture<Void>();
-            production.behaviour = (request, observer) -> release.thenRun(() -> TrialProduction.ANSWERS.accept(request, observer));
+            var held = new CompletableFuture<Void>();
+            production.behaviour = (request, observer) -> {
+                release.thenRun(() -> TrialProduction.ANSWERS.accept(request, observer));
+                held.complete(null);
+            };
             var waiting = CompletableFuture.supplyAsync(() -> read(gateway));
-            while (production.calls.isEmpty()) Thread.sleep(5);
+            // Not when the call is counted: an instant later it would still take the behaviour of the next one.
+            held.get(10, TimeUnit.SECONDS);
             production.behaviour = TrialProduction.refuse(io.grpc.Status.Code.UNAVAILABLE);
             assertThat(read(gateway)).isEqualTo(Cause.UNREACHABLE);
             release.complete(null);
