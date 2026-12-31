@@ -253,6 +253,23 @@ class SpecificationGrpcTests {
         assertThat(server.started.getServer().getServices()).as("un solo servizio").hasSize(1);
     }
 
+    /** Refused by the library while it reads the message, outside the handler of the errors: the status is its own. */
+    @Test
+    void anUnreadableMessageSaysNothing(CapturedOutput output) {
+        var method = MethodDescriptor.newBuilder(BYTES, BYTES).setType(MethodDescriptor.MethodType.UNARY)
+                .setFullMethodName(WorkOrderSpecificationsGrpc.getGetWorkOrderSpecificationMethod().getFullMethodName()).build();
+        byte[] unreadable = {10, 127, 'x'};
+        String token = quality();
+        for (var expected : java.util.Map.of("", Status.Code.UNAUTHENTICATED, token, Status.Code.UNKNOWN).entrySet()) {
+            assertThatThrownBy(() -> ClientCalls.blockingUnaryCall(with(expected.getKey().isEmpty() ? null : token), method, CallOptions.DEFAULT.withDeadlineAfter(10, TimeUnit.SECONDS), unreadable))
+                    .isInstanceOfSatisfying(StatusRuntimeException.class, e -> {
+                        assertThat(e.getStatus().getCode()).isEqualTo(expected.getValue());
+                        assertThat(e.getStatus().getDescription()).isIn("Token assente o non valido", "Application error processing RPC");
+                    });
+        }
+        assertThat(output.getAll()).doesNotContain(token.substring(7));
+    }
+
     @Test
     void theRoleQualityStillOpensNoRestRoute() throws Exception {
         String order = anOrder();

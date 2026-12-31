@@ -1,5 +1,6 @@
 package it.protoforge.quality.api;
 
+import it.protoforge.quality.application.SpecificationGateway.SpecificationUnavailable;
 import it.protoforge.quality.domain.Inspecting.Reason;
 import it.protoforge.quality.domain.Inspecting.Rejected;
 import java.util.LinkedHashMap;
@@ -21,17 +22,18 @@ public class QualityErrors {
         Invalid() { super("VALIDATION_ERROR", null, false, false); }
     }
 
-    private static final Map<String, String> TITLE = Map.of(
-            "VALIDATION_ERROR", "Richiesta non valida",
-            "LOT_NOT_FOUND", "Lotto non aperto per la commessa",
-            "PIECE_NOT_FOUND", "Pezzo non appartenente alla commessa",
-            "LOT_NOT_OPEN", "Lavorazioni non ancora completate: verifica non registrabile",
-            "INSPECTION_CONFLICT", "Verifica già registrata con contenuto diverso",
-            "PIECE_ALREADY_ACCEPTED", "Pezzo già accettato",
-            "REWORK_NOT_COMPLETED", "Pezzo respinto: rilavorazione non ancora completata",
-            "INSPECTION_NUMBER_UNEXPECTED", "Numero di verifica diverso da quello atteso",
-            "UNSUPPORTED_MEDIA_TYPE", "Tipo di contenuto non supportato",
-            "DATABASE_UNAVAILABLE", "Database temporaneamente non disponibile");
+    private static final Map<String, String> TITLE = Map.ofEntries(
+            Map.entry("VALIDATION_ERROR", "Richiesta non valida"),
+            Map.entry("LOT_NOT_FOUND", "Lotto non aperto per la commessa"),
+            Map.entry("PIECE_NOT_FOUND", "Pezzo non appartenente alla commessa"),
+            Map.entry("LOT_NOT_OPEN", "Lavorazioni non ancora completate: verifica non registrabile"),
+            Map.entry("INSPECTION_CONFLICT", "Verifica già registrata con contenuto diverso"),
+            Map.entry("PIECE_ALREADY_ACCEPTED", "Pezzo già accettato"),
+            Map.entry("REWORK_NOT_COMPLETED", "Pezzo respinto: rilavorazione non ancora completata"),
+            Map.entry("INSPECTION_NUMBER_UNEXPECTED", "Numero di verifica diverso da quello atteso"),
+            Map.entry("UNSUPPORTED_MEDIA_TYPE", "Tipo di contenuto non supportato"),
+            Map.entry("DATABASE_UNAVAILABLE", "Database temporaneamente non disponibile"),
+            Map.entry("SPECIFICATION_UNAVAILABLE", "Specifica della commessa non disponibile"));
 
     private static ResponseEntity<Map<String, Object>> problem(int status, String code, Integer expectedNumber) {
         var p = new LinkedHashMap<String, Object>();
@@ -56,4 +58,8 @@ public class QualityErrors {
     @ExceptionHandler({org.springframework.dao.DataAccessException.class, org.springframework.transaction.TransactionException.class,
             jakarta.persistence.PersistenceException.class})
     ResponseEntity<Map<String, Object>> database() { return problem(503, "DATABASE_UNAVAILABLE", null); }
+
+    // Whatever Production answered: its 401, 403 or 404 would tell the person something false about the session or the lot.
+    @ExceptionHandler(SpecificationUnavailable.class)
+    ResponseEntity<Map<String, Object>> specification() { return problem(503, "SPECIFICATION_UNAVAILABLE", null); }
 }

@@ -13,20 +13,28 @@ import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.V4Pact;
 import au.com.dius.pact.core.model.annotations.Pact;
 import au.com.dius.pact.core.model.annotations.PactDirectory;
-import io.grpc.Grpc;
-import io.grpc.InsecureChannelCredentials;
-import it.protoforge.specification.v1.GetWorkOrderSpecificationRequest;
-import it.protoforge.specification.v1.WorkOrderSpecificationsGrpc;
+import it.protoforge.quality.application.SpecificationGateway.OrderSpecification;
+import it.protoforge.quality.infrastructure.production.GrpcSpecificationGateway;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.context.SecurityContextImpl;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
-/** AC16-14: what Quality needs from the specification of Production. Writes the pact that Production verifies. */
+/**
+ * AC16-14: what Quality needs from the specification of Production, read with its real client. Writes the pact that
+ * Production verifies. The client always sends a token; that it is needed, the pact does not say yet (TSK-16, step 4).
+ */
 @ExtendWith({PactPlugin.class, SpecificationConsumerPactTest.Versioned.class})
 @PactConsumerTest
 @PactTestFor(providerName = "production", providerType = ProviderType.SYNCH_MESSAGE, pactVersion = PactSpecVersion.V4)
@@ -37,9 +45,19 @@ class SpecificationConsumerPactTest {
     private static final String FILE = "quality-production.json";
     private static final Path CONTRACT = ContractSchema.ROOT.resolve("contracts/work-order-specification");
 
+    private static final String TOKEN = "header.payload.only-for-the-contract-test";
+
     /** The generated pact must be the versioned one. Registered before the Pact extension, so it runs after the file is written. */
     static final class Versioned implements AfterAllCallback {
-        @Override public void afterAll(ExtensionContext context) {
+        @Override public void afterAll(ExtensionContext context) throws IOException {
+            for (var folder : new Path[] {Path.of(GENERATED), Path.of(System.getenv("PACT_OUTPUT_DIR")), Path.of(System.getenv("PACT_PLUGIN_DIR"), "protobuf-" + PactPlugin.VERSION, "log")}) {
+                if (!Files.isDirectory(folder)) continue;
+                try (var files = Files.walk(folder)) {
+                    for (var file : files.filter(Files::isRegularFile).toList()) {
+                        assertThat(Files.readString(file, StandardCharsets.ISO_8859_1).contains(TOKEN)).as("token in " + file).isFalse();
+                    }
+                }
+            }
             assertThat(Events.MAPPER.readTree(Path.of(GENERATED, FILE).toFile()))
                 .as("copiare backend/services/quality/" + GENERATED + "/" + FILE + " in contracts/work-order-specification/pacts")
                 .isEqualTo(Events.MAPPER.readTree(CONTRACT.resolve("pacts").resolve(FILE).toFile()));
@@ -70,18 +88,13 @@ class SpecificationConsumerPactTest {
     @PactTestFor(pactMethod = "specification")
     @MockServerConfig(implementation = MockServerImplementation.Plugin, registryEntry = "protobuf/transport/grpc")
     void readsEveryFieldItNeeds(MockServer production) throws Exception {
-        var channel = Grpc.newChannelBuilderForAddress("127.0.0.1", production.getPort(), InsecureChannelCredentials.create()).build();
-        try {
-            var response = WorkOrderSpecificationsGrpc.newBlockingStub(channel).withDeadlineAfter(10, TimeUnit.SECONDS)
-                .getWorkOrderSpecification(GetWorkOrderSpecificationRequest.newBuilder().setWorkOrderId(Events.PF026.toString()).build());
-            assertThat(response.getWorkOrderId()).isEqualTo(Events.PF026.toString());
-            assertThat(response.getSpecificationId()).isEqualTo("SPEC-DEMO-026");
-            assertThat(response.getSpecificationRevision()).isEqualTo(1);
-            assertThat(response.getTitle()).isEqualTo("Supporto dimostrativo");
-            assertThat(response.getMaterialCode()).isEqualTo("MAT-DEMO-AL");
-            assertThat(response.getTolerances()).isEqualTo("±0,1 mm");
+        var token = Jwt.withTokenValue(TOKEN).header("alg", "none").subject("test-user").issuedAt(Instant.now()).build();
+        SecurityContextHolder.setContext(new SecurityContextImpl(new JwtAuthenticationToken(token)));
+        try (var context = SpecificationGatewayTest.client("127.0.0.1", production.getPort())) {
+            assertThat(context.getBean(GrpcSpecificationGateway.class).read(Events.PF026))
+                .isEqualTo(new OrderSpecification(Events.PF026, "SPEC-DEMO-026", 1, "Supporto dimostrativo", "MAT-DEMO-AL", "±0,1 mm"));
         } finally {
-            channel.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
+            SecurityContextHolder.clearContext();
         }
     }
 }

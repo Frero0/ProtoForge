@@ -33,6 +33,7 @@ final class Tokens {
         return sign(claims("quality").issueTime(Date.from(Instant.now().minusSeconds(900))).expirationTime(Date.from(Instant.now().minusSeconds(600))), KEY);
     }
     static String forAudience(String audience) { return sign(claims("quality").audience(audience), KEY); }
+    static String fromAnotherIssuer() { return sign(claims("quality").issuer("https://other.example.invalid/realm"), KEY); }
     static String signedByAnother() { return sign(claims("quality"), key()); }
 
     private static JWTClaimsSet.Builder claims(String role) {
