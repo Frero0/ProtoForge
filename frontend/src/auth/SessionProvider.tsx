@@ -11,7 +11,7 @@ const afterLogout = 'Sei uscito da ProtoForge e da Keycloak. Se sei entrato con 
 export function SessionProvider({ manager, children }: { manager: UserManager; children: ReactNode }) {
   const auth = useAuth();
   const [ended, setEnded] = useState(false);
-  /** Ultima persona entrata: a sessione finita il suo nome e il suo menu restano visibili, dopo l'uscita no. */
+  /** Ultima persona entrata: a sessione finita serve a conservare la pagina già aperta, ma nome e menu non si vedono più. Dopo l'uscita non c'è più nessuno. */
   const [last, setLast] = useState<User | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
