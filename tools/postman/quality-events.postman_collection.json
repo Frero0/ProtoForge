@@ -2,7 +2,7 @@
   "info": {
     "name": "ProtoForge - Qualità ed eventi",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "TSK-10: lotto aperto dall'evento, verifiche, rilavorazione, seconda verifica, commessa chiudibile, errori e permessi. Token solo locali; vedere README.md."
+    "description": "TSK-10: lotto aperto dall'evento, verifiche, rilavorazione, seconda verifica, commessa chiudibile, errori e permessi. TSK-16: specifica della commessa, anche con Produzione spenta. Token solo locali; vedere README.md."
   },
   "item": [
     {
@@ -2537,6 +2537,404 @@
                 "exec": [
                   "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));",
                   "pm.test(\"Problem UNSUPPORTED_MEDIA_TYPE\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"UNSUPPORTED_MEDIA_TYPE\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Specifica della commessa",
+      "item": [
+        {
+          "name": "80 - Specifica accanto alla verifica",
+          "request": {
+            "method": "GET",
+            "url": "{{qualityUrl}}/api/quality/work-orders/{{orderId}}/specification",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json();",
+                  "pm.test(\"Commessa e specifica\", () => { pm.expect(s.workOrderId).to.eql(pm.environment.get(\"orderId\")); pm.expect(s.specificationId).to.eql(\"SPEC-DEMO-005\"); pm.expect(s.specificationRevision).to.eql(2); });",
+                  "pm.test(\"Tolleranze con il simbolo ±\", () => pm.expect(s.tolerances).to.include(\"±0,2 mm\"));",
+                  "pm.test(\"Solo i sei campi del contratto\", () => pm.expect(Object.keys(s).sort()).to.eql([\"materialCode\", \"specificationId\", \"specificationRevision\", \"title\", \"tolerances\", \"workOrderId\"]));",
+                  "pm.environment.set(\"specificationSnapshot\", JSON.stringify(s));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "81 - La stessa commessa in Produzione",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/production/work-orders/{{orderId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const o = pm.response.json(), s = o.specification;",
+                  "pm.test(\"Uguale a quella letta da Qualità\", () => pm.expect({workOrderId: o.id, specificationId: s.id, specificationRevision: s.revision, title: s.title, materialCode: s.materialCode, tolerances: s.tolerances}).to.eql(JSON.parse(pm.environment.get(\"specificationSnapshot\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "82 - ID non valido",
+          "request": {
+            "method": "GET",
+            "url": "{{qualityUrl}}/api/quality/work-orders/non-un-uuid/specification",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem VALIDATION_ERROR\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "83 - Commessa senza lotto",
+          "request": {
+            "method": "GET",
+            "url": "{{qualityUrl}}/api/quality/work-orders/00000000-0000-4000-8000-000000000000/specification",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problem LOT_NOT_FOUND\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"LOT_NOT_FOUND\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "84 - Specifica senza token",
+          "request": {
+            "method": "GET",
+            "url": "{{qualityUrl}}/api/quality/work-orders/{{orderId}}/specification",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": []
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "85 - production-demo: specifica",
+          "request": {
+            "method": "GET",
+            "url": "{{qualityUrl}}/api/quality/work-orders/{{orderId}}/specification",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{productionToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"productionToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare productionToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "86 - viewer-demo: specifica di commessa inesistente",
+          "request": {
+            "method": "GET",
+            "url": "{{qualityUrl}}/api/quality/work-orders/00000000-0000-4000-8000-000000000000/specification",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{viewerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"viewerToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare viewerToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Specifica - eseguire con Produzione spenta",
+      "item": [
+        {
+          "name": "90 - Specifica non disponibile",
+          "request": {
+            "method": "GET",
+            "url": "{{qualityUrl}}/api/quality/work-orders/{{orderId}}/specification",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"Problem SPECIFICATION_UNAVAILABLE\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); pm.expect(pm.response.json().code).to.eql(\"SPECIFICATION_UNAVAILABLE\"); });",
+                  "pm.test(\"Risposta entro 5 secondi\", () => pm.expect(pm.response.responseTime).to.be.below(5000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "91 - Qualità continua a rispondere",
+          "request": {
+            "method": "GET",
+            "url": "{{qualityUrl}}/api/quality/work-orders/{{orderId}}/lot",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Specifica - eseguire con Produzione riaccesa",
+      "item": [
+        {
+          "name": "92 - Specifica di nuovo disponibile",
+          "request": {
+            "method": "GET",
+            "url": "{{qualityUrl}}/api/quality/work-orders/{{orderId}}/specification",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{qualityToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"qualityToken\")) { pm.execution.skipRequest(); throw new Error(\"Valorizzare qualityToken solo localmente\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stessa specifica della 80\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.environment.get(\"specificationSnapshot\"))));"
                 ]
               }
             }
