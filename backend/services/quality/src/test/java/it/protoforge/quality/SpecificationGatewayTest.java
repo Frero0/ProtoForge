@@ -152,13 +152,11 @@ class SpecificationGatewayTest {
         try (closed; var context = client("127.0.0.1", port)) {
             var gateway = context.getBean(GrpcSpecificationGateway.class);
             var plain = plain(context);
+            refused(gateway, closed);
             plain.getState(true);
             for (int failure = 1; failure <= 4; failure++) {
                 closed.accept().close();
-                // The gateway does not try by itself, so the next connection to arrive is the one of this read.
-                var read = CompletableFuture.supplyAsync(() -> read(gateway));
-                closed.accept().close();
-                assertThat(read.get(5, TimeUnit.SECONDS)).isEqualTo(Cause.UNREACHABLE);
+                refused(gateway, closed);
             }
             closed.close();
             try (var production = new TrialProduction("127.0.0.1", port)) {
@@ -169,6 +167,13 @@ class SpecificationGatewayTest {
                 assertThat(production.calls).hasSize(1);
             }
         }
+    }
+
+    /** The gateway does not try by itself: the next connection to arrive is the one of this read. */
+    private static void refused(GrpcSpecificationGateway gateway, ServerSocket closed) throws Exception {
+        var read = CompletableFuture.supplyAsync(() -> read(gateway));
+        closed.accept().close();
+        assertThat(read.get(5, TimeUnit.SECONDS)).isEqualTo(Cause.UNREACHABLE);
     }
 
     /** Starting again from scratch, because one read has expired, does not touch the reads still waiting. */
