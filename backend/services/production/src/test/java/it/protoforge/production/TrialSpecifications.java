@@ -8,13 +8,12 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 /**
- * A server opened by the starter with a service that exists only in the tests: the one of Production arrives together
- * with its own checks. It gives the answer it is told to give, by default the example of the dataset.
+ * A server opened by the starter with a service that exists only in the tests: unlike the one of Production, it gives
+ * the answer it is told to give, by default the example of the dataset. Not annotated as a configuration: the scan of
+ * the whole application would find it, next to the real service.
  */
-@Configuration(proxyBeanMethods = false)
 @ImportAutoConfiguration({SslAutoConfiguration.class, GrpcServerAutoConfiguration.class})
 class TrialSpecifications {
     static final GetWorkOrderSpecificationResponse EXAMPLE = example();

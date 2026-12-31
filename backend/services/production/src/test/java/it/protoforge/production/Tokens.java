@@ -33,6 +33,8 @@ final class Tokens {
         return sign(claims("production").issueTime(Date.from(Instant.now().minusSeconds(900))).expirationTime(Date.from(Instant.now().minusSeconds(600))), KEY);
     }
     static String forAudience(String audience) { return sign(claims("production").audience(audience), KEY); }
+    static String withRoles(String... roles) { return sign(claims("").claim("realm_access", Map.of("roles", List.of(roles))), KEY); }
+    static String fromAnotherIssuer() { return sign(claims("quality").issuer("https://other.example.invalid/realm"), KEY); }
     static String signedByAnother() { return sign(claims("production"), key()); }
 
     private static JWTClaimsSet.Builder claims(String role) {
