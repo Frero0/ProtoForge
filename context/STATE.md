@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-30
+aggiornato: 2026-12-31
 ---
 # Stato corrente
 

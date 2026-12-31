@@ -1,6 +1,6 @@
 ---
 stato_documento: in-corso
-aggiornato: 2026-12-30
+aggiornato: 2026-12-31
 ---
 # TSK-24 - Redesign grafico dell'interfaccia
 
@@ -44,7 +44,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 - Le schermate da ridisegnare sono integrate con TSK-05, TSK-06, TSK-08, TSK-11, TSK-13 e TSK-14, tutte concluse.
 - Il task non era previsto nella [sequenza](../project-sequence.md) e non ne modifica l'ordine di esecuzione.
 - Ogni pagina ridisegnata usa un proprio file di stili. `WorkOrders.module.css` è condiviso da molte schermate: modificarlo cambierebbe anche quelle non ancora affrontate. Unica eccezione, chiesta da Davide: la correzione del pulsante «Aggiorna».
-- Aperto: chi svolge la [revisione indipendente](README.md#revisione-indipendente) sulla PR, da indicare lì. È necessaria prima del merge; la revisione visiva e quelle sulle singole fasi non la sostituiscono.
+- Revisore della PR: Federico, in una sessione separata. La [revisione indipendente](README.md#revisione-indipendente) è necessaria prima del merge; la revisione visiva e quelle sulle singole fasi non la sostituiscono.
 
 ## Branch
 - Base di partenza: main aggiornato, `9ac933475e5f7fdf66ddd898b22696f08480fa5a`.
@@ -151,7 +151,7 @@ UI-03-R2, stili condivisi, 29 dicembre 2026. Approvato da Davide, commit `9a0a7d
 - Confronto fra le build prima e dopo l'estrazione: 53 situazioni di tutte le pagine interessate a 1440, 820, 390 e 320 px. Stili calcolati identici per tutti gli elementi, anche al passaggio del mouse e con il focus su 214 comandi a 1440 px. Immagini identiche in 210 casi su 212; i due restanti, ripetuti, differivano a volte anche fra due copie della stessa versione.
 - 1.204 test superati in 38 file, TypeScript, build e lint riusciti, con il solo avviso già presente, dopo entrambe le correzioni.
 
-Esito della review di Codex, 29 dicembre 2026: P2 e P3 approvati entrambi sul commit `9a0a7db`, come riferito da Davide.
+Esito della revisione automatica in una sessione separata, 29 dicembre 2026: P2 e P3 approvati entrambi sul commit `9a0a7db`, come riferito da Davide.
 
 UI-04.0, focus negli elenchi a pagine, 29 dicembre 2026, Windows, Node 26.15.0. Approvato da Davide. Quando il pulsante di pagina con il focus si disattivava, alla prima o all'ultima pagina o per una rilettura, chi usa la tastiera perdeva la posizione. Accadeva in Qualità, Manutenzione ed Esiti. La correzione è in `components/Paged.tsx`.
 - Il focus passa all'indicazione «Pagina 3 di 3». Se una rilettura lascia una pagina sola, passa all'elenco. Non va al pulsante opposto, perché un altro Invio riporterebbe indietro.
@@ -211,9 +211,9 @@ Verifiche ancora mancanti per UI-04:
 - Lettore di schermo, altri browser e dispositivi touch reali; il mobile è stato provato come larghezza della finestra.
 - Linux e immagine completa costruita dalla CI.
 - Aspetto del dettaglio commessa con i dati e del tentativo di riserva dopo l'ultima modifica a `Shared.module.css`, che aggiunge regole e toglie la sottolineatura ai collegamenti con l'aspetto del pulsante primario.
-- Revisione indipendente sulla PR, con il revisore ancora da indicare.
+- Revisione indipendente sulla PR. Revisore: Federico, in una sessione separata.
 
-Esito della review indipendente di Codex, 29 dicembre 2026: positivo sul commit `4932340`, come riferito da Davide.
+Esito della revisione automatica in una sessione separata, 29 dicembre 2026: positivo sul commit `4932340`, come riferito da Davide.
 
 UI-05.1, elenco delle macchine, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, commit locale `0905478` in `ui/manutenzione`. La pagina riprende l'elenco dei lotti; gli stili propri sono in `Machines.module.css`.
 - Ogni macchina è una scheda con identificativo, nome e stato. «Disponibile» e «Ferma» si distinguono per segno, colore e testo.
@@ -259,9 +259,9 @@ Verifiche ancora mancanti per UI-05:
 - Lettore di schermo, altri browser e dispositivi touch reali; il mobile è stato provato come larghezza della finestra.
 - Linux e immagine completa costruita dalla CI; il pacchetto di produzione è stato provato in locale, senza l'immagine nginx.
 - Aspetto del dettaglio commessa con i dati e del tentativo di riserva dopo le modifiche a `Shared.module.css`, già aperto da UI-04.
-- Revisione indipendente sulla PR, con il revisore ancora da indicare.
+- Revisione indipendente sulla PR. Revisore: Federico, in una sessione separata.
 
-Esito della review indipendente di Codex, 29 dicembre 2026: positivo sul commit `e24a635`, come riferito da Davide.
+Esito della revisione automatica in una sessione separata, 29 dicembre 2026: positivo sul commit `e24a635`, come riferito da Davide.
 
 UI-06.1, Diagnostica di Produzione, 29 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, commit locale `ec586a3` in `ui/diagnostica`. Gli stili propri sono in `Diagnostics.module.css`.
 - In alto l'esito della verifica, con segno, colore, messaggio e codice HTTP; accanto, «Ripeti la verifica». Sotto, due schede: account e ruolo; raggiungibilità di Produzione e permesso di accesso.
@@ -293,7 +293,7 @@ Verifiche ancora mancanti per UI-06:
 - Diagnostica con il servizio Produzione reale, compresi 401, 403 e servizio spento.
 - Lettore di schermo, altri browser e dispositivi touch reali; il mobile è stato provato come larghezza della finestra.
 - Linux e immagine completa costruita dalla CI; il pacchetto di produzione è stato provato in locale, senza l'immagine nginx.
-- Revisione indipendente sulla PR, con il revisore ancora da indicare. Quella di Codex su UI-06, commit `a25b227`, ha dato esito positivo, come riferito da Davide.
+- Revisione indipendente sulla PR. Revisore: Federico, in una sessione separata. La revisione automatica in una sessione separata su UI-06, commit `a25b227`, ha dato esito positivo, come riferito da Davide.
 
 Restano aperte anche le verifiche elencate per UI-05.
 
@@ -327,7 +327,7 @@ Verifiche ancora mancanti per UI-07:
 - Attesa della prima lettura in Qualità con il servizio reale.
 - Lettore di schermo, altri browser e dispositivi touch reali.
 - Suite di test su Linux e sulla CI con la correzione di UI-07.2.
-- Revisione indipendente sulla PR, con il revisore ancora da indicare. Quella di Codex su UI-07, commit `4a11da8`, ha dato esito positivo, come riferito da Davide.
+- Revisione indipendente sulla PR. Revisore: Federico, in una sessione separata. La revisione automatica in una sessione separata su UI-07, commit `4a11da8`, ha dato esito positivo, come riferito da Davide.
 
 Restano aperte anche le verifiche elencate per UI-05 e UI-06.
 
@@ -343,7 +343,7 @@ UI-08, ultime rifiniture, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da 
 - **Su schermi stretti** un percorso di quattro livelli occupa due o tre righe e l'intestazione di quelle pagine è più alta: 44 px per ogni riga in più, dopo UI-08-R1.
 - **Non provati:** Keycloak e API reali, lettore di schermo, altri browser e dispositivi touch, Linux e CI.
 
-UI-08-R1, rilievi della revisione di Codex su `0ace87b`, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, nel commit separato `25fd690` in `ui/final-polish` sopra `0ace87b`. I tre rilievi sono stati riprodotti prima di correggerli.
+UI-08-R1, rilievi della revisione automatica in una sessione separata su `0ace87b`, 30 dicembre 2026, Windows, Node 26.15.0. Approvata da Davide, nel commit separato `25fd690` in `ui/final-polish` sopra `0ace87b`. I tre rilievi sono stati riprodotti prima di correggerli.
 - **P2, aree cliccabili del percorso.** Quando il percorso andava a capo, le righe distavano 22 px e le aree di 44 px si coprivano: toccando la parte bassa di «Produzione» si apriva «Dettaglio commessa». Accadeva fino a 540 px e di nuovo poco sopra gli 800 px. Ora fra le righe c'è lo spazio che manca per arrivare a 44 px. Le aree restano di 44 px e su una riga sola non cambia nulla.
 - **P3, indirizzi codificati.** Con un identificativo valido ma codificato, per esempio `MC%2DSAW-01`, la pagina si apriva e il percorso diceva «ID non valido»; con la sezione codificata il percorso mancava. Il percorso ora usa `matchRoutes`, la funzione del router, con la stessa decodifica e la stessa precedenza. I suoi collegamenti contengono l'identificativo decodificato e controllato. Router, route, guardie e regole di validazione non cambiano.
 - **P3, test isolati.** I test di `Layout.test.tsx` che aprono pagine interne facevano 15 richieste reali a `localhost:5173`, tutte di sola lettura e con un token finto. Ora passano da `openApp` e dal trasporto simulato `Plant`, come gli altri test delle pagine. Le asserzioni esistenti non cambiano.
@@ -357,6 +357,12 @@ Pubblicazione, 30 dicembre 2026. Davide autorizza la pubblicazione di `ui/redesi
 - **Controlli automatici** ripetuti su `25fd690` nel worktree di `ui/redesign`, Windows, Node 26.15.0 e npm 12.2.3: 1.286 test superati in 40 file, TypeScript, build e lint riusciti, con il solo avviso già presente.
 - **Contenuti riservati.** Cercati in tutte le righe aggiunte dai 28 commit: nessuna credenziale, percorso personale, schermata di revisione o file temporaneo. I soli token presenti sono valori finti dei test.
 - **Prove manuali.** Davide riferisce di averne svolte prima di autorizzare la pubblicazione. Scenari ed esiti non sono registrati qui: nessun percorso specifico, compresi US02, US03 e l'accesso completo con Keycloak, si considera per questo superato.
-- **Revisioni indipendenti.** Esito positivo di Codex su `9a0a7db`, `4932340`, `e24a635`, `a25b227` e `4a11da8`, come riferito da Davide. Su `0ace87b` tre rilievi, corretti in `25fd690`; del ricontrollo di queste correzioni non è registrato alcun esito.
+- **Revisioni indipendenti.** Esito positivo della revisione automatica in una sessione separata su `9a0a7db`, `4932340`, `e24a635`, `a25b227` e `4a11da8`, come riferito da Davide. Su `0ace87b` tre rilievi, corretti in `25fd690`; del ricontrollo di queste correzioni non è registrato alcun esito.
 
-Prossimo punto: CI su Linux e revisione indipendente sulla PR, riferita al suo SHA esatto. Restano aperte le verifiche elencate per ogni fase.
+Aggiornamento con main, 31 dicembre 2026, Windows, Node 26.15.0 e npm 12.2.3.
+- **Main integrato** fino ad `a1d1aae`, con un merge in `ui/redesign`: commit `5bda366`.
+- **Conflitti risolti**, due: `context/STATE.md` e `docs/tasks/BOARD.md`. Restano le voci di TSK-16 presenti in main, seguite da quelle di TSK-24. `frontend/` è identico a `29649de`.
+- **Prove rieseguite** su `5bda366`, dopo `npm ci`: 1.286 test superati in 40 file, con la suite divisa in tre parti; TypeScript, build e lint riusciti, con il solo avviso già presente. Il commit che contiene questa nota cambia solo documenti.
+- **Non rieseguite:** le prove nel browser.
+
+Prima del merge: CI sul commit finale della PR e revisione indipendente di Federico, in una sessione separata, riferita al suo SHA esatto. Restano aperte le verifiche elencate per ogni fase.
