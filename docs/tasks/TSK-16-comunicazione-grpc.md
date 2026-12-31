@@ -203,7 +203,7 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Prova degli strumenti | Codice generato dal `.proto` nei due build; una chiamata minima con Boot 4.2.0 e Java 25; un test Pact minimo su Linux e in CI; poi la breve prova di Davide su Windows | AC16-01, 14 | In corso: [riuscita su Linux](#prima-tappa--prova-degli-strumenti-su-linux--30-dicembre-2026), manca la [prova su Windows](#prova-su-windows-della-prima-tappa) |
+| 1. Prova degli strumenti | Codice generato dal `.proto` nei due build; una chiamata minima con Boot 4.2.0 e Java 25; un test Pact minimo su Linux e in CI; poi la breve prova di Davide su Windows | AC16-01, 14 | Riuscita: [Linux e CI](#prima-tappa--prova-degli-strumenti-su-linux--30-dicembre-2026), [Windows](#esito-su-windows--30-dicembre-2026) |
 | 2. Produzione | Caso d'uso di lettura, server, token, permessi, errori | AC16-02…05 | Da fare |
 | 3. Qualità | Client, rotta, precedenza, conversioni, tempi, ripresa | AC16-06…10 | Da fare |
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | Da fare |
@@ -273,7 +273,7 @@ La [review di Davide sulla PR #58](https://github.com/Frero0/ProtoForge/pull/58#
 
 ### Prima tappa — prova degli strumenti su Linux — 30 dicembre 2026
 
-**Esito: gli strumenti funzionano su Linux e in CI.** Gli starter gRPC e Pact reggono con le versioni attuali, senza cambiarne nessuna. La tappa resta aperta: manca la [prova su Windows](#prova-su-windows-della-prima-tappa).
+**Esito: gli strumenti funzionano su Linux e in CI.** Gli starter gRPC e Pact reggono con le versioni attuali, senza cambiarne nessuna. La prova su Windows, riuscita, è [più sotto](#esito-su-windows--30-dicembre-2026).
 
 | Strumento | Versione | Da dove viene |
 | --- | --- | --- |
@@ -334,7 +334,7 @@ Per `pact-plugin.json` il progetto non pubblica un file di impronta: vale quella
 
 ### Prova su Windows della prima tappa
 
-**Questi comandi non sono ancora stati provati su Windows.** I passi equivalenti sono riusciti su Linux, in un clone nuovo. Tutti partono dalla radice della repository, in PowerShell, sul branch `feat/tsk-16-grpc` in un worktree separato. Docker Desktop deve essere acceso per il passo 2.
+Comandi per ripetere la prova; l'esito di Davide è [sotto](#esito-su-windows--30-dicembre-2026). Tutti partono dalla radice della repository, in PowerShell, sul branch `feat/tsk-16-grpc` in un worktree separato. Docker Desktop deve essere acceso per il passo 2.
 
 **1. Installare il plugin**
 
@@ -389,3 +389,21 @@ git diff --no-index --ignore-cr-at-eol --stat contracts/work-order-specification
 **Se qualcosa non va.** Può comparire la richiesta del firewall di Windows per Java: si può rifiutare, i test usano solo collegamenti interni al PC. Se l'antivirus blocca `pact-protobuf-plugin.exe`, o se manca `VCRUNTIME140.dll`, non aggirare il blocco: è un esito della prova, da riportare con il messaggio esatto.
 
 **Da riportare nella PR:** SHA provato, versioni di Windows, Java e Python, esito dei quattro passi, tempi, avvisi.
+
+### Esito su Windows — 30 dicembre 2026
+
+**Riuscita.** Prova di Davide, riportata nella [PR #59](https://github.com/Frero0/ProtoForge/pull/59#issuecomment-8220067657), sul commit `24d65030a3c4e8043285b3e6761bc50ce5bdf888`, in un worktree separato. È la sola prova degli strumenti, non la revisione della PR.
+
+Windows 11 Home build 26300, 16 GB di RAM; Temurin 25.0.5.1+2; Python 3.13.1; Docker Desktop con motore 28.3.2 e 7,57 GiB assegnati.
+
+| Passo | Esito | Tempo |
+| --- | --- | --- |
+| 1. Plugin di Pact | Riuscito, impronte uguali a quelle della scheda; ripetuto, «già installato e integro» | 2 s |
+| 2. Build da zero | Riuscito: 152 test in Produzione, 52 in Qualità, nessun errore, nessuno saltato | 201 s e 91 s, uno dopo l'altro, con lo scaricamento delle librerie mancanti |
+| 3. Soli test gRPC e Pact | Riuscito 3 volte su 3, con 3 e 2 test | 24–25 s e 20–21 s |
+| 4. File generati e file Pact | `git status` vuoto, nessuna differenza. Il file rigenerato differisce solo per il fine riga in chiusura, come previsto | — |
+
+- **Firewall:** nessuna richiesta, ma su quel PC esisteva già una regola per quella installazione di Java. Non si sa che cosa succede dove la regola manca.
+- **Antivirus:** Microsoft Defender non ha bloccato il plugin. `VCRUNTIME140.dll` era già presente.
+- **Memoria libera minima:** 1387 MiB nel passo 2, con altri programmi aperti; 4403 MiB nel passo 3.
+- **Non eseguiti:** PC senza la regola del firewall o senza `VCRUNTIME140.dll`; test senza plugin o con un plugin alterato; controllo dei collegamenti di rete e delle statistiche; avvio dei due JAR e stack completo.

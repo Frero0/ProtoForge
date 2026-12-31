@@ -89,7 +89,7 @@
 					</systemPropertyVariables>
 					<environmentVariables>
 						<pact_do_not_track>true</pact_do_not_track>
-						<!-- gRPC plugin of Pact (tools/development/install-pact-plugin.py): a folder of its own, so that no other version is picked up. Its logs stay in target/. -->
+						<!-- gRPC plugin of Pact (tools/development/install-pact-plugin.py): a folder of its own, so that no other version is picked up. PACT_OUTPUT_DIR holds what the Pact library collects from the plugin; the plugin writes its own log next to itself. -->
 						<PACT_PLUGIN_DIR>${user.home}/.protoforge/pact-plugins</PACT_PLUGIN_DIR>
 						<PACT_OUTPUT_DIR>${project.build.directory}/pact-plugin</PACT_OUTPUT_DIR>
 					</environmentVariables>
