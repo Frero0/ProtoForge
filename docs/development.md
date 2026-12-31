@@ -1401,4 +1401,20 @@ cp backend/services/quality/target/grpc-pacts/quality-production.json contracts/
 
 La cartella non è `target/pacts`, dove il file degli eventi fra gli stessi due servizi ha lo stesso nome.
 
+Il file dice anche che la chiamata porta un token: al suo posto c'è la scritta `TOKEN-DELLA-PERSONA`. Non sostituirla mai con un token, nemmeno di prova.
+
 Per togliere il plugin, cancellare la cartella `.protoforge` dell'utente.
+
+### Prova con processi reali della specifica
+
+```bash
+python3 tools/testing/work-order-specification-distributed.py
+```
+
+Richiede Docker, i JAR di Produzione, Qualità e Magazzino già costruiti e i pacchetti Python `cryptography` e `jsonschema`. Avvia i tre servizi, un PostgreSQL e un RabbitMQ temporanei su porte libere, esegue gli scenari del [dataset](../contracts/work-order-specification/work-order-specification-demo-data.json) e alla fine chiude solo ciò che ha creato. Dura circa un minuto e non usa stack o volumi esistenti.
+
+Prova Produzione spenta, lenta, con il database spento e che rifiuta il token; conta le chiamate che le arrivano e cerca i token usati nei log. La prima riga indica la cartella dei log, che resta dopo la prova. Come funziona e che cosa non dimostra è nella [scheda](tasks/TSK-16-comunicazione-grpc.md#runner-con-processi-reali).
+
+Con `--jar-qualita FILE` usa un altro JAR di Qualità: serve a controllare che un difetto messo apposta faccia fallire la prova.
+
+Le richieste Postman sono nella [collection di Qualità](../tools/postman/README.md#specifica-della-commessa--tsk-16).

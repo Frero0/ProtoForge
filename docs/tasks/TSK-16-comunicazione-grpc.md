@@ -1,6 +1,6 @@
 ---
 stato_documento: in-corso
-aggiornato: 2026-12-30
+aggiornato: 2026-12-31
 ---
 # TSK-16 — Comunicazione ulteriore con gRPC
 
@@ -132,7 +132,7 @@ Due livelli di certezza, da non confondere:
 
 - **Il plugin di Pact è un programma a parte.** *Provato su Linux.* Dichiara Linux e Windows x86_64; lo streaming non è supportato. Versione, impronte e installazione sono nelle [evidenze della prima tappa](#prima-tappa--prova-degli-strumenti-su-linux--30-dicembre-2026).
 - **Statistiche.** *Provato su Linux.* `pact_do_not_track`, già impostato dai build, vale per le librerie e per il plugin.
-- **Token.** Nella tappa 4 il contratto riguarderà anche i metadati della chiamata. Nel file Pact e nel log del plugin non deve finire nessun token, nemmeno di prova: con il livello `debug` il plugin scrive nel log ciò che riceve.
+- **Token.** *Provato nella tappa 4.* Il contratto riguarda anche i metadati della chiamata, con un segnaposto. Nel file Pact e nel log del plugin non deve finire nessun token, nemmeno di prova: con il livello `debug` il plugin scrive nel log ciò che riceve.
 - **File Pact.** Stanno accanto al contratto, uguali a quelli rigenerati dai test, come per gli [eventi](../../contracts/events/README.md).
 
 ### Memoria
@@ -206,7 +206,7 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 | 1. Prova degli strumenti | Codice generato dal `.proto` nei due build; una chiamata minima con Boot 4.2.0 e Java 25; un test Pact minimo su Linux e in CI; poi la breve prova di Davide su Windows | AC16-01, 14 | Riuscita: [Linux e CI](#prima-tappa--prova-degli-strumenti-su-linux--30-dicembre-2026), [Windows](#esito-su-windows--30-dicembre-2026) |
 | 2. Produzione | Caso d'uso di lettura, server, token, permessi, errori | AC16-02…05 | [Riuscita](#seconda-tappa--produzione--31-dicembre-2026) nei test del servizio; AC16-04 si completa nello stack, tappa 6 |
 | 3. Qualità | Client, rotta, precedenza, conversioni, tempi, ripresa | AC16-06…10 | [Riuscita](#terza-tappa--qualità--31-dicembre-2026) nei test del servizio; le prove di tipo P sono della tappa 4 |
-| 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | Da fare |
+| 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | [Riuscita](#quarta-tappa--contratto-e-guasti--31-dicembre-2026) su Linux; AC16-11 e AC16-13 si completano nello stack, tappa 6 |
 | 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | Da fare |
 | 6. Stack production | Rete, prova delle reti, specifica attraverso Nginx, spegnimento e ricreazione di Produzione | AC16-04, 11, 13, 17, 18, 20 | Da fare |
 | 7. Misure e consegna | Memoria, browser, Windows, guida, dimostrazione, evidenze | AC16-19, 21…23 | Da fare |
@@ -493,4 +493,79 @@ La memoria di Java è una sola per tutto il processo, quindi il valore vale **an
 - `PRODUCTION_GRPC_ADDRESS` va impostata per i container: oggi anche lì Produzione ascolta soltanto su sé stessa. *Letto nel codice:* lo starter cerca il nome dell'indirizzo indicato e poi di nuovo l'indirizzo. In un container collegato a più reti va provato che non ne risulti un altro;
 - container davvero ricreato, con un indirizzo diverso, e file system in sola lettura.
 
-**Prossimo punto:** tappa 4, contratto completo e guasti con processi reali.
+### Quarta tappa — contratto e guasti — 31 dicembre 2026
+
+**Esito: riuscita su Linux.** Il contratto fra i due lati dice che serve un token. Un runner nuovo prova tutti gli scenari del dataset con i JAR reali. Nessun codice dei servizi è cambiato: cambiano test, runner, file Pact e collection. Il branch è stato aggiornato con main `49396b08d165009f1ef8c275680c4332e6a37b8d`.
+
+**Due scelte registrate**
+
+- **Memoria degli indirizzi di Java a 5 secondi in tutta Qualità,** database, RabbitMQ e Keycloak compresi. Federico ha lasciato la scelta a chi coordina il task. Motivo: con i 30 secondi predefiniti si possono superare i 10 di AC16-11; valori più bassi non portano vantaggi utili; i collegamenti già aperti non cambiano.
+- **Istruzione SQL nel log con il database spento.** Le librerie la scrivono, senza valori. Federico accetta che resti, come per le rotte REST.
+
+**Esito per criterio**
+
+| Criterio | Prova con processi reali | Che cosa manca |
+| --- | --- | --- |
+| AC16-02, 06 | Due commesse: risposta uguale, carattere per carattere, al dataset e alla lettura REST di `production`; conforme all'OpenAPI | — |
+| AC16-05, 07 | Database di Produzione spento: 503 `SPECIFICATION_UNAVAILABLE`. Database di Qualità spento, ID non valido o lotto assente: zero chiamate a Produzione | — |
+| AC16-08 | Token senza l'audience di Produzione: 503, mai 401 o 403. Nel log di Qualità una riga per ogni lettura fallita, con la categoria di `statusMapping` | — |
+| AC16-10 | Produzione riceve e non risponde: 503 al massimo dopo **3,03 s** su 5 ammessi, una chiamata per lettura | — |
+| AC16-11 | Qualità avviata e sana con Produzione spenta, verifica registrata. Lettura riuscita **0,18 s** dopo che Produzione è sana, su 10 ammessi, con lo stesso processo di Qualità | Container ricreato, tappa 6 |
+| AC16-12 | **25 letture** in attesa: verifica registrata in **14 ms**, su 2 s ammessi | — |
+| AC16-13 | Nessuno dei 15 token usati in 42 file e 37 risposte | Stack, tappa 6 |
+| AC16-14 | Contratto verificato dai due lati, con il token | Windows, da ripetere: il file Pact è cambiato dopo la prova di Davide |
+| AC16-21 | Collection da terminale e quattro runner esistenti riusciti | Interfaccia grafica di Postman; controllo finale nella tappa 7 |
+
+I tempi sono di una sola esecuzione, su un PC potente e senza altro carico: valgono come confronto con i massimi, non come misura delle prestazioni.
+
+#### Token nel contratto
+
+Il plugin 0.8.1 regge i metadati: non è servita nessuna alternativa. Il file Pact chiede `authorization` nella forma `Bearer …` e contiene solo la scritta `TOKEN-DELLA-PERSONA`, che non somiglia a un token.
+
+- **Qualità** genera il file con il proprio client reale. Pact, al posto di Produzione, rifiuta la chiamata senza token, con un altro schema o con `Bearer` senza valore.
+- **Produzione** mette il proprio token al posto del segnaposto nella sola chiamata di verifica. Il suo server reale rifiuta sia la chiamata senza token sia il segnaposto.
+- Restano valide le prove sui sei campi, tolti o con il numero cambiato. Il file versionato è uguale a quello rigenerato.
+- Il token di prova è cercato nei file Pact, nelle cartelle di uscita e nel log del plugin, anche dopo le verifiche fallite.
+
+*Trovato con questa prova:* se un valore dei metadati non corrisponde, la libreria di Pact lo scrive nel proprio log. Per questo la prova con un altro schema non usa il token.
+
+#### Runner con processi reali
+
+`tools/testing/work-order-specification-distributed.py` avvia i JAR di Produzione, Qualità e Magazzino, RabbitMQ e PostgreSQL usa e getta, su porte libere. Passi, valori e massimi vengono dal dataset. Dura circa 50 secondi; i comandi sono nella [guida](../development.md#prova-con-processi-reali-della-specifica).
+
+**Come si contano le chiamate.** Qualità chiama un intermediario del runner, che passa ogni byte alla vera porta gRPC e legge le unità di HTTP/2, il protocollo su cui viaggia gRPC. Ogni richiesta consegnata a Produzione conta uno; resta «in attesa» finché uno dei due lati la chiude. In `production-stopped` l'intermediario non c'è: Qualità usa la porta di Produzione, e i collegamenti rifiutati sono veri.
+
+**Come Produzione «riceve e non risponde».** Un blocco nel suo database tiene ferma la tabella delle commesse. Solo in questo scenario Produzione parte senza i propri limiti di attesa sul database e con più connessioni; altrimenti risponderebbe da sola con un errore dopo un secondo.
+
+**Come si sa che le 25 erano in attesa.** Subito dopo la risposta alla verifica, le 25 chiamate sono ancora aperte sul collegamento, nessuna lettura è conclusa e almeno 25 sessioni di Produzione sono ferme sul blocco.
+
+**Ricerca dei token.** Cerca ogni token intero e ogni tratto di 24 caratteri delle sue parti: trova anche un token tagliato, da 47 caratteri in su. Guarda log dei servizi, di PostgreSQL e di RabbitMQ, contratti e file Pact, risposte di Qualità con le intestazioni. Se trova qualcosa indica il file, non il valore.
+
+**Controprove.** Tre JAR di Qualità con un difetto messo apposta, costruiti fuori dalla repository e poi eliminati. Il runner è fallito tutte e tre le volte:
+
+| Difetto | Dove si ferma |
+| --- | --- |
+| Connessione al database tenuta durante la chiamata | `production-slow`: le 25 letture non arrivano a Produzione, perché le connessioni finiscono |
+| Una seconda chiamata dopo un errore | `token-refused-by-production`: 2 chiamate invece di 1 |
+| Gli ultimi 60 caratteri dell'intestazione nel log | Ricerca dei token: indica i due log di Qualità, senza mostrare il valore |
+
+#### Runner esistenti, Postman e build
+
+- **Runner:** riusciti riserve materiali, pianificazione, eventi di Qualità e di Manutenzione. Gli ultimi due sono stati ripetuti perché il runner degli eventi è cambiato di una riga: accetta un JAR indicato, come gli altri.
+- **Postman:** dieci richieste nuove nella collection di Qualità. Eseguita da terminale con Newman 6.2.3, installato fuori dalla repository, su uno stack di sviluppo nuovo con Keycloak reale: 70 richieste e 122 asserzioni, poi 2 e 4 con Produzione spenta, 1 e 2 con Produzione riaccesa, 3 e 6 dopo il riavvio di Produzione, Qualità, PostgreSQL e RabbitMQ. Nessun errore. **L'interfaccia grafica non è stata usata.**
+- **Build da zero:** `./mvnw -B clean verify` riuscito in Produzione, 170 test, e in Qualità, 66 test, nessuno saltato.
+- **Invariati rispetto a main:** `infra/`, `frontend/`, Magazzino, Manutenzione, eventi, realm e contratti precedenti a TSK-16.
+
+**Limiti noti**
+
+- Nel runner Produzione resta spenta pochi secondi. La ripresa dopo un guasto lungo è provata nei [test di Qualità](#terza-tappa--qualità--31-dicembre-2026); non si è provato se il runner si accorgerebbe della sua mancanza.
+- Il runner non è stato eseguito su Windows. Usa solo porte pubblicate su `127.0.0.1`, mai l'indirizzo di un container, quindi con Docker Desktop ci si aspetta lo stesso comportamento.
+- Un token tagliato a meno di 47 caratteri può sfuggire alla ricerca.
+
+**Per le tappe successive**
+
+- *Tappa 5:* riquadro nella pagina del pezzo e «Riprova».
+- *Tappa 6:* i punti indicati alla fine della [terza tappa](#terza-tappa--qualità--31-dicembre-2026), più la ricerca dei token nello stack.
+- *Tappa 7:* memoria, browser, Windows compreso il nuovo file Pact, interfaccia grafica di Postman, dimostrazione.
+
+**Prossimo punto:** tappa 5, schermata.

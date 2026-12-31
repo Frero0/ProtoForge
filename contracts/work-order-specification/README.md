@@ -1,6 +1,6 @@
 ---
 stato: accettato
-aggiornato: 2026-12-30
+aggiornato: 2026-12-31
 ---
 # Specifica della commessa per chi verifica: contratto per TSK-16
 
