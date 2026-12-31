@@ -554,7 +554,7 @@ Il plugin 0.8.1 regge i metadati: non è servita nessuna alternativa. Il file Pa
 - **Runner:** riusciti riserve materiali, pianificazione, eventi di Qualità e di Manutenzione. Gli ultimi due sono stati ripetuti perché il runner degli eventi è cambiato di una riga: accetta un JAR indicato, come gli altri.
 - **Postman:** dieci richieste nuove nella collection di Qualità. Eseguita da terminale con Newman 6.2.3, installato fuori dalla repository, su uno stack di sviluppo nuovo con Keycloak reale: 70 richieste e 122 asserzioni, poi 2 e 4 con Produzione spenta, 1 e 2 con Produzione riaccesa, 3 e 6 dopo il riavvio di Produzione, Qualità, PostgreSQL e RabbitMQ. Nessun errore. **L'interfaccia grafica non è stata usata.**
 - **Build da zero:** `./mvnw -B clean verify` riuscito in Produzione, 170 test, e in Qualità, 66 test, nessuno saltato.
-- **Un errore di un test nuovo, corretto.** I run di CI sui commit intermedi `7c79878`, `21794e0` e `d63ab7d` sono falliti in Qualità: `SpecificationPactSensitivityTest` contava sul plugin già caricato da un'altra classe, e in CI le classi girano in un altro ordine. Ora lo carica da sé; provato da solo e nei due ordini opposti. Contratto e servizi non c'entravano.
+- **Un errore di un test nuovo, corretto.** I run di CI sui commit intermedi `7c79878` e `21794e0` sono falliti in Qualità: `SpecificationPactSensitivityTest` contava sul plugin già caricato da un'altra classe, e in CI le classi girano in un altro ordine. Ora lo carica da sé; provato da solo e nei due ordini opposti. Contratto e servizi non c'entravano.
 - **Invariati rispetto a main:** `infra/`, `frontend/`, Magazzino, Manutenzione, eventi, realm e contratti precedenti a TSK-16.
 
 **Limiti noti**
