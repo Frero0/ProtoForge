@@ -18,7 +18,7 @@ Le decisioni sono nell'[ADR-0012](../../docs/adr/0012-comunicazione-grpc-propost
 - [Dataset](work-order-specification-demo-data.json): esempi, controesempi, permessi, stati e scenari di guasto.
 - [File Pact](pacts/quality-production.json): ciò che Qualità usa della risposta, generato e verificato dai test.
 
-Le API non esistono ancora: le realizza l'esecuzione di TSK-16.
+I due servizi realizzano entrambi i tratti. La schermata e lo stack production sono ancora da fare: stato ed evidenze nella [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#piano-dellincaricato).
 
 ## Risultato osservabile
 
@@ -80,7 +80,7 @@ La lettura del lotto finisce **prima** della chiamata: durante l'attesa Qualità
 
 Un errore inatteso è `INTERNAL`. Se le chiavi di Keycloak non sono raggiungibili, il token non è giudicabile: è un guasto tecnico, `UNAVAILABLE`, non un rifiuto. Le descrizioni che accompagnano gli stati sono fisse: niente token, SQL o testo dell'eccezione.
 
-**Ogni altro metodo gRPC** riceve `UNIMPLEMENTED`: il server non lo conosce. L'ordine della tabella vale per la chiamata prevista. Un metodo sconosciuto è respinto ancora prima, dalla libreria, senza guardare il token: non esiste nulla da proteggere e la risposta non rivela dati. L'esecuzione lo prova nella tappa 2.
+**Ogni altro metodo gRPC** riceve `UNIMPLEMENTED`: il server non lo conosce. L'ordine della tabella vale per la chiamata prevista. Un metodo sconosciuto è respinto ancora prima, dalla libreria, senza guardare il token: non esiste nulla da proteggere e la risposta non rivela dati. È provato nei test di Produzione.
 
 ## Dagli stati gRPC alle risposte REST
 
@@ -110,7 +110,7 @@ Nginx lascia passare com'è un 502 prodotto da un servizio, ma usa **lo stesso 5
 - La chiamata ha un limite totale di **3 secondi**, collegamento compreso. Alla scadenza Qualità smette di attendere.
 - **Nessuna ripetizione automatica**, nemmeno da parte della libreria. Riprova la persona, con «Riprova».
 - Prima della chiamata Qualità può attendere il proprio database per circa 3 secondi, con i limiti già in uso. Il totale resta sotto i 10 secondi dopo i quali il browser rinuncia.
-- Dopo un guasto la lettura riprende da sola: quando Produzione è di nuovo sana, «Riprova» riesce **entro 10 secondi**, senza riavviare Qualità. *Scelta d'autore:* la libreria gRPC, dopo collegamenti falliti, aspetta sempre di più prima di ritentare, fino a circa due minuti, e in quel tempo fallisce subito. Va gestito: vedere la [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#collegamento-e-tempi).
+- Dopo un guasto la lettura riprende da sola: quando Produzione è di nuovo sana, «Riprova» riesce **entro 10 secondi**, senza riavviare Qualità. *Scelta d'autore:* la libreria gRPC, dopo collegamenti falliti, aspetta sempre di più prima di ritentare, fino a circa due minuti, e in quel tempo fallisce subito. Come viene evitato è nella [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#terza-tappa--qualità--31-dicembre-2026).
 
 ## Chi scrive è preciso, chi legge è tollerante
 

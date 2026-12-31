@@ -96,9 +96,9 @@ Due livelli di certezza, da non confondere:
 
 - **Il ruolo è scritto sulla classe.** *Letto.* `WorkOrders` ha `@PreAuthorize("hasRole('production')")`: con il ruolo `quality` la lettura esistente è vietata. Serve un caso d'uso proprio, con il proprio controllo. Non si allarga quello esistente, che restituisce anche il preventivo.
 - **Rotte REST chiuse.** *Letto.* `SecurityConfiguration` elenca le rotte aperte, tutte per `production`, e nega le altre. Non va modificata.
-- **Stessi controlli sul token.** *Da provare.* Il server gRPC non passa dai filtri HTTP. Firma, emittente, audience, scadenza e ruoli vanno verificati con lo stesso decodificatore e la stessa lettura dei ruoli di REST.
-- **Solo ciò che serve.** *Letto nel codice di grpc-java 1.84.1:* il server risponde `UNIMPLEMENTED` a un metodo che non conosce prima di eseguire i controlli sul token, quindi con o senza token. *Letto in Spring Boot 4.2.0:* appena esiste un servizio gRPC, lo starter ne aggiunge da solo altri due, la *reflection*, cioè la possibilità di chiedere al server che cosa offre, e lo stato di salute. Vanno spenti entrambi, altrimenti sarebbero metodi conosciuti in più; chi prova a mano usa il file `.proto`. *Da provare nella tappa 2.*
-- **Ascolto in sviluppo.** *Letto in Spring Boot 4.2.0:* senza un indirizzo, lo starter ascolta su tutte le interfacce. I servizi oggi ascoltano su `127.0.0.1`: anche la 9090 deve farlo, senza aprirsi alla rete di casa o dell'università. *Da provare nella tappa 2.*
+- **Stessi controlli sul token.** *Provato nella tappa 2.* Il server gRPC non passa dai filtri HTTP. Firma, emittente, audience, scadenza e ruoli vanno verificati con lo stesso decodificatore e la stessa lettura dei ruoli di REST.
+- **Solo ciò che serve.** *Letto nel codice di grpc-java 1.84.1:* il server risponde `UNIMPLEMENTED` a un metodo che non conosce prima di eseguire i controlli sul token, quindi con o senza token. *Letto in Spring Boot 4.2.0:* appena esiste un servizio gRPC, lo starter ne aggiunge da solo altri due, la *reflection*, cioè la possibilità di chiedere al server che cosa offre, e lo stato di salute. Vanno spenti entrambi, altrimenti sarebbero metodi conosciuti in più; chi prova a mano usa il file `.proto`. *Provato nella tappa 2.*
+- **Ascolto in sviluppo.** *Letto in Spring Boot 4.2.0:* senza un indirizzo, lo starter ascolta su tutte le interfacce. I servizi oggi ascoltano su `127.0.0.1`: anche la 9090 deve farlo, senza aprirsi alla rete di casa o dell'università. *Provato nella tappa 2.*
 
 ### Identità
 
@@ -107,11 +107,11 @@ Due livelli di certezza, da non confondere:
 
 ### Collegamento e tempi
 
-- **Nessuna ripetizione, nemmeno nascosta.** *Letto nel codice di grpc-java 1.84.1.* La libreria ha una funzione di ripetizione, che senza configurazione si limita ai casi in cui la richiesta non è stata elaborata, e un comando per spegnerla. *Da provare:* spegnerla e contare le chiamate arrivate.
-- **Attesa crescente dopo un guasto.** *Letto nella documentazione di gRPC.* Dopo collegamenti falliti il canale aspetta prima di ritentare: 1 secondo, poi sempre di più, fino a circa 2 minuti. In quel tempo le chiamate falliscono subito. Senza una correzione, «Riprova» continuerebbe a fallire con Produzione già accesa. La libreria offre un comando che azzera l'attesa, ma lo segna come sperimentale: *da provare* questo o un altro modo.
+- **Nessuna ripetizione, nemmeno nascosta.** *Letto nel codice di grpc-java 1.84.1.* La libreria ha una funzione di ripetizione, che senza configurazione si limita ai casi in cui la richiesta non è stata elaborata, e un comando per spegnerla. *Provato nella tappa 3:* spenta, arriva una sola chiamata.
+- **Attesa crescente dopo un guasto.** *Letto nella documentazione di gRPC.* Dopo collegamenti falliti il canale aspetta prima di ritentare: 1 secondo, poi sempre di più, fino a circa 2 minuti. In quel tempo le chiamate falliscono subito. Senza una correzione, «Riprova» continuerebbe a fallire con Produzione già accesa. La libreria offre un comando che azzera l'attesa, ma lo segna come sperimentale. *Provato nella tappa 3,* con un [comando diverso](#terza-tappa--qualità--31-dicembre-2026).
 - **Container ricreato.** *Da provare.* Produzione può tornare con un altro indirizzo interno: il canale deve chiederlo di nuovo, senza riavviare Qualità.
-- **Memoria degli indirizzi.** *Letto* nel codice di grpc-java 1.84.1 e nel file `java.security` dell'immagine Java 25 usata dallo stack. Ci sono **due** memorie distinte. Java conserva per 30 secondi un indirizzo trovato e per 10 secondi l'esito «nome non trovato», che capita mentre il container non esiste. Il canale gRPC conserva per conto proprio, altri 30 secondi, un indirizzo trovato, e in quel tempo ignora ogni richiesta di cercarlo di nuovo, anche quella che accompagna l'azzeramento dell'attesa. Con un container ricreato i 10 secondi di AC16-11 possono quindi essere superati **anche azzerando l'attesa fra i collegamenti**. Le due memorie si regolano in modi diversi: per Java è una proprietà di sicurezza, per gRPC una proprietà di sistema, e il nome `networkaddress.cache.ttl` è lo stesso. *Da provare:* come ridurle, e la ripresa con un indirizzo **davvero cambiato**.
-- **Connessioni al database.** *Letto.* Qualità non imposta un numero di connessioni: vale quello predefinito di HikariCP 7.1.0, **10**, condiviso con la ricezione e l'invio degli eventi. *Da provare.* Durante l'attesa di Produzione, Qualità non tiene una transazione aperta. Altrimenti poche pagine aperte occuperebbero tutte le connessioni e bloccherebbero le verifiche.
+- **Memoria degli indirizzi.** *Letto* nel codice di grpc-java 1.84.1 e nel file `java.security` dell'immagine Java 25 usata dallo stack. Ci sono **due** memorie distinte. Java conserva per 30 secondi un indirizzo trovato e per 10 secondi l'esito «nome non trovato», che capita mentre il container non esiste. Il canale gRPC conserva per conto proprio, altri 30 secondi, un indirizzo trovato, e in quel tempo ignora ogni richiesta di cercarlo di nuovo, anche quella che accompagna l'azzeramento dell'attesa. Con un container ricreato i 10 secondi di AC16-11 possono quindi essere superati **anche azzerando l'attesa fra i collegamenti**. Le due memorie si regolano in modi diversi: per Java è una proprietà di sicurezza, per gRPC una proprietà di sistema, e il nome `networkaddress.cache.ttl` è lo stesso. *Provato nella tappa 3:* come ridurle, con un indirizzo cambiato sullo stesso PC. *Da provare nella tappa 6:* un container davvero ricreato.
+- **Connessioni al database.** *Letto.* Qualità non imposta un numero di connessioni: vale quello predefinito di HikariCP 7.1.0, **10**, condiviso con la ricezione e l'invio degli eventi. *Provato nella tappa 3.* Durante l'attesa di Produzione, Qualità non tiene una transazione aperta. Altrimenti poche pagine aperte occuperebbero tutte le connessioni e bloccherebbero le verifiche.
 
 ### Rete
 
@@ -204,8 +204,8 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
 | 1. Prova degli strumenti | Codice generato dal `.proto` nei due build; una chiamata minima con Boot 4.2.0 e Java 25; un test Pact minimo su Linux e in CI; poi la breve prova di Davide su Windows | AC16-01, 14 | Riuscita: [Linux e CI](#prima-tappa--prova-degli-strumenti-su-linux--30-dicembre-2026), [Windows](#esito-su-windows--30-dicembre-2026) |
-| 2. Produzione | Caso d'uso di lettura, server, token, permessi, errori | AC16-02…05 | Da fare |
-| 3. Qualità | Client, rotta, precedenza, conversioni, tempi, ripresa | AC16-06…10 | Da fare |
+| 2. Produzione | Caso d'uso di lettura, server, token, permessi, errori | AC16-02…05 | [Riuscita](#seconda-tappa--produzione--31-dicembre-2026) nei test del servizio; AC16-04 si completa nello stack, tappa 6 |
+| 3. Qualità | Client, rotta, precedenza, conversioni, tempi, ripresa | AC16-06…10 | [Riuscita](#terza-tappa--qualità--31-dicembre-2026) nei test del servizio; le prove di tipo P sono della tappa 4 |
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | Da fare |
 | 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | Da fare |
 | 6. Stack production | Rete, prova delle reti, specifica attraverso Nginx, spegnimento e ricreazione di Produzione | AC16-04, 11, 13, 17, 18, 20 | Da fare |
@@ -407,3 +407,90 @@ Windows 11 Home build 26300, 16 GB di RAM; Temurin 25.0.5.1+2; Python 3.13.1; Do
 - **Antivirus:** Microsoft Defender non ha bloccato il plugin. `VCRUNTIME140.dll` era già presente.
 - **Memoria libera minima:** 1387 MiB nel passo 2, con altri programmi aperti; 4403 MiB nel passo 3.
 - **Non eseguiti:** PC senza la regola del firewall o senza `VCRUNTIME140.dll`; test senza plugin o con un plugin alterato; controllo dei collegamenti di rete e delle statistiche; avvio dei due JAR e stack completo.
+
+### Seconda tappa — Produzione — 31 dicembre 2026
+
+**Esito: riuscita.** Produzione offre la lettura della specifica in gRPC, su `127.0.0.1:9090` in sviluppo. `./mvnw -B clean verify` riuscito: 169 test, nessuno saltato. Rotte REST, permessi e `WorkOrders` non sono cambiati.
+
+**Come è fatta.** `OrderSpecifications` è un caso d'uso a parte, con il proprio controllo del ruolo `quality`, e restituisce soltanto i sei campi del contratto: preventivo e altri dati della commessa non arrivano allo strato gRPC. Il token passa dallo stesso decodificatore e dalla stessa lettura dei ruoli di REST. Il controllo che lo starter crea da solo chiede soltanto un token valido: è sostituito da uno che ammette `quality` a questo solo metodo.
+
+| Criterio | Prova in `SpecificationGrpcTests`: server vero, token firmati, PostgreSQL reale |
+| --- | --- |
+| AC16-02 | Due commesse: la risposta è uguale, carattere per carattere, alla lettura REST di `production` e al dataset; nessun preventivo o codice |
+| AC16-03 | Tutta la tabella `permissions.grpc`, compresa la persona con `production` e `quality`. Ogni riga è provata con una commessa esistente, una assente e un ID non valido, per l'ordine dei controlli |
+| AC16-04 | Tutte le rotte REST di Produzione rispondono 403 a `quality`; metodi sconosciuti, reflection e stato di salute ricevono `UNIMPLEMENTED`, senza token, con un token errato e con uno valido. Manca la prova nello stack |
+| AC16-05 | ID non valido, commessa assente, database in pausa e poi tornato, errore inatteso. Descrizioni fisse |
+
+- **Identità non residua.** I test eseguono tutte le chiamate sullo stesso thread: una senza token, subito dopo una valida, riceve `UNAUTHENTICATED` e sul thread non resta nessuno.
+- **Chiavi di Keycloak non raggiungibili:** `UNAVAILABLE`, sia con l'indirizzo delle chiavi, come nei container, sia con il solo emittente, come in sviluppo.
+- **Ascolto:** solo su `127.0.0.1`; il collegamento agli altri indirizzi del PC è rifiutato.
+- **Controprove.** Se il controllo sul ruolo resta solo nel caso d'uso, o reflection e stato di salute restano accesi, i test falliscono.
+
+**Test di contratto.** `SpecificationProviderPactTest` chiama ora il server reale, con una commessa salvata dalla prova. Il token viene aggiunto alla sola chiamata; un controllo finale lo cerca nel file Pact, nella cartella di uscita e nel log del plugin. Senza token la verifica fallisce. Che il token serva **non è ancora scritto nel contratto** fra i due lati: è della tappa 4. Il server di prova resta per il test di sensibilità.
+
+**Limiti noti**
+
+- Un messaggio protobuf illeggibile, inviato da chi ha un token valido, riceve `UNKNOWN` con un testo fisso della libreria e non `INTERNAL`: la libreria lo rifiuta prima che arrivi al servizio. Senza token resta `UNAUTHENTICATED`.
+- Nel log Produzione scrive stato e tipi delle eccezioni, mai il loro testo. Con il database non disponibile, però, le librerie di persistenza registrano anche l'istruzione SQL, senza valori, come già accade per le rotte REST. Non finisce nella risposta.
+- Solo i guasti di collegamento o di tempo del database danno `UNAVAILABLE`; ogni altro errore di persistenza è `INTERNAL`. Le rotte REST restano più larghe, com'erano.
+
+### Terza tappa — Qualità — 31 dicembre 2026
+
+**Esito: riuscita** per la parte senza processi separati. Qualità risponde a `GET /api/quality/work-orders/{orderId}/specification`. `./mvnw -B clean verify` riuscito: 65 test, nessuno saltato.
+
+| Criterio | Prova | Che cosa manca |
+| --- | --- | --- |
+| AC16-06 | `SpecificationApiTests`: due commesse, risposte e problemi confrontati con schema e dataset; i sei controesempi rifiutati dallo schema | Processi reali |
+| AC16-07 | 401, 403, 400, 503 con il database in pausa, 404 senza lotto: a Produzione arrivano **zero** chiamate | — |
+| AC16-08 | Tutti i casi di `statusMapping` e ogni altro stato di gRPC; una sola riga di log, con categoria e ID della commessa | Processi reali |
+| AC16-09 | Tutti i casi di `grpcResponses`, più ogni campo mancante; il campo sconosciuto non arriva al browser | — |
+| AC16-10 | Produzione riceve e non risponde: 12 letture insieme, tutte concluse entro 6 secondi compreso il margine, una chiamata ciascuna | Processi reali |
+| AC16-11, in parte | `ProductionOffTests`: Qualità si avvia, resta sana e registra verifiche con Produzione spenta; appena arriva, la prima lettura riesce | Processi reali e container ricreato |
+| AC16-12, in parte | Durante quelle 12 letture nessuna connessione al database è occupata e una verifica si registra | Le 20 letture e il limite di 2 secondi |
+
+**Lotto prima, poi la chiamata.** La lettura del lotto ha una propria transazione, che finisce e restituisce la connessione prima di chiamare Produzione. Tenendola aperta il test fallisce.
+
+**Token.** È quello già verificato della richiesta in corso, aggiunto alla singola chiamata: il canale è condiviso e non ne conserva nessuno.
+
+**Nessuna ripetizione.** Un server di prova rifiuta la chiamata dichiarando di non averla elaborata, l'unico caso che la libreria ripete da sola. Con la ripetizione spenta arriva una chiamata; con il canale normale ne arriva più di una.
+
+**Ripresa.** Dopo una chiamata non riuscita per collegamento o per tempo, Qualità rimette il canale a riposo con `enterIdle()`: la chiamata successiva riparte da capo, senza l'attesa accumulata e senza l'indirizzo ricordato da gRPC. Le letture ancora in corso continuano. Il comando `resetConnectBackoff()`, citato nei punti tecnici, azzera soltanto l'attesa: per questo è stato scelto l'altro. Anche `enterIdle()` è segnato come **sperimentale** in grpc-java: un aggiornamento va accompagnato da questi test.
+
+- *Nel test del build:* quando Produzione torna, la prima lettura riesce; nello stesso momento un canale senza correzione fallisce ancora. Togliendo la correzione il test fallisce.
+- *Misure a parte, su Linux, un tentativo ogni 200 ms:*
+
+| Guasto | Inattività del canale | Con la correzione | Senza |
+| --- | --- | --- | --- |
+| 10 s | 20 s, predefinita di Spring | 42 ms | 0,4 s e 5,7 s |
+| 28 s | 20 s, predefinita di Spring | 49 ms | 0,2 s, 1,2 s e 1,6 s |
+| 28 s | 1 ora | 43 ms | 1,4 s; **oltre 10 s** |
+
+Senza correzione il tempo dipende dal momento in cui Produzione torna. Nelle prove ha superato i 10 secondi solo con un'inattività lunga: è probabile che i 20 secondi predefiniti azzerino il canale anche durante il guasto. La correzione serve a non dipendere da quel valore e a far riuscire **subito** «Riprova».
+
+**Indirizzo cambiato.** Le due memorie si riducono così:
+
+- quella di **gRPC** sparisce con lo stesso `enterIdle()`;
+- quella di **Java** scende a 5 secondi, per gli indirizzi trovati e per i nomi non trovati, prima dell'avvio di Spring in `QualityApplication`.
+
+La memoria di Java è una sola per tutto il processo, quindi il valore vale **anche per database, RabbitMQ e Keycloak**. L'effetto è limitato: i collegamenti già aperti non cambiano, i nuovi cercano il nome più spesso. *Alternative scartate:* un risolutore di nomi soltanto per gRPC sarebbe codice in più che ignora il file `hosts`; un indirizzo fisso in Compose legherebbe la ripresa alla rete e riguarda la tappa 6.
+
+*Prova:* in un processo Java separato Produzione passa da `127.0.0.2` a `127.0.0.3` con lo stesso nome. Con la memoria ridotta la lettura riprende entro 10 secondi; senza, dopo 10 secondi fallisce ancora. Il container davvero ricreato resta alla tappa 6.
+
+**Test di contratto.** `SpecificationConsumerPactTest` usa il client reale di Qualità. Il file Pact non è cambiato e il token di prova non compare nei file.
+
+**Runner esistenti.** Produzione apre ora anche la 9090: i runner con processi reali le assegnano una porta libera. Rieseguiti con esito positivo quelli degli eventi di Qualità e di Manutenzione; quelli di riserve e pianificazione non sono stati rieseguiti.
+
+**Limiti noti**
+
+- Con il livello di log `debug`, Netty può scrivere le intestazioni delle chiamate, token compreso. I servizi usano il livello `info`: non alzarlo per `io.grpc.netty` dove passano token veri.
+- Le tappe 2 e 3 sono state provate su Linux. Windows resta alla prova di Davide.
+
+**Per la tappa 4:** token nel contratto fra i due lati; runner con Produzione e Qualità come processi reali, indicando a Qualità la porta con `PRODUCTION_GRPC_TARGET`; 20 letture e verifica entro 2 secondi; ricerca dei token usati; Postman.
+
+**Per la tappa 6:**
+
+- `PRODUCTION_GRPC_TARGET` diventa obbligatoria nel profilo production di Qualità, insieme a Compose. Prima, lo stack in CI non partirebbe;
+- `PRODUCTION_GRPC_ADDRESS` va impostata per i container: oggi anche lì Produzione ascolta soltanto su sé stessa. *Letto nel codice:* lo starter cerca il nome dell'indirizzo indicato e poi di nuovo l'indirizzo. In un container collegato a più reti va provato che non ne risulti un altro;
+- container davvero ricreato, con un indirizzo diverso, e file system in sola lettura.
+
+**Prossimo punto:** tappa 4, contratto completo e guasti con processi reali.

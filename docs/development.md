@@ -35,7 +35,7 @@ Questi comandi PowerShell, con l'argomento di output quotato, sono stati provati
 
 ## Keycloak locale
 
-Dalla radice, verificare che 8180 (Keycloak), 5433 (PostgreSQL) e 8080 (Produzione) siano libere. Su Linux è stato usato `ss -ltn`; su Windows controllare con `Get-NetTCPConnection -State Listen`. Non arrestare servizi altrui per liberare porte.
+Dalla radice, verificare che 8180 (Keycloak), 5433 (PostgreSQL), 8080 e 9090 (Produzione, REST e gRPC) siano libere. Su Linux è stato usato `ss -ltn`; su Windows controllare con `Get-NetTCPConnection -State Listen`. Non arrestare servizi altrui per liberare porte.
 
 ```bash
 docker compose -p protoforge-tsk03 -f infra/compose.yaml config --quiet
@@ -83,6 +83,7 @@ Il volume PostgreSQL viene conservato da `down`: non aggiungere `-v` o `--volume
 | KEYCLOAK_ADMIN_USER / KEYCLOAK_ADMIN_PASSWORD | Valori dimostrativi sopra | Bootstrap amministratore Keycloak |
 | PRODUCTION_ADDRESS | 127.0.0.1 | Ambiente del processo Java |
 | PRODUCTION_PORT | 8080 | Ambiente del processo Java |
+| PRODUCTION_GRPC_PORT | 9090 | Ambiente del processo Java; vedere [TSK-16](#specifica-della-commessa-con-grpc--tsk-16) |
 | KEYCLOAK_ISSUER | http://localhost:8180/realms/protoforge-local | Ambiente Java; cambiare insieme alla porta Keycloak |
 | PRODUCTION_AUDIENCE | protoforge-production | Ambiente Java; deve corrispondere al mapper del realm |
 
@@ -1362,7 +1363,17 @@ Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con 
 
 ## Specifica della commessa con gRPC — TSK-16
 
-In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Per ora ci sono gli strumenti; i servizi non offrono ancora nulla in gRPC.
+In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Produzione e Qualità realizzano la lettura; schermata e stack production sono ancora da fare.
+
+**Come funziona.** Il browser chiede a Qualità `GET /api/quality/work-orders/{orderId}/specification`; Qualità la chiede a Produzione in gRPC, con il token della stessa persona. Avviando i due servizi sullo stesso PC non serve configurare nulla.
+
+| Variabile | Valore predefinito | Servizio |
+| --- | --- | --- |
+| PRODUCTION_GRPC_ADDRESS | 127.0.0.1 | Produzione: indirizzo su cui ascolta |
+| PRODUCTION_GRPC_PORT | 9090 | Produzione: porta gRPC, oltre alla 8080. Se è occupata il servizio **non parte** |
+| PRODUCTION_GRPC_TARGET | 127.0.0.1:9090 | Qualità: indirizzo e porta di Produzione; cambia insieme ai precedenti |
+
+Qualità si avvia e lavora anche con Produzione spenta: solo questa lettura risponde 503 `SPECIFICATION_UNAVAILABLE`, e riprende da sola. La causa è nel log di Qualità, alla riga «Specifica non disponibile».
 
 **Codice generato.** Durante il build, Produzione e Qualità ricavano le classi Java dall'unico file `.proto`, in `contracts/work-order-specification/`. Finiscono in `target/generated-sources/protobuf` e non si versionano. Se l'IDE non le trova, eseguire `./mvnw -B compile` nella cartella del servizio.
 
@@ -1379,7 +1390,7 @@ In PowerShell usare `python`. Lo script scarica una versione fissa, ne controlla
 Per eseguire soltanto le prove gRPC, in `backend/services/production` o in `backend/services/quality`:
 
 ```bash
-./mvnw -B test '-Dtest=Grpc*Test,Specification*Test'
+./mvnw -B test '-Dtest=Grpc*Test,Specification*Test*,ProductionOff*'
 ```
 
 **Rigenerare il file Pact.** Se cambia ciò che Qualità usa, o il file `.proto`, `SpecificationConsumerPactTest` fallisce e indica quale file copiare. Dalla radice della repository:

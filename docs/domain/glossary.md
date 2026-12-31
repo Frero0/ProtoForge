@@ -21,7 +21,7 @@ fonti: [SRC-01, SRC-02, SRC-03]
 | Ripristino | Ritorno in disponibilità, senza avvio automatico dei lavori | Manutenzione |
 | Lavorazione coinvolta / da ripianificare | Lavorazione assegnata a una macchina ferma, finché non viene riassegnata o la macchina non è ripristinata | Produzione |
 | Specifica tecnica | Requisiti del pezzo, materiale, tolleranze e revisione | Progettazione, simulata nel verticale |
-| Specifica della commessa | Fotografia della specifica tecnica, salvata nella commessa alla creazione e non modificabile. È quella con cui il pezzo è prodotto e verificato | Produzione; Qualità la consulterà senza conservarla, lettura da realizzare con TSK-16 |
+| Specifica della commessa | Fotografia della specifica tecnica, salvata nella commessa alla creazione e non modificabile. È quella con cui il pezzo è prodotto e verificato | Produzione; Qualità la consulta senza conservarla ([TSK-16](../tasks/TSK-16-comunicazione-grpc.md)); nella schermata manca ancora |
 | Tolleranza | Scostamento ammesso di una misura rispetto a quella prevista. Oltre, il pezzo è fuori tolleranza | Fa parte della specifica |
 | Proiezione | Copia locale di informazioni ricevute da un altro servizio | Servizio consumatore |
 
