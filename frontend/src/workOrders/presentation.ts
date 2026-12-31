@@ -10,8 +10,9 @@ export function readableInstant(value: string, seconds = false) {
   const instant = new Date(value);
   return `${day.format(instant)}, ${(seconds ? precise : time).format(instant)} UTC`;
 }
-/** Solo notazione: si lavora sul testo ricevuto, perché un numero perderebbe cifre nelle quantità più lunghe. */
+/** Solo notazione: si lavora sul testo ricevuto, perché un numero perderebbe cifre nelle quantità più lunghe.
+ * I decimali tutti zero non si mostrano; altrimenti restano tutti, per ogni unità. */
 export const italian = (value: string) => {
   const [whole, decimals] = value.split('.');
-  return whole.replace(/\B(?=(?:\d{3})+$)/g, '.') + (decimals === undefined ? '' : `,${decimals}`);
+  return whole.replace(/\B(?=(?:\d{3})+$)/g, '.') + (/[1-9]/.test(decimals ?? '') ? `,${decimals}` : '');
 };

@@ -1,5 +1,5 @@
 ---
-stato_documento: in-corso
+stato_documento: conclusa
 aggiornato: 2026-12-31
 ---
 # TSK-24 - Redesign grafico dell'interfaccia
@@ -56,6 +56,7 @@ Il lavoro procede per fasi, ognuna chiusa da una revisione visiva di Davide:
 - Branch di lavoro di UI-07: `ui/rifiniture`, creato da `ui/redesign` in `a25b22767d231a4fafd661d691259b89bcb7e137`, per lo stesso motivo.
 - Branch di lavoro di UI-08: `ui/final-polish`, creato da `ui/redesign` in `4a11da8e0ea73c0338d6754d95ca5f3aef9e3b87`, per lo stesso motivo.
 - Destinazione della PR: main, a partire da `ui/redesign`. Pubblicazione del ramo e apertura della PR autorizzate da Davide il 30 dicembre 2026; il merge non è compreso. I rami delle fasi restano locali.
+- Branch di chiusura: `fix/tsk-24-quantita-chiusura`, creato da main in `681a53a42fc66efb950da94fe0045f483692eeef`, dopo il merge della PR #57. Contiene le quantità intere senza decimali, la correzione di un commento e la [chiusura documentale](#chiusura-documentale--31-dicembre-2026).
 
 ## Criteri di accettazione
 - Ricerca, validazioni, navigazione, permessi e messaggi esistenti si comportano come prima; i test esistenti passano senza indebolirli.
@@ -73,7 +74,7 @@ UI-03.2: i cinque campi esistenti in due gruppi, «Dati della commessa» e «Rif
 
 UI-03.3: codice e stato della commessa nell'intestazione, riepilogo con quantità, data e ID, collegamenti a lavorazioni ed esiti; due colonne con specifica e lavorazioni previste da una parte, riserva e preventivo dall'altra; stili in `WorkOrderDetail.module.css`. Su richiesta di Davide stati e data sono tradotti solo a schermo, in `workOrders/presentation.ts`, e la riga «HTTP 200 · Dati salvati in Produzione» non compare più; gli errori conservano il codice HTTP. La data resta in UTC e il valore originale è nell'elemento `time`. Il riquadro della riserva non deduce lo stato dei materiali dal tentativo ricordato dal browser. Lettura, richiesta di riserva e contratti invariati.
 
-UI-03.4: in alto un pannello con lo stato del tentativo e, subito sotto, i comandi che agiscono su di esso, compresa la conferma del rilascio. Il colore segue lo stato: verde acqua per la riserva confermata, ambra per attesa ed esiti incerti, rosso per il rifiuto, neutro per la riserva rilasciata e per ogni dato non più confermato. Sotto, due colonne: motivo del rifiuto e fabbisogno da una parte, riferimenti dall'altra. Fabbisogno e scorte insufficienti sono tabelle, che su schermi stretti diventano blocchi con etichette. La pagina non calcola quantità mancanti e non dichiara disponibili i materiali che il servizio non cita. Su richiesta di Davide le quantità usano a schermo la notazione italiana, virgola per i decimali e punto per le migliaia: la conversione riguarda solo il testo, senza arrotondamenti, e conserva i tre decimali e le unità del servizio. Stili in `MaterialReservation.module.css`, struttura condivisa con il dettaglio. Comandi, conferme, focus e chiamate invariati.
+UI-03.4: in alto un pannello con lo stato del tentativo e, subito sotto, i comandi che agiscono su di esso, compresa la conferma del rilascio. Il colore segue lo stato: verde acqua per la riserva confermata, ambra per attesa ed esiti incerti, rosso per il rifiuto, neutro per la riserva rilasciata e per ogni dato non più confermato. Sotto, due colonne: motivo del rifiuto e fabbisogno da una parte, riferimenti dall'altra. Fabbisogno e scorte insufficienti sono tabelle, che su schermi stretti diventano blocchi con etichette. La pagina non calcola quantità mancanti e non dichiara disponibili i materiali che il servizio non cita. Su richiesta di Davide le quantità usano a schermo la notazione italiana, virgola per i decimali e punto per le migliaia: la conversione riguarda solo il testo, senza arrotondamenti, e conserva i tre decimali e le unità del servizio (dal 31 dicembre 2026 i decimali tutti zero non si mostrano: [decisione 3](#chiusura-documentale--31-dicembre-2026)). Stili in `MaterialReservation.module.css`, struttura condivisa con il dettaglio. Comandi, conferme, focus e chiamate invariati.
 
 UI-03.5: due colonne, piano ordinato a sinistra e modulo di assegnazione a destra, come nel mockup della PR2; una sola colonna quando lo spazio è stretto. Nel piano la descrizione precede il codice; stato, «prossima» e «da ripianificare» sono etichette distinte, ricavate dalle stesse indicazioni di prima. I nomi accompagnano gli ID solo se l'elenco delle risorse già letto contiene quell'ID. Il modulo mostra per ogni risorsa disponibilità, motivo e codici eseguiti o qualifiche; tutte restano selezionabili. La conferma e l'esito del completamento compaiono nella lavorazione interessata, l'esito dell'assegnazione sotto il suo pulsante. Date e quantità seguono le convenzioni già approvate, solo a schermo: la notazione italiana si trova ora in `workOrders/presentation.ts`, condivisa con la riserva. Stili in `WorkPlanning.module.css`; i componenti condivisi per lettura, conferma ed esito non cambiano. Comandi, conferme, preselezione da Macchine ferme e chiamate invariati.
 
@@ -365,4 +366,42 @@ Aggiornamento con main, 31 dicembre 2026, Windows, Node 26.15.0 e npm 12.2.3.
 - **Prove rieseguite** su `5bda366`, dopo `npm ci`: 1.286 test superati in 40 file, con la suite divisa in tre parti; TypeScript, build e lint riusciti, con il solo avviso già presente. Il commit che contiene questa nota cambia solo documenti.
 - **Non rieseguite:** le prove nel browser.
 
-Prima del merge: CI sul commit finale della PR e revisione indipendente di Federico, in una sessione separata, riferita al suo SHA esatto. Restano aperte le verifiche elencate per ogni fase.
+Condizioni poste prima del merge: CI sul commit finale della PR e revisione indipendente di Federico, in una sessione separata, riferita al suo SHA esatto. Entrambe sono soddisfatte, come registrato nella chiusura. Gli elenchi di verifiche mancanti delle singole fasi descrivono la situazione di allora; i limiti rimasti sono qui sotto.
+
+## Chiusura documentale — 31 dicembre 2026
+
+TSK-24 è conclusa con l'integrazione di questa registrazione, prima della quale la chiusura è proposta. Non servono altre PR di stato.
+
+### Integrazione, revisione e CI
+- **PR.** [PR #57](https://github.com/Frero0/ProtoForge/pull/57), unita a main il 31 dicembre 2026 con squash nel commit `681a53a42fc66efb950da94fe0045f483692eeef`. Unico parent `a1d1aae73c6758415b891530b19701ad5d886e22` e albero identico all'head approvato, verificati.
+- **Revisione.** **APPROVATA** da Federico, in una sessione e in un worktree separati, sull'head `2dac506f1593ff092cc2e4359b9c57b3ea0be05c`, su Ubuntu. [Esito completo nella PR](https://github.com/Frero0/ProtoForge/pull/57). Nessun rilievo bloccante, uno minore sul focus.
+- **Prove della revisione**, tutte automatizzate: controlli del frontend; accesso, US02, US03, errori, servizi spenti e sessione con servizi e Keycloak reali; schermate a 1440, 390 e 320 px; build servita da Nginx con accesso simulato. Il dettaglio è nella PR.
+- **CI.** Verde sull'head della PR, con `publish` saltato come previsto per una PR: [run della PR](https://github.com/Frero0/ProtoForge/actions/runs/52928436510). Verde anche sul commit di main, compreso `publish`: [run di main](https://github.com/Frero0/ProtoForge/actions/runs/52936318186).
+
+### Decisioni di Federico, 31 dicembre 2026
+Federico ha guardato le schermate e ha aperto il redesign in locale, accanto alla versione precedente.
+
+| | Decisione | Motivo | Che cosa sostituisce |
+| --- | --- | --- | --- |
+| 1 | Il fondo pagina non c'è più | Ha visto la nuova interfaccia e la preferisce così | La [decisione del 27 dicembre in TSK-15](TSK-15-stack-production.md#limiti-e-prove-non-eseguite) |
+| 2 | A sessione finita menu e nome non si vedono più; avviso e modulo compilato restano | Ha visto la nuova interfaccia e la preferisce così | Quanto previsto in [TSK-14](TSK-14-accesso-completo.md#tappa-5--26-dicembre-2026) |
+| 3 | Le quantità intere si mostrano senza decimali inutili: «20 PCE» invece di «20,000 PCE» | I decimali tutti zero sono inutili da leggere | I tre decimali sempre visibili di UI-03.4 |
+
+Le prime due erano già realizzate nella PR #57. La terza è realizzata insieme a questa chiusura.
+
+### Quantità intere
+- **Regola.** Se i decimali ricevuti sono tutti zero non si mostrano; se almeno uno è diverso da zero si mostrano tutti e tre. Vale per ogni unità: `1200.000 PCE` diventa «1.200 PCE», `150.000 KG` «150 KG», `2.500 KG` «2,500 KG».
+- **Dove.** `workOrders/presentation.ts`, sul testo ricevuto e senza conversione in numero. Dati, contratti e richieste ai servizi non cambiano.
+- **Commento.** In `auth/SessionProvider.tsx` il commento segue ora la decisione 2; il codice è invariato.
+- **Prove**, Windows, Node 26.15.0 e npm 12.2.3, dopo `npm ci`: 1.300 test superati in 41 file, con la suite divisa in due parti; 14 nuovi in `presentation.test.ts`, anche con 15 cifre intere. Le attese di `MaterialReservation.test.tsx` seguono la nuova regola. TypeScript, build e lint riusciti, con il solo avviso già presente.
+- **Browser**, prova automatizzata con l'applicazione reale, accesso e risposte simulati, a 1440 e 390 px: pagina della riserva confermata, rifiutata e con 1.200 pezzi. Quantità come da regola, nessuno scorrimento orizzontale, nessun errore in console, soltanto letture. Non sostituisce una revisione visiva di una persona.
+
+### Limiti rimasti
+Prove che la revisione della PR #57 dichiara non eseguite:
+- lettore di schermo;
+- altri browser e dispositivi touch reali;
+- utente con più ruoli insieme;
+- scadenza naturale della sessione: nella revisione è stata chiusa uscendo da un'altra scheda;
+- sessione che finisce durante un invio.
+
+**Difetto minore, focus dopo il doppio clic su «Registra».** Nella verifica di un pezzo, `PieceInspection.tsx`, dopo un doppio clic il focus va al contenuto della pagina invece che all'esito, dove va con un clic singolo. Parte comunque un solo comando. Non è corretto in questa chiusura e non ha un task assegnato.
