@@ -1,0 +1,48 @@
+/* La scheda di una pagina che ha solo un messaggio e un'azione; la usa anche «In attesa di abilitazione». */
+.container { display: grid; justify-items: center; }
+.card {
+  width: min(100%, 560px);
+  padding: clamp(24px, 5vw, 40px);
+  border: 1px solid var(--pf-color-line);
+  border-radius: var(--pf-radius-panel);
+  background: var(--pf-color-white);
+  box-shadow: var(--pf-shadow);
+  font: 400 16px/25px var(--pf-font-body);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--pf-space-20);
+  border-radius: var(--pf-radius-icon);
+  background: var(--pf-color-deep);
+}
+.card h1 {
+  margin-bottom: var(--pf-space-12);
+  font: 700 clamp(28px, 4vw, 36px)/1.2 var(--pf-font-title);
+  letter-spacing: -.025em;
+}
+.card p { color: var(--pf-color-muted); overflow-wrap: anywhere; }
+.card p strong { color: var(--pf-color-ink); }
+.card > button { margin-top: var(--pf-space-8); }
+.message {
+  margin-top: var(--pf-space-16);
+  margin-bottom: 0;
+  padding: var(--pf-space-12);
+  border-radius: var(--pf-radius-control);
+  background: var(--pf-color-soft);
+}
+
+/* Il segno e le azioni. */
+.icon svg { width: 22px; height: 22px; fill: none; stroke: var(--pf-color-inverse); stroke-width: 1.275; stroke-linecap: round; stroke-linejoin: round; }
+.failed { background: var(--pf-color-amber); }
+.failed svg { stroke: var(--pf-color-deep); }
+.spinner { box-sizing: border-box; width: 24px; height: 24px; border: 3px solid var(--pf-color-selected); border-top-color: var(--pf-color-white); border-radius: 50%; animation: turn .9s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.card > p:last-child { margin-bottom: 0; }
+.card > a { margin-top: var(--pf-space-8); }
+
+/* Senza intestazione né menu, quando l'intera pagina non si può mostrare. */
+.alone { min-height: 100dvh; padding: clamp(2rem, 8vh, 5rem) 1.25rem; background: var(--pf-color-canvas); color: var(--pf-color-ink); }

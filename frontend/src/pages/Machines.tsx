@@ -2,21 +2,36 @@ import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { readMachines } from '../api/maintenance';
 import { useMaintenanceApi } from '../api/useApi';
+import { Instant } from '../components/Instant';
+import { MachineMark, machineTones } from '../components/MachineMark';
 import { PageStatus } from '../components/PageStatus';
-import { instant } from '../components/instants';
-import { machineStateLabels, reasonLabels } from '../maintenance/model';
+import arrow from '../design/assets/arrow.svg';
+import { machineStateLabels, reasonLabels, type MachineStatus } from '../maintenance/model';
 import { useReader } from '../reading/useReader';
 import { machinePath } from '../routing';
-import styles from './WorkOrders.module.css';
+import { italian } from '../workOrders/presentation';
+import shared from './Shared.module.css';
+import styles from './Machines.module.css';
 const never = () => false;
+/** Il collegamento è uno solo, sull'ID, e copre tutta la scheda. */
+function MachineCard({ machine: { machineId, machineName, status, openStoppage } }: { machine: MachineStatus }) {
+  const state = machineStateLabels[status];
+  return <article className={`${shared.entry} ${styles.machine} ${machineTones[status]}`} aria-label={`Macchina ${machineId}`}>
+    {/* Lo stato fa parte del titolo per chi scorre i titoli con un lettore di schermo; a vista è l'etichetta accanto. */}
+    <div className={`${shared.title} ${styles.title}`}><h2><Link to={machinePath(machineId)}>{machineId}</Link><span className={shared.hidden}> · {state}</span></h2><p>{machineName}</p></div>
+    <p className={shared.badge} aria-hidden="true"><MachineMark state={status} />{state}</p>
+    <span className={shared.open} aria-hidden="true">Apri la macchina<img src={arrow} alt="" /></span>
+    {openStoppage && <div className={styles.stoppage}><p>Fermo {openStoppage.number} · <strong>{reasonLabels[openStoppage.reason]}</strong> · dal <Instant value={openStoppage.stoppedAt} /></p><p className={styles.description}>{openStoppage.description}</p></div>}</article>;
+}
 export function Machines() {
   const api = useMaintenanceApi();
   const read = useCallback((signal: AbortSignal) => readMachines(api, signal), [api]);
-  const reading = useReader({ read, periodic: true, finished: never });
-  return <section className={styles.page}><h1>Macchine</h1>
-    <p>Apri una macchina per registrarne il fermo o il ripristino.</p>
-    <PageStatus reading={reading} service="Manutenzione" busy={false} />
-    {reading.data?.map(({ machineId, machineName, status, openStoppage }) => <article key={machineId} className={styles.group} aria-label={`Macchina ${machineId}`}>
-      <h2><Link to={machinePath(machineId)}>{machineId}</Link> · {machineStateLabels[status]}</h2><p>{machineName}</p>
-      {openStoppage && <><p>Fermo {openStoppage.number} · {reasonLabels[openStoppage.reason]} · dal {instant(openStoppage.stoppedAt)}</p><p className={styles.verbatim}>{openStoppage.description}</p></>}</article>)}</section>;
+  const reading = useReader({ read, periodic: true, finished: never }); const machines = reading.data;
+  const stopped = machines?.filter(machine => machine.status === 'STOPPED').length ?? 0;
+  return <div className={shared.page}><div className={shared.intro}><h1>Macchine</h1>
+    <p>Apri una macchina per registrarne il fermo o il ripristino.</p></div>
+    <div className={shared.overview}><div className={`${shared.reading} ${shared.loading}`}><PageStatus reading={reading} service="Manutenzione" busy={false} /></div>
+      {machines && <p className={`${shared.about} ${shared.total}`}><strong>{italian(String(machines.length))} {machines.length === 1 ? 'macchina' : 'macchine'}</strong>, {stopped === 0 ? 'nessuna ferma' : `${italian(String(stopped))} ${stopped === 1 ? 'ferma' : 'ferme'}`}</p>}</div>
+    {machines && <div className={shared.entries}>{machines.map(machine => <MachineCard key={machine.machineId} machine={machine} />)}</div>}
+  </div>;
 }

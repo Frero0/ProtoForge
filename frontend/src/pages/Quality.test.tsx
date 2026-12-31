@@ -22,6 +22,14 @@ describe('elenco dei lotti', () => {
     await open('/qualita'); expect(screen.getAllByRole('article')).toHaveLength(1); expect(screen.getByRole('link', { name: 'PF-DEMO-005' })).toHaveAttribute('href', lotPath(PFD005));
     plant.openLot(PF026); await pass(5000); expect(screen.getByRole('link', { name: 'PF-026' })).toBeInTheDocument(); expect(plant.commands()).toHaveLength(0);
   });
+  it('per ogni lotto mostra tutti i conteggi e un solo collegamento, e segnala i pezzi tornati dalla rilavorazione', async () => {
+    plant.openLot(PF026); accept(1); reject(2); reject(3); rework(3); await open('/qualita'); const [first, second] = screen.getAllByRole('article');
+    const counts = (lot: HTMLElement) => within(lot).getAllByRole('term').map(term => `${term.textContent} ${term.nextElementSibling!.textContent}`);
+    expect(first).toHaveAccessibleName('Lotto PF-DEMO-005'); expect(counts(first)).toEqual(['Pezzi 5', 'Da verificare 2', 'Da riverificare 1', 'Accettati 1', 'Respinti 1']); expect(first).toHaveTextContent('1 pezzo rilavorato da riverificare');
+    expect(second).toHaveAccessibleName('Lotto PF-026'); expect(counts(second)).toEqual(['Pezzi 20', 'Da verificare 20', 'Da riverificare 0', 'Accettati 0', 'Respinti 0']); expect(second).not.toHaveTextContent('rilavorat');
+    for (const lot of [first, second]) expect(within(lot).getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByText('2 lotti')).toBeInTheDocument(); reject(4); rework(4); await pass(5000); expect(first).toHaveTextContent('2 pezzi rilavorati da riverificare'); expect(plant.commands()).toHaveLength(0);
+  });
   it('un elenco vuoto non è un errore e la lettura continua', async () => {
     plant = new Plant(); await open('/qualita'); expect(screen.getByText(/Nessun lotto da verificare/)).toBeInTheDocument(); const before = reads(); await pass(10000); expect(reads()).toBe(before + 2);
   });
@@ -64,6 +72,15 @@ describe('lotto e scelta del pezzo', () => {
     for (let n = 1; n <= 25; n++) inspect(n); await open(lotPath(id)); const list = () => within(screen.getByRole('list', { name: 'Pezzi già verificati' })).getAllByRole('listitem'); expect(list()).toHaveLength(20);
     click('Successiva'); expect(list()).toHaveLength(5); inspect(26); await pass(5000); expect(list()).toHaveLength(6); expect(screen.getByText('Pagina 2 di 2')).toBeInTheDocument();
   });
+  it('mostra codice, conteggi e stato di ogni pezzo, con un solo collegamento per riga alla sua verifica', async () => {
+    accept(1); reject(2); reject(3); rework(3); await open(lotPath(PFD005)); expect(screen.getByRole('heading', { level: 1, name: 'Lotto PF-DEMO-005' })).toBeInTheDocument();
+    expect(screen.getAllByRole('term').map(term => `${term.textContent} ${term.nextElementSibling!.textContent}`)).toEqual(['Pezzi 5', 'Da verificare 2', 'Da riverificare 1', 'Accettati 1', 'Respinti 1']);
+    const rows = within(screen.getByRole('list', { name: 'Pezzi già verificati' })).getAllByRole('listitem'); expect(rows.map(row => within(row).getAllByRole('link').map(link => link.getAttribute('href')))).toEqual([1, 2, 3].map(n => [piecePath(PFD005, P(n))]));
+    ['Accettato · verifiche: 1', 'Respinto, attende Produzione · verifiche: 1', 'Da riverificare · verifiche: 1'].forEach((text, index) => expect(rows[index]).toHaveTextContent(text)); expect(plant.commands()).toHaveLength(0);
+  });
+  it('dopo una verifica ricorda l’ultima registrata', async () => {
+    accept(1); openApp(lotPath(PFD005), plant, undefined, { lastInspection: { pieceId: P(1), inspectionNumber: 1, outcome: 'ACCEPTED' } }); await pass(); expect(screen.getByText(/Ultima verifica registrata/)).toHaveTextContent(`Ultima verifica registrata: ${P(1)} accettato (verifica 1).`);
+  });
   it('si ferma quando il lotto è tutto accettato', async () => {
     for (const n of [1, 2, 3, 4]) accept(n); await open(lotPath(PFD005)); accept(5); await pass(5000); expect(screen.getByText('Tutti i pezzi del lotto sono accettati.')).toBeInTheDocument();
     const before = reads(); await pass(60000); visibility(true); visibility(false); await pass(60000); expect(reads()).toBe(before); expect(screen.queryByLabelText('Numero del pezzo')).not.toBeInTheDocument();
@@ -93,6 +110,24 @@ describe('verifica di un pezzo', () => {
   it('doppio clic: un solo invio, successo solo dopo la risposta', async () => {
     await openPiece(1); const release = plant.slow('PUT', 'inspections'); pick('Accettato'); const send = button(/^Registra/); act(() => { send.click(); send.click(); }); await pass(); expect(plant.count('PUT')).toBe(1); expect(screen.queryByText('Registrato')).not.toBeInTheDocument();
     release(); await pass(); expect(screen.getByRole('status')).toHaveTextContent('Registrato'); expect(plant.count('PUT')).toBe(1);
+  });
+  it('nessun esito preselezionato, conteggi del lotto completi e avviso accanto al pulsante', async () => {
+    accept(1); reject(2); await openPiece(3); for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked(); expect(button(/^Registra/)).toHaveAccessibleDescription('Una verifica registrata non può essere modificata.');
+    const lot = screen.getByRole('region', { name: 'Lotto PF-DEMO-005' }); expect(within(lot).getAllByRole('term').map(term => `${term.textContent} ${term.nextElementSibling!.textContent}`)).toEqual(['Pezzi 5', 'Da verificare 3', 'Da riverificare 0', 'Accettati 1', 'Respinti 1']);
+  });
+  it('durante l’invio i campi sono fermi; dopo un esito incerto tornano com’erano', async () => {
+    await openPiece(1); let release!: () => void; const gate = new Promise<void>(resolve => { release = resolve; }); plant.once('PUT', 'inspections', async () => { await gate; throw new TypeError('rete'); }); pick('Respinto'); fireEvent.change(screen.getByLabelText('Codice del difetto'), { target: { value: 'OTHER' } }); const notes = screen.getByLabelText('Note (facoltative)'); fireEvent.change(notes, { target: { value: 'Prima riga\nSeconda riga' } });
+    const fields = [...screen.getAllByRole('radio'), screen.getByLabelText('Codice del difetto'), notes]; click(/^Registra/); await pass(); for (const field of fields) expect(field).toBeDisabled(); expect(screen.getByRole('status')).toHaveTextContent('Invio in corso');
+    release(); await pass(); expect(screen.getByRole('alert')).toHaveTextContent('Esito incerto'); for (const field of fields) expect(field).toBeEnabled(); expect(notes).toHaveValue('Prima riga\nSeconda riga'); expect(screen.getByRole('radio', { name: 'Respinto' })).toBeChecked();
+    click('Ripeti'); await pass(); expect(plant.commands().at(-1)!.body).toEqual({ outcome: 'REJECTED', defectCode: 'OTHER', notes: 'Prima riga\nSeconda riga' }); expect(within(screen.getByRole('region', { name: 'Storico delle verifiche' })).getByText(/Prima riga/).textContent).toBe('Prima riga\nSeconda riga');
+  });
+  it('un respingimento registrato è una registrazione riuscita, distinta dall’esito del pezzo', async () => {
+    await openPiece(2); pick('Respinto'); fireEvent.change(screen.getByLabelText('Codice del difetto'), { target: { value: 'OTHER' } }); click(/^Registra/); await pass(); const status = screen.getByRole('status');
+    expect(within(status).getByRole('heading')).toHaveTextContent(/^Registrato$/); expect(status).toHaveTextContent('Esito della verifica 1 Pezzo respinto'); expect(status).toHaveFocus(); expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+  it('lo storico segue il modulo alla prima verifica e lo precede in una riverifica', async () => {
+    const historyFirst = () => !!(screen.getByRole('region', { name: 'Storico delle verifiche' }).compareDocumentPosition(screen.getByRole('form', { name: /^Verifica numero/ })) & Node.DOCUMENT_POSITION_FOLLOWING);
+    await openPiece(2); expect(historyFirst()).toBe(false); reject(2); rework(2); await pass(5000); expect(historyFirst()).toBe(true);
   });
   it('seconda e terza verifica dello stesso pezzo, dopo due rilavorazioni', async () => {
     reject(2); await openPiece(2); expect(screen.queryByRole('radio')).not.toBeInTheDocument(); rework(2); await pass(5000); expect(screen.getByRole('heading', { name: 'Verifica numero 2' })).toBeInTheDocument();

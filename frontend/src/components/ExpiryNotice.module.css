@@ -1,0 +1,12 @@
+/* L'avviso sopra la pagina già aperta: testo a sinistra, accesso a destra. */
+.notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pf-space-16) var(--pf-space-24); margin-bottom: var(--pf-space-32); padding: var(--pf-space-20) var(--pf-space-24); border: 1px solid var(--pf-color-orange); border-radius: var(--pf-radius-panel); background: var(--pf-color-amber); color: var(--pf-color-ink); }
+.notice > div { flex: 1 1 320px; min-width: 0; }
+.notice h2 { margin: 0 0 4px; font: 700 18px/26px var(--pf-font-title); }
+.notice p { margin: 0; font: 400 14px/22px var(--pf-font-body); }
+.notice p + p { margin-top: var(--pf-space-8); }
+.notice > button { margin: 0; }
+@media (max-width: 560px) {
+  .notice { padding: var(--pf-space-16); }
+  .notice > div { flex-basis: 100%; }
+  .notice > button { width: 100%; }
+}

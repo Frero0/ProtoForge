@@ -1,6 +1,6 @@
 ---
 stato_documento: conclusa
-aggiornato: 2026-12-26
+aggiornato: 2026-12-31
 ---
 # TSK-14 — Accesso completo
 
@@ -98,6 +98,7 @@ Non sono decisioni di Federico: sono proposte della preparazione, da guardare ne
 - **Ritorno con il token scaduto:** si prova il rinnovo per al massimo 30 secondi, perché la rete di un PC appena riattivato può tardare; poi la sessione è finita.
 - **Comando inviato mentre quel rinnovo è in corso:** lo attende. Se il rinnovo fallisce il comando non parte e la pagina lo dice.
 - **Sessione finita:** restano visibili menu e nome dell'ultimo accesso. Aprire un'altra pagina mostra la richiesta di accesso, non una pagina vuota.
+  - *Superato il 31 dicembre 2026 per menu e nome:* per decisione di Federico non si vedono più; avviso e modulo compilato restano. Vedi [TSK-24](TSK-24-redesign-interfaccia.md#chiusura-documentale--31-dicembre-2026).
 - **Uscita a sessione finita:** non è offerta, come oggi. Se la sessione di Keycloak è ancora aperta, «Accedi di nuovo» può rientrare senza password; per uscire si rientra e si sceglie Esci.
 - **Revoca non riuscita con Keycloak raggiungibile:** l'uscita prosegue, perché chiudere la sessione rende inutilizzabile anche il refresh token.
 - **Script dei provider ripetuto:** aggiorna client ID e segreto dal file; se trova altre impostazioni diverse dalle attese si ferma e lo dice; non rimuove un provider tolto dal file.
@@ -493,6 +494,7 @@ Eseguita da Federico su Linux, con Node 26.15.0 e npm 12.2.3, da `frontend`: `np
 Eseguita da Federico su Linux, stessi strumenti e comandi della tappa 4. Dopo la tappa 1143 test riusciti in 37 file.
 
 - **Sessione finita:** la pagina già aperta resta montata, con un solo avviso sopra. Menu e nome restano, «Esci» no; «Aggiorna» e «Ripeti» non sono disponibili. Un'altra pagina mostra la richiesta di accesso. Se Keycloak è spento, «Accedi di nuovo» lo dice e il modulo resta.
+  - *Superato il 31 dicembre 2026 per menu e nome:* per decisione di Federico non si vedono più; avviso e modulo compilato restano. Vedi [TSK-24](TSK-24-redesign-interfaccia.md#chiusura-documentale--31-dicembre-2026).
 - **Comandi:** un invio senza sessione non parte e la pagina lo dice. L'unico che attende è quello dato con il token scaduto e il rinnovo in corso. Se è un «Ripeti» che non parte, il primo invio resta incerto.
 - **Risposte arrivate a sessione finita:** una commessa creata o una riserva confermata si mostrano nella pagina in cui si è, con il collegamento. Prima la pagina si spostava sul dettaglio, che ora chiederebbe l'accesso.
 - **Attesa:** sostituisce ogni pagina, anche per chi ha solo `inventory`. Il ritorno dal login si completa prima. «Esci» è quello dell'intestazione, sempre visibile.

@@ -1,3 +1,4 @@
+import { roleLabels } from '../design/roleLabels';
 import { allowedReturnPath } from '../routing';
 import { InMemoryWebStorage, Log, UserManager, WebStorageStateStore } from 'oidc-client-ts';
 
@@ -64,5 +65,5 @@ export function displayIdentity(accessToken: string, profile: { name?: unknown; 
   const roles = realmRoles(accessToken); const known = knownRoles.filter(role => roles.includes(role));
   const name = typeof profile.name === 'string' ? profile.name
     : typeof profile.preferred_username === 'string' ? profile.preferred_username : 'Utente locale';
-  return { name, role: known.join(', ') || 'Nessun ruolo che apre le pagine' };
+  return { name, role: known.map(role => roleLabels[role]).join(', ') || 'Nessun ruolo che apre le pagine' };
 }

@@ -1,0 +1,35 @@
+<svg width="480" height="256" viewBox="0 0 480 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Illustrazione vettoriale / Ingranaggio e chiave" clip-path="url(#area)">
+<path d="M12 0V256M36 0V256M60 0V256M84 0V256M108 0V256M132 0V256M156 0V256M180 0V256M204 0V256M228 0V256M252 0V256M276 0V256M300 0V256M324 0V256M348 0V256M372 0V256M396 0V256M420 0V256M444 0V256M468 0V256M0 8H480M0 32H480M0 56H480M0 80H480M0 104H480M0 128H480M0 152H480M0 176H480M0 200H480M0 224H480M0 248H480" stroke="#D6E6E8"/>
+<path d="M480 0H0V256H480V0Z" fill="url(#sfumatura)"/>
+<path d="M112 61H149M131 42V80M380 60H421M400 40V80M161 206V232M148 219H174" stroke="#9DBAC0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="234" cy="124" r="92" stroke="#8FADB4" stroke-width="1" stroke-dasharray="4 5"/>
+<path d="M234 20V30M234 218V228M130 124H140M328 124H352" stroke="#8FADB4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M299.4 115.1L313.7 117.2L313.7 130.8L299.4 132.9A66 66 0 0 1 296.8 144.4L308.8 152.5L302.9 164.7L289.1 160.4A66 66 0 0 1 281.7 169.6L289 182.1L278.4 190.6L267.8 180.7A66 66 0 0 1 257.2 185.8L258.4 200.2L245.1 203.2L239.9 189.7A66 66 0 0 1 228.1 189.7L222.9 203.2L209.6 200.2L210.8 185.8A66 66 0 0 1 200.2 180.7L189.6 190.6L179 182.1L186.3 169.6A66 66 0 0 1 178.9 160.4L165.1 164.7L159.2 152.5L171.2 144.4A66 66 0 0 1 168.6 132.9L154.3 130.8L154.3 117.2L168.6 115.1A66 66 0 0 1 171.2 103.6L159.2 95.5L165.1 83.3L178.9 87.6A66 66 0 0 1 186.3 78.4L179 65.9L189.6 57.4L200.2 67.3A66 66 0 0 1 210.8 62.2L209.6 47.8L222.9 44.8L228.1 58.3A66 66 0 0 1 239.9 58.3L245.1 44.8L258.4 47.8L257.2 62.2A66 66 0 0 1 267.8 67.3L278.4 57.4L289 65.9L281.7 78.4A66 66 0 0 1 289.1 87.6L302.9 83.3L308.8 95.5L296.8 103.6A66 66 0 0 1 299.4 115.1Z" fill="#DBEBED" stroke="#357986" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="234" cy="124" r="54" fill="#EDF6F6" stroke="#7DA4AC" stroke-width="1"/>
+<circle cx="248.7" cy="166.5" r="5.5" fill="#DBEBED" stroke="#357986" stroke-width="1.5"/>
+<circle cx="214.3" cy="164.4" r="5.5" fill="#DBEBED" stroke="#357986" stroke-width="1.5"/>
+<circle cx="191.5" cy="138.7" r="5.5" fill="#DBEBED" stroke="#357986" stroke-width="1.5"/>
+<circle cx="193.6" cy="104.3" r="5.5" fill="#DBEBED" stroke="#357986" stroke-width="1.5"/>
+<circle cx="219.3" cy="81.5" r="5.5" fill="#DBEBED" stroke="#357986" stroke-width="1.5"/>
+<circle cx="253.7" cy="83.6" r="5.5" fill="#DBEBED" stroke="#357986" stroke-width="1.5"/>
+<circle cx="276.5" cy="109.3" r="5.5" fill="#DBEBED" stroke="#357986" stroke-width="1.5"/>
+<g transform="translate(234 124) rotate(26)">
+<path d="M-20 -15H8.7L17.3 0L8.7 15H-20L-17 25C-4 38 20 37 33 20C37 14 42 11 50 11H132A21 21 0 1 0 132 -11H50C42 -11 37 -14 33 -20C20 -37 -4 -38 -17 -25Z" fill="#DBEBED" stroke="#357986" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M56 -4H118M56 4H118" stroke="#7DA4AC" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="150" cy="0" r="10" fill="#EAF3F4" stroke="#357986" stroke-width="2"/>
+<path d="M8.7 -15L17.3 0L8.7 15H-8.7L-17.3 0L-8.7 -15Z" fill="#EDF6F6" stroke="#EA8A35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="0" cy="0" r="7" stroke="#EA8A35" stroke-width="2"/>
+</g>
+<path d="M336 47V55M332 51H340" stroke="#357986" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<linearGradient id="sfumatura" x1="0" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EAF3F4"/>
+<stop offset="0.24" stop-color="#EAF3F4" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="area">
+<rect width="480" height="256" fill="white"/>
+</clipPath>
+</defs>
+</svg>

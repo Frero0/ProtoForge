@@ -1,0 +1,31 @@
+:root {
+  --pf-color-primary: #357986;
+  --pf-color-deep: #20454e;
+  --pf-color-selected: #305861;
+  --pf-color-orange: #ea8a35;
+  --pf-color-canvas: #f4f7f8;
+  --pf-color-white: #fff;
+  --pf-color-ink: #18282f;
+  --pf-color-muted: #4e626a;
+  --pf-color-inverse: #cadde0;
+  --pf-color-line: #d7e1e4;
+  --pf-color-field: #798e96;
+  --pf-color-hero: #eaf3f4;
+  --pf-color-soft: #e7f1f2;
+  --pf-color-amber: #fff0e1;
+  --pf-font-title: Manrope, system-ui, sans-serif;
+  --pf-font-body: Inter, system-ui, sans-serif;
+  --pf-font-mono: "IBM Plex Mono", monospace;
+  --pf-radius-control: 8px;
+  --pf-radius-icon: 12px;
+  --pf-radius-panel: 16px;
+  --pf-target: 44px;
+  --pf-space-8: 8px;
+  --pf-space-12: 12px;
+  --pf-space-16: 16px;
+  --pf-space-20: 20px;
+  --pf-space-24: 24px;
+  --pf-space-32: 32px;
+  --pf-space-40: 40px;
+  --pf-shadow: 0 2px 5px #172b3312;
+}

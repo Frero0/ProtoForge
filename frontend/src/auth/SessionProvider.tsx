@@ -11,7 +11,7 @@ const afterLogout = 'Sei uscito da ProtoForge e da Keycloak. Se sei entrato con 
 export function SessionProvider({ manager, children }: { manager: UserManager; children: ReactNode }) {
   const auth = useAuth();
   const [ended, setEnded] = useState(false);
-  /** Ultima persona entrata: a sessione finita il suo nome e il suo menu restano visibili, dopo l'uscita no. */
+  /** Ultima persona entrata: a sessione finita serve a conservare la pagina già aperta, ma nome e menu non si vedono più. Dopo l'uscita non c'è più nessuno. */
   const [last, setLast] = useState<User | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -90,7 +90,7 @@ export function SessionProvider({ manager, children }: { manager: UserManager; c
   const status: Session['status'] = auth.isLoading ? 'loading' : busy ? 'redirecting'
     : ended ? 'ended' : auth.user ? 'authenticated' : auth.error ? 'error' : 'anonymous';
   const session = useMemo<Session>(() => ({ status, user: ended ? last : auth.user,
-    message: message || (auth.error ? 'Accesso non completato. Puoi riprovare dalla pagina iniziale.' : left && status === 'anonymous' ? afterLogout : ''),
+    message: message || (auth.error ? 'Accesso non completato. Puoi riprovare.' : left && status === 'anonymous' ? afterLogout : ''),
     login, logout, expire, token, renewal: phase, renew }), [status, ended, last, left, auth.user, auth.error, message, login, logout, expire, token, phase, renew]);
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }

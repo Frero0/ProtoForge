@@ -1,0 +1,58 @@
+/* Solo Macchine ferme. Struttura, lettura e pulsanti sono in Shared.module.css; segno e colori della macchina in MachineMark.module.css. */
+/* Una scheda per fermo: a sinistra la macchina, a destra ciò che il fermo comporta per la produzione. */
+.stoppage { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-panel); background: var(--pf-color-white); box-shadow: var(--pf-shadow); }
+.stoppage p { margin: 0; }
+.machine { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: start; gap: 4px var(--pf-space-12); min-width: 0; padding: var(--pf-space-24) var(--pf-space-20) var(--pf-space-24) var(--pf-space-24); border-left: 6px solid var(--tone); background: var(--shade); }
+.machine h2 { margin: 0; font: 700 23px/30px var(--pf-font-title); letter-spacing: -.42px; }
+.machine .state { display: flex; align-items: center; gap: var(--pf-space-8); padding: 3px 12px 3px 6px; border: 1px solid var(--tone); border-radius: 999px; background: var(--pf-color-white); font-size: 14px; font-weight: 600; line-height: 22px; }
+.machine .state ~ p { grid-column: 1 / -1; }
+.machine .since { margin-top: var(--pf-space-8); font-size: 14px; line-height: 22px; }
+.machine strong { font-weight: 600; }
+.stoppage .none { align-self: center; padding: var(--pf-space-24); color: var(--pf-color-muted); }
+
+.affected { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--pf-space-16); min-width: 0; padding: var(--pf-space-24); }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pf-space-8) var(--pf-space-12); }
+.head h3 { margin: 0; font: 700 18px/28px var(--pf-font-title); }
+/* «Da ripianificare» come nel piano: chiede una decisione. «In attesa» è neutra: qui non c'è ancora una scelta da fare. */
+.replan, .waiting { padding: 2px 12px; border: 1px solid var(--pf-color-orange); border-radius: 999px; background: var(--pf-color-amber); font-size: 14px; font-weight: 600; line-height: 22px; }
+.waiting { border-color: var(--pf-color-field); background: var(--pf-color-canvas); }
+.facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pf-space-16) var(--pf-space-24); }
+.facts dl { display: flex; flex-wrap: wrap; gap: var(--pf-space-12) var(--pf-space-32); min-width: 0; margin: 0; }
+.facts dl > div { min-width: 0; }
+.facts dt { color: var(--pf-color-muted); font-size: 14px; line-height: 22px; }
+.facts dd { margin: 0; font-weight: 600; }
+.facts dl > div:first-child dd { font: 700 18px/25px var(--pf-font-title); }
+.facts .plan { gap: var(--pf-space-8); margin: 0; }
+.plan img { flex: none; width: 16px; height: 16px; filter: brightness(0) invert(1); }
+
+.alternatives { padding-top: var(--pf-space-16); border-top: 1px solid var(--pf-color-line); }
+.alternatives h4 { margin: 0; font: 600 16px/24px var(--pf-font-body); }
+.alternatives p { max-width: none; margin-top: 4px; color: var(--pf-color-muted); font-size: 14px; line-height: 22px; }
+.alternatives ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--pf-space-8) var(--pf-space-12); margin: var(--pf-space-12) 0 0; padding: 0; list-style: none; }
+/* Il collegamento copre tutta la risorsa. */
+.alternatives li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--pf-space-12); padding: var(--pf-space-8) var(--pf-space-12); border: 1px solid var(--pf-color-line); border-radius: var(--pf-radius-control); font-size: 14px; line-height: 22px; }
+.alternatives li:hover { border-color: var(--pf-color-primary); background: var(--pf-color-hero); }
+.alternatives li > span { min-width: 0; }
+.alternatives li strong { font-size: 15px; font-weight: 600; }
+.alternatives li a { flex: none; }
+.alternatives li a::after { content: ''; position: absolute; inset: 0; }
+.available { display: flex; align-items: center; gap: 6px; }
+.available svg { width: 16px; height: 16px; }
+
+.returned { padding: var(--pf-space-20) var(--pf-space-24); border: 1px solid var(--tone); border-left-width: 6px; border-radius: var(--pf-radius-panel); background: var(--shade); }
+.returned h2 { display: flex; align-items: center; gap: var(--pf-space-12); margin: 0; font: 700 18px/28px var(--pf-font-title); }
+.returned p { margin: var(--pf-space-8) 0 var(--pf-space-16); }
+.returned .check { display: inline-block; margin: 0 var(--pf-space-12) 0 0; }
+
+@container (max-width: 760px) {
+  .stoppage { grid-template-columns: minmax(0, 1fr); }
+  .machine { padding: var(--pf-space-16) var(--pf-space-20); }
+  .affected, .stoppage .none { padding: var(--pf-space-20) var(--pf-space-20) var(--pf-space-20) 26px; }
+}
+@container (max-width: 560px) {
+  .machine, .returned { padding: var(--pf-space-16); }
+  .affected, .stoppage .none { padding: var(--pf-space-16) var(--pf-space-16) var(--pf-space-16) 22px; }
+  .facts dl { column-gap: var(--pf-space-24); }
+  .facts .plan, .returned .check, .returned a, .returned button { width: 100%; }
+  .returned .check { margin: 0 0 var(--pf-space-12); }
+}

@@ -1,0 +1,32 @@
+/* Solo la verifica di un pezzo. Struttura, riquadri, lettura e pulsanti comuni sono in Shared.module.css.
+   L'esito dell'invio è un componente condiviso: qui cambia solo il suo aspetto. */
+.accepted { --tone: var(--pf-color-primary); --shade: var(--pf-color-soft); }
+.rejected { --tone: var(--detail-error); --shade: #fff5f4; }
+.again { --tone: var(--pf-color-orange); --shade: var(--pf-color-amber); }
+
+.lot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--pf-space-20); padding: 10px var(--pf-space-20); border-radius: var(--pf-radius-icon); background: var(--pf-color-hero); }
+.lot > h2 { margin: 0; color: var(--pf-color-ink); font: 700 15px/24px var(--pf-font-title); }
+
+.work .follow { margin-top: var(--pf-space-16); }
+/* Il colore del riquadro parla della registrazione; quello di `result`, dentro, del pezzo. */
+.work .result { display: flex; align-items: center; gap: var(--pf-space-12); margin-top: var(--pf-space-12); padding: var(--pf-space-12) var(--pf-space-16); border: 1px solid var(--tone); border-radius: var(--pf-radius-control); background: var(--pf-color-white); font: 700 18px/26px var(--pf-font-title); }
+.result > svg { width: 28px; height: 28px; }
+.result small { display: block; color: var(--pf-color-muted); font: 400 14px/22px var(--pf-font-body); }
+
+.work > .waiting { max-width: none; padding: var(--pf-space-16) var(--pf-space-20); border: 1px solid var(--pf-color-line); border-left: 4px solid var(--pf-color-orange); border-radius: var(--pf-radius-control); background: var(--pf-color-white); }
+.next { margin: 0; padding: var(--pf-space-20) var(--pf-space-24); }
+
+@container (min-width: 820px) {
+  .columns > .work { grid-column: 1; grid-row: 1; }
+  .columns > .history { grid-column: 2; grid-row: 1; }
+}
+/* Nulla da fare qui: lo storico occupa tutto lo spazio. */
+.work:empty { display: none; }
+.columns:has(> .work:empty) { grid-template-columns: minmax(0, 1fr); }
+.columns:has(> .work:empty) > .history { grid-column: 1; }
+
+@container (max-width: 560px) {
+  .next { padding-inline: var(--pf-space-16); }
+  .next > a, .work .follow > a { width: 100%; }
+  .lot { padding-inline: var(--pf-space-16); }
+}

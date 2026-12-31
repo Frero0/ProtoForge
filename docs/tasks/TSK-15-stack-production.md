@@ -1,6 +1,6 @@
 ---
 stato_documento: conclusa
-aggiornato: 2026-12-29
+aggiornato: 2026-12-31
 ---
 # TSK-15 — Nginx e stack completo in Compose production
 
@@ -654,6 +654,8 @@ Da guardare nella revisione; il motivo è accanto.
 - **Lo stack locale può avere un Keycloak diverso** da quello production, pur con la stessa versione: `infra/compose.yaml` usa l'etichetta senza impronta, quindi ogni PC conserva la ricostruzione scaricata la prima volta. Il controllo delle versioni di [AC15-34](#pr-b--stack-completo), se confronta solo l'etichetta, non lo rileva.
 
 **Fondo pagina: decisione di Federico, 27 dicembre 2026.** In sviluppo resta «ProtoForge · Ambiente locale di sviluppo»; nella build compilata si legge soltanto «ProtoForge». Provato con test isolati nei due casi e con la ricerca del testo nei file dell'immagine.
+
+*Superata il 31 dicembre 2026:* per decisione di Federico il fondo pagina non c'è più. Vedi [TSK-24](TSK-24-redesign-interfaccia.md#chiusura-documentale--31-dicembre-2026).
 
 #### Immagini pubblicate — 28 dicembre 2026
 

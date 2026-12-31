@@ -1,0 +1,24 @@
+/* Campi e pulsante di un modulo operativo, nel riquadro di Shared.module.css: verifica di un pezzo, fermo e ripristino di una macchina. */
+.body { display: grid; gap: var(--pf-space-24); padding: var(--pf-space-24); }
+.error { margin: 0; color: var(--detail-error); font-size: 14px; font-weight: 600; line-height: 22px; }
+
+.field { display: grid; gap: var(--pf-space-8); min-width: 0; }
+.field label { font-weight: 600; font-size: 14px; line-height: 20px; }
+.field select, .field textarea { width: 100%; min-width: 0; min-height: var(--pf-target); padding: 9px 14px; border: 1px solid var(--pf-color-field); border-radius: var(--pf-radius-control); background: var(--pf-color-white); color: var(--pf-color-ink); font: 400 16px/24px var(--pf-font-body); }
+.field textarea { min-height: 92px; resize: vertical; }
+.field [aria-invalid="true"] { border-color: var(--detail-error); box-shadow: inset 0 0 0 1px var(--detail-error); }
+.field :disabled { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); opacity: 1; cursor: wait; }
+
+.submit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pf-space-12) var(--pf-space-24); padding: var(--pf-space-20) var(--pf-space-24); border-top: 1px solid var(--pf-color-line); background: var(--pf-color-canvas); }
+.submit > p { margin: 0; font-size: 14px; line-height: 22px; }
+.submit > button { gap: 10px; }
+.submit > button:disabled { background: var(--pf-color-white); }
+form[aria-busy="true"] .submit > button::before { content: ''; flex: none; width: 16px; height: 16px; border: 2px solid var(--pf-color-line); border-top-color: var(--pf-color-primary); border-radius: 50%; animation: sending .9s linear infinite; }
+@keyframes sending { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { form[aria-busy="true"] .submit > button::before { animation: none; } }
+.submit > button:only-child { margin-left: auto; }
+
+@container (max-width: 560px) {
+  .body, .submit { padding: var(--pf-space-16); }
+  .submit > button { width: 100%; }
+}

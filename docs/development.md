@@ -1,6 +1,6 @@
 ---
 stato: riserva-materiali-verificata-su-linux
-aggiornato: 2026-12-29
+aggiornato: 2026-12-31
 ---
 # Ambiente di sviluppo
 
@@ -1052,7 +1052,7 @@ La [scheda TSK-15](tasks/TSK-15-stack-production.md) e l'[ADR-0011](adr/0011-sta
 | `npm run dev` | `http://localhost:5173` | `http://localhost:8180/realms/protoforge-local` | `protoforge-frontend-local` |
 | File compilati da `npm run build` | Origine della pagina aperta | Stessa origine, percorso `/identity/realms/protoforge` | `protoforge-frontend` |
 
-I file compilati non contengono indirizzi: la stessa immagine funziona ovunque la si apra. Con lo stesso criterio il fondo pagina scrive «Ambiente locale di sviluppo» soltanto con `npm run dev`.
+I file compilati non contengono indirizzi: la stessa immagine funziona ovunque la si apra. Le pagine non hanno un fondo pagina e non indicano l'ambiente, né con `npm run dev` né nei file compilati: [decisione del 31 dicembre 2026](tasks/TSK-24-redesign-interfaccia.md#chiusura-documentale--31-dicembre-2026).
 
 `npm run preview` serve i file compilati su `http://localhost:5173`, quindi cerca Keycloak sotto `/identity` di quell'indirizzo, dove non c'è. Premendo «Accedi con Keycloak» compare «Keycloak non è raggiungibile oppure il login non è riuscito». È il comportamento atteso: per usare l'applicazione serve `npm run dev`.
 
