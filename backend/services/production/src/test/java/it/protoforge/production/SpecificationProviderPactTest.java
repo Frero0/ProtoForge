@@ -27,8 +27,9 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * AC16-14: the pact written by Quality, verified by calling the real gRPC server of Production, with its checks and its
- * database. The pact does not say that a token is needed: it is added here, to the call and to nothing that is saved.
+ * AC16-13 and 14: the pact written by Quality, verified by calling the real gRPC server of Production, with its checks
+ * and its database. The pact says that the call brings a token but holds only a placeholder: the real one replaces it
+ * here, in the call and in nothing that is saved.
  */
 @ExtendWith(PactPlugin.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -72,8 +73,25 @@ class SpecificationProviderPactTest {
         context.verifyInteraction();
     }
 
+    /** Production refuses the placeholder and the absence of a token: the call of the contract succeeds thanks to the token only. */
+    @TestTemplate
+    @ExtendWith(PactVerificationInvocationContextProvider.class)
+    void withoutATokenTheContractFails(PactVerificationContext context) {
+        assertThat(SpecificationPactSensitivityTest.accepted(server, this, Map.of())).as("senza token").isFalse();
+        assertThat(SpecificationPactSensitivityTest.accepted(server, this, Map.of("authorization", placeholder(context)))).as("con il segnaposto").isFalse();
+        assertThat(SpecificationPactSensitivityTest.accepted(server, this, Map.of("authorization", "Bearer " + token))).as("con il token").isTrue();
+    }
+    private static String placeholder(PactVerificationContext context) {
+        var value = context.getInteraction().asSynchronousMessages().getRequest().getMetadata().get("authorization").toString();
+        assertThat(value).isEqualTo("Bearer TOKEN-DELLA-PERSONA");
+        return value;
+    }
+
     @AfterAll
-    static void theTokenIsNotInAnyFile() throws IOException {
+    static void theTokenIsNotInAnyFile() throws IOException { noTokenInTheFiles(token); }
+
+    /** The versioned pact, what the library collects from the plugin and the log of the plugin. The signature is enough. */
+    static void noTokenInTheFiles(String token) throws IOException {
         for (var folder : new Path[] {Path.of(PACTS), Path.of(System.getenv("PACT_OUTPUT_DIR")), Path.of(System.getenv("PACT_PLUGIN_DIR"), "protobuf-" + PactPlugin.VERSION, "log")}) {
             if (!Files.isDirectory(folder)) continue;
             try (var files = Files.walk(folder)) {

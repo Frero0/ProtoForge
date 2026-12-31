@@ -21,6 +21,9 @@
             "request": {
               "work_order_id": "matching(regex, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '1e230650-4da9-4c06-9647-f41fd5062001')"
             },
+            "requestMetadata": {
+              "authorization": "matching(regex, 'Bearer .+', 'Bearer TOKEN-DELLA-PERSONA')"
+            },
             "response": [
               {
                 "material_code": "notEmpty('MAT-DEMO-AL')",
@@ -61,9 +64,21 @@
                 }
               ]
             }
+          },
+          "metadata": {
+            "authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "Bearer .+"
+                }
+              ]
+            }
           }
         },
         "metadata": {
+          "authorization": "Bearer TOKEN-DELLA-PERSONA",
           "contentType": "application/protobuf;message=.protoforge.production.specification.v1.GetWorkOrderSpecificationRequest"
         }
       },

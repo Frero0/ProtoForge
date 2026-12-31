@@ -32,8 +32,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /**
- * AC16-14: what Quality needs from the specification of Production, read with its real client. Writes the pact that
- * Production verifies. The client always sends a token; that it is needed, the pact does not say yet (TSK-16, step 4).
+ * AC16-13 and 14: what Quality needs from the specification of Production, read with its real client, and the token that
+ * it sends. Writes the pact that Production verifies: in place of a token it holds a placeholder.
  */
 @ExtendWith({PactPlugin.class, SpecificationConsumerPactTest.Versioned.class})
 @PactConsumerTest
@@ -43,24 +43,32 @@ class SpecificationConsumerPactTest {
     /** Apart from target/pacts: the pact of the events between the same two services has the same file name. */
     static final String GENERATED = "target/grpc-pacts";
     private static final String FILE = "quality-production.json";
-    private static final Path CONTRACT = ContractSchema.ROOT.resolve("contracts/work-order-specification");
+    static final Path CONTRACT = ContractSchema.ROOT.resolve("contracts/work-order-specification");
 
+    /** What the pact shows in place of a token: it has not even the form of one. */
+    private static final String PLACEHOLDER = "TOKEN-DELLA-PERSONA";
+    /** What the client sends in the test: different from the placeholder, to be looked for in the files. */
     private static final String TOKEN = "header.payload.only-for-the-contract-test";
 
     /** The generated pact must be the versioned one. Registered before the Pact extension, so it runs after the file is written. */
     static final class Versioned implements AfterAllCallback {
         @Override public void afterAll(ExtensionContext context) throws IOException {
-            for (var folder : new Path[] {Path.of(GENERATED), Path.of(System.getenv("PACT_OUTPUT_DIR")), Path.of(System.getenv("PACT_PLUGIN_DIR"), "protobuf-" + PactPlugin.VERSION, "log")}) {
-                if (!Files.isDirectory(folder)) continue;
-                try (var files = Files.walk(folder)) {
-                    for (var file : files.filter(Files::isRegularFile).toList()) {
-                        assertThat(Files.readString(file, StandardCharsets.ISO_8859_1).contains(TOKEN)).as("token in " + file).isFalse();
-                    }
-                }
-            }
+            noTokenInTheFiles(TOKEN);
             assertThat(Events.MAPPER.readTree(Path.of(GENERATED, FILE).toFile()))
                 .as("copiare backend/services/quality/" + GENERATED + "/" + FILE + " in contracts/work-order-specification/pacts")
                 .isEqualTo(Events.MAPPER.readTree(CONTRACT.resolve("pacts").resolve(FILE).toFile()));
+        }
+    }
+
+    /** The generated pact, what the library collects from the plugin and the log of the plugin. A part of the token is enough. */
+    static void noTokenInTheFiles(String token) throws IOException {
+        for (var folder : new Path[] {CONTRACT.resolve("pacts"), Path.of(GENERATED), Path.of(System.getenv("PACT_OUTPUT_DIR")), Path.of(System.getenv("PACT_PLUGIN_DIR"), "protobuf-" + PactPlugin.VERSION, "log")}) {
+            if (!Files.isDirectory(folder)) continue;
+            try (var files = Files.walk(folder)) {
+                for (var file : files.filter(Files::isRegularFile).toList()) {
+                    assertThat(Files.readString(file, StandardCharsets.ISO_8859_1).contains(token.substring(token.lastIndexOf('.')))).as("token in " + file).isFalse();
+                }
+            }
         }
     }
 
@@ -72,6 +80,7 @@ class SpecificationConsumerPactTest {
                 "pact:proto", CONTRACT.resolve("work-order-specification-v1.proto").toAbsolutePath().normalize().toString(),
                 "pact:content-type", "application/grpc",
                 "pact:proto-service", "WorkOrderSpecifications/GetWorkOrderSpecification",
+                "requestMetadata", Map.of("authorization", "matching(regex, 'Bearer .+', 'Bearer " + PLACEHOLDER + "')"),
                 "request", Map.of("work_order_id", "matching(regex, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '" + Events.PF026 + "')"),
                 "response", List.of(Map.of(
                     "work_order_id", "matching(regex, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '" + Events.PF026 + "')",
