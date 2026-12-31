@@ -8,16 +8,19 @@ import au.com.dius.pact.consumer.model.MockServerImplementation;
 import au.com.dius.pact.core.model.DefaultPactReader;
 import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.V4Pact;
+import au.com.dius.pact.core.support.Result;
 import io.grpc.Metadata;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import io.grpc.netty.NettyChannelBuilder;
 import io.grpc.stub.MetadataUtils;
+import io.pact.plugins.jvm.core.DefaultPluginManager;
 import it.protoforge.specification.v1.GetWorkOrderSpecificationRequest;
 import it.protoforge.specification.v1.WorkOrderSpecificationsGrpc;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -25,6 +28,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(PactPlugin.class)
 class SpecificationPactSensitivityTest {
     private static final String TOKEN = "header.payload.only-for-the-sensitivity-test";
+
+    /** Pact loads the plugin while it writes a pact, not while it plays one: this class may run before the one that writes. */
+    @BeforeAll
+    static void loadThePlugin() {
+        assertThat(DefaultPluginManager.INSTANCE.loadPlugin("protobuf", PactPlugin.VERSION)).isInstanceOf(Result.Ok.class);
+    }
 
     @Test
     void aClientThatSendsNoTokenBreaksTheContract() throws Exception {
