@@ -16,6 +16,7 @@ import http.client
 import http.cookiejar
 import importlib.util
 import io
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -61,7 +62,14 @@ TALK = {frozenset(pair) for pair in (
     ('nginx', 'keycloak'), ('nginx', 'production'), ('nginx', 'quality'), ('nginx', 'maintenance'),
     ('keycloak', 'postgres'), ('keycloak', 'production'), ('keycloak', 'quality'), ('keycloak', 'maintenance'), ('keycloak', 'inventory'),
     ('production', 'inventory'), ('production', 'postgres'), ('production', 'rabbitmq'), ('inventory', 'postgres'),
-    ('quality', 'postgres'), ('quality', 'rabbitmq'), ('maintenance', 'postgres'), ('maintenance', 'rabbitmq'))}
+    ('quality', 'production'), ('quality', 'postgres'), ('quality', 'rabbitmq'), ('maintenance', 'postgres'), ('maintenance', 'rabbitmq'))}
+
+# La specifica della commessa (ADR-0012): rete con due soli container, porta di Produzione e unico metodo offerto.
+GRPC_NETWORK, GRPC_NAME, GRPC_PORT = 'work-order-specification', 'production-grpc', 9090
+GRPC_SERVICE = '/protoforge.production.specification.v1.WorkOrderSpecifications/'
+GRPC_METHOD = GRPC_SERVICE + 'GetWorkOrderSpecification'
+# AC16-11: secondi concessi alla prima lettura da quando Produzione risponde di nuovo.
+RECOVERY = 10
 
 
 def docker(*arguments):
@@ -88,6 +96,8 @@ class Lab:
         self.copies = folder / 'copie'
         self.shown = ''
         self.known = set()
+        # Per cercarvi i token alla fine: quelli usati, le risposte d'errore e i log dei container eliminati lungo la prova.
+        self.tokens, self.refusals, self.old_logs = set(), [], dict.fromkeys(SERVICES, '')
         checks.authority(self.authority)
         self.secure = ssl.create_default_context(cafile=self.authority / 'ca.pem')
 
@@ -162,6 +172,8 @@ class Lab:
                                {**({'Content-Type': 'application/json'} if data else {}), **({'Authorization': f'Bearer {token}'} if token else {}), **(headers or {})})
             answer = connection.getresponse()
             content = answer.read()
+            if answer.status >= 400:
+                self.refusals.append(f'{answer.headers}\n{content.decode(errors="replace")}')
             require(answer.getheader('Strict-Transport-Security') is None, f'HSTS presente in {url.path}')
             return answer.status, json.loads(content) if content and 'json' in (answer.getheader('Content-Type') or '') else content
         finally:
@@ -191,7 +203,22 @@ class Lab:
 
     def administrator(self, name, password, realm='protoforge'):
         # Il token si chiede a master sulla porta della console, l'unica che lo offre.
-        return stack.provisioning.Realm(CONSOLE_REALMS + realm, name, password, self.secure)
+        found = stack.provisioning.Realm(CONSOLE_REALMS + realm, name, password, self.secure)
+        issue = found.admin_token
+        def remembered(force=False):
+            self.tokens.add(token := issue(force))
+            return token
+        found.admin_token = remembered
+        return found
+
+    def logs(self, service):
+        result = stack.command('docker', 'logs', self.name(service))
+        return self.old_logs[service] + result.stdout + result.stderr
+
+    def keep_logs(self, *services):
+        """Da chiamare prima di eliminare un container: con lui sparisce anche il suo log."""
+        for service in services:
+            self.old_logs[service] = self.logs(service)
 
     def remove(self):
         for project in self.projects:
@@ -213,7 +240,10 @@ class Session:
             answer = error
         with answer:
             require('Strict-Transport-Security' not in answer.headers, 'HSTS nella pagina di accesso')
-            return answer.status, answer.headers.get('Location'), answer.read().decode(errors='replace')
+            text = answer.read().decode(errors='replace')
+            if answer.status >= 400:
+                self.lab.refusals.append(f'{answer.headers}\n{text}')
+            return answer.status, answer.headers.get('Location'), text
 
     def page(self):
         self.verifier = secrets.token_urlsafe(48)
@@ -227,7 +257,9 @@ class Session:
 
     def endpoint(self, name, **form):
         status, location, text = self.open(f'{REALM}/protocol/openid-connect/{name}', dict(form, client_id='protoforge-frontend'))
-        return status, location, json.loads(text) if text.startswith('{') else {}
+        answer = json.loads(text) if text.startswith('{') else {}
+        self.lab.tokens |= {answer[kind] for kind in ('access_token', 'refresh_token', 'id_token') if kind in answer}
+        return status, location, answer
 
     def sign_in(self, name, password):
         """Il token di accesso, oppure None se le credenziali sono rifiutate. Tutti i token restano in self.tokens."""
@@ -287,23 +319,80 @@ def hardening(lab):
     ok('AC15-10', 'limiti effettivi senza swap, utente non root, file system in sola lettura, a ogni container soltanto i propri segreti')
 
 
+def reaches(lab, service, host, port):
+    attempt = f'nc -w 2 {host} {port} </dev/null' if service == 'nginx' else f'exec 3<>/dev/tcp/{host}/{port}'
+    shell = ('sh',) if service == 'nginx' else ('timeout', '2', 'bash')
+    return stack.command('docker', 'exec', lab.name(service), *shell, '-c', attempt).returncode == 0
+
+
+def addresses(lab):
+    """Gli indirizzi interni di Produzione, uno per rete."""
+    found = lab.details()['production']['NetworkSettings']['Networks']
+    return {name.removeprefix(lab.project + '_'): network['IPAddress'] for name, network in found.items()}
+
+
+def grpc_listening(lab):
+    """Su quali indirizzi Produzione ascolta sulla porta gRPC, letto dal kernel del container."""
+    found = set()
+    for row in docker('exec', lab.name('production'), 'sh', '-c', 'cat /proc/net/tcp /proc/net/tcp6 2>/dev/null; true').splitlines():
+        fields = row.split()
+        if len(fields) > 3 and fields[3] == '0A' and int(fields[1].split(':')[1], 16) == GRPC_PORT:
+            raw = bytes.fromhex(fields[1].split(':')[0])
+            # Gruppi di quattro byte, ciascuno scritto al contrario.
+            address = ipaddress.ip_address(b''.join(raw[n:n + 4][::-1] for n in range(0, len(raw), 4)))
+            found.add(str(getattr(address, 'ipv4_mapped', None) or address))
+    return found
+
+
+def grpc_problems(lab):
+    """AC16-17: chi sta nella rete della specifica, dove Produzione ascolta e chi raggiunge quella porta, su ogni suo indirizzo."""
+    network = json.loads(docker('network', 'inspect', f'{lab.project}_{GRPC_NETWORK}'))[0]
+    members = sorted(container['Name'] for container in network['Containers'].values())
+    expected, own = sorted(map(lab.name, ('quality', 'production'))), addresses(lab)
+    found = [] if network['Internal'] else ['la rete della specifica ha un\'uscita']
+    found += [] if members == expected else [f'nella rete della specifica ci sono {members}']
+    if (listening := grpc_listening(lab)) != {own[GRPC_NETWORK]}:
+        found.append(f'Produzione ascolta sulla {GRPC_PORT} su {sorted(listening)}, atteso {own[GRPC_NETWORK]}')
+    attempts = [(service, name) for service in SERVICES if service != 'production' for name in own]
+    with ThreadPoolExecutor(16) as pool:
+        open_to = {pair for pair, yes in zip(attempts, pool.map(lambda pair: reaches(lab, pair[0], own[pair[1]], GRPC_PORT), attempts)) if yes}
+    if open_to != {('quality', GRPC_NETWORK)}:
+        found.append(f'raggiungono la {GRPC_PORT} di Produzione: {sorted(open_to)}')
+    return found
+
+
 def networks(lab):
-    def reaches(service, host, port):
-        attempt = f'nc -w 2 {host} {port} </dev/null' if service == 'nginx' else f'exec 3<>/dev/tcp/{host}/{port}'
-        shell = ('sh',) if service == 'nginx' else ('timeout', '2', 'bash')
-        return stack.command('docker', 'exec', lab.name(service), *shell, '-c', attempt).returncode == 0
     pairs = [(a, b) for a in SERVICES for b in SERVICES if a != b]
     with ThreadPoolExecutor(16) as pool:
-        found = {pair for pair, yes in zip(pairs, pool.map(lambda pair: reaches(*pair, PORT[pair[1]]), pairs)) if yes}
+        found = {pair for pair, yes in zip(pairs, pool.map(lambda pair: reaches(lab, *pair, PORT[pair[1]]), pairs)) if yes}
         expected = {pair for pair in pairs if frozenset(pair) in TALK}
         require(found == expected, f'collegamenti inattesi {sorted(found - expected)}, mancanti {sorted(expected - found)}')
         ok('AC15-10', f'reti separate: {len(pairs)} direzioni provate, {len(expected)} aperte e tutte necessarie')
         # Con l'indirizzo numerico: un nome non risolto non basterebbe a dire che l'uscita è chiusa.
         address = socket.getaddrinfo('github.com', 443, socket.AF_INET)[0][4][0]
-        out = {service for service, yes in zip(SERVICES, pool.map(lambda s: reaches(s, address, 443), SERVICES)) if yes}
+        out = {service for service, yes in zip(SERVICES, pool.map(lambda s: reaches(lab, s, address, 443), SERVICES)) if yes}
     outcome = checks.internet(docker('info', '--format', '{{.OperatingSystem}}').strip(), out)
-    require(reaches('keycloak', 'github.com', 443), 'Keycloak non raggiunge github.com per nome')
+    require(reaches(lab, 'keycloak', 'github.com', 443), 'Keycloak non raggiunge github.com per nome')
     ok('AC15-10', outcome)
+    require(not (found := grpc_problems(lab)), '; '.join(found))
+    require('production' not in lab.configuration['services']['quality']['depends_on'], 'Qualità aspetta Produzione per partire')
+    ok('AC16-17', f'rete della specifica interna, con soli Qualità e Produzione; la {GRPC_PORT} si apre solo lì e soltanto Qualità la raggiunge, '
+       f'fra {len(SERVICES) - 1} container e {len(addresses(lab))} indirizzi di Produzione')
+    # Controprova: un terzo container nella rete deve farsi notare, per la sua presenza e perché raggiunge la porta.
+    network, intruder = f'{lab.project}_{GRPC_NETWORK}', lab.name('maintenance')
+    docker('network', 'connect', network, intruder)
+    try:
+        found = grpc_problems(lab)
+    finally:
+        docker('network', 'disconnect', network, intruder)
+    require(len(found) == 2 and all('maintenance' in problem for problem in found), f'terzo container nella rete della specifica non riconosciuto: {found}')
+    require(not (found := grpc_problems(lab)), '; '.join(found))
+    ok('AC16-17', 'controprova: con un terzo container nella rete la stessa verifica fallisce; tolto, riesce di nuovo')
+    configuration = docker('exec', lab.name('nginx'), 'nginx', '-T')
+    require('proxy_pass' in configuration and str(GRPC_PORT) not in configuration and 'grpc_pass' not in configuration, 'Nginx conosce la porta gRPC')
+    for base, status in ((SITE, 405), ('https://localhost:9443', 404)):
+        lab.expect(status, base + GRPC_METHOD, 'POST', {}, headers={'Content-Type': 'application/grpc', 'TE': 'trailers'})
+    ok('AC16-17', f'Nginx non inoltra la {GRPC_PORT}: assente dalla sua configurazione, e il percorso gRPC è rifiutato su 443 e 9443')
 
 
 def identity(lab):
@@ -462,7 +551,7 @@ def rework_cycle(lab):
 def stopped_machine(lab):
     """US03, tutta attraverso Nginx: una macchina assegnata si ferma, si sceglie l'alternativa, poi la si ripristina."""
     token = lab.token()
-    order = lab.expect(201, SITE + '/api/production/work-orders', 'POST', dict(
+    lab.second = order = lab.expect(201, SITE + '/api/production/work-orders', 'POST', dict(
         code='PROVA-' + uuid.uuid4().hex[:12].upper(), quantity=20, specificationId='SPEC-DEMO-026', specificationRevision=1, quoteId='QUOTE-DEMO-026'), token)['id']
     made = f'{SITE}/api/production/work-orders/{order}'
     status, _ = lab.request(made + '/material-reservations', 'POST', {}, token, {'Idempotency-Key': str(uuid.uuid4())})
@@ -487,6 +576,162 @@ def stopped_machine(lab):
     require(found['status'] == 'ASSIGNED' and found['assignments'][-1]['machineId'] == 'MC-CNC-01', 'il ripristino ha cambiato la pianificazione')
     lab.expect(200, operation + '/completion', 'POST', {}, token)
     ok('AC15-16', 'ripianificata sull\'alternativa, macchina ripristinata senza effetti automatici, lavorazione completata')
+
+
+# -- specifica della commessa, gRPC ---------------------------------------------------------------------------------
+
+def specification_of(order):
+    return f'{SITE}/api/quality/work-orders/{order}/specification'
+
+
+def grpc_call(lab, method, token=None, order=''):
+    """Una chiamata gRPC dal container di Qualità, l'unico che raggiunge Produzione: stato gRPC e messaggio ricevuto.
+
+    L'immagine non contiene un client: i byte di HTTP/2 si compongono qui e passano da bash. Il token va nell'ingresso del
+    comando, mai fra gli argomenti."""
+    def frame(kind, flags, stream, content):
+        return len(content).to_bytes(3, 'big') + bytes((kind, flags)) + stream.to_bytes(4, 'big') + content
+    def text(value):
+        value = value.encode()
+        if len(value) < 127:
+            return bytes((len(value),)) + value
+        rest, size = len(value) - 127, b'\x7f'
+        while rest >= 128:
+            rest, size = rest // 128, size + bytes((rest % 128 + 128,))
+        return size + bytes((rest,)) + value
+    headers = {':method': 'POST', ':scheme': 'http', ':path': method, ':authority': f'{GRPC_NAME}:{GRPC_PORT}', 'te': 'trailers', 'content-type': 'application/grpc',
+               **({'authorization': f'Bearer {token}'} if token else {})}
+    message = b'\x0a' + text(order) if order else b''
+    request = (b'PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n' + frame(4, 0, 0, b'') + frame(1, 4, 1, b''.join(b'\0' + text(name) + text(value) for name, value in headers.items()))
+               + frame(0, 1, 1, b'\0' + len(message).to_bytes(4, 'big') + message))
+    received = {0: b'', 1: b''}
+    with subprocess.Popen(['docker', 'exec', '-i', lab.name('quality'), 'timeout', '20', 'bash', '-c',
+                           f'exec 3<>/dev/tcp/{GRPC_NAME}/{GRPC_PORT} && {{ cat <&3 & cat >&3; kill $!; }}'],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
+        process.stdin.write(request)
+        process.stdin.flush()
+        ended = False
+        while not ended:
+            head = process.stdout.read(9)
+            require(len(head) == 9, f'{method}: collegamento chiuso senza risposta')
+            content, stream = process.stdout.read(int.from_bytes(head[:3], 'big')), int.from_bytes(head[5:], 'big')
+            require(head[3] not in (3, 7), f'{method}: chiamata interrotta da Produzione')
+            if stream == 1 and head[3] in received:
+                received[head[3]] += content
+                ended = head[4] & 1
+        process.stdin.close()
+    # Produzione scrive queste intestazioni per esteso: nome, lunghezza e valore.
+    _, found, rest = received[1].partition(b'grpc-status')
+    require(found and 0 < rest[0] < 3, f'{method}: risposta senza uno stato leggibile')
+    return int(rest[1:1 + rest[0]]), received[0]
+
+
+def stored(lab, order):
+    """La specifica salvata nella commessa, letta dal database di Produzione."""
+    return json.loads(lab.sql('production', "SELECT json_build_object('workOrderId', id, 'specificationId', specification_id, 'specificationRevision', "
+                              f"specification_revision, 'title', title, 'materialCode', material_code, 'tolerances', tolerances) FROM work_orders WHERE id = '{order}'"))
+
+
+def specification(lab):
+    """AC16-18 e AC16-04, con una persona che ha il solo ruolo quality."""
+    inspector = 'qualita-di-prova', lab.secret()
+    create_user(lab.administrator(*lab.admin), *inspector, ['quality'])
+    token = Session(lab).sign_in(*inspector)
+    until('secondo lotto aperto', lambda: lab.request(f'{SITE}/api/quality/work-orders/{lab.second}/lot', token=token)[0] == 200, 30)
+    for order in (lab.order, lab.second):
+        require(lab.expect(200, specification_of(order), token=token) == stored(lab, order), 'specifica diversa da quella salvata nella commessa')
+    for service, d in lab.details().items():
+        if service in ('quality', 'production'):
+            written = [line for line in docker('diff', d['Id']).splitlines() if not line.split()[1].startswith(('/run', '/tmp'))]
+            require(d['HostConfig']['ReadonlyRootfs'] and not written, f'{service}: file system scrivibile o modificato: {written[:3]}')
+    ok('AC16-18', 'con il ruolo quality la specifica di due commesse arriva attraverso Nginx, uguale al database di Produzione; '
+       'server e client gRPC lavorano con il file system in sola lettura')
+    values = dict(orderId=lab.order, requestId=str(uuid.uuid4()), pieceId='PROVA-P001', sequence='1', inspectionNumber='1')
+    routes = [(method.upper(), path) for file in sorted((ROOT / 'contracts').glob('*/*.openapi.json')) for path, operations in json.loads(file.read_text(encoding='utf-8'))['paths'].items()
+              if path.startswith('/api/production/') for method in operations if method in ('get', 'post', 'put')]
+    require(len(routes) > 10, 'rotte di Produzione non trovate nei contratti')
+    for method, path in routes:
+        lab.expect(403, SITE + path.format(**values), method, None if method == 'GET' else {}, token, {'Idempotency-Key': str(uuid.uuid4())})
+    ok('AC16-04', f'le {len(routes)} rotte REST di Produzione restano vietate al ruolo quality: 403')
+    unknown = (GRPC_SERVICE + 'ListWorkOrderSpecifications', '/grpc.reflection.v1.ServerReflection/ServerReflectionInfo',
+               '/grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo', '/grpc.health.v1.Health/Check')
+    calls = [(GRPC_METHOD, token), (GRPC_METHOD, None), *((method, who) for method in unknown for who in (token, None))]
+    with ThreadPoolExecutor(len(calls)) as pool:
+        (right, message), (anonymous, nothing), *others = pool.map(lambda call: grpc_call(lab, *call, lab.order), calls)
+    # La prima chiamata dimostra che questo client funziona, quindi che i rifiuti sono veri.
+    require(right == 0 and stored(lab, lab.order)['tolerances'].encode() in message, f'lettura diretta non riuscita: stato {right}')
+    require(anonymous == 16 and not nothing, f'chiamata senza token: stato {anonymous}, atteso 16')
+    require({status for status, _ in others} == {12}, f'metodi non offerti: stati {[status for status, _ in others]}, atteso 12')
+    ok('AC16-04', 'gRPC: senza token UNAUTHENTICATED; metodo sconosciuto, reflection e stato di salute UNIMPLEMENTED, con e senza token')
+
+
+def answers_health(lab, service):
+    """La risposta vera del servizio. Lo stato mostrato da Docker cambia soltanto dopo molti controlli falliti."""
+    return stack.command('docker', 'exec', lab.name(service), *lab.configuration['services'][service]['healthcheck']['test'][1:]).returncode == 0
+
+
+def process_of(lab, service):
+    d = lab.details()[service]
+    return d['Id'], d['State']['Pid'], d['State']['StartedAt'], d['RestartCount']
+
+
+def unavailable(lab, token):
+    return lab.expect(503, specification_of(lab.second), token=token)['code'] == 'SPECIFICATION_UNAVAILABLE'
+
+
+def recovered(lab, quality):
+    """Si preme «Riprova» di continuo mentre Produzione riparte. Secondi fra la sua prima risposta sana e la prima lettura riuscita."""
+    token, deadline, healthy, failures = lab.token(), time.monotonic() + 120, None, 0
+    while True:
+        if healthy is None and answers_health(lab, 'production'):
+            healthy = time.monotonic()
+        status, body = lab.request(specification_of(lab.second), token=token)
+        now = time.monotonic()
+        if status == 200:
+            break
+        require((status, body['code']) == (503, 'SPECIFICATION_UNAVAILABLE'), f'durante la ripartenza: HTTP {status}')
+        failures += 1
+        require(now < deadline and (healthy is None or now - healthy <= RECOVERY), f'specifica non tornata entro {RECOVERY} secondi da Produzione sana')
+        time.sleep(0.3)
+    seconds = now - healthy if healthy else 0
+    require(seconds <= RECOVERY and body == stored(lab, lab.second), f'specifica tornata dopo {seconds:.1f} secondi, o diversa')
+    require(process_of(lab, 'quality') == quality, 'Qualità è ripartita')
+    until('stack di nuovo sano', lab.healthy, 120)
+    require(not (found := grpc_problems(lab)), '; '.join(found))
+    return f'dopo {failures} tentativi falliti la lettura riesce {seconds:.1f} secondi dopo che Produzione è sana (massimo {RECOVERY}), con lo stesso processo di Qualità'
+
+
+def production_killed(lab):
+    """AC16-11: Produzione si interrompe di colpo, senza poter chiudere i collegamenti."""
+    checked, token, quality = f'{SITE}/api/quality/work-orders/{lab.second}', lab.token(), process_of(lab, 'quality')
+    piece = lab.expect(200, checked + '/lot', token=token)['firstPieceId']
+    docker('kill', lab.name('production'))
+    require(all(unavailable(lab, token) for _ in range(3)), 'codice inatteso con Produzione spenta')
+    lab.expect(201, f'{checked}/pieces/{piece}/inspections/1', 'PUT', dict(outcome='REJECTED', defectCode='DIMENSION_OUT_OF_TOLERANCE', notes='Prova dello stack'), token)
+    lab.expect(502, f'{SITE}/api/production/work-orders/{lab.second}', token=token)
+    require(answers_health(lab, 'quality'), 'Qualità non è sana con Produzione spenta')
+    ok('AC16-11', 'Produzione interrotta di colpo: 503 SPECIFICATION_UNAVAILABLE, Qualità sana e verifica registrata')
+    docker('start', lab.name('production'))
+    ok('AC16-11', 'Produzione riaccesa: ' + recovered(lab, quality))
+
+
+def production_moved(lab):
+    """AC16-11: un container nuovo con un altro indirizzo. Un segnaposto occupa il precedente finché Docker non ne ha scelto un altro."""
+    before, container, quality = addresses(lab)[GRPC_NETWORK], lab.details()['production']['Id'], process_of(lab, 'quality')
+    holder = lab.project + '-segnaposto'
+    lab.keep_logs('production')
+    docker('rm', '-f', lab.name('production'))
+    try:
+        docker('run', '-d', '--name', holder, '--network', f'{lab.project}_{GRPC_NETWORK}', '--ip', before, '--entrypoint', 'sleep',
+               lab.details()['nginx']['Config']['Image'], '300')
+        require(unavailable(lab, lab.token()), 'codice inatteso senza il container di Produzione')
+        created = stack.Stack(lab.folder, lab.project).compose('up', '-d', '--no-deps', 'production')
+        require(created.returncode == 0, 'container di Produzione non ricreato')
+    finally:
+        stack.command('docker', 'rm', '-f', holder)
+    now = addresses(lab)[GRPC_NETWORK]
+    require(now != before and lab.details()['production']['Id'] != container, f'indirizzo interno invariato: {now}')
+    ok('AC16-11', f'container di Produzione ricreato, indirizzo interno da {before} a {now}: ' + recovered(lab, quality))
 
 
 def machine(lab, event, name='MC-SAW-01'):
@@ -532,6 +777,7 @@ def restart(lab):
 def recreate(lab):
     before = {service: d['Id'] for service, d in lab.details().items()}
     machine(lab, 'ripristino')
+    lab.keep_logs(*SERVICES)
     require(stack.Stack(lab.folder, lab.project).compose('down').returncode == 0, 'eliminazione dei container non riuscita')
     lab.start()
     require(all(d['Id'] != before[service] for service, d in lab.details().items()), 'container non ricreati')
@@ -571,6 +817,7 @@ def unable_to_start(lab):
     right = stack.value_of(file)
     lab.known.add(right)
     checks.put(file, lab.secret())
+    lab.keep_logs('quality')
     docker('rm', '-f', lab.name('quality'))
     services = stack.Stack(lab.folder, lab.project)
     try:
@@ -582,6 +829,7 @@ def unable_to_start(lab):
         lab.shown += message
     require('- quality ' in message and 'docker logs' in message and '- production ' not in message, f'messaggio non chiaro:\n{lab.clean(message)}')
     checks.put(file, right)
+    lab.keep_logs('quality')
     docker('rm', '-f', lab.name('quality'))
     lab.start()
     ok('AC15-10', 'servizio che non parte: il messaggio nomina soltanto lui e mostra il suo log; corretto il valore, lo stesso comando completa')
@@ -593,11 +841,14 @@ def picture(lab):
     """Ciò che le persone vedono: commessa ed esiti, scorte, riserve, fermi, persone con i ruoli, provider."""
     token, admin = lab.token(), lab.administrator(*lab.admin)
     made = f'{SITE}/api/production/work-orders/{lab.order}'
+    def read():
+        status, body = lab.request(specification_of(lab.order), token=token)
+        return status == 200 and body
     people = {user['username']: sorted(role['name'] for role in admin.call('GET', f'/users/{user["id"]}/role-mappings/realm'))
               for user in admin.call('GET', '/users')}
     return dict(order=lab.expect(200, made, token=token), plan=lab.expect(200, made + '/work-plan', token=token), quality=lab.expect(200, made + '/quality', token=token),
                 lot=lab.expect(200, f'{SITE}/api/quality/work-orders/{lab.order}/lot', token=token), machines=lab.expect(200, SITE + '/api/maintenance/machines', token=token),
-                stock=stock(lab), reservations=lab.sql('inventory', "SELECT string_agg(r::text, ';' ORDER BY r::text) FROM reservation_requests r"),
+                specification=until('specifica letta', read, RECOVERY), stock=stock(lab), reservations=lab.sql('inventory', "SELECT string_agg(r::text, ';' ORDER BY r::text) FROM reservation_requests r"),
                 people=people, providers=[p['alias'] for p in admin.call('GET', '/identity-provider/instances')], buttons=sorted(Session(lab).page().buttons),
                 administrators=[u['username'] for u in lab.administrator(*lab.admin, 'master').call('GET', '/users')])
 
@@ -730,6 +981,7 @@ def restore(lab):
     require(picture(lab) == lab.picture, f'dati diversi: {[k for k, v in picture(lab).items() if v != lab.picture[k]]}')
     ok('AC15-32', 'nello stack ripristinato commessa, esiti, scorte, riserve, fermi, persone, ruoli, provider e amministratori sono uguali')
     lab.run('ferma')
+    lab.keep_logs(*SERVICES)
     lab.project = original
     lab.run('avvia', '--autorita', str(lab.authority / 'ca.pem'))
     require({service: d['Id'] for service, d in lab.details().items()} == before and picture(lab) == lab.picture, 'originale cambiato')
@@ -739,11 +991,19 @@ def restore(lab):
     ok('AC15-32', 'originale riacceso: stessi container e stessi dati, tabella per tabella')
 
 
+def pieces(tokens):
+    """Ogni tratto di 24 caratteri delle parti di un token: trova anche un token tagliato, se ne restano almeno 47."""
+    return {part[n:n + 24] for token in tokens for part in token.split('.') for n in range(0, len(part) - 23, 24)}
+
+
+def contains(wanted, text):
+    return any(run[n:n + 24] in wanted for run in re.findall(r'[\w-]{24,}', text) for n in range(len(run) - 23))
+
+
 def secrecy(lab):
     texts = {'uscite del programma': lab.shown, 'docker inspect': docker('inspect', *map(lab.name, SERVICES))}
     for service in SERVICES:
-        result = stack.command('docker', 'logs', lab.name(service))
-        texts[f'log di {service}'] = result.stdout + result.stderr
+        texts[f'log di {service}'] = lab.logs(service)
         # Argomenti e, per confronto, nessuna variabile: l'ambiente di un processo è visibile solo al suo utente e a root.
         texts[f'argomenti in {service}'] = docker('exec', lab.name(service), 'sh', '-c', 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\\0" " "; true')
     values = lab.secrets()
@@ -753,6 +1013,13 @@ def secrecy(lab):
     found = [f'{name} in {where}' for name, value in values.items() for where, text in texts.items() if value in text]
     require(not found, f'segreti visibili: {found}')
     ok('AC15-36', f'{len(values)} segreti cercati in docker inspect, argomenti, log e uscite del programma: nessuno presente')
+    wanted, example = pieces(lab.tokens), lab.token()
+    for leak in (example, example.rsplit('.', 1)[0], example[70:125], example[-60:-5]):
+        require(contains(pieces([example]), f'x {leak} y'), 'la ricerca non trova un token, intero o in parte')
+    texts.update({f'risposta d\'errore {n}': text for n, text in enumerate(lab.refusals)})
+    found = sorted({re.sub(r' \d+$', '', where) for where, text in texts.items() if contains(wanted, text)})
+    require(len(lab.tokens) > 5 and lab.refusals and not contains(wanted, 'nessun token qui') and not found, f'token visibili: {found}')
+    ok('AC16-13', f'{len(lab.tokens)} token cercati, interi o in parte, nei log degli {len(SERVICES)} container, anche di quelli eliminati, e in {len(lab.refusals)} risposte d\'errore: nessuno')
 
 
 def memory(lab):
@@ -760,12 +1027,12 @@ def memory(lab):
     def read(file):
         return {s: docker('exec', lab.name(s), 'cat', f'/sys/fs/cgroup/{file}').split() for s in SERVICES}
     before, token = read('memory.current'), lab.token()
-    addresses = [f'{SITE}/api/production/work-orders/{lab.order}', SITE + '/api/production/machine-stoppages', SITE + '/api/maintenance/machines',
+    pages = [f'{SITE}/api/production/work-orders/{lab.order}', specification_of(lab.order), SITE + '/api/production/machine-stoppages', SITE + '/api/maintenance/machines',
                  SITE + '/', REALM + '/.well-known/openid-configuration']
     end, count = time.monotonic() + 10, 0
     with ThreadPoolExecutor(8) as pool:
         while time.monotonic() < end:
-            answers = list(pool.map(lambda n: lab.request(addresses[n % len(addresses)], token=token)[0], range(80)))
+            answers = list(pool.map(lambda n: lab.request(pages[n % len(pages)], token=token)[0], range(80)))
             require(set(answers) == {200}, f'risposte sotto carico: {sorted(set(answers))}')
             count += len(answers)
     after, peak, events = read('memory.current'), read('memory.peak'), read('memory.events')
@@ -784,7 +1051,8 @@ def memory(lab):
 # Ogni parte parte da zero e basta a sé stessa: la CI le esegue in due job paralleli.
 PREPARATION = (first_start, identity, personal_administrator, providers, initial_stock, reservation)
 PARTS = dict(
-    operation=(*PREPARATION, hardening, networks, session, rework_cycle, stopped_machine, memory, restart, recreate, interrupted_configuration, crash,
+    operation=(*PREPARATION, hardening, networks, session, rework_cycle, stopped_machine, specification, memory, production_killed,
+               production_moved, restart, recreate, interrupted_configuration, crash,
                unable_to_start, secrecy),
     copies=(*PREPARATION, rework_cycle, backup_refused, backup_interrupted, backup, restore_refused, restore, secrecy))
 EVERY = tuple(dict.fromkeys(phase for part in (PARTS['operation'][:-1], PARTS['copies']) for phase in part))

@@ -130,8 +130,14 @@ services:
       RABBITMQ_HOST: rabbitmq
       INVENTORY_URL: http://inventory:8081
       INVENTORY_TOKEN_URL: http://keycloak:8080/identity/realms/protoforge/protocol/openid-connect/token
+      # Un nome che esiste solo nella rete della specifica: la porta gRPC, 9090, non si apre verso le altre reti di Produzione.
+      PRODUCTION_GRPC_ADDRESS: production-grpc
     secrets: [PRODUCTION_DB_PASSWORD, PRODUCTION_BROKER_PASSWORD, INVENTORY_CLIENT_SECRET]
-    networks: [materials, production-events, production-entrance]
+    networks:
+      materials:
+      production-events:
+      production-entrance:
+      work-order-specification: {aliases: [production-grpc]}
     depends_on:
       postgres: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
@@ -146,8 +152,10 @@ services:
       <<: *identity
       QUALITY_DB_HOST: postgres
       RABBITMQ_HOST: rabbitmq
+      PRODUCTION_GRPC_TARGET: production-grpc:9090
     secrets: [QUALITY_DB_PASSWORD, QUALITY_BROKER_PASSWORD]
-    networks: [quality-data, quality-events, quality-entrance]
+    networks: [quality-data, quality-events, quality-entrance, work-order-specification]
+    # Produzione non c'è di proposito: Qualità parte e lavora anche quando è spenta (ADR-0012).
     depends_on:
       postgres: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
@@ -236,6 +244,10 @@ networks:
     ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.144/28"}]}
   internet:
     ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.160/28"}]}
+  # Soltanto Qualità e Produzione: la specifica della commessa, in gRPC (ADR-0012).
+  work-order-specification:
+    internal: true
+    ipam: {config: [{subnet: "${PROTOFORGE_SUBNET}.176/28"}]}
 
 volumes:
   postgres-data:

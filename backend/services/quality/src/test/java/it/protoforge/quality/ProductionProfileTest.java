@@ -23,6 +23,7 @@ import org.springframework.core.io.support.PropertiesLoaderUtils;
 class ProductionProfileTest {
     static class Empty {}
     private static final String URL = "spring.datasource.url";
+    private static final String SPECIFICATION = "spring.grpc.client.channel.production.target";
     private static final String TIMEOUTS = "?connectTimeout=1&socketTimeout=3&cancelSignalTimeout=1";
 
     private static Environment start(Map<String, String> values) {
@@ -60,6 +61,7 @@ class ProductionProfileTest {
         assertThat(environment.getProperty("spring.datasource.password")).isEqualTo("value-of-quality_db_password");
         assertThat(environment.getProperty("spring.security.oauth2.resourceserver.jwt.issuer-uri")).isEqualTo("value-of-keycloak_issuer");
         assertThat(environment.getProperty("spring.security.oauth2.resourceserver.jwt.jwk-set-uri")).isEqualTo("value-of-keycloak_jwks_uri");
+        assertThat(environment.getProperty(SPECIFICATION)).isEqualTo("static://value-of-production_grpc_target");
     }
 
     @ParameterizedTest
