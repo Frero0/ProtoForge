@@ -632,12 +632,20 @@ def stored(lab, order):
                               f"specification_revision, 'title', title, 'materialCode', material_code, 'tolerances', tolerances) FROM work_orders WHERE id = '{order}'"))
 
 
+def second_lot(lab):
+    """Completa la commessa della macchina ferma, che ha anche una foratura: Qualità apre un lotto con pezzi ancora da verificare."""
+    token, operation = lab.token(), f'{SITE}/api/production/work-orders/{lab.second}/work-plan/operations/2'
+    lab.expect(200, operation + '/assignment', 'PUT', dict(machineId='MC-DRL-01', operatorId='OP-03'), token)
+    lab.expect(200, operation + '/completion', 'POST', {}, token)
+    until('secondo lotto aperto', lambda: lab.request(f'{SITE}/api/quality/work-orders/{lab.second}/lot', token=token)[0] == 200, 30)
+
+
 def specification(lab):
     """AC16-18 e AC16-04, con una persona che ha il solo ruolo quality."""
     inspector = 'qualita-di-prova', lab.secret()
     create_user(lab.administrator(*lab.admin), *inspector, ['quality'])
     token = Session(lab).sign_in(*inspector)
-    until('secondo lotto aperto', lambda: lab.request(f'{SITE}/api/quality/work-orders/{lab.second}/lot', token=token)[0] == 200, 30)
+    second_lot(lab)
     for order in (lab.order, lab.second):
         require(lab.expect(200, specification_of(order), token=token) == stored(lab, order), 'specifica diversa da quella salvata nella commessa')
     for service, d in lab.details().items():
@@ -717,20 +725,20 @@ def production_killed(lab):
 
 def production_moved(lab):
     """AC16-11: un container nuovo con un altro indirizzo. Un segnaposto occupa il precedente finché Docker non ne ha scelto un altro."""
-    before, container, quality = addresses(lab)[GRPC_NETWORK], lab.details()['production']['Id'], process_of(lab, 'quality')
+    before, details, quality = addresses(lab)[GRPC_NETWORK], lab.details(), process_of(lab, 'quality')
     holder = lab.project + '-segnaposto'
     lab.keep_logs('production')
     docker('rm', '-f', lab.name('production'))
     try:
         docker('run', '-d', '--name', holder, '--network', f'{lab.project}_{GRPC_NETWORK}', '--ip', before, '--entrypoint', 'sleep',
-               lab.details()['nginx']['Config']['Image'], '300')
+               details['nginx']['Config']['Image'], '300')
         require(unavailable(lab, lab.token()), 'codice inatteso senza il container di Produzione')
         created = stack.Stack(lab.folder, lab.project).compose('up', '-d', '--no-deps', 'production')
         require(created.returncode == 0, 'container di Produzione non ricreato')
     finally:
         stack.command('docker', 'rm', '-f', holder)
     now = addresses(lab)[GRPC_NETWORK]
-    require(now != before and lab.details()['production']['Id'] != container, f'indirizzo interno invariato: {now}')
+    require(now != before and lab.details()['production']['Id'] != details['production']['Id'], f'indirizzo interno invariato: {now}')
     ok('AC16-11', f'container di Produzione ricreato, indirizzo interno da {before} a {now}: ' + recovered(lab, quality))
 
 
@@ -757,6 +765,7 @@ def survived(lab, how, machines):
     until('messaggio consegnato', lambda: stopped_machines(lab) == machines and lab.waiting('production.maintenance-events') == 0, 30)
     lab.expect(200, f'{SITE}/api/production/work-orders/{lab.order}', token=lab.token())
     require(stock(lab) == lab.stock and set(Session(lab).page().buttons) == {'google'}, 'scorte o provider cambiati')
+    require(not (found := grpc_problems(lab)), '; '.join(found))
     ok('AC15-30', f'{how}: commessa, scorte, riserva, persona, ruoli e provider conservati, messaggio in attesa consegnato')
     users = [u['username'] for u in lab.administrator(*lab.admin, 'master').call('GET', '/users')]
     require(users == [lab.admin[0]] and stack.FIRST_ADMIN not in users, f'amministratori presenti: {len(users)}')
@@ -809,6 +818,9 @@ def crash(lab):
     until('stack di nuovo sano', lab.healthy, 120)
     until('applicazione di nuovo raggiungibile', lambda: lab.request(f'{SITE}/api/production/work-orders/{lab.order}', token=lab.token())[0] == 200, 30)
     ok('AC15-31', f'{len(SERVICES)} container interrotti insieme, ripartiti e sani senza interventi')
+    require(not (found := grpc_problems(lab)), '; '.join(found))
+    until('specifica di nuovo letta', lambda: lab.request(specification_of(lab.order), token=lab.token())[0] == 200, RECOVERY)
+    ok('AC16-17', f'dopo arresto, ricreazione e interruzione di tutto lo stack la {GRPC_PORT} resta aperta solo nella rete della specifica')
 
 
 def unable_to_start(lab):
