@@ -18,7 +18,7 @@ Le decisioni sono nell'[ADR-0012](../../docs/adr/0012-comunicazione-grpc-propost
 - [Dataset](work-order-specification-demo-data.json): esempi, controesempi, permessi, stati e scenari di guasto.
 - [File Pact](pacts/quality-production.json): il token che accompagna la chiamata, come segnaposto, e ciò che Qualità usa della risposta. Generato e verificato dai test.
 
-I due servizi realizzano entrambi i tratti e la pagina del pezzo mostra la specifica. Lo stack production è ancora da fare: stato ed evidenze nella [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#piano-dellincaricato).
+I due servizi realizzano entrambi i tratti e la pagina del pezzo mostra la specifica. Funziona anche nello stack production. Stato, evidenze e prove ancora da fare sono nella [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#piano-dellincaricato).
 
 ## Risultato osservabile
 

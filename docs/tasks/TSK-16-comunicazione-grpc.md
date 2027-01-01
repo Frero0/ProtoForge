@@ -109,17 +109,17 @@ Due livelli di certezza, da non confondere:
 
 - **Nessuna ripetizione, nemmeno nascosta.** *Letto nel codice di grpc-java 1.84.1.* La libreria ha una funzione di ripetizione, che senza configurazione si limita ai casi in cui la richiesta non è stata elaborata, e un comando per spegnerla. *Provato nella tappa 3:* spenta, arriva una sola chiamata.
 - **Attesa crescente dopo un guasto.** *Letto nella documentazione di gRPC.* Dopo collegamenti falliti il canale aspetta prima di ritentare: 1 secondo, poi sempre di più, fino a circa 2 minuti. In quel tempo le chiamate falliscono subito. Senza una correzione, «Riprova» continuerebbe a fallire con Produzione già accesa. La libreria offre un comando che azzera l'attesa, ma lo segna come sperimentale. *Provato nella tappa 3,* con un [comando diverso](#terza-tappa--qualità--31-dicembre-2026).
-- **Container ricreato.** *Da provare.* Produzione può tornare con un altro indirizzo interno: il canale deve chiederlo di nuovo, senza riavviare Qualità.
-- **Memoria degli indirizzi.** *Letto* nel codice di grpc-java 1.84.1 e nel file `java.security` dell'immagine Java 25 usata dallo stack. Ci sono **due** memorie distinte. Java conserva per 30 secondi un indirizzo trovato e per 10 secondi l'esito «nome non trovato», che capita mentre il container non esiste. Il canale gRPC conserva per conto proprio, altri 30 secondi, un indirizzo trovato, e in quel tempo ignora ogni richiesta di cercarlo di nuovo, anche quella che accompagna l'azzeramento dell'attesa. Con un container ricreato i 10 secondi di AC16-11 possono quindi essere superati **anche azzerando l'attesa fra i collegamenti**. Le due memorie si regolano in modi diversi: per Java è una proprietà di sicurezza, per gRPC una proprietà di sistema, e il nome `networkaddress.cache.ttl` è lo stesso. *Provato nella tappa 3:* come ridurle, con un indirizzo cambiato sullo stesso PC. *Da provare nella tappa 6:* un container davvero ricreato.
+- **Container ricreato.** *Provato nella tappa 6.* Produzione può tornare con un altro indirizzo interno: il canale deve chiederlo di nuovo, senza riavviare Qualità.
+- **Memoria degli indirizzi.** *Letto* nel codice di grpc-java 1.84.1 e nel file `java.security` dell'immagine Java 25 usata dallo stack. Ci sono **due** memorie distinte. Java conserva per 30 secondi un indirizzo trovato e per 10 secondi l'esito «nome non trovato», che capita mentre il container non esiste. Il canale gRPC conserva per conto proprio, altri 30 secondi, un indirizzo trovato, e in quel tempo ignora ogni richiesta di cercarlo di nuovo, anche quella che accompagna l'azzeramento dell'attesa. Con un container ricreato i 10 secondi di AC16-11 possono quindi essere superati **anche azzerando l'attesa fra i collegamenti**. Le due memorie si regolano in modi diversi: per Java è una proprietà di sicurezza, per gRPC una proprietà di sistema, e il nome `networkaddress.cache.ttl` è lo stesso. *Provato nella tappa 3:* come ridurle, con un indirizzo cambiato sullo stesso PC. *Provato nella tappa 6:* un container davvero ricreato.
 - **Connessioni al database.** *Letto.* Qualità non imposta un numero di connessioni: vale quello predefinito di HikariCP 7.1.0, **10**, condiviso con la ricezione e l'invio degli eventi. *Provato nella tappa 3.* Durante l'attesa di Produzione, Qualità non tiene una transazione aperta. Altrimenti poche pagine aperte occuperebbero tutte le connessioni e bloccherebbero le verifiche.
 
 ### Rete
 
-- **Sottorete.** *Letto.* In `infra/production/compose.yaml` le reti occupano gli intervalli da `.0/28` a `.160/28`: la prima libera è **`.176/28`**. La rete è `internal`, cioè senza uscita, con solo Qualità e Produzione.
+- **Sottorete.** *Provato nella tappa 6.* In `infra/production/compose.yaml` le reti occupano gli intervalli da `.0/28` a `.160/28`: la prima libera è **`.176/28`**. La rete è `internal`, cioè senza uscita, con solo Qualità e Produzione.
 - **Nessun `depends_on` da Qualità a Produzione.** Qualità si avvia e resta sana anche con Produzione spenta.
-- **Prova delle reti.** *Letto.* `TALK`, in `tools/testing/production-stack.py`, elenca le coppie che possono parlarsi. Si aggiunge **solo** Qualità–Produzione. La prova usa una porta per servizio e guarda le due direzioni: con la rete in comune diventano raggiungibili anche le porte REST dei due servizi, che restano protette dal token. Va aggiunto un controllo sulla 9090.
-- **Chi altro raggiunge la 9090.** *Da provare.* Produzione condivide già reti con Nginx, Keycloak, Magazzino, PostgreSQL e RabbitMQ. Se il server ascolta su tutte le interfacce del container, quei vicini possono aprire un collegamento, anche se senza token non ottengono nulla. Si prova a farlo ascoltare solo sulla rete dedicata. Se non si può fare in modo semplice, resta un limite scritto. In ogni caso Nginx non la inoltra.
-- **Container in sola lettura.** *Da provare.* Nello stack i container non possono scrivere, salvo in `/tmp`, da cui di norma non si eseguono file. Netty può volervi estrarre una libreria: il server e il client devono funzionare lo stesso.
+- **Prova delle reti.** *Provato nella tappa 6.* `TALK`, in `tools/testing/production-stack.py`, elenca le coppie che possono parlarsi. Si aggiunge **solo** Qualità–Produzione. La prova usa una porta per servizio e guarda le due direzioni: con la rete in comune diventano raggiungibili anche le porte REST dei due servizi, che restano protette dal token. Va aggiunto un controllo sulla 9090.
+- **Chi altro raggiunge la 9090.** *Provato nella tappa 6:* nessuno, Produzione ascolta solo sulla rete dedicata. Produzione condivide già reti con Nginx, Keycloak, Magazzino, PostgreSQL e RabbitMQ. Se il server ascolta su tutte le interfacce del container, quei vicini possono aprire un collegamento, anche se senza token non ottengono nulla. Si prova a farlo ascoltare solo sulla rete dedicata. Se non si può fare in modo semplice, resta un limite scritto. In ogni caso Nginx non la inoltra.
+- **Container in sola lettura.** *Provato nella tappa 6.* Nello stack i container non possono scrivere, salvo in `/tmp`, da cui di norma non si eseguono file. Netty può volervi estrarre una libreria: il server e il client devono funzionare lo stesso.
 
 ### Schermata
 
@@ -208,8 +208,8 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 | 3. Qualità | Client, rotta, precedenza, conversioni, tempi, ripresa | AC16-06…10 | [Riuscita](#terza-tappa--qualità--31-dicembre-2026) nei test del servizio; le prove di tipo P sono della tappa 4 |
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | [Riuscita](#quarta-tappa--contratto-e-guasti--31-dicembre-2026) su Linux; AC16-11 e AC16-13 si completano nello stack, tappa 6 |
 | 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | [Riuscita](#quinta-tappa--schermata--1-gennaio-2027) nei test e nel browser automatizzato; giudizio positivo di Federico |
-| 6. Stack production | Rete, prova delle reti, specifica attraverso Nginx, spegnimento e ricreazione di Produzione | AC16-04, 11, 13, 17, 18, 20 | Da fare |
-| 7. Misure e consegna | Memoria, browser, Windows, guida, dimostrazione, evidenze | AC16-19, 21…23 | Da fare |
+| 6. Stack production | Rete, prova delle reti, specifica attraverso Nginx, spegnimento e ricreazione di Produzione | AC16-04, 11, 13, 17, 18, 19, 20 | [Riuscita](#sesta-tappa--stack-production--1-gennaio-2027) su Linux, memoria compresa |
+| 7. Consegna | Windows, guida, dimostrazione, evidenze | AC16-21…23 | Da fare |
 
 **La prima tappa può fermare il lavoro.**
 
@@ -647,4 +647,94 @@ Il giudizio riguarda la schermata. Le altre prove di questa tappa sono automatiz
 
 **Per la tappa 6:** la specifica attraverso Nginx, oltre ai punti indicati alla fine della [terza tappa](#terza-tappa--qualità--31-dicembre-2026) e alla ricerca dei token nello stack. **Per la tappa 7:** memoria, Windows compreso il nuovo file Pact, interfaccia grafica di Postman, dimostrazione.
 
-**Prossimo punto:** tappa 6, stack production.
+### Sesta tappa — stack production — 1 gennaio 2027
+
+**Esito: riuscita** su Linux e in CI, con prove automatizzate su stack usa e getta. La specifica arriva attraverso Nginx e Produzione apre la 9090 soltanto verso Qualità. La memoria, prevista nella tappa 7, è stata misurata qui.
+
+| Criterio | Esito |
+| --- | --- |
+| AC16-04 | Riuscito: le 14 rotte REST di Produzione danno 403 al ruolo `quality`; metodo sconosciuto, reflection e stato di salute danno `UNIMPLEMENTED`, con e senza token |
+| AC16-11 | Riuscito: lettura di nuovo riuscita **0,2 s** dopo che Produzione è sana se interrotta di colpo, **0,1 s** con un container nuovo e un altro indirizzo, su 10 ammessi; stesso processo di Qualità |
+| AC16-13 | Riuscito: nessuno dei token usati nei log degli otto container, anche di quelli eliminati, e nelle risposte d'errore |
+| AC16-17 | Riuscito: rete interna con due soli container; la 9090 non è pubblicata, Nginx non la inoltra |
+| AC16-18 | Riuscito: specifica di due commesse uguale al database di Produzione, con il solo ruolo `quality`; nessun `depends_on` verso Produzione |
+| AC16-19 | Riuscito: [memoria](#memoria-ac16-19) entro il criterio, con i limiti attuali |
+| AC16-20 | Riuscito: nessuna differenza con main in `infra/compose.yaml`, realm, segreti, script dei provider, `stack.py`, eventi, e in OpenAPI e dataset precedenti |
+
+#### La 9090 si apre da una parte sola
+
+Un container ascolta di norma su tutte le reti a cui è collegato. Produzione ne ha quattro e i vicini sono cinque, Nginx compreso. In Compose ha ora un secondo nome, `production-grpc`, che esiste **soltanto** nella rete `work-order-specification`: il servizio ascolta sull'indirizzo di quel nome, cercato di nuovo a ogni avvio. Non serve un indirizzo fisso e il codice non cambia.
+
+Provato al primo avvio e dopo riavvio, ricreazione e interruzione di tutto lo stack. Da sette container, su ognuno dei quattro indirizzi di Produzione, risponde soltanto Qualità, e soltanto sulla rete dedicata.
+
+**Resta raggiungibile dal PC:** con Docker Engine su Linux chi usa il PC arriva agli indirizzi interni dei container, 9090 compresa, come già alla 8080. Senza token valido non ottiene nulla.
+
+**La rete dedicata apre anche le porte REST** fra Qualità e Produzione, nelle due direzioni. Restano protette dal token.
+
+#### Che cosa cambia
+
+- `PRODUCTION_GRPC_TARGET` è obbligatoria nel profilo production di Qualità, nello stesso commit di Compose. `images.py` la fornisce.
+- `production-stack.py` ha tre fasi nuove nella parte `operation`. Nella parte `copies` la specifica si rilegge anche dopo backup e ripristino.
+- Le chiamate gRPC dirette partono dal container di Qualità. L'immagine non contiene un client: la prova compone da sé i byte di HTTP/2. Una lettura riuscita con lo stesso mezzo dimostra che i rifiuti sono veri.
+- Per avere un indirizzo diverso, un segnaposto occupa quello vecchio mentre Docker crea il container nuovo: da `.178` a `.180`.
+
+#### Controprove
+
+| Difetto messo apposta | Esito |
+| --- | --- |
+| Terzo container nella rete dedicata | Riconosciuto. È una fase della prova: si ripete a ogni esecuzione |
+| Produzione in ascolto su tutte le interfacce | Riconosciuto: la raggiungono anche Nginx, Keycloak, Magazzino, PostgreSQL e RabbitMQ |
+| Pezzo di un token scritto nel log di Nginx | Riconosciuto |
+
+#### Numeri
+
+| Prova | Esito |
+| --- | --- |
+| `./mvnw -B clean verify`, Produzione | 170 test, nessuno fallito o saltato |
+| `./mvnw -B clean verify`, Qualità | 67 test, nessuno fallito o saltato |
+| `production-checks.py` | 19 gruppi, invariato |
+| `production-stack.py --part operation` | 21 fasi su 21; 56 direzioni fra i container, 36 aperte, prima 34 |
+| `production-stack.py --part copies` | 13 fasi su 13 |
+
+**Una prova della tappa 3 corretta.** In CI è fallita una volta `afterALongOutageTheFirstReadSucceeds`, di Qualità, al commit `78eb0a2`. Non era un difetto del servizio. La prova contava i collegamenti di due canali sulla stessa porta, supponendo che quello di Qualità non si ricollegasse mai da solo. Misurato: dopo una lettura fallita la libreria apre ancora qualche connessione, per pochi secondi e **senza chiamate**. Ora ogni canale ha la propria porta. Riuscita 24 volte su 24 con i processori sovraccarichi; senza la correzione della ripresa in Qualità, fallisce ancora.
+
+#### Memoria, AC16-19
+
+**Criterio rispettato**, in una sola misura su Linux, con quello di [TSK-15](TSK-15-stack-production.md#prova-definitiva-della-memoria-ac15-33): otto container sempre sani, nessuno chiuso o riavviato, contatori `oom` e `oom_kill` a zero prima e dopo, almeno 1,5 GiB disponibili sul PC. I limiti non cambiano.
+
+Cinque minuti di riposo e dieci di carico, una lettura ogni cinque secondi, su uno stack usa e getta. Carico: 50.400 letture delle API, 62.400 pagine e file, 400 accessi e 400 rinnovi, come in TSK-15, **più 12.000 letture della specifica**; US02 e US03 completate. Nessuna risposta inattesa. Valori in MiB, compresa la cache dei file.
+
+| Container | Riposo | Carico | Picco | Picco in TSK-15 | Limite | Margine |
+| --- | --- | --- | --- | --- | --- | --- |
+| production | 319 | 399 | **400** | 366 | 512 | 112 |
+| quality | 264 | 394 | **395** | 332 | 512 | 117 |
+| maintenance | 278 | 348 | 348 | 335 | 512 | 164 |
+| inventory | 264 | 269 | 271 | 288 | 512 | 241 |
+| keycloak | 669 | 727 | 727 | 726 | 1024 | 297 |
+| postgres | 273 | 318 | 322 | 338 | 384 | 62 |
+| rabbitmq | 149 | 155 | 195 | 188 | 512 | 317 |
+| nginx | 10 | 15 | 16 | 16 | 128 | 112 |
+
+Produzione cresce di 34 MiB e Qualità di 63; la misura non distingue quanto venga da gRPC e quanto dal carico in più.
+
+**Differenze dalle condizioni di TSK-15:** PC non riavviato prima della misura e con 30.733 MiB di memoria invece di 14.629; immagini locali del commit `5ce2224`, perché quelle pubblicate esistono solo dopo il merge. Minimo disponibile sul PC 20.865 MiB, swap sempre a zero: **su un PC con meno memoria il dato va ripreso**.
+
+#### Aggiornamento di uno stack già esistente
+
+Provato prima del merge, su un progetto usa e getta: acceso con `stack.py` e immagini pubblicate di main `49396b0`, poi, **senza fermarlo**, `avvia --commit` dalla versione nuova con immagini locali.
+
+- Riuscito in 52 secondi. Undici reti conservate, una nuova; volumi invariati.
+- Quattro database uguali tabella per tabella; uguali anche persone, ruoli, provider e ciò che si vede nelle pagine.
+- Specifica letta per una commessa creata **prima** dell'aggiornamento. Avvio ripetuto senza `--commit` riuscito.
+
+**Da controllare nell'aggiornamento vero**, dopo il merge, oltre alla [guida](../development.md#12-passare-a-una-versione-più-recente): copia fatta prima; «Stack acceso» alla fine; specifica visibile nella pagina di un pezzo. Lo stack definitivo usa le immagini di `9ff6dd3`, precedenti a quelle provate qui. Le immagini pubblicate della versione nuova non esistono ancora.
+
+#### Limiti noti
+
+- Windows e Docker Desktop non provati: reti e indirizzi lì sono gestiti in modo diverso. La prova usa solo comandi di Docker e dichiara da sé il motore.
+- La pagina del pezzo non è stata aperta in un browser su questo stack: la rotta è provata con richieste attraverso Nginx, la schermata nella tappa 5.
+- I token cercati sono quelli ottenuti dalla prova. Quello con cui Produzione si presenta a Magazzino non è visibile dall'esterno e non è cercato.
+
+**Per la tappa 7:** Windows, compresi il nuovo file Pact e lo stack completo; interfaccia grafica di Postman; dimostrazione.
+
+**Prossimo punto:** tappa 7, consegna.

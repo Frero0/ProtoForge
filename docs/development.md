@@ -1083,6 +1083,7 @@ Il profilo non ha valori predefiniti di sviluppo. Se un valore manca o è vuoto 
 | `RABBITMQ_HOST`, `<SERVIZIO>_BROKER_PASSWORD` | Tutti tranne Magazzino | Broker |
 | `INVENTORY_URL`, `INVENTORY_TOKEN_URL`, `INVENTORY_CLIENT_SECRET` | Produzione | Chiamate a Magazzino |
 | `INVENTORY_SERVICE_SUBJECT` | Magazzino | Identificativo con cui Produzione si presenta |
+| `PRODUCTION_GRPC_TARGET` | Qualità | Nome e porta di Produzione per la [specifica della commessa](#specifica-della-commessa-con-grpc--tsk-16) |
 
 `<SERVIZIO>` è `PRODUCTION`, `INVENTORY`, `QUALITY` o `MAINTENANCE`. Ogni valore può arrivare da una variabile d'ambiente oppure da un file con lo stesso nome in `/run/secrets/`: per i segreti si usa il file, che `docker inspect` non mostra.
 
@@ -1139,10 +1140,10 @@ Le prove non toccano lo stack definitivo:
 | Comando | Che cosa prova | Durata su Linux |
 | --- | --- | --- |
 | `python3 tools/testing/production-checks.py` | Segreti, controllo preliminare, avviso sulla memoria e versioni uguali allo stack locale, senza Docker | 3 secondi |
-| `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, US02, US03, riavvio, guasti, memoria, backup e ripristino | Circa 6 minuti; con `--part operation` o `--part copies` circa 3 |
+| `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, US02, US03, specifica della commessa, riavvio, guasti, memoria, backup e ripristino | Con `--part operation` o `--part copies` da 3 a 4 minuti ciascuna; senza `--part`, tutte le fasi insieme |
 | `python3 tools/testing/realm-parity.py --project <progetto>` | Realm production uguale a quello dello stack locale acceso, salvo le differenze elencate nel file. Aggiunge al realm locale ruoli e utenti degli script di sviluppo | Pochi secondi |
 
-Su Windows `production-checks.py` richiede circa 6 minuti e `production-stack.py --part operation` circa 12: 701 secondi per l'esecuzione completa, con tutte le 18 fasi. La parte `copies` usa segnali e permessi di Linux: su Windows non va eseguita.
+Su Windows `production-checks.py` richiede circa 6 minuti e `production-stack.py --part operation` circa 12: 701 secondi per l'esecuzione completa, misurata con 18 fasi; con TSK-16 sono 21 e su Windows non sono ancora state eseguite. La parte `copies` usa segnali e permessi di Linux: su Windows non va eseguita.
 
 **Uscita verso Internet.** Con Docker Engine su Linux esce soltanto Keycloak, per gli accessi con Google e GitHub. Con Docker Desktop il blocco di Nginx **non è garantito**: può uscire anche lui, nessun altro. Il limite è accettato perché Nginx inoltra soltanto verso i servizi interni indicati nella sua configurazione; i dettagli sono nella [scheda](tasks/TSK-15-stack-production.md#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
 
@@ -1323,7 +1324,7 @@ Il ripristino crea **uno stack nuovo** accanto a quello di partenza, che resta c
 
 1. Fare una [copia](#10-fare-una-copia): i dati aggiornati non tornano alla versione precedente.
 2. Aggiornare la repository e leggere il nuovo commit, come al [punto 5](#5-accendere-lo-stack).
-3. Eseguire `python3 tools/production/stack.py avvia --commit <nuovo commit>`. *Risultato:* «Stack acceso», con gli stessi dati. **[Provato]** fra due versioni con lo stesso schema dei dati; **[Non provato]** con una versione che lo cambia
+3. Eseguire `python3 tools/production/stack.py avvia --commit <nuovo commit>`. *Risultato:* «Stack acceso», con gli stessi dati. Le reti nuove nascono da sole. **[Provato]** fra due versioni con lo stesso schema dei dati, anche con una rete in più; **[Non provato]** con una versione che lo cambia
 
 #### Problemi comuni
 
@@ -1363,7 +1364,7 @@ Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con 
 
 ## Specifica della commessa con gRPC — TSK-16
 
-In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Produzione e Qualità realizzano la lettura e la pagina del pezzo la mostra; lo stack production è ancora da fare.
+In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Produzione e Qualità realizzano la lettura e la pagina del pezzo la mostra, anche nello [stack production](#stack-production-completo).
 
 **Come funziona.** Il browser chiede a Qualità `GET /api/quality/work-orders/{orderId}/specification`; Qualità la chiede a Produzione in gRPC, con il token della stessa persona. Avviando i due servizi sullo stesso PC non serve configurare nulla.
 
@@ -1372,6 +1373,8 @@ In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/001
 | PRODUCTION_GRPC_ADDRESS | 127.0.0.1 | Produzione: indirizzo su cui ascolta |
 | PRODUCTION_GRPC_PORT | 9090 | Produzione: porta gRPC, oltre alla 8080. Se è occupata il servizio **non parte** |
 | PRODUCTION_GRPC_TARGET | 127.0.0.1:9090 | Qualità: indirizzo e porta di Produzione; cambia insieme ai precedenti |
+
+**Nello stack production** i due valori sono già in Compose e non si cambiano. Qualità e Produzione condividono la rete `work-order-specification`, con loro due soltanto. Lì Produzione ha anche il nome `production-grpc`, che nelle altre reti non esiste: ascolta su quel nome, quindi solo da quella parte. La 9090 non è pubblicata sul PC e Nginx non la inoltra. `PRODUCTION_GRPC_TARGET` è obbligatoria: senza, Qualità non parte e lo dice. Senza `PRODUCTION_GRPC_ADDRESS`, invece, Produzione parte ma ascolta solo su sé stessa e la specifica risulta non disponibile.
 
 Qualità si avvia e lavora anche con Produzione spenta: solo questa lettura risponde 503 `SPECIFICATION_UNAVAILABLE`, e riprende da sola. La causa è nel log di Qualità, alla riga «Specifica non disponibile».
 
