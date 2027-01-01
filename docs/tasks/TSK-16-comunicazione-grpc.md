@@ -207,7 +207,7 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 | 2. Produzione | Caso d'uso di lettura, server, token, permessi, errori | AC16-02…05 | [Riuscita](#seconda-tappa--produzione--31-dicembre-2026) nei test del servizio; AC16-04 si completa nello stack, tappa 6 |
 | 3. Qualità | Client, rotta, precedenza, conversioni, tempi, ripresa | AC16-06…10 | [Riuscita](#terza-tappa--qualità--31-dicembre-2026) nei test del servizio; le prove di tipo P sono della tappa 4 |
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | [Riuscita](#quarta-tappa--contratto-e-guasti--31-dicembre-2026) su Linux; AC16-11 e AC16-13 si completano nello stack, tappa 6 |
-| 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | [Riuscita](#quinta-tappa--schermata--1-gennaio-2027) nei test e nel browser automatizzato; manca il giudizio di Federico |
+| 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | [Riuscita](#quinta-tappa--schermata--1-gennaio-2027) nei test e nel browser automatizzato; giudizio positivo di Federico |
 | 6. Stack production | Rete, prova delle reti, specifica attraverso Nginx, spegnimento e ricreazione di Produzione | AC16-04, 11, 13, 17, 18, 20 | Da fare |
 | 7. Misure e consegna | Memoria, browser, Windows, guida, dimostrazione, evidenze | AC16-19, 21…23 | Da fare |
 
@@ -571,7 +571,7 @@ Il plugin 0.8.1 regge i metadati: non è servita nessuna alternativa. Il file Pa
 
 ### Quinta tappa — schermata — 1 gennaio 2027
 
-**Esito: riuscita** nei test del frontend e nel browser automatizzato, con i servizi reali, su Linux. Chi verifica vede ora le tolleranze sopra il modulo. Il giudizio di Federico sulla schermata si registra a parte. Cambia soltanto `frontend/`: servizi, contratti e dataset sono quelli della tappa 4.
+**Esito: riuscita** nei test del frontend e nel browser automatizzato, con i servizi reali, su Linux. Chi verifica vede ora le tolleranze sopra il modulo. Il [giudizio di Federico](#giudizio-di-federico--1-gennaio-2027) è positivo. Cambia soltanto `frontend/`: servizi, contratti e dataset sono quelli della tappa 4.
 
 | Criterio | Esito | Prova |
 | --- | --- | --- |
@@ -632,6 +632,12 @@ A 1440, 390 e 320 px: nessuno scorrimento orizzontale, comandi alti almeno 44 px
 
 **Che cosa era simulato:** il ritorno sulla scheda, con l'evento del browser; i testi lunghissimi; un secondo di ritardo in più sulla risposta vera, per vedere l'attesa.
 
+#### Giudizio di Federico — 1 gennaio 2027
+
+> Ho guardato la pagina con il profilo dell'addetto alla qualità e mi piace. La tappa 5 va bene così.
+
+Il giudizio riguarda la schermata. Le altre prove di questa tappa sono automatizzate.
+
 #### Limiti noti
 
 - Nessun lettore di schermo è stato usato: è provato che l'avviso è un elemento nuovo a ogni tentativo e che fra un tentativo e l'altro non cambia.
@@ -641,4 +647,4 @@ A 1440, 390 e 320 px: nessuno scorrimento orizzontale, comandi alti almeno 44 px
 
 **Per la tappa 6:** la specifica attraverso Nginx, oltre ai punti indicati alla fine della [terza tappa](#terza-tappa--qualità--31-dicembre-2026) e alla ricerca dei token nello stack. **Per la tappa 7:** memoria, Windows compreso il nuovo file Pact, interfaccia grafica di Postman, dimostrazione.
 
-**Prossimo punto:** giudizio di Federico sulla schermata, poi tappa 6.
+**Prossimo punto:** tappa 6, stack production.
