@@ -142,38 +142,42 @@ class SpecificationGatewayTest {
     /**
      * The outage lasts until the plain channel, after four failed connections, waits more than three seconds before the
      * fifth. Production comes back at the start of that wait: the plain channel still fails, the gateway reads at once.
+     * A port each: for a few seconds after a failed read the library still opens connections, without calls, for the
+     * channel of the gateway, and on a shared port they would be taken for those of the plain one.
      */
     @Test
     void afterALongOutageTheFirstReadSucceeds() throws Exception {
-        // Closes every connection as soon as it opens: a failed connection, but one that can be counted.
-        var closed = new ServerSocket(0, 10, InetAddress.getByName("127.0.0.1"));
-        closed.setSoTimeout(15_000);
-        int port = closed.getLocalPort();
-        try (closed; var context = client("127.0.0.1", port)) {
+        var local = InetAddress.getByName("127.0.0.1");
+        try (var off = new ServerSocket(0, 50, local); var offForPlain = new ServerSocket(0, 50, local);
+             var context = client("127.0.0.1", off.getLocalPort()); var plainContext = client("127.0.0.1", offForPlain.getLocalPort())) {
+            var closing = CompletableFuture.runAsync(() -> closeEveryConnection(off));
+            offForPlain.setSoTimeout(15_000);
             var gateway = context.getBean(GrpcSpecificationGateway.class);
-            var plain = plain(context);
-            refused(gateway, closed);
+            var plain = plain(plainContext);
             plain.getState(true);
             for (int failure = 1; failure <= 4; failure++) {
-                closed.accept().close();
-                refused(gateway, closed);
+                // Closed as soon as it opens: a failed connection, but one that can be counted.
+                offForPlain.accept().close();
+                assertThat(read(gateway)).isEqualTo(Cause.UNREACHABLE);
             }
-            closed.close();
-            try (var production = new TrialProduction("127.0.0.1", port)) {
+            off.close();
+            offForPlain.close();
+            closing.get(5, TimeUnit.SECONDS);
+            try (var production = new TrialProduction("127.0.0.1", off.getLocalPort()); var forPlain = new TrialProduction("127.0.0.1", offForPlain.getLocalPort())) {
                 long back = System.nanoTime();
                 assertThat(read(gateway)).isNull();
                 assertThat(since(back)).isLessThan(Duration.ofSeconds(10));
                 assertThatThrownBy(() -> plainCall(plain)).as("il canale senza correzione attende ancora").isInstanceOf(StatusRuntimeException.class);
                 assertThat(production.calls).hasSize(1);
+                assertThat(forPlain.calls).isEmpty();
             }
         }
     }
 
-    /** The gateway does not try by itself: the next connection to arrive is the one of this read. */
-    private static void refused(GrpcSpecificationGateway gateway, ServerSocket closed) throws Exception {
-        var read = CompletableFuture.supplyAsync(() -> read(gateway));
-        closed.accept().close();
-        assertThat(read.get(5, TimeUnit.SECONDS)).isEqualTo(Cause.UNREACHABLE);
+    private static void closeEveryConnection(ServerSocket off) {
+        while (!off.isClosed()) {
+            try { off.accept().close(); } catch (IOException e) { /* the port has been closed: the loop ends */ }
+        }
     }
 
     /** Starting again from scratch, because one read has expired, does not touch the reads still waiting. */
