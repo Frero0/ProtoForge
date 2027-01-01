@@ -1,10 +1,10 @@
 ---
 stato: accettato
-aggiornato: 2026-12-31
+aggiornato: 2027-01-01
 ---
 # Specifica della commessa per chi verifica: contratto per TSK-16
 
-Chi verifica un pezzo può respingerlo perché una misura è fuori tolleranza, ma oggi non vede le tolleranze: stanno nella commessa, in Produzione. Questo contratto porta la specifica accanto alla verifica, in sola lettura.
+Chi verifica un pezzo può respingerlo perché una misura è fuori tolleranza, ma le tolleranze stanno nella commessa, in Produzione. Questo contratto porta la specifica accanto alla verifica, in sola lettura.
 
 Lo scambio ha due tratti:
 
@@ -18,7 +18,7 @@ Le decisioni sono nell'[ADR-0012](../../docs/adr/0012-comunicazione-grpc-propost
 - [Dataset](work-order-specification-demo-data.json): esempi, controesempi, permessi, stati e scenari di guasto.
 - [File Pact](pacts/quality-production.json): il token che accompagna la chiamata, come segnaposto, e ciò che Qualità usa della risposta. Generato e verificato dai test.
 
-I due servizi realizzano entrambi i tratti. La schermata e lo stack production sono ancora da fare: stato ed evidenze nella [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#piano-dellincaricato).
+I due servizi realizzano entrambi i tratti e la pagina del pezzo mostra la specifica. Lo stack production è ancora da fare: stato ed evidenze nella [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#piano-dellincaricato).
 
 ## Risultato osservabile
 

@@ -1,6 +1,6 @@
 ---
 stato_documento: in-corso
-aggiornato: 2026-12-31
+aggiornato: 2027-01-01
 ---
 # TSK-16 — Comunicazione ulteriore con gRPC
 
@@ -123,7 +123,7 @@ Due livelli di certezza, da non confondere:
 
 ### Schermata
 
-- **Lettura unica.** *Letto.* `Reader`, usato dalle pagine, ha una modalità non periodica. Ma se la prima lettura **fallisce**, rilegge da solo quando la persona torna sulla scheda del browser. La decisione dice «all'apertura e con Riprova»: il comportamento va corretto per questo riquadro, senza cambiarlo per le altre pagine.
+- **Lettura unica.** *Letto.* `Reader`, usato dalle pagine, ha una modalità non periodica. Ma se la prima lettura **fallisce**, rilegge da solo quando la persona torna sulla scheda del browser. La decisione dice «all'apertura e con Riprova»: il comportamento va corretto per questo riquadro, senza cambiarlo per le altre pagine. *Provato nella tappa 5.*
 - **Indipendente dal resto.** Il riquadro ha un proprio stato: un suo errore non tocca pezzo, lotto, bozza del modulo o comando in corso.
 - **401 e 403.** *Letto.* `client.ts` tratta ogni 401 come sessione finita. Per questo Qualità non ripete mai un rifiuto di Produzione con quei codici. Un 401 vero, di Qualità, si comporta come oggi.
 - **Codici nuovi.** *Letto.* Il frontend confronta i codici con gli OpenAPI in un test: il nuovo contratto va aggiunto all'elenco.
@@ -207,7 +207,7 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 | 2. Produzione | Caso d'uso di lettura, server, token, permessi, errori | AC16-02…05 | [Riuscita](#seconda-tappa--produzione--31-dicembre-2026) nei test del servizio; AC16-04 si completa nello stack, tappa 6 |
 | 3. Qualità | Client, rotta, precedenza, conversioni, tempi, ripresa | AC16-06…10 | [Riuscita](#terza-tappa--qualità--31-dicembre-2026) nei test del servizio; le prove di tipo P sono della tappa 4 |
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | [Riuscita](#quarta-tappa--contratto-e-guasti--31-dicembre-2026) su Linux; AC16-11 e AC16-13 si completano nello stack, tappa 6 |
-| 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | Da fare |
+| 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | [Riuscita](#quinta-tappa--schermata--1-gennaio-2027) nei test e nel browser automatizzato; manca il giudizio di Federico |
 | 6. Stack production | Rete, prova delle reti, specifica attraverso Nginx, spegnimento e ricreazione di Produzione | AC16-04, 11, 13, 17, 18, 20 | Da fare |
 | 7. Misure e consegna | Memoria, browser, Windows, guida, dimostrazione, evidenze | AC16-19, 21…23 | Da fare |
 
@@ -566,8 +566,79 @@ Il plugin 0.8.1 regge i metadati: non è servita nessuna alternativa. Il file Pa
 
 **Per le tappe successive**
 
-- *Tappa 5:* riquadro nella pagina del pezzo e «Riprova».
 - *Tappa 6:* i punti indicati alla fine della [terza tappa](#terza-tappa--qualità--31-dicembre-2026), più la ricerca dei token nello stack.
 - *Tappa 7:* memoria, browser, Windows compreso il nuovo file Pact, interfaccia grafica di Postman, dimostrazione.
 
-**Prossimo punto:** tappa 5, schermata.
+### Quinta tappa — schermata — 1 gennaio 2027
+
+**Esito: riuscita** nei test del frontend e nel browser automatizzato, con i servizi reali, su Linux. Chi verifica vede ora le tolleranze sopra il modulo. Il giudizio di Federico sulla schermata si registra a parte. Cambia soltanto `frontend/`: servizi, contratti e dataset sono quelli della tappa 4.
+
+| Criterio | Esito | Prova |
+| --- | --- | --- |
+| AC16-15 | Riuscito | Test del frontend; browser: una sola richiesta dopo due letture automatiche e un ritorno sulla scheda, sia dopo il successo sia dopo l'errore |
+| AC16-16 | Riuscito | Test del frontend; browser con Produzione spenta e riaccesa: avviso, verifica registrata, «Riprova» riuscita, bozza conservata |
+
+#### Come si comporta
+
+- **Dove.** Sopra il modulo, anche su telefono. Resta anche quando il modulo non c'è, per un pezzo accettato o respinto. In una riverifica su telefono l'ordine è storico, specifica, modulo.
+- **Quando si legge.** Una volta, appena la pagina ha letto il pezzo; poi solo con «Riprova». Senza lotto non parte nulla. Se in quel momento il token sta scadendo, parte dopo il rinnovo. Aprire un altro pezzo è una nuova apertura, quindi una nuova lettura.
+- **Come.** `Reader` ha un'opzione in più, `once`, usata solo da questo riquadro. Senza, resta com'era: un test nuovo fissa che una lettura non periodica fallita, come nel piano, riparte ancora al ritorno sulla scheda.
+- **Risposta controllata** come le altre letture: solo i sei campi, valori ammessi, stessa commessa. Altrimenti non si mostra nulla.
+- **Avviso.** «Specifica non disponibile», il motivo e «La verifica si può registrare anche senza la specifica». Il motivo cambia se a mancare è Qualità o il suo database. Con un 403 la frase sulla registrazione non c'è, perché non sarebbe vera.
+- **«Riprova»** resta al suo posto durante l'attesa, così il modulo non si sposta e il focus non si perde. Quando la specifica arriva il focus passa al riquadro, ma solo se era sul pulsante, e la pagina non scorre.
+- **Un 401 di Qualità** chiude la sessione come nelle altre letture: si vede il solo avviso «Sessione scaduta».
+
+**Due cambiamenti nella pagina del pezzo.** Quando un pezzo torna da riverificare si sposta lo storico e non più il blocco con il modulo: spostarlo avrebbe ripetuto l'avviso e tolto il focus. Per un pezzo senza nulla da fare lo storico sta ora a destra della specifica e non più a tutta larghezza.
+
+#### Test
+
+`npm ci`, lint, tipi e build riusciti; **1366 test in 43 file**, nessuno fallito o saltato. Prima erano 1300 in 41. Il lint segnala il solo avviso che c'era già.
+
+**Attese cambiate nei test esistenti.** Nessun conteggio di richieste: quei test contano da dopo l'apertura della pagina, quando la specifica è già stata chiesta. Cambia soltanto `problems.test.ts`, perché il contratto è in più: i codici distinti passano da 32 a 33.
+
+Il trasporto simulato riproduce gli scenari del dataset, tranne `production-slow`, provato con processi reali nella tappa 4.
+
+**Controprove.** Ogni difetto è stato messo apposta e poi tolto:
+
+| Difetto | Test falliti |
+| --- | --- |
+| Rilettura automatica come nelle altre pagine non periodiche | 1, il ritorno sulla scheda dopo un errore |
+| Rilettura ogni 5 secondi | 9 |
+| Lettura senza attendere il lotto | 22 |
+| «Riprova» senza la guardia sul doppio clic | 1 |
+| Avviso che non si rinnova a ogni tentativo | 1 |
+| Focus non recuperato | 1 |
+| Blocco con il modulo spostato quando il pezzo cambia | 1 |
+
+#### Browser automatizzato, servizi reali
+
+Chromium senza finestra, stack di sviluppo con Keycloak, Produzione e Qualità accese, commessa da 5 pezzi creata per la prova. Le richieste sono contate nella rete del browser.
+
+| Passo | Osservato |
+| --- | --- |
+| Lotto chiuso, poi aperto a pagina aperta | 0 richieste, poi 1 |
+| Specifica letta, 11 secondi e ritorno sulla scheda | Pezzo riletto 3 volte, specifica 1 |
+| Pezzo respinto per le dimensioni | Registrato, difetto nello storico |
+| Produzione spenta, 11 secondi e ritorno sulla scheda | Pezzo riletto 3 volte, specifica 1; un solo avviso |
+| Verifica con Produzione spenta | Registrata; l'avviso resta |
+| «Riprova» con Produzione spenta, da tastiera | Una richiesta, di nuovo l'avviso, focus sul pulsante |
+| «Riprova» con Produzione riaccesa, premuto tre volte | Una richiesta, specifica visibile, bozza conservata |
+| Dopo «Registra», a 1440, 390 e 320 px | Esito interamente visibile e con il focus, in sei prove su sei |
+| Riverifica a 390 px | Ordine corretto |
+
+A 1440, 390 e 320 px: nessuno scorrimento orizzontale, comandi alti almeno 44 px, «±» leggibile. Lo stesso con i testi lunghi quanto ammette il contratto.
+
+**Console.** Nessun errore dell'applicazione. Il browser scrive da sé una riga per ogni risposta 404, a lotto chiuso, e 503, a Produzione spenta.
+
+**Che cosa era simulato:** il ritorno sulla scheda, con l'evento del browser; i testi lunghissimi; un secondo di ritardo in più sulla risposta vera, per vedere l'attesa.
+
+#### Limiti noti
+
+- Nessun lettore di schermo è stato usato: è provato che l'avviso è un elemento nuovo a ogni tentativo e che fra un tentativo e l'altro non cambia.
+- Solo Chromium su Linux. Windows e altri browser non provati.
+- Token in scadenza, 401 e 403 sono provati nei test, non con Keycloak reale.
+- Resta il difetto del focus dopo un doppio clic su «Registra», [registrato in TSK-24](TSK-24-redesign-interfaccia.md).
+
+**Per la tappa 6:** la specifica attraverso Nginx, oltre ai punti indicati alla fine della [terza tappa](#terza-tappa--qualità--31-dicembre-2026) e alla ricerca dei token nello stack. **Per la tappa 7:** memoria, Windows compreso il nuovo file Pact, interfaccia grafica di Postman, dimostrazione.
+
+**Prossimo punto:** giudizio di Federico sulla schermata, poi tappa 6.

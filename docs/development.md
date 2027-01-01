@@ -1,6 +1,6 @@
 ---
 stato: riserva-materiali-verificata-su-linux
-aggiornato: 2026-12-31
+aggiornato: 2027-01-01
 ---
 # Ambiente di sviluppo
 
@@ -1363,7 +1363,7 @@ Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con 
 
 ## Specifica della commessa con gRPC — TSK-16
 
-In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Produzione e Qualità realizzano la lettura; schermata e stack production sono ancora da fare.
+In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Produzione e Qualità realizzano la lettura e la pagina del pezzo la mostra; lo stack production è ancora da fare.
 
 **Come funziona.** Il browser chiede a Qualità `GET /api/quality/work-orders/{orderId}/specification`; Qualità la chiede a Produzione in gRPC, con il token della stessa persona. Avviando i due servizi sullo stesso PC non serve configurare nulla.
 
