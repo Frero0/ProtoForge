@@ -11,6 +11,7 @@ import { Instant } from '../components/Instant';
 import { LastInspectionLine, LotAccepted, LotNotOpen } from '../components/LotParts';
 import { LotMark, LotSummary } from '../components/LotSummary';
 import { PageStatus } from '../components/PageStatus';
+import { SpecificationPanel, useSpecification } from '../components/SpecificationPanel';
 import { inspectionCommand, type PieceState } from '../inspections/commands';
 import { lastInspection, type LastInspection } from '../inspections/last';
 import { allAccepted, defectLabels, nextPiece, outcomeLabels, statusLabels, type Piece, type PieceStatus } from '../inspections/model';
@@ -39,6 +40,8 @@ function PiecePage({ orderId, pieceId }: { orderId: string; pieceId: string }) {
   const [draft, setDraft] = useState<Draft>(); const sent = useRef<LastInspection | undefined>(undefined);
   const confirmed = command.outcome?.kind === 'confirmed';
   useEffect(() => { if (confirmed) setDraft(undefined); }, [confirmed]);
+  // Senza lotto Qualità non chiederebbe nulla a Produzione: si aspetta la prima lettura riuscita del pezzo.
+  const specification = useSpecification(orderId, reading.data !== undefined);
   const { data, error } = reading; const piece = data?.piece; const next = piece?.nextInspectionNumber ?? null;
   const notOpen = error instanceof ApiError && error.code === 'LOT_NOT_FOUND'; const busy = !!command.stage;
   // Una bozza già confermata sparisce; una compilata per un altro numero resta, ma non si può inviare.
@@ -56,18 +59,20 @@ function PiecePage({ orderId, pieceId }: { orderId: string; pieceId: string }) {
   const form = shown && <InspectionForm key="form" pieceId={pieceId} draft={shown} busy={busy} stale={stale} onChange={setDraft} onSubmit={report => {
     setDraft(shown); sent.current = { pieceId, inspectionNumber: shown.number, outcome: report.outcome };
     void command.run(inspectionCommand(api, orderId, pieceId, shown.number, report)); }} />;
-  const work = piece && data && <div key="work" className={`${shared.work} ${styles.work}`}>
+  const work = piece && data && <div className={`${shared.work} ${styles.work}`}>
     {/* Se l'esito del comando ha già annunciato il cambiamento, un secondo annuncio sarebbe un doppione. */}
     {stale && live && <div role={command.outcome && !confirmed ? undefined : 'alert'} className={shared.changed}><h2>Il pezzo è cambiato</h2>
       <p>Il modulo è compilato per la verifica {live.number}, che non è più quella attesa. {next === null ? `Stato attuale: ${statusLabels[piece.status].toLowerCase()}.` : `Ora è attesa la verifica ${next}.`} Leggi lo storico e decidi di nuovo.</p>
       <div className={shared.links}>{next !== null && <button className={`${shared.primary} ${shared.action}`} onClick={() => setDraft({ ...live, number: next })}>Usa il modulo per la verifica {next}</button>}
         <button className={shared.secondary} onClick={() => setDraft(undefined)}>Scarta il modulo</button></div></div>}
+    {/* Sempre allo stesso posto: spostarlo ripeterebbe il suo avviso e toglierebbe il focus a «Riprova». */}
+    <SpecificationPanel reading={specification} />
     {/* Un esito confermato precede il modulo di un'eventuale verifica successiva; gli altri stanno sotto il pulsante che li ha prodotti. */}
     {confirmed ? [outcome, form] : [form, outcome]}
     {allAccepted(data.lot) && <LotAccepted />}
     {piece.status === 'REJECTED' && <p className={styles.waiting}>La rilavorazione la decide Produzione. Quando è completata, il pezzo torna da riverificare dopo qualche secondo, con lo stesso ID.</p>}
     {!confirmed && next === null && nextLink && <section className={shared.panel} aria-labelledby="next-title"><h2 id="next-title">Prossimo pezzo</h2><p className={styles.next}>{nextLink}</p></section>}</div>;
-  const history = piece && <History key="history" piece={piece} />;
+  const history = piece && <History piece={piece} />; const historyFirst = !!shown && !!piece?.inspections.length;
   return <div className={shared.page}>
     <div className={shared.heading}><div><h1><small>Pezzo</small> <span>{pieceId}</span></h1>{piece && <Status status={piece.status} />}</div>
       <div className={shared.links}><Link className={shared.secondary} to={lotPath(orderId)} state={{ lastInspection: last }}>Torna al lotto</Link></div></div>
@@ -75,8 +80,8 @@ function PiecePage({ orderId, pieceId }: { orderId: string; pieceId: string }) {
       {data && <section className={`${shared.about} ${styles.lot}`} aria-labelledby="lot-title"><h2 id="lot-title">Lotto {data.lot.workOrderCode}</h2><LotSummary counts={data.lot.counts} quantity={data.lot.quantity} compact /></section>}</div>
     {notOpen && <LotNotOpen />}
     {!confirmed && <LastInspectionLine last={last} />}
-    {/* In una riverifica lo storico si legge prima del modulo; su due colonne resta comunque a destra. */}
-    {piece && <div className={`${shared.columns} ${styles.columns}`}>{shown && piece.inspections.length > 0 ? [history, work] : [work, history]}</div>}
+    {/* In una riverifica lo storico si legge prima del modulo; su due colonne resta comunque a destra. Cambia posto lo storico, non il lavoro in corso. */}
+    {piece && <div className={`${shared.columns} ${styles.columns}`}>{historyFirst && history}{work}{!historyFirst && history}</div>}
   </div>;
 }
 export function PieceInspection() {

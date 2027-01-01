@@ -1,6 +1,6 @@
 import { ApiError } from './client';
 import { closed, int32, integer, record } from '../validation';
-// Codici e HTTP dei cinque contratti; il test li confronta con gli enum degli OpenAPI.
+// Codici e HTTP dei sei contratti; il test li confronta con gli enum degli OpenAPI.
 const common = { VALIDATION_ERROR: 400, UNSUPPORTED_MEDIA_TYPE: 415, DATABASE_UNAVAILABLE: 503 };
 export const contractCodes = {
   planning: { ...common, ORDER_NOT_FOUND: 404, OPERATION_NOT_FOUND: 404, OPERATION_ALREADY_COMPLETED: 409, MATERIALS_NOT_RESERVED: 409,
@@ -12,6 +12,7 @@ export const contractCodes = {
   maintenance: { ...common, MACHINE_NOT_FOUND: 404, STOPPAGE_CONFLICT: 409, RESTORATION_CONFLICT: 409, MACHINE_ALREADY_STOPPED: 409, MACHINE_NOT_STOPPED: 409,
     STOPPAGE_NUMBER_UNEXPECTED: 409 },
   stoppages: { DATABASE_UNAVAILABLE: 503 },
+  specification: { VALIDATION_ERROR: 400, LOT_NOT_FOUND: 404, DATABASE_UNAVAILABLE: 503, SPECIFICATION_UNAVAILABLE: 503 },
 } as const satisfies Record<string, Record<string, number>>;
 export type Contract = keyof typeof contractCodes;
 export interface Problem { type: string; title: string; status: number; code: string;

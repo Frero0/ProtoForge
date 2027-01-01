@@ -20,10 +20,6 @@
   .columns > .work { grid-column: 1; grid-row: 1; }
   .columns > .history { grid-column: 2; grid-row: 1; }
 }
-/* Nulla da fare qui: lo storico occupa tutto lo spazio. */
-.work:empty { display: none; }
-.columns:has(> .work:empty) { grid-template-columns: minmax(0, 1fr); }
-.columns:has(> .work:empty) > .history { grid-column: 1; }
 
 @container (max-width: 560px) {
   .next { padding-inline: var(--pf-space-16); }

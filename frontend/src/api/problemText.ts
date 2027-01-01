@@ -23,6 +23,7 @@ const texts: Record<string, ProblemText> = {
   LOT_NOT_FOUND: { message: 'Il lotto non è ancora aperto. Può dipendere da lavorazioni da completare, da un’informazione in viaggio o da una commessa inesistente: Qualità non distingue i tre casi.',
     action: 'Attendi: la pagina continua a controllare.' },
   LOT_NOT_OPEN: { message: 'Il lotto non è ancora aperto: la verifica non è stata registrata.', action: 'Attendi l’apertura, poi registra di nuovo.' },
+  SPECIFICATION_UNAVAILABLE: { message: 'Produzione non ha fornito la specifica della commessa.', action: 'Riprova tra poco.' },
   INSPECTION_CONFLICT: { message: 'Questa verifica è già registrata con un contenuto diverso. Non si può correggere.', action: 'Leggi lo storico del pezzo.' },
   PIECE_ALREADY_ACCEPTED: { message: 'Il pezzo è già accettato.', action: 'Passa a un altro pezzo.' },
   REWORK_NOT_COMPLETED: { message: 'Il pezzo è respinto: si riverifica dopo la rilavorazione.', action: 'Attendi Produzione.' },

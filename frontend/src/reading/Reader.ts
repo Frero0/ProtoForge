@@ -7,6 +7,8 @@ export interface ReaderState<T> { data?: T; error?: unknown; loading: boolean; u
 export interface ReaderOptions<T> {
   read: (signal: AbortSignal, current: T | undefined) => Promise<T>;
   periodic: boolean;
+  /** Una sola lettura automatica, riuscita o no: poi legge solo `refresh`. Senza, una lettura non periodica fallita riparte al ritorno sulla scheda. */
+  once?: boolean;
   finished: (data: T) => boolean;
   expired: () => boolean;
   changed: (state: ReaderState<T>) => void;
@@ -35,6 +37,7 @@ export class Reader<T> {
   private held = false;
   /** Lettura dovuta e saltata perché il token era in scadenza: parte dopo il rinnovo. */
   private skipped = false;
+  private attempted = false;
   private disposed = false;
   constructor(private options: ReaderOptions<T>) {}
 
@@ -84,12 +87,13 @@ export class Reader<T> {
   };
   private automatic() {
     if (this.disposed || this.held || this.stopped || this.controller) return;
+    if (this.options.once && this.attempted) return;
     if (this.options.periodic && document.hidden) return;
     if (!this.options.periodic && this.state.updatedAt !== undefined) return;
     if (this.options.expired()) { this.skipped = true; if (this.state.loading) this.emit({ loading: false }); return; }
     this.attempt();
   }
-  private attempt() { this.skipped = false; void this.perform(this.options.read).then(() => this.schedule(), () => this.schedule()); }
+  private attempt() { this.skipped = false; this.attempted = true; void this.perform(this.options.read).then(() => this.schedule(), () => this.schedule()); }
   private async perform(read: ReaderOptions<T>['read']): Promise<T> {
     this.cancel();
     const controller = new AbortController(); this.controller = controller;

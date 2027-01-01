@@ -5,16 +5,17 @@ export interface Reading<T> extends ReaderState<T> {
   expired: boolean;
   control: Pick<Reader<T>, 'refresh' | 'hold' | 'release' | 'readDuringCommand' | 'update'>;
 }
-/** `read` e `finished` devono essere stabili: quando cambiano, la lettura ricomincia. */
-export function useReader<T>({ read, periodic, finished }: Pick<ReaderOptions<T>, 'read' | 'periodic' | 'finished'>): Reading<T> {
+/** `read` e `finished` devono essere stabili: quando cambiano, la lettura ricomincia. Con `enabled` falso non si legge ancora nulla. */
+export function useReader<T>({ read, periodic, once, finished, enabled = true }: Pick<ReaderOptions<T>, 'read' | 'periodic' | 'once' | 'finished'> & { enabled?: boolean }): Reading<T> {
   const { expired, isExpired, limit } = useTokenExpiry();
   const [state, setState] = useState<ReaderState<T>>({ loading: true });
   const reader = useRef<Reader<T> | null>(null);
   useEffect(() => {
-    const current = new Reader<T>({ read, periodic, finished, expired: isExpired, changed: setState });
+    if (!enabled) return;
+    const current = new Reader<T>({ read, periodic, once, finished, expired: isExpired, changed: setState });
     reader.current = current; current.start();
     return () => current.dispose();
-  }, [read, periodic, finished, isExpired]);
+  }, [read, periodic, once, finished, enabled, isExpired]);
   // Una nuova scadenza fa partire solo una lettura che era stata saltata.
   useEffect(() => { reader.current?.resume(); }, [limit]);
   const control = useMemo<Reading<T>['control']>(() => ({
