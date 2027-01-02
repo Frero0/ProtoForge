@@ -1143,7 +1143,7 @@ Le prove non toccano lo stack definitivo:
 | `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, US02, US03, specifica della commessa, riavvio, guasti, memoria, backup e ripristino | Con `--part operation` o `--part copies` da 3 a 4 minuti ciascuna; senza `--part`, tutte le fasi insieme |
 | `python3 tools/testing/realm-parity.py --project <progetto>` | Realm production uguale a quello dello stack locale acceso, salvo le differenze elencate nel file. Aggiunge al realm locale ruoli e utenti degli script di sviluppo | Pochi secondi |
 
-Su Windows `production-checks.py` richiede circa 6 minuti e `production-stack.py --part operation` circa 12: 701 secondi per l'esecuzione completa, misurata con 18 fasi; con TSK-16 sono 21 e su Windows non sono ancora state eseguite. La parte `copies` usa segnali e permessi di Linux: su Windows non va eseguita.
+Su Windows `production-checks.py` richiede circa 6 minuti e `production-stack.py --part operation` circa 15: 909 secondi il 2 gennaio 2027, con 21 fasi riuscite su 21. La parte `copies` usa segnali e permessi di Linux: su Windows non va eseguita.
 
 **Uscita verso Internet.** Con Docker Engine su Linux esce soltanto Keycloak, per gli accessi con Google e GitHub. Con Docker Desktop il blocco di Nginx **non è garantito**: può uscire anche lui, nessun altro. Il limite è accettato perché Nginx inoltra soltanto verso i servizi interni indicati nella sua configurazione; i dettagli sono nella [scheda](tasks/TSK-15-stack-production.md#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
 
@@ -1324,7 +1324,7 @@ Il ripristino crea **uno stack nuovo** accanto a quello di partenza, che resta c
 
 1. Fare una [copia](#10-fare-una-copia): i dati aggiornati non tornano alla versione precedente.
 2. Aggiornare la repository e leggere il nuovo commit, come al [punto 5](#5-accendere-lo-stack).
-3. Eseguire `python3 tools/production/stack.py avvia --commit <nuovo commit>`. *Risultato:* «Stack acceso», con gli stessi dati. Le reti nuove nascono da sole. **[Provato]** fra due versioni con lo stesso schema dei dati, anche con una rete in più; **[Non provato]** con una versione che lo cambia
+3. Eseguire `python3 tools/production/stack.py avvia --commit <nuovo commit>`. *Risultato:* «Stack acceso», con gli stessi dati. Le reti nuove nascono da sole. **[Provato]** fra due versioni con lo stesso schema dei dati, anche con una rete in più e sullo stack definitivo; **[Non provato]** con una versione che lo cambia
 
 #### Problemi comuni
 
@@ -1364,7 +1364,7 @@ Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con 
 
 ## Specifica della commessa con gRPC — TSK-16
 
-In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Produzione e Qualità realizzano la lettura e la pagina del pezzo la mostra, anche nello [stack production](#stack-production-completo).
+Riferimenti: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Produzione e Qualità realizzano la lettura e la pagina del pezzo la mostra, anche nello [stack production](#stack-production-completo).
 
 **Come funziona.** Il browser chiede a Qualità `GET /api/quality/work-orders/{orderId}/specification`; Qualità la chiede a Produzione in gRPC, con il token della stessa persona. Avviando i due servizi sullo stesso PC non serve configurare nulla.
 
@@ -1424,7 +1424,7 @@ Le richieste Postman sono nella [collection di Qualità](../tools/postman/README
 
 ### Dimostrazione della specifica
 
-Cinque passi, circa dieci minuti, sullo stack di sviluppo; il passo 4 usa lo stack production. **Provati su Linux** il 2 gennaio 2027 i passi 1, 2, 3 e 5, con il browser automatizzato e poi da Federico. **Non provati:** il passo 4, che Federico prova dopo il merge mentre aggiorna lo stack definitivo, e tutti i comandi di Windows.
+Cinque passi, circa dieci minuti, sullo stack di sviluppo; il passo 4 usa lo stack production. **Provati su Linux** il 2 gennaio 2027: i passi 1, 2, 3 e 5 con il browser automatizzato e poi da Federico, il passo 4 da Federico sullo stack definitivo. **Non provati** i comandi di Windows: di quelli per grpcurl sono stati controllati solo la sintassi e il passaggio degli argomenti. Esiti nella [scheda](tasks/TSK-16-comunicazione-grpc.md#chiusura-documentale--2-gennaio-2027).
 
 **Prima di cominciare.** Servono lo [stack di sviluppo](#stack-protoforge-tsk14) acceso, Produzione, Qualità e frontend avviati, e un lotto aperto con tre pezzi da verificare. Se manca, con `production-demo`:
 

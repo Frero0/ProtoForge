@@ -1,5 +1,5 @@
 ---
-stato_documento: in-corso
+stato_documento: conclusa
 aggiornato: 2027-01-02
 ---
 # TSK-16 — Comunicazione ulteriore con gRPC
@@ -8,7 +8,7 @@ aggiornato: 2027-01-02
 
 TSK-16 apre la fase 9 «Addizionali» della [sequenza](../project-sequence.md#9--addizionali). Porta avanti [A01](../requirements/README.md): un meccanismo di comunicazione fra servizi in più, oltre a REST e RabbitMQ.
 
-Oggi chi verifica un pezzo può respingerlo perché «fuori tolleranza», ma la schermata non dice quali sono le tolleranze. Al termine, nella pagina del pezzo, **sopra il modulo della verifica**, compaiono tolleranze, materiale, titolo e revisione della specifica. Qualità li chiede a Produzione con gRPC. Se Produzione è spenta la pagina lo dice, offre «Riprova» e la verifica si registra lo stesso.
+Prima di TSK-16 chi verificava un pezzo poteva respingerlo perché «fuori tolleranza», ma la schermata non diceva quali fossero le tolleranze. Ora, nella pagina del pezzo, **sopra il modulo della verifica**, compaiono tolleranze, materiale, titolo e revisione della specifica. Qualità li chiede a Produzione con gRPC. Se Produzione è spenta la pagina lo dice, offre «Riprova» e la verifica si registra lo stesso.
 
 Termini usati qui:
 
@@ -23,7 +23,7 @@ Termini usati qui:
 
 Riferimenti: [ADR-0012 Accettata](../adr/0012-comunicazione-grpc-proposta.md) per le decisioni; [contratto](../../contracts/work-order-specification/README.md) per campi, stati e scenari; [US02](../requirements/US02.md), AC02-01 e AC02-06; [ADR-0005](../adr/0005-riserva-materiali-proposta.md) per i permessi fra servizi; [ADR-0011](../adr/0011-stack-production-proposta.md) per lo stack e la memoria.
 
-Responsabile e autore **Federico**, revisore **Davide**. Assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la [PR #58](https://github.com/Frero0/ProtoForge/pull/58) in `a1d1aae`; l'esecuzione è in corso.
+Responsabile e autore **Federico**, revisore **Davide**. Assegnazione e stato autorevoli nel [registro](BOARD.md). La preparazione è integrata con la [PR #58](https://github.com/Frero0/ProtoForge/pull/58) in `a1d1aae`, l'applicativo con la [PR #59](https://github.com/Frero0/ProtoForge/pull/59) in `9c166cb`; esito e limiti nella [chiusura](#chiusura-documentale--2-gennaio-2027).
 
 ## Ambito
 
@@ -145,7 +145,7 @@ Nella [prova definitiva di TSK-15](TSK-15-stack-production.md#prova-definitiva-d
 | --- | --- | --- |
 | Preparazione documentale | `docs/tsk-16-preparazione`, da origin/main `9ac933475e5f7fdf66ddd898b22696f08480fa5a`, verificato con fetch il 30 dicembre 2026 | PR verso main; Pronta decorre dall'integrazione |
 | Esecuzione applicativa | `feat/tsk-16-grpc`, da origin/main `a1d1aae73c6758415b891530b19701ad5d886e22`, verificato con fetch il 30 dicembre 2026 | PR verso main con `ci` verde e branch aggiornato |
-| Chiusura documentale | Da main dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
+| Chiusura documentale | `docs/tsk-16-chiusura`, da main `9c166cbbd95759ca3a6b3f7db1beb105948710a8`, dopo il merge applicativo verificato | PR verso main; Conclusa decorre dall'integrazione della chiusura |
 
 Worktree separati dal clone principale. Il revisore segue la [procedura](README.md#ruolo-del-revisore) e non modifica il branch dell'autore.
 
@@ -209,7 +209,7 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | [Riuscita](#quarta-tappa--contratto-e-guasti--31-dicembre-2026) su Linux; AC16-11 e AC16-13 si completano nello stack, tappa 6 |
 | 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | [Riuscita](#quinta-tappa--schermata--1-gennaio-2027) nei test e nel browser automatizzato; giudizio positivo di Federico |
 | 6. Stack production | Rete, prova delle reti, specifica attraverso Nginx, spegnimento e ricreazione di Produzione | AC16-04, 11, 13, 17, 18, 19, 20 | [Riuscita](#sesta-tappa--stack-production--1-gennaio-2027) su Linux, memoria compresa |
-| 7. Consegna | Windows, guida, dimostrazione, evidenze | AC16-21…23 | [In corso](#settima-tappa--consegna--2-gennaio-2027): riuscita la prova di Federico; mancano Windows e, dopo il merge, la rete dedicata sullo stack definitivo |
+| 7. Consegna | Windows, guida, dimostrazione, evidenze | AC16-21…23 | [Riuscita](#settima-tappa--consegna--2-gennaio-2027); Windows, rete dedicata sullo stack definitivo e merge nella [chiusura](#chiusura-documentale--2-gennaio-2027) |
 
 **La prima tappa può fermare il lavoro.**
 
@@ -741,7 +741,7 @@ Provato prima del merge, su un progetto usa e getta: acceso con `stack.py` e imm
 
 ### Settima tappa — consegna — 2 gennaio 2027
 
-**In corso.** Guida e dimostrazione sono scritte e provate su Linux, anche da Federico; restano la prova di Davide su Windows e, dopo il merge, il passo 4. Cambiano soltanto documenti: nessun codice, contratto o test.
+**Esito: riuscita.** Guida e dimostrazione sono scritte e provate su Linux, anche da Federico. La prova di Davide su Windows e il passo 4, successivi a questa tappa, sono nella [chiusura](#chiusura-documentale--2-gennaio-2027). Cambiano soltanto documenti: nessun codice, contratto o test.
 
 #### Due decisioni di Federico
 
@@ -773,7 +773,7 @@ Provati dall'inizio alla fine su Linux, sullo stack di sviluppo `protoforge-tsk1
 | 1. Specifica e pezzo respinto | Specifica sopra il modulo; pezzo 18 registrato «Respinto · Dimensione fuori tolleranza» |
 | 2. Produzione spenta | Avviso, anche dopo un «Riprova» a vuoto; pezzo 19 accettato e registrato; log di Qualità `UNREACHABLE`; con Produzione riaccesa «Riprova» mostra la specifica |
 | 3. Contratto e codice generato | Un solo `.proto`, sei classi generate, nessuna nella repository |
-| 4. Rete dedicata | **Non eseguito:** lo prova Federico durante l'aggiornamento dello stack definitivo, dopo il merge |
+| 4. Rete dedicata | Non eseguito in questa tappa; riuscito dopo il merge, nella [chiusura](#chiusura-documentale--2-gennaio-2027) |
 | 5. Chiamata gRPC diretta | Con `quality-demo` i sei campi; con `production-demo` `PermissionDenied`. Comandi presi dal testo della guida |
 
 La commessa era già pronta dalla tappa 5: crearla non è stato ripetuto. Il browser automatizzato non vale come giudizio di una persona.
@@ -784,7 +784,9 @@ La commessa era già pronta dalla tappa 5: crearla non è stato ripetuto. Il bro
 
 #### Istruzioni per la prova su Windows, AC16-22
 
-Per Davide. PowerShell, dalla radice di un worktree pulito sull'ultimo commit della PR #59. Gli esiti attesi sono quelli di Linux. Nessuno di questi comandi è stato provato su Windows con il codice attuale.
+Per Davide. PowerShell, dalla radice di un worktree pulito sull'ultimo commit della PR #59. Gli esiti attesi sono quelli di Linux. Davide li ha eseguiti il 2 gennaio 2027: risultati nella [chiusura](#chiusura-documentale--2-gennaio-2027).
+
+**Node 26.15.0 serve nei punti 4 e 5**, perché anche `build-images.py` costruisce il frontend. Va attivato in ogni terminale nuovo, come nella [guida](../development.md#installazione-affiancata-della-toolchain): con un altro Node predefinito `npm ci` si ferma.
 
 ```powershell
 git fetch origin
@@ -831,7 +833,7 @@ git diff --no-index --ignore-cr-at-eol --stat contracts/work-order-specification
 
 *Atteso:* sei `BUILD SUCCESS`, ogni volta 21 test in Produzione e 16 in Qualità; nessuna differenza nel file Pact. L'avviso su `CRLF` non è un errore.
 
-**3. Processi reali della specifica.** Docker Desktop acceso.
+**3. Processi reali della specifica.** Docker Desktop acceso. **Attenzione:** `pip install` agisce sul Python comune del PC e può aggiornare altri pacchetti; nella prova di Davide `cffi` è passato da 1.17.1 a 2.1.1. Per evitarlo, usare prima un ambiente Python separato (`venv`).
 
 ```powershell
 python -m pip install cryptography jsonschema
@@ -843,7 +845,7 @@ python tools/testing/work-order-specification-distributed.py
 
 *Atteso:* ultima riga `ALL WORK-ORDER-SPECIFICATION CHECKS PASSED su Windows …`. Su Linux dura circa 50 secondi.
 
-**4. Frontend.** Node 26.15.0 attivo.
+**4. Frontend.** Node 26.15.0 attivo, come indicato sopra.
 
 ```powershell
 cd frontend
@@ -858,7 +860,7 @@ git status --short
 
 *Atteso:* 1366 test in 43 file, nessuno fallito; un solo avviso del lint, che c'era già; `git status` vuoto.
 
-**5. Stack production.** Circa 20 minuti in tutto. Il primo comando costruisce le immagini di questo commit, perché quelle pubblicate esistono solo dopo il merge.
+**5. Stack production.** Node 26.15.0 attivo, come indicato sopra. Circa 23 minuti in tutto. Il primo comando costruisce le immagini di questo commit, perché quelle pubblicate esistono solo dopo il merge.
 
 ```powershell
 python tools/development/build-images.py
@@ -872,11 +874,11 @@ python tools/testing/production-stack.py --part operation
 
 #### Esito di ogni criterio
 
-Prove su Linux e in CI, salvo dove è scritto altro.
+Prove su Linux e in CI, salvo dove è scritto altro. Aggiornato alla [chiusura](#chiusura-documentale--2-gennaio-2027), dove sono i numeri di Windows.
 
 | ID | Esito | Prova | Limiti |
 | --- | --- | --- | --- |
-| AC16-01 | Riuscito | Build da zero in CI e sul PC; un solo `.proto`, `git status` pulito. Windows riuscito nella [prima tappa](#esito-su-windows--30-dicembre-2026) | Windows da ripetere sul codice finale |
+| AC16-01 | Riuscito | Build da zero in CI e sul PC; un solo `.proto`, `git status` pulito. Riuscito anche su Windows, sul codice finale | — |
 | AC16-02 | Riuscito | `SpecificationGrpcTests`; runner; stack: uguale al database e alla lettura REST | — |
 | AC16-03 | Riuscito | Tutta la tabella `permissions.grpc`, con token firmati | — |
 | AC16-04 | Riuscito | Test del servizio e stack: 14 rotte REST con 403, altri metodi `UNIMPLEMENTED` | — |
@@ -885,21 +887,92 @@ Prove su Linux e in CI, salvo dove è scritto altro.
 | AC16-07 | Riuscito | Zero chiamate in ogni caso, nei test e nel runner | — |
 | AC16-08 | Riuscito | Tutti i casi di `statusMapping`; runner con il token rifiutato | — |
 | AC16-09 | Riuscito | Tutti i casi di `grpcResponses`, più ogni campo mancante | — |
-| AC16-10 | Riuscito | Runner: 503 al massimo dopo 3,03 s su 5, una sola chiamata | Una sola esecuzione misurata |
+| AC16-10 | Riuscito | Runner: 503 al massimo dopo 3,03 s su 5, una sola chiamata; su Windows 3,06 s | Una sola esecuzione misurata per sistema |
 | AC16-11 | Riuscito | Runner 0,18 s; stack 0,2 s, e 0,1 s con container ricreato, su 10 | Guasto lungo provato solo nei test di Qualità |
-| AC16-12 | Riuscito | Runner: verifica in 14 ms con 25 letture in attesa | Una sola esecuzione misurata |
+| AC16-12 | Riuscito | Runner: verifica in 14 ms con 25 letture in attesa; su Windows 30 ms | Una sola esecuzione misurata per sistema |
 | AC16-13 | Riuscito | Ricerca dei token usati in log, risposte, contratti ed evidenze: nessuno | Può sfuggire un token tagliato sotto 47 caratteri; non cercato quello fra Produzione e Magazzino |
-| AC16-14 | Riuscito | Pact dai due lati; campi tolti o rinumerati fanno fallire. Ripetuto tre volte in un clone nuovo il 2 gennaio: 21 e 16 test, file senza differenze | Windows da ripetere: il file Pact è cambiato dopo la prova di Davide |
+| AC16-14 | Riuscito | Pact dai due lati; campi tolti o rinumerati fanno fallire. Ripetuto tre volte in un clone nuovo il 2 gennaio: 21 e 16 test, file senza differenze. Ripetuto tre volte anche su Windows, con il file Pact finale e gli stessi numeri | — |
 | AC16-15 | Riuscito | Test del frontend; browser automatizzato | Solo Chromium |
 | AC16-16 | Riuscito | Test del frontend; browser automatizzato, ripetuto il 2 gennaio; giudizio positivo di Federico sulla schermata | Nessun lettore di schermo usato |
-| AC16-17 | Riuscito | `production-stack.py`, sul PC e in CI | Su Linux la 9090 resta raggiungibile dal PC, come la 8080. Docker Desktop non provato |
-| AC16-18 | Riuscito | `production-stack.py`, sul PC e in CI | Pagina non aperta in un browser su quello stack |
+| AC16-17 | Riuscito | `production-stack.py`, sul PC, in CI e su Windows con Docker Desktop; rete controllata anche sullo stack definitivo | Su Linux la 9090 resta raggiungibile dal PC, come la 8080. Con Docker Desktop Nginx può uscire verso Internet |
+| AC16-18 | Riuscito | `production-stack.py`, sul PC e in CI; pagina del pezzo aperta da Federico sullo stack definitivo | — |
 | AC16-19 | Riuscito | [Misura](#memoria-ac16-19) entro il criterio, con i limiti attuali | Una sola misura, con 30.733 MiB; per 16 GB c'è una [stima](#stima-della-memoria-per-il-pc-da-16-gb) |
 | AC16-20 | Riuscito | Confronto con main ripetuto il 2 gennaio: nessuna differenza | — |
 | AC16-21 | Riuscito | [Run di CI](https://github.com/Frero0/ProtoForge/actions/runs/53144168128) su `72b528c`, tutti i job verdi, US02 e US03 comprese; collection eseguita con Newman | Interfaccia grafica di Postman non usata |
-| AC16-22 | **Da eseguire** | Solo la [prima tappa](#esito-su-windows--30-dicembre-2026) è stata provata su Windows | [Istruzioni](#istruzioni-per-la-prova-su-windows-ac16-22) |
-| AC16-23 | **In parte** | Passi 1, 2, 3 e 5 provati, con il browser automatizzato e poi da Federico; comandi nella guida | Manca il passo 4, dopo il merge |
+| AC16-22 | Riuscito | Cinque punti su cinque, da Davide su `5ad60be`: [numeri, durate e memoria](#chiusura-documentale--2-gennaio-2027) | Parte `copies` non eseguita su Windows |
+| AC16-23 | Riuscito | Passi 1, 2, 3 e 5 provati con il browser automatizzato e poi da Federico; passo 4 provato da Federico sullo stack definitivo; comandi nella guida | Comandi PowerShell della dimostrazione non eseguiti |
 
 **Nessun codice dopo le prove complete.** L'ultimo commit che cambia codice o test è `292d159`; `git diff --stat 292d159 HEAD` elenca soltanto file `.md`. Il run di CI indicato è partito dopo quel commit.
 
-**Prove non eseguite:** Windows sul codice finale; interfaccia grafica di Postman; lettore di schermo e browser diversi da Chromium; rete dedicata sullo stack definitivo; memoria su un PC da 16 GB.
+**Prove non eseguite:** l'elenco finale è nella [chiusura](#prove-non-eseguite-e-limiti).
+
+### Chiusura documentale — 2 gennaio 2027
+
+Responsabile e autore **Federico**, revisore **Davide**. Il branch `docs/tsk-16-chiusura` parte da origin/main `9c166cbbd95759ca3a6b3f7db1beb105948710a8`, verificato con fetch, in un worktree separato. Cambiano soltanto documenti.
+
+| Integrazione verificata | Valore |
+| --- | --- |
+| Preparazione | [PR #58](https://github.com/Frero0/ProtoForge/pull/58), in `a1d1aae` |
+| Applicativo | [PR #59](https://github.com/Frero0/ProtoForge/pull/59), squash `9c166cbbd95759ca3a6b3f7db1beb105948710a8`; genitore unico `49396b08d165009f1ef8c275680c4332e6a37b8d`; albero `62a35508a3cd8173b523cb1f66530220cb8d3408`, identico a quello dell'head approvato `5ad60be213c6737474c399bbc3331cc985f4e163` |
+| Revisione | [Review 6589195701 di Davide](https://github.com/Frero0/ProtoForge/pull/59#pullrequestreview-6589195701), APPROVATA su quell'head il 2 gennaio 2027; nessun rilievo bloccante |
+| CI su main | [run 53278226974](https://github.com/Frero0/ProtoForge/actions/runs/53278226974), da push su `9c166cb`, verde al primo tentativo in tutti i job, compreso `publish` |
+| Immagini | Sei, pubblicate con l'etichetta di quel commit; impronte nel registro uguali a quelle delle immagini provate dalla CI |
+
+TSK-16 è **Conclusa**, con decorrenza dall'integrazione di questa registrazione e senza PR di stato successive. [A01](../requirements/README.md) è realizzato e provato.
+
+#### Windows, AC16-22
+
+**Riuscito.** Prove automatizzate di Davide su `5ad60be`, con le [istruzioni](#istruzioni-per-la-prova-su-windows-ac16-22) qui sopra; i cinque punti sono riusciti al primo tentativo. Windows 11 Home build 26300, 16 GB di memoria; Docker Desktop 4.43.2 con 7,57 GiB assegnati; Java Temurin 25.0.5.1+2, Python 3.13.1, Node 26.15.0 con npm 12.2.3.
+
+| Punto | Esito | Durata | Memoria libera minima |
+| --- | --- | --- | --- |
+| 1. Plugin e build da zero | 170 test in Produzione e 67 in Qualità, nessun errore o test saltato | 154 s e 123 s | 3423 MiB |
+| 2. Test di contratto, tre volte | 6 volte su 6, con 21 test in Produzione e 16 in Qualità; file Pact senza differenze | 342 s in tutto | 3852 MiB |
+| 3. Processi reali | Con Produzione lenta 503 entro 3,06 s; verifica registrata in 30 ms con 25 letture in attesa; ripresa in 0,37 s; nessuno dei 20 token trovato | 129 s | 4095 MiB |
+| 4. Frontend | 1366 test in 43 file; un solo avviso del lint, già noto | 91 s in tutto | 4674 MiB |
+| 5. Stack production | Sei immagini; 19 gruppi di casi; 21 fasi su 21 | 119 s, 359 s e 909 s | 2532 MiB |
+
+**Con Docker Desktop**, dal punto 5:
+
+- la 9090 si apre solo nella rete della specifica e soltanto Qualità la raggiunge, anche dopo arresto, ricreazione e interruzione di tutto lo stack;
+- con Produzione in un container ricreato, a un altro indirizzo, la lettura riprende in 2,5 s;
+- nessuno dei 78 token cercati compare nei log o nelle risposte d'errore;
+- nessun container esaurisce la memoria; picchi di 430 MiB in Produzione e 418 in Qualità, su 512. La misura sotto carico dura 10 secondi: non è quella di AC16-19.
+
+La **parte `copies` non è stata eseguita su Windows**: usa segnali e permessi di Linux. È riuscita in CI.
+
+#### Aggiornamento dello stack definitivo
+
+Riuscito il 2 gennaio 2027 sul PC Linux di Federico, da `9ff6dd3` a `9c166cb`, con la procedura della [guida](../development.md#12-passare-a-una-versione-più-recente) e le immagini pubblicate.
+
+- **Copia** fatta prima e completata, senza eventi in attesa.
+- **Aggiornamento** terminato con «Stack acceso»: otto container sani, nessun riavvio inatteso, nessun esaurimento di memoria.
+- **Dati conservati:** stessi due volumi e stesse undici reti. Il contenuto dei database non è stato confrontato tabella per tabella, come invece nella [prova prima del merge](#aggiornamento-di-uno-stack-già-esistente).
+- **Una rete in più**, interna, con soli Produzione e Qualità. La 9090 non è pubblicata sul PC.
+- La pagina di accesso offre ancora Google e GitHub.
+
+#### Prova di Federico sullo stack definitivo, AC16-23
+
+Dopo l'aggiornamento, nel proprio browser e con il proprio utente, Federico ha percorso la nuova interfaccia da una commessa creata per la prova fino al lotto e alla pagina di un pezzo, con il riquadro della specifica. Ha dichiarato: «si tutto ok». Ha poi eseguito il comando del **passo 4** e confermato di aver visto solo Produzione e Qualità. Con i passi 1, 2, 3 e 5 già provati, la dimostrazione è stata provata per intero. La commessa resta nello stack.
+
+#### Rilievi non bloccanti di Davide
+
+| Rilievo | Esito |
+| --- | --- |
+| Node 26.15.0: le istruzioni non dicono come attivarlo | Aggiunto il rimando alla guida, valido per i punti 4 e 5 |
+| `pip install` agisce sul Python comune del PC | Aggiunto l'avviso, con l'ambiente separato come alternativa |
+| Tempi e fasi su Windows nella guida | Aggiornati: 909 secondi, 21 fasi riuscite, parte `operation` |
+| Memoria di PostgreSQL | Registrata qui sotto |
+
+**Memoria di PostgreSQL.** Il picco è stato 381 MiB su 384 su Windows e 322 su Linux. Comprende la cache dei file, che il sistema può liberare; nessun esaurimento di memoria. **Decisione di Federico del 2 gennaio 2027: il limite non cambia.** Va ricontrollato in TSK-17, o prima se compare un esaurimento di memoria.
+
+#### Prove non eseguite e limiti
+
+- **Windows:** parte `copies`; permessi dei file in `production-checks.py`; dimostrazione della guida, compresi i comandi PowerShell per grpcurl, controllati solo nella sintassi e nel passaggio degli argomenti; prova manuale nel browser; misura lunga della memoria sotto carico.
+- **Firewall di Windows:** sul PC di Davide esisteva già una regola per Java; che cosa succede dove manca non è provato.
+- **Ovunque:** interfaccia grafica di Postman; lettore di schermo; prove automatizzate con browser diversi da Chromium.
+- **Memoria su un PC da 16 GB con Linux:** c'è solo la [stima](#stima-della-memoria-per-il-pc-da-16-gb).
+- **Nginx può uscire verso Internet con Docker Desktop**, come già in [TSK-15](TSK-15-stack-production.md#limiti).
+- Restano i limiti scritti per ogni criterio nella [tabella](#esito-di-ogni-criterio).
+
+Il prossimo task nell'[ordine di esecuzione](../project-sequence.md#ordine-di-esecuzione) è TSK-18. Questa chiusura non lo prepara, non lo assegna e non lo avvia.
