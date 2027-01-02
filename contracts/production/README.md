@@ -1,6 +1,6 @@
 ---
 stato: concordato
-aggiornato: 2026-12-30
+aggiornato: 2027-01-02
 ---
 # Prima commessa: contratto concordato per TSK-03
 
@@ -74,6 +74,6 @@ I test del contratto devono coprire creazione/rilettura, secondo esempio, valida
 
 Le [convenzioni Postman](../../docs/testing/postman.md) si applicano alle nuove API: ID e codice della prova sono variabili locali, token non versionati. Distinguere il dataset di base dai dati creati dalle prove e registrare come ripetere un caso senza cancellare database altrui.
 
-La specifica salvata nella commessa sarà leggibile anche da chi verifica i pezzi, attraverso Qualità, con il contratto della [specifica della commessa](../work-order-specification/README.md), da realizzare con TSK-16. È una lettura gRPC separata: queste rotte REST restano riservate al ruolo `production` e non cambiano.
+La specifica salvata nella commessa è leggibile anche da chi verifica i pezzi, attraverso Qualità, con il contratto della [specifica della commessa](../work-order-specification/README.md), realizzato con TSK-16. È una lettura gRPC separata: queste rotte REST restano riservate al ruolo `production` e non cambiano.
 
 Questo primo contratto non impone contratti dei servizi futuri. Le evoluzioni devono preservare i consumatori già introdotti o essere concordate e versionate; non si aggiunge oggi un secondo prefisso URL solo perché il file ha una versione.
