@@ -80,6 +80,11 @@ class EventConsumptionTests {
         }
     }
     private static long count(CharSequence log, String text) { return log.toString().lines().filter(l -> l.contains(text)).count(); }
+    /** The service writes the line after the commit: the row may be visible before the line. Then it must be there once only. */
+    private static void logged(CharSequence log, String text) throws InterruptedException {
+        await("riga «" + text + "»", () -> count(log, text) > 0);
+        assertThat(count(log, text)).as(text).isEqualTo(1);
+    }
     private int rows(String table) { return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class); }
     private Map<String, String> inbox() {
         var result = new HashMap<String, String>();
@@ -218,7 +223,7 @@ class EventConsumptionTests {
         publish(mill);
         listen(true);
         await("terzo tentativo", () -> inbox().containsKey(id(mill)));
-        assertThat(count(log, id(mill) + ": APPLIED, tentativo 3")).isEqualTo(1);
+        logged(log, id(mill) + ": APPLIED, tentativo 3");
         var times = new ArrayList<>(calls);
         assertThat(Duration.ofNanos(times.get(1) - times.get(0))).isBetween(Duration.ofMillis(990), Duration.ofMillis(2000));
         assertThat(Duration.ofNanos(times.get(2) - times.get(1))).isBetween(Duration.ofMillis(2990), Duration.ofMillis(4500));

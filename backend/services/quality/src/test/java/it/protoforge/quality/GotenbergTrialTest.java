@@ -210,8 +210,21 @@ class GotenbergTrialTest {
         // A file that should have come with the page makes the conversion fail. An address refused by the outbound rules does not: the
         // resource is left out and the refusal is in the log. That no request leaves is proved by tools/testing/gotenberg-trial.py.
         assertThat(convert(dataset("<img src=\"manca.png\">")).statusCode()).isEqualTo(409);
-        convert(dataset("<img src=\"http://192.0.2.1/esterna.png\">"));
-        assertThat(GOTENBERG.getLogs()).contains("outbound request blocked").contains("http://192.0.2.1/esterna.png").doesNotContain("Superficie ripresa");
+        var trace = UUID.randomUUID().toString();
+        var refused = conversion(ROUTE, dataset("<img src=\"http://192.0.2.1/esterna.png\">"));
+        pdf(CLIENT.send(HttpRequest.newBuilder(refused, (name, value) -> true).header("Gotenberg-Trace", trace).build(), BodyHandlers.ofByteArray())).close();
+        assertThat(logsOf(trace)).contains("outbound request blocked").contains("http://192.0.2.1/esterna.png").doesNotContain("Superficie ripresa");
+    }
+
+    /** All the lines so far, once the last one of the given request has arrived: Docker delivers them after the answer. */
+    private static String logsOf(String trace) throws InterruptedException {
+        long end = System.nanoTime() + Duration.ofSeconds(20).toNanos();
+        while (true) {
+            String logs = GOTENBERG.getLogs();
+            if (logs.lines().anyMatch(line -> line.contains("request handled") && line.contains(trace))) return logs;
+            assertThat(System.nanoTime()).as("riga finale della richiesta " + trace).isLessThan(end);
+            Thread.sleep(20);
+        }
     }
 
     @Test

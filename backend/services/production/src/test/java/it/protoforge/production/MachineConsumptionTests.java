@@ -75,6 +75,11 @@ class MachineConsumptionTests {
         }
     }
     private static long count(CharSequence log, String text) { return log.toString().lines().filter(l -> l.contains(text)).count(); }
+    /** The service writes the line after the commit: the row may be visible before the line. Then it must be there once only. */
+    private static void logged(CharSequence log, String text) throws InterruptedException {
+        await("riga «" + text + "»", () -> count(log, text) > 0);
+        assertThat(count(log, text)).as(text).isEqualTo(1);
+    }
     private static String id(JsonNode event) { return event.get("eventId").asString(); }
     private String result(JsonNode event) {
         return jdbc.queryForList("SELECT result FROM inbox_events WHERE event_id=?::uuid", String.class, id(event)).stream().findFirst().orElse(null);
@@ -195,7 +200,7 @@ class MachineConsumptionTests {
         assertThat(version(SAW)).isEqualTo(-1);
         // Published again by hand: two more failures, then the third attempt succeeds.
         received(event, "APPLIED");
-        assertThat(count(log, id(event) + ": APPLIED, tentativo 3")).isEqualTo(1);
+        logged(log, id(event) + ": APPLIED, tentativo 3");
     }
 
     @Test
