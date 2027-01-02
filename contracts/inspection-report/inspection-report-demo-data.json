@@ -379,6 +379,11 @@
     }
   ],
   "reports": {
+    "criteria": [
+      "AC18-05",
+      "AC18-06",
+      "AC18-08"
+    ],
     "description": "Dati di partenza in Qualità e in Produzione, e testo che il PDF deve contenere. I campi interni (workOrderId, inspectionId, reworkId) servono a preparare i dati e non si stampano.",
     "comparison": [
       "Il testo si estrae dal PDF con uno strumento diverso da quello che lo genera, nell’ordine in cui è scritto nel file e senza riordinarlo per posizione.",
@@ -848,6 +853,9 @@
       }
     ],
     "limits": {
+      "criteria": [
+        "AC18-15"
+      ],
       "description": "Casi da generare nelle prove: con il massimo di pezzi e di verifiche, ciascuna con una nota di 500 caratteri.",
       "cases": [
         {
@@ -1465,7 +1473,8 @@
       "id": "gotenberg-slow",
       "criteria": [
         "AC18-10",
-        "AC18-12"
+        "AC18-12",
+        "AC18-16"
       ],
       "setup": "PF026 finito, PFD005 con lotto aperto; Gotenberg riceve la richiesta e non risponde",
       "steps": [
