@@ -1424,7 +1424,7 @@ Le richieste Postman sono nella [collection di Qualità](../tools/postman/README
 
 ### Dimostrazione della specifica
 
-Cinque passi, circa dieci minuti, sullo stack di sviluppo; il passo 4 usa lo stack production. **Provati su Linux** il 2 gennaio 2027 i passi 1, 2, 3 e 5, con il browser automatizzato per la parte grafica. **Non provati:** il passo 4, che Federico prova dopo il merge mentre aggiorna lo stack definitivo, e tutti i comandi di Windows.
+Cinque passi, circa dieci minuti, sullo stack di sviluppo; il passo 4 usa lo stack production. **Provati su Linux** il 2 gennaio 2027 i passi 1, 2, 3 e 5, con il browser automatizzato e poi da Federico. **Non provati:** il passo 4, che Federico prova dopo il merge mentre aggiorna lo stack definitivo, e tutti i comandi di Windows.
 
 **Prima di cominciare.** Servono lo [stack di sviluppo](#stack-protoforge-tsk14) acceso, Produzione, Qualità e frontend avviati, e un lotto aperto con tre pezzi da verificare. Se manca, con `production-demo`:
 

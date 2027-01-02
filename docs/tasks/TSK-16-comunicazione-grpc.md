@@ -209,7 +209,7 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | [Riuscita](#quarta-tappa--contratto-e-guasti--31-dicembre-2026) su Linux; AC16-11 e AC16-13 si completano nello stack, tappa 6 |
 | 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | [Riuscita](#quinta-tappa--schermata--1-gennaio-2027) nei test e nel browser automatizzato; giudizio positivo di Federico |
 | 6. Stack production | Rete, prova delle reti, specifica attraverso Nginx, spegnimento e ricreazione di Produzione | AC16-04, 11, 13, 17, 18, 19, 20 | [Riuscita](#sesta-tappa--stack-production--1-gennaio-2027) su Linux, memoria compresa |
-| 7. Consegna | Windows, guida, dimostrazione, evidenze | AC16-21…23 | [In corso](#settima-tappa--consegna--2-gennaio-2027): mancano la prova di Federico e Windows |
+| 7. Consegna | Windows, guida, dimostrazione, evidenze | AC16-21…23 | [In corso](#settima-tappa--consegna--2-gennaio-2027): riuscita la prova di Federico; mancano Windows e, dopo il merge, la rete dedicata sullo stack definitivo |
 
 **La prima tappa può fermare il lavoro.**
 
@@ -741,7 +741,7 @@ Provato prima del merge, su un progetto usa e getta: acceso con `stack.py` e imm
 
 ### Settima tappa — consegna — 2 gennaio 2027
 
-**In corso.** Scritti e provati su Linux guida e dimostrazione; restano la prova di Federico e quella di Davide su Windows. Cambiano soltanto documenti: nessun codice, contratto o test.
+**In corso.** Guida e dimostrazione sono scritte e provate su Linux, anche da Federico; restano la prova di Davide su Windows e, dopo il merge, il passo 4. Cambiano soltanto documenti: nessun codice, contratto o test.
 
 #### Due decisioni di Federico
 
@@ -780,7 +780,7 @@ La commessa era già pronta dalla tappa 5: crearla non è stato ripetuto. Il bro
 
 **Perché grpcurl.** È un solo programma, uguale su Linux e Windows, e prende il token da una variabile. Provato con un segreto finto: non compare negli argomenti del processo né a schermo. Versione 1.9.4 e impronte fissate; resta nella cartella dell'utente, fuori dalla repository.
 
-**Prova di Federico:** da fare.
+**Prova di Federico, 2 gennaio 2027.** Su Linux, nel proprio browser e nel proprio terminale, ha provato i passi 1, 2, 3 e 5 e ha dichiarato: «li ho provati tutti ed è tutto ok». Il passo 4 non ne fa parte.
 
 #### Istruzioni per la prova su Windows, AC16-22
 
@@ -898,7 +898,7 @@ Prove su Linux e in CI, salvo dove è scritto altro.
 | AC16-20 | Riuscito | Confronto con main ripetuto il 2 gennaio: nessuna differenza | — |
 | AC16-21 | Riuscito | [Run di CI](https://github.com/Frero0/ProtoForge/actions/runs/53144168128) su `72b528c`, tutti i job verdi, US02 e US03 comprese; collection eseguita con Newman | Interfaccia grafica di Postman non usata |
 | AC16-22 | **Da eseguire** | Solo la [prima tappa](#esito-su-windows--30-dicembre-2026) è stata provata su Windows | [Istruzioni](#istruzioni-per-la-prova-su-windows-ac16-22) |
-| AC16-23 | **In parte** | Passi 1, 2, 3 e 5 provati; comandi nella guida | Mancano la prova di Federico e il passo 4, dopo il merge |
+| AC16-23 | **In parte** | Passi 1, 2, 3 e 5 provati, con il browser automatizzato e poi da Federico; comandi nella guida | Manca il passo 4, dopo il merge |
 
 **Nessun codice dopo le prove complete.** L'ultimo commit che cambia codice o test è `292d159`; `git diff --stat 292d159 HEAD` elenca soltanto file `.md`. Il run di CI indicato è partito dopo quel commit.
 
