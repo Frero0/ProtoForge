@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { PF026, PFD005, Plant, maintenanceData, planning, qualityData, reworkData, steps, stoppagesData, type Step } from './plant';
+import { PF026, PFD005, Plant, maintenanceData, planning, qualityData, reworkData, specificationData, steps, stoppagesData, type Step } from './plant';
 const ids: Record<string, string> = { PF026, PFD005 };
 async function follow(plant: Plant, step: Step) {
-  const id = ids[step.order ?? '']; const order = plant.orders.get(id); const base = `http://localhost:5173/api/production/work-orders/${id}`; const quality = base.replace('production', 'quality');
+  const id = step.orderId ?? ids[step.order ?? '']; const order = plant.orders.get(id); const base = `http://localhost:5173/api/production/work-orders/${id}`; const quality = base.replace('production', 'quality');
   const piece = `/pieces/${step.pieceId}`;
   const http = (url: string, method = 'GET', body?: object) => plant.transport(url, { method, ...(step.ifMatch ? { headers: { 'If-Match': step.ifMatch } } : {}), ...(body ? { body: JSON.stringify(body) } : {}) });
   const machine = `http://localhost:5173/api/maintenance/machines/${step.machineId}/stoppages`;
@@ -12,6 +12,7 @@ async function follow(plant: Plant, step: Step) {
     case 'getPlan': return http(`${base}/work-plan`);
     case 'inspect': return http(`${quality}${piece}/inspections/${step.inspectionNumber}`, 'PUT', step.body);
     case 'getPiece': return http(`${quality}${piece}`);
+    case 'getSpecification': return http(`${quality}/specification`);
     case 'getLot': return http(`${quality}/lot`);
     case 'listLots': return http('http://localhost:5173/api/quality/lots');
     case 'getQuality': return http(`${base}/quality`);
@@ -77,6 +78,24 @@ function observed(step: Step, field: string, body: Body, status: number, events:
     default: throw new Error(`Attesa non confrontata: ${field}`);
   }
 }
+describe('specifica della commessa secondo il dataset', () => {
+  const unavailable = (plant: Plant) => plant.problem('GET', '/specification', 'DATABASE_UNAVAILABLE', specificationData);
+  const situations: Record<string, (plant: Plant) => void> = { 'specification-beside-inspection': () => undefined, 'lot-checked-first': () => undefined,
+    'production-stopped': plant => { plant.producer = 'stopped'; }, 'production-database-down': plant => { plant.producer = 'failing'; }, 'token-refused-by-production': plant => { plant.producer = 'failing'; }, 'quality-database-down': unavailable };
+  // Limiti di tempo e chiamate in attesa di production-slow sono provati con processi reali.
+  it.each(Object.keys(situations))('%s', async id => {
+    const plant = new Plant(); if (id !== 'lot-checked-first') { plant.openLot(PF026); plant.openLot(PFD005); } situations[id](plant); let checked = 0;
+    for (const step of [...specificationData.scenarios, ...specificationData.faultScenarios].find(scenario => scenario.id === id)!.steps) {
+      if (step.action === 'health') continue; if (step.action === 'startService') { plant.producer = 'up'; continue; }
+      const before = plant.specificationsAsked; const response = await follow(plant, step); if (!response) continue;
+      const body = await response.json() as Record<string, unknown>; const { http, code, body: example, productionCalls } = step.expect as { http: number; code?: string; body?: string; productionCalls?: number }; const where = `passo ${step.n}`;
+      expect(response.status, where).toBe(http); if (code) expect(body.code, where).toBe(code); if (example) expect(body, where).toEqual(specificationData.examples[example]);
+      if (productionCalls !== undefined) expect(plant.specificationsAsked - before, where).toBe(productionCalls); checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+  it('di tutti gli scenari resta fuori soltanto production-slow', () => expect([...specificationData.scenarios, ...specificationData.faultScenarios].map(({ id }) => id).filter(id => !(id in situations))).toEqual(['production-slow']));
+});
 describe('fermi, macchine ferme e controllo di versione secondo i dataset', () => {
   it.each([...maintenanceData.scenarios.map(({ id }) => ({ data: maintenanceData, id })), ...stoppagesData.scenarios.map(({ id }) => ({ data: stoppagesData, id }))])('$id', async ({ data, id }) => {
     const plant = new Plant(); plant.delivery = false; let checked = 0;

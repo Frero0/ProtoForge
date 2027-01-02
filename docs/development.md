@@ -1,6 +1,6 @@
 ---
 stato: riserva-materiali-verificata-su-linux
-aggiornato: 2026-12-31
+aggiornato: 2027-01-02
 ---
 # Ambiente di sviluppo
 
@@ -35,7 +35,7 @@ Questi comandi PowerShell, con l'argomento di output quotato, sono stati provati
 
 ## Keycloak locale
 
-Dalla radice, verificare che 8180 (Keycloak), 5433 (PostgreSQL) e 8080 (Produzione) siano libere. Su Linux è stato usato `ss -ltn`; su Windows controllare con `Get-NetTCPConnection -State Listen`. Non arrestare servizi altrui per liberare porte.
+Dalla radice, verificare che 8180 (Keycloak), 5433 (PostgreSQL), 8080 e 9090 (Produzione, REST e gRPC) siano libere. Su Linux è stato usato `ss -ltn`; su Windows controllare con `Get-NetTCPConnection -State Listen`. Non arrestare servizi altrui per liberare porte.
 
 ```bash
 docker compose -p protoforge-tsk03 -f infra/compose.yaml config --quiet
@@ -83,6 +83,7 @@ Il volume PostgreSQL viene conservato da `down`: non aggiungere `-v` o `--volume
 | KEYCLOAK_ADMIN_USER / KEYCLOAK_ADMIN_PASSWORD | Valori dimostrativi sopra | Bootstrap amministratore Keycloak |
 | PRODUCTION_ADDRESS | 127.0.0.1 | Ambiente del processo Java |
 | PRODUCTION_PORT | 8080 | Ambiente del processo Java |
+| PRODUCTION_GRPC_PORT | 9090 | Ambiente del processo Java; vedere [TSK-16](#specifica-della-commessa-con-grpc--tsk-16) |
 | KEYCLOAK_ISSUER | http://localhost:8180/realms/protoforge-local | Ambiente Java; cambiare insieme alla porta Keycloak |
 | PRODUCTION_AUDIENCE | protoforge-production | Ambiente Java; deve corrispondere al mapper del realm |
 
@@ -462,6 +463,7 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | `frontend` | Node da `frontend/.node-version`, poi npm 12.2.3; installazione pulita e quattro controlli; alla fine verifica che manifest, lockfile e albero di `frontend/` non siano cambiati | `npm ci --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
 | `quality`, `maintenance` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
+| `production`, `quality` | In più, prima del build, installano il [plugin gRPC di Pact](#specifica-della-commessa-con-grpc--tsk-16) | `python3 tools/development/install-pact-plugin.py` |
 | `identity` | Avvia solo Keycloak da `infra/compose.yaml` ed esegue le due [prove dell'accesso](#accesso-completo--tsk-14), con provider simulati e credenziali finte | `python3 tools/testing/identity-access.py`, poi `python3 tools/testing/identity-providers-config.py` |
 | `images` | Riceve JAR e frontend provati dai job precedenti, costruisce le sei immagini production senza ricompilare e le [prova](#costruire-e-provare-le-immagini) | `python3 tools/development/build-images.py --compiled`, poi `python3 tools/testing/images.py` per gruppi e `python3 tools/testing/publish-images.py`, con `--complete` e con `--simulate-desktop` |
 | `ci` | Gira sempre dopo gli altri sette e fallisce se uno non è `success` (fallito, annullato o saltato) | Nessun comando di build: riassume gli esiti |
@@ -1081,6 +1083,7 @@ Il profilo non ha valori predefiniti di sviluppo. Se un valore manca o è vuoto 
 | `RABBITMQ_HOST`, `<SERVIZIO>_BROKER_PASSWORD` | Tutti tranne Magazzino | Broker |
 | `INVENTORY_URL`, `INVENTORY_TOKEN_URL`, `INVENTORY_CLIENT_SECRET` | Produzione | Chiamate a Magazzino |
 | `INVENTORY_SERVICE_SUBJECT` | Magazzino | Identificativo con cui Produzione si presenta |
+| `PRODUCTION_GRPC_TARGET` | Qualità | Nome e porta di Produzione per la [specifica della commessa](#specifica-della-commessa-con-grpc--tsk-16) |
 
 `<SERVIZIO>` è `PRODUCTION`, `INVENTORY`, `QUALITY` o `MAINTENANCE`. Ogni valore può arrivare da una variabile d'ambiente oppure da un file con lo stesso nome in `/run/secrets/`: per i segreti si usa il file, che `docker inspect` non mostra.
 
@@ -1137,10 +1140,10 @@ Le prove non toccano lo stack definitivo:
 | Comando | Che cosa prova | Durata su Linux |
 | --- | --- | --- |
 | `python3 tools/testing/production-checks.py` | Segreti, controllo preliminare, avviso sulla memoria e versioni uguali allo stack locale, senza Docker | 3 secondi |
-| `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, US02, US03, riavvio, guasti, memoria, backup e ripristino | Circa 6 minuti; con `--part operation` o `--part copies` circa 3 |
+| `python3 tools/testing/production-stack.py` | Uno stack usa e getta acceso da zero: reti, accesso, US02, US03, specifica della commessa, riavvio, guasti, memoria, backup e ripristino | Con `--part operation` o `--part copies` da 3 a 4 minuti ciascuna; senza `--part`, tutte le fasi insieme |
 | `python3 tools/testing/realm-parity.py --project <progetto>` | Realm production uguale a quello dello stack locale acceso, salvo le differenze elencate nel file. Aggiunge al realm locale ruoli e utenti degli script di sviluppo | Pochi secondi |
 
-Su Windows `production-checks.py` richiede circa 6 minuti e `production-stack.py --part operation` circa 12: 701 secondi per l'esecuzione completa, con tutte le 18 fasi. La parte `copies` usa segnali e permessi di Linux: su Windows non va eseguita.
+Su Windows `production-checks.py` richiede circa 6 minuti e `production-stack.py --part operation` circa 12: 701 secondi per l'esecuzione completa, misurata con 18 fasi; con TSK-16 sono 21 e su Windows non sono ancora state eseguite. La parte `copies` usa segnali e permessi di Linux: su Windows non va eseguita.
 
 **Uscita verso Internet.** Con Docker Engine su Linux esce soltanto Keycloak, per gli accessi con Google e GitHub. Con Docker Desktop il blocco di Nginx **non è garantito**: può uscire anche lui, nessun altro. Il limite è accettato perché Nginx inoltra soltanto verso i servizi interni indicati nella sua configurazione; i dettagli sono nella [scheda](tasks/TSK-15-stack-production.md#revisione-di-davide-della-pr-b--28-e-29-dicembre-2026).
 
@@ -1321,7 +1324,7 @@ Il ripristino crea **uno stack nuovo** accanto a quello di partenza, che resta c
 
 1. Fare una [copia](#10-fare-una-copia): i dati aggiornati non tornano alla versione precedente.
 2. Aggiornare la repository e leggere il nuovo commit, come al [punto 5](#5-accendere-lo-stack).
-3. Eseguire `python3 tools/production/stack.py avvia --commit <nuovo commit>`. *Risultato:* «Stack acceso», con gli stessi dati. **[Provato]** fra due versioni con lo stesso schema dei dati; **[Non provato]** con una versione che lo cambia
+3. Eseguire `python3 tools/production/stack.py avvia --commit <nuovo commit>`. *Risultato:* «Stack acceso», con gli stessi dati. Le reti nuove nascono da sole. **[Provato]** fra due versioni con lo stesso schema dei dati, anche con una rete in più; **[Non provato]** con una versione che lo cambia
 
 #### Problemi comuni
 
@@ -1358,3 +1361,146 @@ I casi sono dodici. Tre inviano davvero le immagini a un registro usa e getta, c
 **Con Docker Desktop i tre casi con un invio non si eseguono.** Lì il motore di Docker lavora in una macchina virtuale, dove `127.0.0.1` non è quello del PC: non raggiunge il registro di prova. La prima riga dice che cosa dichiara il motore e quale ramo si segue. Per ciascun caso escluso si legge «non eseguito con Docker Desktop: si prova su Linux e in CI» e il riepilogo finale dice `Casi riusciti: 9. Non eseguiti: 3. PROVA NON COMPLETA.` Il comando termina comunque senza errore. Non serve cambiare la configurazione di Docker né aprire il registro alla rete.
 
 Con `--complete`, usato dalla CI, un caso non eseguito è invece un errore. Con `--simulate-desktop`, solo su Linux, si prova questo comportamento facendo dichiarare a Docker di essere Docker Desktop, nelle forme conosciute, oppure un motore Linux: è una simulazione e non sostituisce la prova su Windows.
+
+## Specifica della commessa con gRPC — TSK-16
+
+In lavorazione: [scheda](tasks/TSK-16-comunicazione-grpc.md), [ADR-0012](adr/0012-comunicazione-grpc-proposta.md), [contratto](../contracts/work-order-specification/README.md). Produzione e Qualità realizzano la lettura e la pagina del pezzo la mostra, anche nello [stack production](#stack-production-completo).
+
+**Come funziona.** Il browser chiede a Qualità `GET /api/quality/work-orders/{orderId}/specification`; Qualità la chiede a Produzione in gRPC, con il token della stessa persona. Avviando i due servizi sullo stesso PC non serve configurare nulla.
+
+| Variabile | Valore predefinito | Servizio |
+| --- | --- | --- |
+| PRODUCTION_GRPC_ADDRESS | 127.0.0.1 | Produzione: indirizzo su cui ascolta |
+| PRODUCTION_GRPC_PORT | 9090 | Produzione: porta gRPC, oltre alla 8080. Se è occupata il servizio **non parte** |
+| PRODUCTION_GRPC_TARGET | 127.0.0.1:9090 | Qualità: indirizzo e porta di Produzione; cambia insieme ai precedenti |
+
+**Nello stack production** i due valori sono già in Compose e non si cambiano. Qualità e Produzione condividono la rete `work-order-specification`, con loro due soltanto. Lì Produzione ha anche il nome `production-grpc`, che nelle altre reti non esiste: ascolta su quel nome, quindi solo da quella parte. La 9090 non è pubblicata sul PC e Nginx non la inoltra. `PRODUCTION_GRPC_TARGET` è obbligatoria: senza, Qualità non parte e lo dice. Senza `PRODUCTION_GRPC_ADDRESS`, invece, Produzione parte ma ascolta solo su sé stessa e la specifica risulta non disponibile.
+
+Qualità si avvia e lavora anche con Produzione spenta: solo questa lettura risponde 503 `SPECIFICATION_UNAVAILABLE`, e riprende da sola. La causa è nel log di Qualità, alla riga «Specifica non disponibile».
+
+**Codice generato.** Durante il build, Produzione e Qualità ricavano le classi Java dall'unico file `.proto`, in `contracts/work-order-specification/`. Finiscono in `target/generated-sources/protobuf` e non si versionano. Se l'IDE non le trova, eseguire `./mvnw -B compile` nella cartella del servizio.
+
+### Test di contratto della specifica
+
+I test usano il plugin protobuf/gRPC di Pact, un programma a parte. **Si installa una volta per PC**, prima del build di Produzione e Qualità, dalla radice della repository:
+
+```bash
+python3 tools/development/install-pact-plugin.py
+```
+
+In PowerShell usare `python`. Lo script scarica una versione fissa, ne controlla l'impronta e la mette in `.protoforge/pact-plugins`, nella cartella dell'utente. Senza plugin i test di contratto gRPC falliscono e indicano questo comando. Vanno eseguiti con Maven, che imposta la cartella del plugin e vieta l'invio di statistiche: avviati dall'IDE possono fermarsi con un messaggio che lo ricorda.
+
+Per eseguire soltanto le prove gRPC, in `backend/services/production` o in `backend/services/quality`:
+
+```bash
+./mvnw -B test '-Dtest=Grpc*Test,Specification*Test*,ProductionOff*'
+```
+
+**Rigenerare il file Pact.** Se cambia ciò che Qualità usa, o il file `.proto`, `SpecificationConsumerPactTest` fallisce e indica quale file copiare. Dalla radice della repository:
+
+```bash
+cp backend/services/quality/target/grpc-pacts/quality-production.json contracts/work-order-specification/pacts/
+```
+
+La cartella non è `target/pacts`, dove il file degli eventi fra gli stessi due servizi ha lo stesso nome.
+
+Il file dice anche che la chiamata porta un token: al suo posto c'è la scritta `TOKEN-DELLA-PERSONA`. Non sostituirla mai con un token, nemmeno di prova.
+
+Per togliere il plugin, cancellare la cartella `.protoforge` dell'utente.
+
+### Prova con processi reali della specifica
+
+```bash
+python3 tools/testing/work-order-specification-distributed.py
+```
+
+Richiede Docker, i JAR di Produzione, Qualità e Magazzino già costruiti e i pacchetti Python `cryptography` e `jsonschema`. Avvia i tre servizi, un PostgreSQL e un RabbitMQ temporanei su porte libere, esegue gli scenari del [dataset](../contracts/work-order-specification/work-order-specification-demo-data.json) e alla fine chiude solo ciò che ha creato. Dura circa un minuto e non usa stack o volumi esistenti.
+
+Prova Produzione spenta, lenta, con il database spento e che rifiuta il token; conta le chiamate che le arrivano e cerca i token usati nei log. La prima riga indica la cartella dei log, che resta dopo la prova. Come funziona e che cosa non dimostra è nella [scheda](tasks/TSK-16-comunicazione-grpc.md#runner-con-processi-reali).
+
+Con `--jar-qualita FILE` usa un altro JAR di Qualità: serve a controllare che un difetto messo apposta faccia fallire la prova.
+
+Le richieste Postman sono nella [collection di Qualità](../tools/postman/README.md#specifica-della-commessa--tsk-16).
+
+### Dimostrazione della specifica
+
+Cinque passi, circa dieci minuti, sullo stack di sviluppo; il passo 4 usa lo stack production. **Provati su Linux** il 2 gennaio 2027 i passi 1, 2, 3 e 5, con il browser automatizzato e poi da Federico. **Non provati:** il passo 4, che Federico prova dopo il merge mentre aggiorna lo stack definitivo, e tutti i comandi di Windows.
+
+**Prima di cominciare.** Servono lo [stack di sviluppo](#stack-protoforge-tsk14) acceso, Produzione, Qualità e frontend avviati, e un lotto aperto con tre pezzi da verificare. Se manca, con `production-demo`:
+
+1. creare una commessa da 20 pezzi con specifica `SPEC-DEMO-026`, revisione 1, e preventivo `QUOTE-DEMO-026`; con Magazzino acceso, riservare i materiali;
+2. completare le due lavorazioni. Il lotto si apre da solo dopo qualche secondo e Magazzino si può fermare.
+
+Ogni prova usa due pezzi: la stessa commessa basta per dieci. I comandi partono dalla radice della repository. Dove non è indicato altro, in PowerShell cambia solo `python` al posto di `python3`.
+
+**1. La specifica accanto alla verifica.** In `http://localhost:5173` entrare come `quality-demo`, aprire **Qualità**, il lotto e un pezzo. Sopra il modulo si leggono tolleranze, materiale, titolo, ID e revisione. Scegliere **Respinto**, difetto **Dimensione fuori tolleranza**, e registrare: lo stato diventa «Respinto, attende Produzione».
+
+**2. Produzione spenta.** Premere Ctrl+C nel terminale di Produzione, tornare al lotto e aprire un altro pezzo. Compare «Specifica non disponibile» con «Riprova». Scegliere **Accettato** e registrare: la verifica riesce lo stesso. Riaccendere Produzione:
+
+```bash
+python3 tools/development/run-service.py production
+```
+
+Dopo la riga `Started ProductionApplication` premere **Riprova**: la specifica compare, senza riavviare Qualità.
+
+**3. Contratto e codice generato.** Aprire `contracts/work-order-specification/work-order-specification-v1.proto`: una funzione, e ogni campo con il proprio numero. Poi:
+
+```bash
+git ls-files '*.proto'
+ls backend/services/quality/target/generated-sources/protobuf/it/protoforge/specification/v1
+git ls-files '*WorkOrderSpecificationsGrpc.java'
+```
+
+Il primo comando mostra un solo file, il secondo sei classi Java, il terzo **nulla**: il codice generato esiste soltanto sul PC, dopo il build.
+
+**4. Rete dedicata.** Solo con lo stack production acceso e aggiornato a una versione che contiene TSK-16; prima la rete non esiste:
+
+```bash
+docker network inspect protoforge-production_work-order-specification --format '{{range .Containers}}{{println .Name}}{{end}}'
+```
+
+*Atteso:* due soli nomi, `protoforge-production-production-1` e `protoforge-production-quality-1`. Il comando è uguale in PowerShell.
+
+**5. Una chiamata gRPC diretta.** Si usa [grpcurl](https://github.com/fullstorydev/grpcurl) **1.9.4**, un solo programma che legge il file `.proto` e chiama il servizio. Si installa una volta per PC, nella cartella dell'utente; l'impronta si controlla prima di aprire il file. Su Linux:
+
+```bash
+mkdir -p ~/.protoforge/grpcurl
+curl -fsSL -o ~/.protoforge/grpcurl/grpcurl.tar.gz https://github.com/fullstorydev/grpcurl/releases/download/v1.9.4/grpcurl_1.9.4_linux_x86_64.tar.gz
+echo "97e13d58d2733a0e62cd2571d1d5f0c02823f0d25282f08bddedf1ad9c5d1736  $HOME/.protoforge/grpcurl/grpcurl.tar.gz" | sha256sum -c - && tar -xzf ~/.protoforge/grpcurl/grpcurl.tar.gz -C ~/.protoforge/grpcurl grpcurl
+```
+
+In PowerShell, **non provato**:
+
+```powershell
+$cartella = "$HOME\.protoforge\grpcurl"
+New-Item -ItemType Directory -Force $cartella | Out-Null
+Invoke-WebRequest -UseBasicParsing https://github.com/fullstorydev/grpcurl/releases/download/v1.9.4/grpcurl_1.9.4_windows_x86_64.zip -OutFile "$cartella\grpcurl.zip"
+if ((Get-FileHash "$cartella\grpcurl.zip").Hash -eq '412dbe98dc6f3fddfbdc15db061768495d3b4c6ee24de998c83c36f79857680d') { Expand-Archive -Force "$cartella\grpcurl.zip" $cartella } else { 'Impronta diversa: non usare il file' }
+```
+
+L'ID della commessa è nell'indirizzo della pagina del pezzo, dopo `/qualita/commesse/`. Il secondo comando entra in Keycloak come la persona indicata e tiene il token in una variabile, **senza mostrarlo**. Su Linux:
+
+```bash
+COMMESSA=<ID della commessa>
+export PROTOFORGE_TOKEN="$(python3 -c "import runpy; print(runpy.run_path('tools/testing/production-smoke.py')['get_token']('http://localhost:8180/realms/protoforge-local', 'quality-demo'))")"
+echo "{\"work_order_id\": \"$COMMESSA\"}" | ~/.protoforge/grpcurl/grpcurl -plaintext -expand-headers -H 'authorization: Bearer ${PROTOFORGE_TOKEN}' -import-path contracts/work-order-specification -proto work-order-specification-v1.proto -d '@' 127.0.0.1:9090 protoforge.production.specification.v1.WorkOrderSpecifications/GetWorkOrderSpecification
+```
+
+In PowerShell, **non provato**:
+
+```powershell
+$commessa = '<ID della commessa>'
+$env:PROTOFORGE_TOKEN = python -c "import runpy; print(runpy.run_path('tools/testing/production-smoke.py')['get_token']('http://localhost:8180/realms/protoforge-local', 'quality-demo'))"
+('{"work_order_id": "' + $commessa + '"}') | & "$HOME\.protoforge\grpcurl\grpcurl.exe" -plaintext -expand-headers -H 'authorization: Bearer ${PROTOFORGE_TOKEN}' -import-path contracts/work-order-specification -proto work-order-specification-v1.proto -d '@' 127.0.0.1:9090 protoforge.production.specification.v1.WorkOrderSpecifications/GetWorkOrderSpecification
+```
+
+*Atteso con `quality-demo`:* i sei campi della specifica. Ripetere gli ultimi due comandi con `production-demo` al posto di `quality-demo`: `Code: PermissionDenied`, «Ruolo quality mancante». Il token dura 5 minuti: se scade, la risposta è `Unauthenticated` e basta rifare i due comandi. Alla fine toglierlo dal terminale con `unset PROTOFORGE_TOKEN`, in PowerShell `Remove-Item Env:PROTOFORGE_TOKEN`.
+
+**Non aggiungere `-v` o `-vv`:** grpcurl scriverebbe a schermo anche l'intestazione con il token. Non stampare la variabile.
+
+#### Quattro domande da saper affrontare
+
+- **Perché gRPC qui e REST altrove?** REST serve al browser, che lo parla direttamente, e alla riserva dei materiali, già fatta così. Questa è una domanda interna fra due servizi, con risposta immediata: gRPC ha un contratto obbligatorio, da cui si genera il codice, e gli errori di forma si vedono già compilando. È anche il meccanismo in più chiesto dall'addizionale A01; non è stato scelto perché REST non bastasse.
+- **Che cosa succede se si riusa un numero di campo?** In rete viaggia il numero, non il nome. Se il 6 oggi è «tolleranze» e domani diventa «note», chi non è aggiornato mostra le note al posto delle tolleranze, **senza errori**. Per questo un campo nuovo prende un numero nuovo e quelli tolti si dichiarano `reserved`.
+- **Perché la specifica non è nell'evento?** L'evento annuncia un fatto, «la lavorazione è finita»; la specifica è un documento di Produzione, che serve solo a chi verifica. Chiedendola al momento funziona anche per i lotti già aperti e il contratto degli eventi non cambia. Il prezzo è che con Produzione spenta la specifica non si vede, ma la verifica si registra lo stesso.
+- **Che cosa dimostra il token e che cosa no?** Dimostra che Keycloak l'ha rilasciato a quella persona, che nessuno l'ha modificato, che non è scaduto, che è destinato anche a Produzione e che la persona ha il ruolo `quality`. **Non** dimostra che a chiamare sia Qualità: chi avesse quel token e raggiungesse la 9090 otterrebbe la stessa risposta. Non cifra nemmeno il collegamento. Per questo nello stack production la porta si apre solo sulla rete dedicata, e la cifratura fra servizi è rimandata a TSK-17.

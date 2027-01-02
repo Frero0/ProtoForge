@@ -167,9 +167,20 @@
         {
           "caller": "quality-demo",
           "grpcStatus": "esito di dominio della chiamata"
+        },
+        {
+          "caller": "persona con i ruoli production e quality",
+          "grpcStatus": "esito di dominio della chiamata"
         }
       ],
-      "precedence": "UNAUTHENTICATED e PERMISSION_DENIED precedono ogni altro stato."
+      "precedence": "Per la chiamata prevista UNAUTHENTICATED e PERMISSION_DENIED precedono ogni altro stato.",
+      "unknownMethod": {
+        "criteria": [
+          "AC16-04"
+        ],
+        "grpcStatus": "UNIMPLEMENTED",
+        "reason": "Il server non conosce il metodo: lo respinge prima di guardare il token, quindi con o senza token."
+      }
     },
     "productionRest": {
       "caller": "quality-demo",
@@ -676,7 +687,7 @@
         "AC16-10",
         "AC16-12"
       ],
-      "setup": "PF026 con lotto aperto; Produzione accetta la connessione e non risponde",
+      "setup": "PF026 con lotto aperto; Produzione riceve la chiamata gRPC e non risponde",
       "steps": [
         {
           "n": 1,
@@ -703,7 +714,7 @@
           }
         }
       ],
-      "invariant": "Una sola chiamata per lettura. Il massimo comprende i 3 secondi della chiamata e un margine per la prova. Con più letture in attesa le verifiche si registrano."
+      "invariant": "Una sola chiamata per lettura. Il massimo comprende i 3 secondi della chiamata e un margine per la prova. Con almeno 20 letture in attesa, più delle 10 connessioni al database di Qualità, una verifica si registra entro 2 secondi."
     },
     {
       "id": "production-database-down",

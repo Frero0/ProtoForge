@@ -600,7 +600,9 @@ def check_service(stand, service, keys, folder, near, password):
     inner, role, path = READS[service]
     upper = service.upper()
     values = {'KEYCLOAK_ISSUER': ISSUER, 'KEYCLOAK_JWKS_URI': 'http://chiavi:8080/jwks.json', f'{upper}_DB_HOST': 'postgres', 'RABBITMQ_HOST': 'rabbitmq',
-              'INVENTORY_URL': 'http://inventory:8081', 'INVENTORY_TOKEN_URL': 'http://keycloak:8080/token', 'INVENTORY_SERVICE_SUBJECT': str(uuid.uuid4())}
+              'INVENTORY_URL': 'http://inventory:8081', 'INVENTORY_TOKEN_URL': 'http://keycloak:8080/token', 'INVENTORY_SERVICE_SUBJECT': str(uuid.uuid4()),
+              # Nessuno risponde: Qualità deve partire lo stesso.
+              'PRODUCTION_GRPC_TARGET': 'production-grpc:9090'}
     hidden = {f'{upper}_DB_PASSWORD': password, f'{upper}_BROKER_PASSWORD': f'{service}-broker-local-only', 'INVENTORY_CLIENT_SECRET': secrets.token_urlsafe(24)}
     names = required(service)
     require(set(names) <= values.keys() | hidden.keys(), f'{service}: valori obbligatori sconosciuti alla prova')

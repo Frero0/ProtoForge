@@ -52,7 +52,7 @@ public class SecurityConfiguration {
         return new RejectedRequests(decoder, roles());
     }
 
-    private static JwtAuthenticationConverter roles() {
+    static JwtAuthenticationConverter roles() {
         var converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(SecurityConfiguration::realmRoles);
         return converter;

@@ -1,6 +1,6 @@
 ---
 stato: base-progettuale
-aggiornato: 2026-12-30
+aggiornato: 2027-01-01
 fonti: [SRC-01, SRC-02, SRC-03, SRC-04]
 ---
 # Requisiti e copertura
@@ -27,7 +27,7 @@ La copia delle linee guida consultata indica fino a 26 per un nucleo imprescindi
 
 | ID | Addizionale | Proposta da discutere |
 | --- | --- | --- |
-| A01 | Un ulteriore meccanismo di comunicazione fra quelli previsti | gRPC: Qualità legge in Produzione la specifica della commessa, per mostrare le tolleranze a chi verifica. Deciso nell'[ADR-0012](../adr/0012-comunicazione-grpc-proposta.md), da realizzare con [TSK-16](../tasks/TSK-16-comunicazione-grpc.md). **Non verificato** |
+| A01 | Un ulteriore meccanismo di comunicazione fra quelli previsti | gRPC: Qualità legge in Produzione la specifica della commessa, per mostrare le tolleranze a chi verifica. Deciso nell'[ADR-0012](../adr/0012-comunicazione-grpc-proposta.md), in realizzazione con [TSK-16](../tasks/TSK-16-comunicazione-grpc.md): servizi, schermata e stack production riusciti, mancano Windows e dimostrazione. **Non verificato** |
 | A02 | Deploy Kubernetes/Minikube, anche parziale | TSK-17, dopo un verticale stabile e dopo TSK-18; Istio è l'ultima tappa e non serve all'addizionale |
 | A03 | Servizio terzo non visto a lezione, esterno o self-hosted | Scegliere un uso utile, con TSK-18; non conteggiare automaticamente Keycloak |
 

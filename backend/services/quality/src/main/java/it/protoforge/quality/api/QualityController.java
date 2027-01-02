@@ -1,6 +1,8 @@
 package it.protoforge.quality.api;
 
 import it.protoforge.quality.application.Inspections;
+import it.protoforge.quality.application.OrderSpecifications;
+import it.protoforge.quality.application.SpecificationGateway.OrderSpecification;
 import it.protoforge.quality.domain.Inspecting.Outcome;
 import it.protoforge.quality.domain.Inspecting.Report;
 import java.util.Set;
@@ -17,7 +19,8 @@ public class QualityController {
     private static final Set<String> DEFECTS = Set.of("DIMENSION_OUT_OF_TOLERANCE", "SURFACE_DEFECT", "DRILLING_MISALIGNED", "MATERIAL_DEFECT", "OTHER");
     private static final Set<String> FIELDS = Set.of("outcome", "defectCode", "notes");
     private final Inspections inspections;
-    public QualityController(Inspections inspections) { this.inspections = inspections; }
+    private final OrderSpecifications specifications;
+    public QualityController(Inspections inspections, OrderSpecifications specifications) { this.inspections = inspections; this.specifications = specifications; }
 
     @GetMapping("/lots")
     public QualityResponses.OpenLots openLots() { return QualityResponses.openLots(inspections.openLots()); }
@@ -29,6 +32,9 @@ public class QualityController {
     public QualityResponses.Piece piece(@PathVariable String orderId, @PathVariable String pieceId) {
         return QualityResponses.piece(inspections.piece(uuid(orderId), pieceId(pieceId)));
     }
+
+    @GetMapping("/work-orders/{orderId}/specification")
+    public OrderSpecification specification(@PathVariable String orderId) { return specifications.read(uuid(orderId)); }
 
     @PutMapping(value = "/work-orders/{orderId}/pieces/{pieceId}/inspections/{inspectionNumber}", consumes = "application/json")
     public ResponseEntity<QualityResponses.Piece> inspect(@PathVariable String orderId, @PathVariable String pieceId,

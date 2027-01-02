@@ -137,6 +137,8 @@ Se non regge, si registra l'evidenza e si passa a **esempi condivisi provati dai
 
 *Conseguenze.* Il plugin non prova lo streaming: TSK-23 dovrà scegliere altro. Spring Cloud Contract, citato nelle slide del corso accanto a Pact, non ha più un task previsto: se la [regola del 15 dicembre](../course-tooling.md#regola-del-team-del-15-dicembre-2026) ne richieda un uso altrove è una questione aperta, che questo ADR non decide.
 
+*2 gennaio 2027.* Questione chiusa da Federico: Spring Cloud Contract non si usa, con l'[eccezione](../course-tooling.md#eccezione-del-2-gennaio-2027-spring-cloud-contract) alla regola del 15 dicembre.
+
 ### 10. Schermata
 
 La specifica compare nella **pagina del pezzo, sopra il modulo della verifica**: tolleranze, materiale, titolo e revisione.

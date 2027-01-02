@@ -3,11 +3,12 @@ import qualitySource from '../../../contracts/quality/quality-inspections-demo-d
 import reworkSource from '../../../contracts/rework/rework-demo-data.json?raw';
 import maintenanceSource from '../../../contracts/maintenance/maintenance-demo-data.json?raw';
 import stoppagesSource from '../../../contracts/machine-stoppages/machine-stoppages-demo-data.json?raw';
+import specificationSource from '../../../contracts/work-order-specification/work-order-specification-demo-data.json?raw';
 import type { Stoppage } from '../maintenance/model';
 import type { Machine, Operator, Pair, WorkOperation } from '../workPlanning/model';
 type Example = Record<string, unknown>;
 interface Counterexample { id: string; schema?: string; value: unknown }
-export interface Step { n: number; action: string; order?: string; sequence?: number; pieceId?: string; inspectionNumber?: number; outcome?: string;
+export interface Step { n: number; action: string; order?: string; orderId?: string; sequence?: number; pieceId?: string; inspectionNumber?: number; outcome?: string;
   machineId?: string; number?: number; reason?: string; ifMatch?: string; defectCode?: string; body?: Example; expect?: Example & { http?: number; code?: string; status?: string; version?: number } }
 export interface Dataset { examples: Example & { problems: Record<string, { status: number; code: string }> }; scenarios: { id: string; setup?: unknown; steps: Step[] }[];
   validationCounterexamples: Counterexample[]; semanticCounterexamples: Counterexample[] }
@@ -18,6 +19,7 @@ export const qualityData = JSON.parse(qualitySource) as Dataset;
 export const reworkData = JSON.parse(reworkSource) as Dataset;
 export const maintenanceData = JSON.parse(maintenanceSource) as Dataset;
 export const stoppagesData = JSON.parse(stoppagesSource) as Dataset;
+export const specificationData = JSON.parse(specificationSource) as Dataset & { faultScenarios: Dataset['scenarios'] };
 export const steps = (data: Dataset, id: string) => data.scenarios.find(scenario => scenario.id === id)!.steps;
 export const PF026 = planning.examples.pf026OrderId as string;
 export const PFD005 = planning.examples.pfDemo005OrderId as string;
@@ -38,11 +40,15 @@ const storable = (value: unknown) => typeof value === 'string' && [...value].len
   && [...value].every(character => { const point = character.codePointAt(0)!; return point !== 0 && (point < 0xd800 || point > 0xdfff); });
 const onlyFields = (body: Example, fields: string[]) => Object.keys(body).length === fields.length && fields.every(field => field in body);
 /**
- * Trasporto simulato che applica le regole dei cinque contratti; i test lo confrontano con gli scenari dei dataset.
+ * Trasporto simulato che applica le regole dei sei contratti; i test lo confrontano con gli scenari dei dataset.
  * Con `delivery` falsa gli eventi fra i servizi restano in viaggio fino a `deliver()`.
  */
 export class Plant {
   readonly orders = new Map<string, Order>(); readonly calls: Call[] = [];
+  /** Produzione vista da Qualità quando chiede la specifica: accesa, spenta oppure con un errore proprio. */
+  producer: 'up' | 'stopped' | 'failing' = 'up';
+  /** Richieste di specifica arrivate da Qualità a Produzione. */
+  specificationsAsked = 0;
   delivery = true; private travelling: (() => void)[] = []; private rules: Rule[] = []; private tick = 0;
   /** Schede di Manutenzione e, separata, la copia di Produzione: cambia solo quando arriva l'evento. */
   private readonly stoppages = new Map<string, Stoppage[]>(); private readonly stopped = new Map<string, { reason: string; stoppedAt: string }>();
@@ -100,6 +106,7 @@ export class Plant {
     if (path === '/api/quality/lots') return json(this.lots());
     const [, service, orderId, rest] = /^\/api\/(production|quality)\/work-orders\/([^/]+)\/(.+)$/.exec(path) ?? [];
     const order = this.orders.get(orderId);
+    if (service === 'quality' && rest === 'specification') return this.specification(orderId, order);
     if (service === 'quality') return this.quality(order, method, rest, body as Example);
     // La forma dell'intestazione si controlla con corpo e parametri, prima di cercare la commessa.
     if (ifMatch !== undefined && !versionHeader.test(ifMatch)) return this.refuse('VALIDATION_ERROR', planning);
@@ -254,6 +261,15 @@ export class Plant {
     return { lots: [...this.orders.values()].filter(order => order.openedAt).map(order => ({ workOrderId: order.id, workOrderCode: order.code, quantity: order.quantity,
       openedAt: order.openedAt!, counts: this.counts(order), lotUrl: `/api/quality/work-orders/${order.id}/lot` }))
       .filter(lot => lot.counts.awaitingInspection > 0 || lot.counts.awaitingReinspection > 0).sort((a, b) => a.openedAt.localeCompare(b.openedAt)) };
+  }
+  /** Specifica con cui è stata creata la commessa; quelle aggiunte dai test usano i dati di PF-026. */
+  private specification(orderId: string, order: Order | undefined): Response {
+    const refuse = (code: string) => this.refuse(code, specificationData);
+    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(orderId)) return refuse('VALIDATION_ERROR');
+    if (!order?.openedAt) return refuse('LOT_NOT_FOUND');
+    if (this.producer !== 'stopped') this.specificationsAsked++;
+    if (this.producer !== 'up') return refuse('SPECIFICATION_UNAVAILABLE');
+    return json({ ...specificationData.examples[order.id === PFD005 ? 'pfDemo005' : 'pf026'] as Example, workOrderId: order.id });
   }
   private quality(order: Order | undefined, method: string, rest: string, body: Example): Response {
     const refuse = (code: string, extra?: object) => this.refuse(code, qualityData, extra);

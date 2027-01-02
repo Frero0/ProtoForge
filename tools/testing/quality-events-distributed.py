@@ -104,7 +104,7 @@ class Rig(base.Rig):
         else:
             # The base rig knows two services: the health of Quality is checked through the address of the second one.
             other, self.i = self.i, self.q
-            try: super().start(s)
+            try: super().start(s, jar=jar)
             finally: self.i = other
         # A new process writes a new log.
         self.cursor[s] = 0; self.log = getattr(self, 'log', {}); self.log[s] = Path(self.logs[-1].name)

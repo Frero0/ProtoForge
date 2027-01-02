@@ -1,0 +1,23 @@
+/* Solo la disposizione dei dati della specifica e di «Riprova». Riquadro, avviso e pulsante sono in Shared.module.css. */
+.values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pf-space-12) var(--pf-space-24); margin: 0; padding: var(--pf-space-20) var(--pf-space-24); }
+.values dt { color: var(--pf-color-muted); font-size: 14px; line-height: 22px; }
+/* Testo della specifica: spazi e a capo restano come arrivano. */
+.values dd { margin: 0; font-weight: 500; line-height: 24px; white-space: pre-wrap; }
+/* Il dato che serve per giudicare la misura. */
+.tolerances { grid-column: 1 / -1; padding-bottom: var(--pf-space-12); border-bottom: 1px solid var(--pf-color-line); }
+.values .tolerances dt { color: var(--pf-color-ink); font-weight: 600; }
+.values .tolerances dd { margin-top: 4px; font: 700 20px/30px var(--pf-font-title); }
+.waiting { padding: var(--pf-space-20) var(--pf-space-24); }
+
+.again { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pf-space-8) var(--pf-space-16); }
+.retry:is(:disabled, [aria-disabled="true"]) { border-color: var(--pf-color-line); background: var(--pf-color-canvas); color: var(--pf-color-muted); cursor: default; }
+
+@container (max-width: 560px) {
+  .values, .waiting { padding: var(--pf-space-16); }
+  .values .tolerances dd { font-size: 18px; line-height: 28px; }
+  /* «Lettura in corso…» sta accanto al pulsante: il modulo sotto non si sposta. */
+  .again > .retry { width: auto; }
+}
+@container (max-width: 330px) {
+  .values { grid-template-columns: minmax(0, 1fr); }
+}

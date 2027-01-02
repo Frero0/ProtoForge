@@ -42,6 +42,9 @@
 
         <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-rabbitmq</artifactId></dependency>
 
+        <!-- gRPC (ADR-0012): every version comes from Spring Boot. -->
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-grpc-client</artifactId></dependency>
+
         <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-postgresql</artifactId><scope>test</scope></dependency>
 
         <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-rabbitmq</artifactId><scope>test</scope></dependency>
@@ -61,6 +64,16 @@
 
 	<build>
 		<plugins>
+            <!-- Classes generated in target/ from the only .proto file; compiler and gRPC generator are set by the Spring Boot parent. -->
+            <plugin>
+                <groupId>io.github.ascopes</groupId>
+                <artifactId>protobuf-maven-plugin</artifactId>
+                <configuration>
+                    <sourceDirectories>
+                        <sourceDirectory>${project.basedir}/../../../contracts/work-order-specification</sourceDirectory>
+                    </sourceDirectories>
+                </configuration>
+            </plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
@@ -76,6 +89,9 @@
 					</systemPropertyVariables>
 					<environmentVariables>
 						<pact_do_not_track>true</pact_do_not_track>
+						<!-- gRPC plugin of Pact (tools/development/install-pact-plugin.py): a folder of its own, so that no other version is picked up. PACT_OUTPUT_DIR holds what the Pact library collects from the plugin; the plugin writes its own log next to itself. -->
+						<PACT_PLUGIN_DIR>${user.home}/.protoforge/pact-plugins</PACT_PLUGIN_DIR>
+						<PACT_OUTPUT_DIR>${project.build.directory}/pact-plugin</PACT_OUTPUT_DIR>
 					</environmentVariables>
 				</configuration>
 			</plugin>

@@ -145,6 +145,8 @@ class Rig:
         self.env=os.environ.copy()
         # No broker here: a disposable Production must not read the queues of a local stack.
         self.env.update(RABBITMQ_HOST='127.0.0.1',RABBITMQ_PORT='1')
+        # Nor take the gRPC port of a local Production.
+        self.env['PRODUCTION_GRPC_PORT']=str(free_port())
         if real:
             # Real issuer, JWKS and client credentials; the secret only travels in the child environment.
             self.env.update(KEYCLOAK_ISSUER=real['issuer'],INVENTORY_TOKEN_URL=real['issuer']+'/protocol/openid-connect/token',

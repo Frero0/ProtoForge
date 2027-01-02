@@ -4,8 +4,8 @@ import { Reader, reactionTo, type ReaderState } from './Reader';
 type Data = { value: number; done?: boolean };
 let hidden = false; let expired = false; let state: ReaderState<Data>; const readers: Reader<Data>[] = [];
 const read = vi.fn<(signal: AbortSignal, current: Data | undefined) => Promise<Data>>();
-function start(periodic = true) {
-  const reader = new Reader<Data>({ read, periodic, finished: data => !!data.done, expired: () => expired, changed: next => { state = next; } });
+function start(periodic = true, once?: boolean) {
+  const reader = new Reader<Data>({ read, periodic, once, finished: data => !!data.done, expired: () => expired, changed: next => { state = next; } });
   readers.push(reader); reader.start(); return reader;
 }
 function visibility(value: boolean) { hidden = value; document.dispatchEvent(new Event('visibilitychange')); }
@@ -102,6 +102,19 @@ describe('Aggiorna, comandi e risposte superate', () => {
   it('una pagina non periodica legge una volta sola, anche tornando sulla scheda', async () => {
     const reader = start(false); await pass(60000); visibility(true); visibility(false); await pass(60000); expect(read).toHaveBeenCalledTimes(1);
     reader.refresh(); await pass(60000); expect(read).toHaveBeenCalledTimes(2);
+  });
+});
+describe('una sola lettura automatica', () => {
+  const error = new ApiError('server', 503, { code: 'SPECIFICATION_UNAVAILABLE' });
+  it('senza `once` una lettura non periodica fallita riparte al ritorno sulla scheda, come nel piano', async () => {
+    read.mockRejectedValueOnce(error); start(false); await pass(60000); expect(read).toHaveBeenCalledTimes(1); visibility(true); visibility(false); await pass(0); expect(read).toHaveBeenCalledTimes(2); expect(state).toMatchObject({ data: { value: 1 }, error: undefined });
+  });
+  it('con `once`, riuscita o fallita, non si ripete né al ritorno né dopo un rinnovo; `refresh` sì', async () => {
+    read.mockRejectedValue(error); const reader = start(false, true); await pass(60000); visibility(true); visibility(false); expired = true; visibility(true); visibility(false); expired = false; reader.resume(); await pass(60000); expect(read).toHaveBeenCalledTimes(1); expect(state).toMatchObject({ error, loading: false });
+    read.mockResolvedValue({ value: 5 }); reader.refresh(); expect(state.loading).toBe(true); await pass(0); expect(state).toMatchObject({ data: { value: 5 }, error: undefined }); visibility(true); visibility(false); await pass(60000); expect(read).toHaveBeenCalledTimes(2);
+  });
+  it('con `once`, una prima lettura mai partita per scadenza parte dopo il rinnovo, anche se poi fallisce', async () => {
+    read.mockRejectedValue(error); expired = true; const reader = start(false, true); visibility(true); visibility(false); await pass(60000); expect(read).not.toHaveBeenCalled(); expired = false; reader.resume(); reader.resume(); await pass(0); visibility(true); visibility(false); reader.resume(); await pass(0); expect(read).toHaveBeenCalledTimes(1);
   });
 });
 describe('scadenza del token', () => {

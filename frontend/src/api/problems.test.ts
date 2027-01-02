@@ -3,15 +3,16 @@ import qualitySource from '../../../contracts/quality/quality-inspections-v1.ope
 import reworkSource from '../../../contracts/rework/rework-v1.openapi.json?raw';
 import maintenanceSource from '../../../contracts/maintenance/maintenance-v1.openapi.json?raw';
 import stoppagesSource from '../../../contracts/machine-stoppages/machine-stoppages-v1.openapi.json?raw';
+import specificationSource from '../../../contracts/work-order-specification/work-order-specification-v1.openapi.json?raw';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from './client';
 import { checkedError, contractCodes, isProblem, type Contract } from './problems';
 import { problemText } from './problemText';
-import { maintenanceData, planning, qualityData, reworkData, stoppagesData } from '../test/plant';
+import { maintenanceData, planning, qualityData, reworkData, specificationData, stoppagesData } from '../test/plant';
 const sources: [Contract, string, typeof qualityData][] = [['planning', planningSource, planning], ['quality', qualitySource, qualityData], ['rework', reworkSource, reworkData],
-  ['maintenance', maintenanceSource, maintenanceData], ['stoppages', stoppagesSource, stoppagesData]];
+  ['maintenance', maintenanceSource, maintenanceData], ['stoppages', stoppagesSource, stoppagesData], ['specification', specificationSource, specificationData]];
 const refusal = (code: string, status: number, extra: object = {}) => new ApiError('client', status, { code, problem: { type: 'about:blank', title: 'x', status, code, ...extra } });
-describe('codici dei cinque contratti', () => {
+describe('codici dei sei contratti', () => {
   it.each(sources)('%s: tutti i codici dell’OpenAPI, con lo stesso HTTP degli esempi', (contract, source, data) => {
     const codes = JSON.parse(source).components.schemas.Problem.properties.code.enum as string[];
     expect(Object.keys(contractCodes[contract]).sort()).toEqual([...codes].sort());
@@ -59,6 +60,7 @@ describe('messaggi: ogni riga della tabella della scheda', () => {
     ['MACHINE_ALREADY_STOPPED', 409, 'La macchina ha già un fermo aperto: il tuo non è stato registrato.', 'Leggi il fermo aperto'],
     ['MACHINE_NOT_STOPPED', 409, 'La macchina non ha un fermo aperto: non c’è nulla da ripristinare.', 'storico'],
     ['LOT_NOT_FOUND', 404, 'Il lotto non è ancora aperto.', 'continua a controllare'],
+    ['SPECIFICATION_UNAVAILABLE', 503, 'Produzione non ha fornito la specifica della commessa.', 'Riprova tra poco'],
     ['LOT_NOT_OPEN', 409, 'Il lotto non è ancora aperto: la verifica non è stata registrata.', 'Attendi l’apertura'],
     ['INSPECTION_CONFLICT', 409, 'Questa verifica è già registrata con un contenuto diverso. Non si può correggere.', 'storico'],
     ['PIECE_ALREADY_ACCEPTED', 409, 'Il pezzo è già accettato.', 'altro pezzo'], ['REWORK_NOT_COMPLETED', 409, 'Il pezzo è respinto: si riverifica dopo la rilavorazione.', 'Attendi Produzione'],
@@ -85,9 +87,9 @@ describe('messaggi: ogni riga della tabella della scheda', () => {
     for (const service of ['Produzione', 'Qualità', 'Manutenzione'] as const) expect(problemText(new ApiError('server', 503, { code: 'DATABASE_UNAVAILABLE' }), service).message).toBe(`Il database di ${service} non è disponibile.`);
     expect(problemText(refusal('INSPECTION_NUMBER_UNEXPECTED', 409, { expectedInspectionNumber: 3 }), 'Qualità').message).toBe('Il pezzo è cambiato: ora è attesa la verifica numero 3.');
   });
-  it('la tabella copre tutti i 32 codici distinti dei contratti', () => {
+  it('la tabella copre tutti i 33 codici distinti dei contratti', () => {
     const all = new Set(Object.values(contractCodes).flatMap(codes => Object.keys(codes)));
     expect(new Set([...rows.map(([code]) => code), 'VALIDATION_ERROR', 'DATABASE_UNAVAILABLE', 'INSPECTION_NUMBER_UNEXPECTED',
-      'STOPPAGE_CONFLICT', 'RESTORATION_CONFLICT', 'STOPPAGE_NUMBER_UNEXPECTED'])).toEqual(all); expect(all.size).toBe(32);
+      'STOPPAGE_CONFLICT', 'RESTORATION_CONFLICT', 'STOPPAGE_NUMBER_UNEXPECTED'])).toEqual(all); expect(all.size).toBe(33);
   });
 });

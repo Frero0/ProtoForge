@@ -1,10 +1,10 @@
 ---
 stato: accettato
-aggiornato: 2026-12-30
+aggiornato: 2027-01-01
 ---
 # Specifica della commessa per chi verifica: contratto per TSK-16
 
-Chi verifica un pezzo può respingerlo perché una misura è fuori tolleranza, ma oggi non vede le tolleranze: stanno nella commessa, in Produzione. Questo contratto porta la specifica accanto alla verifica, in sola lettura.
+Chi verifica un pezzo può respingerlo perché una misura è fuori tolleranza, ma le tolleranze stanno nella commessa, in Produzione. Questo contratto porta la specifica accanto alla verifica, in sola lettura.
 
 Lo scambio ha due tratti:
 
@@ -16,8 +16,9 @@ Le decisioni sono nell'[ADR-0012](../../docs/adr/0012-comunicazione-grpc-propost
 - [File .proto](work-order-specification-v1.proto): chiamata gRPC fra Qualità e Produzione.
 - [OpenAPI 3.1](work-order-specification-v1.openapi.json): rotta REST di Qualità.
 - [Dataset](work-order-specification-demo-data.json): esempi, controesempi, permessi, stati e scenari di guasto.
+- [File Pact](pacts/quality-production.json): il token che accompagna la chiamata, come segnaposto, e ciò che Qualità usa della risposta. Generato e verificato dai test.
 
-Le API non esistono ancora: le realizza l'esecuzione di TSK-16.
+I due servizi realizzano entrambi i tratti e la pagina del pezzo mostra la specifica. Funziona anche nello stack production. Stato, evidenze e prove ancora da fare sono nella [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#piano-dellincaricato).
 
 ## Risultato osservabile
 
@@ -77,7 +78,9 @@ La lettura del lotto finisce **prima** della chiamata: durante l'attesa Qualità
 | 5 | Commessa esistente | `NOT_FOUND` |
 | 6 | — | `OK` |
 
-Un errore inatteso è `INTERNAL`. Se le chiavi di Keycloak non sono raggiungibili, il token non è giudicabile: è un guasto tecnico, `UNAVAILABLE`, non un rifiuto. Le descrizioni che accompagnano gli stati sono fisse: niente token, SQL o testo dell'eccezione. Ogni altro metodo gRPC è negato.
+Un errore inatteso è `INTERNAL`. Se le chiavi di Keycloak non sono raggiungibili, il token non è giudicabile: è un guasto tecnico, `UNAVAILABLE`, non un rifiuto. Le descrizioni che accompagnano gli stati sono fisse: niente token, SQL o testo dell'eccezione.
+
+**Ogni altro metodo gRPC** riceve `UNIMPLEMENTED`: il server non lo conosce. L'ordine della tabella vale per la chiamata prevista. Un metodo sconosciuto è respinto ancora prima, dalla libreria, senza guardare il token: non esiste nulla da proteggere e la risposta non rivela dati. È provato nei test di Produzione.
 
 ## Dagli stati gRPC alle risposte REST
 
@@ -107,7 +110,7 @@ Nginx lascia passare com'è un 502 prodotto da un servizio, ma usa **lo stesso 5
 - La chiamata ha un limite totale di **3 secondi**, collegamento compreso. Alla scadenza Qualità smette di attendere.
 - **Nessuna ripetizione automatica**, nemmeno da parte della libreria. Riprova la persona, con «Riprova».
 - Prima della chiamata Qualità può attendere il proprio database per circa 3 secondi, con i limiti già in uso. Il totale resta sotto i 10 secondi dopo i quali il browser rinuncia.
-- Dopo un guasto la lettura riprende da sola: quando Produzione è di nuovo sana, «Riprova» riesce **entro 10 secondi**, senza riavviare Qualità. *Scelta d'autore:* la libreria gRPC, dopo collegamenti falliti, aspetta sempre di più prima di ritentare, fino a circa due minuti, e in quel tempo fallisce subito. Va gestito: vedere la [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#collegamento-e-tempi).
+- Dopo un guasto la lettura riprende da sola: quando Produzione è di nuovo sana, «Riprova» riesce **entro 10 secondi**, senza riavviare Qualità. *Scelta d'autore:* la libreria gRPC, dopo collegamenti falliti, aspetta sempre di più prima di ritentare, fino a circa due minuti, e in quel tempo fallisce subito. Come viene evitato è nella [scheda](../../docs/tasks/TSK-16-comunicazione-grpc.md#terza-tappa--qualità--31-dicembre-2026).
 
 ## Chi scrive è preciso, chi legge è tollerante
 
@@ -126,7 +129,7 @@ In `proto3`, la versione del linguaggio usata qui, un campo mancante non dà err
 - Togliere un campo che Qualità usa, o cambiarne il significato, è **incompatibile**: nasce `v2`, in un package nuovo accanto a `v1`.
 - Un campo nuovo diventa visibile nel browser solo aggiornando insieme OpenAPI, Qualità e frontend.
 
-I [test di contratto](../../docs/adr/0012-comunicazione-grpc-proposta.md#9-test-di-contratto) controllano che Produzione dia ciò che Qualità usa. I relativi file nascono con l'esecuzione.
+I [test di contratto](../../docs/adr/0012-comunicazione-grpc-proposta.md#9-test-di-contratto) controllano che Produzione dia ciò che Qualità usa. Dicono anche che la chiamata porta un token `Bearer`: il file contiene solo la scritta `TOKEN-DELLA-PERSONA`, e senza un token vero la verifica fallisce. Il file [`pacts/quality-production.json`](pacts/quality-production.json) lo genera il test di Qualità e lo verifica Produzione. Contiene il testo intero del `.proto`: cambiandone anche solo un commento va [rigenerato](../../docs/development.md#test-di-contratto-della-specifica).
 
 ## Sicurezza
 
@@ -151,7 +154,7 @@ Il token non compare mai in log, errori, evidenze o file di contratto.
 | specification-beside-inspection | Due commesse con specifiche diverse e un pezzo respinto per le dimensioni |
 | lot-checked-first | ID non valido o lotto assente: Produzione non viene chiamata |
 | production-stopped | Qualità si avvia e lavora con Produzione spenta; al ritorno la lettura riprende |
-| production-slow | Limite di 3 secondi, una sola chiamata, verifiche registrabili nel frattempo |
+| production-slow | Produzione riceve la chiamata e non risponde: limite di 3 secondi, una sola chiamata, verifiche registrabili nel frattempo |
 | production-database-down | Guasto del database di Produzione, distinto da quello di Qualità |
 | quality-database-down | Guasto del database di Qualità: Produzione non viene chiamata |
 | token-refused-by-production | Un rifiuto di Produzione non chiude la sessione |

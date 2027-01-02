@@ -1,6 +1,6 @@
 ---
 stato: fase-8-completata
-aggiornato: 2026-12-30
+aggiornato: 2027-01-01
 ---
 # Piano degli incrementi
 
@@ -16,7 +16,7 @@ Gli identificativi seguenti ordinano il piano; non sono numeri di issue già ape
 | T05 | Completamento e qualità | Produzione e Qualità scambiano eventi; rilavorazione dello stesso pezzo e deduplicazione verificate | Completato tramite TSK-09/PR #33 in 2004646, TSK-10/PR #36 in 6f96e8f e schermate di TSK-11/PR #39 in 7d1beb5; evidenze Linux/Windows nelle schede |
 | T06 | Fermo e ripristino | Manutenzione e Produzione realizzano US03 con decisioni umane e gestione di eventi vecchi/duplicati | Completato tramite TSK-12/PR #42 in c2fa7af e schermate di TSK-13/PR #45 in 5ffebbf; evidenze Linux nelle schede, Windows non provato |
 | T07 | Verticale completo | Frontend, ingress, provider esterni, ruoli e quattro servizi in Compose production mode; demo dei percorsi e dei fallimenti | Completato: base React e accesso locale integrati tramite TSK-05/PR #19; commessa nel browser integrata tramite TSK-06/PR #22 in c61cc9a; riserva nel browser integrata con TSK-08/PR #28 in 8c43688; lavorazioni, verifiche e rilavorazione nel browser integrate con TSK-11/PR #39 in 7d1beb5; fermi, ripristini e ripianificazione nel browser integrati con TSK-13/PR #45 in 5ffebbf; provider esterni, rinnovo e uscita integrati con TSK-14/PR #49 in bf62257; ingresso e stack production integrati con TSK-15/PR #52 in 5575915 e PR #54 in 9ff6dd3, con percorsi e guasti eseguiti sullo stack completo; evidenze Linux/Windows e limiti nelle schede. La dimostrazione finale è TSK-20 |
-| T08 | Addizionali per obiettivo voto pieno e tecnologie del corso | Ulteriore comunicazione, Kubernetes e servizio terzo utile; osservabilità, resilienza, Kafka/Redis e transazioni distribuite (TSK-19, TSK-21–TSK-23); evidenze per ciascuno | Obiettivo confermato; ulteriore comunicazione definita con gRPC nell'[ADR-0012](adr/0012-comunicazione-grpc-proposta.md), da realizzare con [TSK-16](tasks/TSK-16-comunicazione-grpc.md); A03 da scegliere; TSK-19 e TSK-21–TSK-23 pianificati dalla regola del 15 dicembre; ordine e plus decisi il [26 dicembre](#ordine-dei-task-restanti--26-dicembre-2026) |
+| T08 | Addizionali per obiettivo voto pieno e tecnologie del corso | Ulteriore comunicazione, Kubernetes e servizio terzo utile; osservabilità, resilienza, Kafka/Redis e transazioni distribuite (TSK-19, TSK-21–TSK-23); evidenze per ciascuno | Obiettivo confermato; ulteriore comunicazione definita con gRPC nell'[ADR-0012](adr/0012-comunicazione-grpc-proposta.md), in realizzazione con [TSK-16](tasks/TSK-16-comunicazione-grpc.md); A03 da scegliere; TSK-19 e TSK-21–TSK-23 pianificati dalla regola del 15 dicembre; ordine e plus decisi il [26 dicembre](#ordine-dei-task-restanti--26-dicembre-2026) |
 
 La configurazione della sicurezza inizia con T02 e cresce nei task successivi; T07 chiude l'integrazione completa. Frontend e infrastruttura possono procedere in attività parallele con contratti stabili, ciascuna su un checkout separato.
 

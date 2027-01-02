@@ -189,3 +189,17 @@ Prerequisiti: stack, provisioning e JAR avviati come nella [guida di sviluppo](.
 ### Cosa non dimostra la GUI
 
 Gare fra richieste e fra evento e comando, arresto fra commit e pubblicazione, tentativi ripetuti ed eventi fuori ordine richiedono condizioni controllate: li verificano i test dei due servizi e `machine-events-distributed.py`. Duplicati, messaggi malformati e broker fermo si provano a mano con l'[interfaccia di gestione](../../docs/development.md#postman-riavvio-e-arresto). Prima di esportare di nuovo svuotare token, ID e snapshot, rimuovere cookie e token OAuth memorizzati e non salvare risposte come esempi.
+
+## Specifica della commessa — TSK-16
+
+Le richieste stanno nella stessa collection di Qualità, `quality-events.postman_collection.json`, con lo stesso ambiente: importare di nuovo entrambi i file. Prerequisiti e token sono quelli di [TSK-10](#qualità-ed-eventi--tsk-10). Produzione apre anche la 9090, usata da Qualità: deve essere libera. Postman chiama solo le rotte REST.
+
+**Dati di partenza.** Serve la commessa creata dalla cartella **Qualità - percorso principale**, con il lotto aperto: le richieste usano il suo `orderId`. Non consumano altre giacenze e si possono ripetere.
+
+1. Cartella **Specifica della commessa**: 80 specifica con le tolleranze, salvata per i confronti; 81 stessa commessa letta in Produzione, con gli stessi valori; 82 ID non valido, 400; 83 commessa senza lotto, 404; 84 senza token, 401; 85–86 ruoli sbagliati, 403.
+2. Fermare **soltanto** Produzione, con Ctrl+C nel suo terminale, ed eseguire **Specifica - eseguire con Produzione spenta**: 90 risponde 503 `SPECIFICATION_UNAVAILABLE` entro 5 secondi; 91 mostra che Qualità continua a rispondere.
+3. Riavviare Produzione, attendere che sia pronta ed eseguire **Specifica - eseguire con Produzione riaccesa**: 92 restituisce la stessa specifica della 80, senza riavviare Qualità.
+
+Le cartelle dei punti 2 e 3 si eseguono da sole, non in un giro completo della collection. I token durano 300 secondi: se scadono, ottenerne di nuovi.
+
+**Cosa non dimostra la GUI.** Produzione lenta, molte letture insieme, numero di chiamate e assenza dei token nei log li verifica `work-order-specification-distributed.py`, descritto nella [guida](../../docs/development.md#prova-con-processi-reali-della-specifica). Prima di esportare di nuovo svuotare anche `specificationSnapshot`.

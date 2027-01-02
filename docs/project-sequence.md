@@ -1,6 +1,6 @@
 ---
 stato: piano-operativo
-aggiornato: 2026-12-30
+aggiornato: 2027-01-02
 ---
 # Come costruiremo ProtoForge
 
@@ -276,7 +276,7 @@ Le slide del 30 novembre distinguono più livelli di prova. Usiamoli in base al 
 - verifica dei contratti quando due componenti devono continuare a capirsi;
 - prove complete dal browser dopo il collegamento dei percorsi.
 
-Postman rende ripetibile la verifica manuale delle API. Le librerie del corso — JUnit, Mockito, Spring Boot Test/MockMvc, WireMock, H2, Testcontainers, Pact e Spring Cloud Contract — hanno scopi diversi: le introduciamo nel task in cui servono, non in blocco. JUnit, Mockito, MockMvc e Testcontainers sono già in uso; H2 e Pact sono usati da TSK-10; per TSK-16 il candidato è Pact con il plugin per gRPC, al posto di Spring Cloud Contract; WireMock è pianificato in TSK-21. H2 non dimostra da solo che migrazioni e query funzionino su PostgreSQL.
+Postman rende ripetibile la verifica manuale delle API. Le librerie del corso — JUnit, Mockito, Spring Boot Test/MockMvc, WireMock, H2, Testcontainers, Pact e Spring Cloud Contract — hanno scopi diversi: le introduciamo nel task in cui servono, non in blocco. JUnit, Mockito, MockMvc e Testcontainers sono già in uso; H2 e Pact sono usati da TSK-10; TSK-16 usa Pact con il plugin per gRPC; Spring Cloud Contract non si usa, per un'[eccezione motivata](course-tooling.md#eccezione-del-2-gennaio-2027-spring-cloud-contract); WireMock è pianificato in TSK-21. H2 non dimostra da solo che migrazioni e query funzionino su PostgreSQL.
 
 La pipeline cresce con l'applicazione: prima build/test (TSK-07), poi immagini versionate (TSK-15) e infine eventuale ambiente di prova integrato. Una consegna pronta al rilascio può mantenere una decisione umana; il deploy automatico production non è stato deliberato. Niente token reali nei log o negli export.
 
@@ -296,7 +296,7 @@ Secondo la [regola del 15 dicembre](#prima-di-ogni-attività-capire-che-cosa-sti
 | Docker CLI e Desktop, reti, volumi, Compose e Nginx | Introduzione progressiva, chiusura in fase 8 (TSK-15) | Stack completo in Compose production che sopravvive ai riavvii |
 | CI, JUnit, Mockito, Spring Boot Test/MockMvc e Testcontainers | Fase 5 (TSK-07), poi ogni task | `ci` verde su ogni pull request |
 | H2 | Fase 6 (TSK-10) | Test rapido affiancato, non sostitutivo, alla prova su PostgreSQL |
-| Pact e Spring Cloud Contract | Fasi 6 e 9 (TSK-10 per gli eventi, TSK-16 per il canale ulteriore) | Test di contratto fra produttore e consumatore; Pact per gli eventi di TSK-10, Pact con il plugin per gRPC candidato in TSK-16, da provare; Spring Cloud Contract scartato nell'[ADR-0012](adr/0012-comunicazione-grpc-proposta.md#9-test-di-contratto) |
+| Pact e Spring Cloud Contract | Fasi 6 e 9 (TSK-10 per gli eventi, TSK-16 per il canale ulteriore) | Test di contratto fra produttore e consumatore; Pact per gli eventi di TSK-10, Pact con il plugin per gRPC in TSK-16; Spring Cloud Contract non si usa, per l'[eccezione del 2 gennaio 2027](course-tooling.md#eccezione-del-2-gennaio-2027-spring-cloud-contract) |
 | WireMock | Fase 9 (TSK-21) | Magazzino simulato lento o in errore nelle prove di resilienza |
 | Immagini versionate e consegna continua | Fase 8 (TSK-15) | Immagini costruite dalla pipeline e riconducibili al commit; deploy production automatico non deliberato |
 | gRPC e Protocol Buffers | Fase 9 (TSK-16) | Specifica della commessa letta da Qualità in Produzione, con contratto `.proto` |

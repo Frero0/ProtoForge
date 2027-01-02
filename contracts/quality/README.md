@@ -1,6 +1,6 @@
 ---
 stato: concordato
-aggiornato: 2026-12-30
+aggiornato: 2027-01-01
 ---
 # Lotti e verifiche di Qualità: contratto concordato per TSK-10
 
@@ -88,7 +88,7 @@ Per il PUT vince il primo controllo che fallisce:
 
 Nelle letture di lotto e pezzo: 401/403, parametri (400), LOT_NOT_FOUND, PIECE_NOT_FOUND. L'elenco dei lotti non ha parametri: 401/403, poi 200, anche con elenco vuoto. LOT_NOT_OPEN e LOT_NOT_FOUND descrivono la stessa situazione: lavorazioni da completare, evento ancora in viaggio o commessa inesistente. Qualità non può distinguere i tre casi, perché per lotti e verifiche non interroga Produzione.
 
-Fa eccezione una lettura separata, decisa nell'[ADR-0012](../../docs/adr/0012-comunicazione-grpc-proposta.md) e da realizzare con TSK-16: la [specifica della commessa](../work-order-specification/README.md), che Qualità chiede a Produzione con gRPC per mostrarla accanto alla verifica. Parte solo se il lotto esiste e, se non riesce, le rotte di questo contratto funzionano come prima.
+Fa eccezione una lettura separata, decisa nell'[ADR-0012](../../docs/adr/0012-comunicazione-grpc-proposta.md) e realizzata con TSK-16: la [specifica della commessa](../work-order-specification/README.md), che Qualità chiede a Produzione con gRPC per mostrarla accanto alla verifica. Parte solo se il lotto esiste e, se non riesce, le rotte di questo contratto funzionano come prima.
 
 I passi 5–7 e la scrittura si serializzano sul pezzo. Con due prime verifiche concorrenti una sola viene registrata; l'altra riceve 200 o 409 secondo il contenuto, mai 500. Attese: 1 s per il lock e 2 s per lo statement, come in ADR-0005.
 

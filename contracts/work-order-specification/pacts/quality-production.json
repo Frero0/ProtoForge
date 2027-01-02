@@ -1,0 +1,179 @@
+{
+  "consumer": {
+    "name": "quality"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "it.protoforge.quality.SpecificationConsumerPactTest.readsEveryFieldItNeeds(MockServer)"
+      },
+      "description": "la specifica di una commessa",
+      "interactionMarkup": {
+        "markup": "```protobuf\nmessage GetWorkOrderSpecificationRequest {\n    string work_order_id = 1;\n}\n```\n\n```protobuf\nmessage GetWorkOrderSpecificationResponse {\n    string work_order_id = 1;\n    string specification_id = 2;\n    int32 specification_revision = 3;\n    string title = 4;\n    string material_code = 5;\n    string tolerances = 6;\n}\n```\n",
+        "markupType": "COMMON_MARK"
+      },
+      "key": "10d529c6",
+      "pending": false,
+      "pluginConfiguration": {
+        "protobuf": {
+          "descriptorKey": "593b640edb195149d9681fe89da07f31",
+          "expectations": {
+            "request": {
+              "work_order_id": "matching(regex, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '1e230650-4da9-4c06-9647-f41fd5062001')"
+            },
+            "requestMetadata": {
+              "authorization": "matching(regex, 'Bearer .+', 'Bearer TOKEN-DELLA-PERSONA')"
+            },
+            "response": [
+              {
+                "material_code": "notEmpty('MAT-DEMO-AL')",
+                "specification_id": "notEmpty('SPEC-DEMO-026')",
+                "specification_revision": "matching(regex, '[1-9][0-9]*', '1')",
+                "title": "notEmpty('Supporto dimostrativo')",
+                "tolerances": "notEmpty('\u00B10,1 mm')",
+                "work_order_id": "matching(regex, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '1e230650-4da9-4c06-9647-f41fd5062001')"
+              },
+              {
+                "material_code": "notEmpty('MAT-DEMO-AL')",
+                "specification_id": "notEmpty('SPEC-DEMO-026')",
+                "specification_revision": "matching(regex, '[1-9][0-9]*', '1')",
+                "title": "notEmpty('Supporto dimostrativo')",
+                "tolerances": "notEmpty('\u00B10,1 mm')",
+                "work_order_id": "matching(regex, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '1e230650-4da9-4c06-9647-f41fd5062001')"
+              }
+            ]
+          },
+          "service": ".protoforge.production.specification.v1.WorkOrderSpecifications/GetWorkOrderSpecification"
+        }
+      },
+      "request": {
+        "contents": {
+          "content": "CiQxZTIzMDY1MC00ZGE5LTRjMDYtOTY0Ny1mNDFmZDUwNjIwMDE=",
+          "contentType": "application/protobuf; message=.protoforge.production.specification.v1.GetWorkOrderSpecificationRequest",
+          "contentTypeHint": "BINARY",
+          "encoded": "base64"
+        },
+        "matchingRules": {
+          "body": {
+            "$.work_order_id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          },
+          "metadata": {
+            "authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "Bearer .+"
+                }
+              ]
+            }
+          }
+        },
+        "metadata": {
+          "authorization": "Bearer TOKEN-DELLA-PERSONA",
+          "contentType": "application/protobuf;message=.protoforge.production.specification.v1.GetWorkOrderSpecificationRequest"
+        }
+      },
+      "response": [
+        {
+          "contents": {
+            "content": "CiQxZTIzMDY1MC00ZGE5LTRjMDYtOTY0Ny1mNDFmZDUwNjIwMDESDVNQRUMtREVNTy0wMjYYASIVU3VwcG9ydG8gZGltb3N0cmF0aXZvKgtNQVQtREVNTy1BTDIIwrEwLDEgbW0=",
+            "contentType": "application/protobuf; message=.protoforge.production.specification.v1.GetWorkOrderSpecificationResponse",
+            "contentTypeHint": "BINARY",
+            "encoded": "base64"
+          },
+          "matchingRules": {
+            "body": {
+              "$.material_code": {
+                "combine": "AND",
+                "matchers": [
+                  {
+                    "match": "notEmpty"
+                  }
+                ]
+              },
+              "$.specification_id": {
+                "combine": "AND",
+                "matchers": [
+                  {
+                    "match": "notEmpty"
+                  }
+                ]
+              },
+              "$.specification_revision": {
+                "combine": "AND",
+                "matchers": [
+                  {
+                    "match": "regex",
+                    "regex": "[1-9][0-9]*"
+                  }
+                ]
+              },
+              "$.title": {
+                "combine": "AND",
+                "matchers": [
+                  {
+                    "match": "notEmpty"
+                  }
+                ]
+              },
+              "$.tolerances": {
+                "combine": "AND",
+                "matchers": [
+                  {
+                    "match": "notEmpty"
+                  }
+                ]
+              },
+              "$.work_order_id": {
+                "combine": "AND",
+                "matchers": [
+                  {
+                    "match": "regex",
+                    "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                  }
+                ]
+              }
+            }
+          },
+          "metadata": {
+            "contentType": "application/protobuf;message=.protoforge.production.specification.v1.GetWorkOrderSpecificationResponse"
+          }
+        }
+      ],
+      "transport": "grpc",
+      "type": "Synchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    },
+    "plugins": [
+      {
+        "configuration": {
+          "593b640edb195149d9681fe89da07f31": {
+            "protoDescriptors": "Cs0QCiF3b3JrLW9yZGVyLXNwZWNpZmljYXRpb24tdjEucHJvdG8SJnByb3RvZm9yZ2UucHJvZHVjdGlvbi5zcGVjaWZpY2F0aW9uLnYxIkYKIEdldFdvcmtPcmRlclNwZWNpZmljYXRpb25SZXF1ZXN0EiIKDXdvcmtfb3JkZXJfaWQYASABKAlSC3dvcmtPcmRlcklkIoQCCiFHZXRXb3JrT3JkZXJTcGVjaWZpY2F0aW9uUmVzcG9uc2USIgoNd29ya19vcmRlcl9pZBgBIAEoCVILd29ya09yZGVySWQSKQoQc3BlY2lmaWNhdGlvbl9pZBgCIAEoCVIPc3BlY2lmaWNhdGlvbklkEjUKFnNwZWNpZmljYXRpb25fcmV2aXNpb24YAyABKAVSFXNwZWNpZmljYXRpb25SZXZpc2lvbhIUCgV0aXRsZRgEIAEoCVIFdGl0bGUSIwoNbWF0ZXJpYWxfY29kZRgFIAEoCVIMbWF0ZXJpYWxDb2RlEh4KCnRvbGVyYW5jZXMYBiABKAlSCnRvbGVyYW5jZXMyzAEKF1dvcmtPcmRlclNwZWNpZmljYXRpb25zErABChlHZXRXb3JrT3JkZXJTcGVjaWZpY2F0aW9uEkgucHJvdG9mb3JnZS5wcm9kdWN0aW9uLnNwZWNpZmljYXRpb24udjEuR2V0V29ya09yZGVyU3BlY2lmaWNhdGlvblJlcXVlc3QaSS5wcm90b2ZvcmdlLnByb2R1Y3Rpb24uc3BlY2lmaWNhdGlvbi52MS5HZXRXb3JrT3JkZXJTcGVjaWZpY2F0aW9uUmVzcG9uc2VCPwoeaXQucHJvdG9mb3JnZS5zcGVjaWZpY2F0aW9uLnYxQhtXb3JrT3JkZXJTcGVjaWZpY2F0aW9uUHJvdG9QAUqYCwoGEgQDACMBCggKAQISAwUALwoKCgIEABIEEgAVAQoKCgMEAAESAxIIKApACgQEAAIAEgMUAhsaMyBVVUlEIGRlbGxhIGNvbW1lc3NhLCAzNiBjYXJhdHRlcmkgY29uIGkgdHJhdHRpbmkuCgoMCgUEAAIAARIDFAkWCgwKBQQAAgADEgMUGRoKDAoFBAACAAUSAxQCCArGAQoCBAESBBkAIwEauQEgU3BlY2lmaWNhIHNhbHZhdGEgbmVsbGEgY29tbWVzc2EgYWxsYSBzdWEgY3JlYXppb25lLiBUdXR0aSBpIGNhbXBpIHNvbm8gc2VtcHJlIHZhbG9yaXp6YXRpOiBpbiBwcm90bzMgdW4gY2FtcG8gYXNzZW50ZQogYXJyaXZhIHZ1b3RvIG8gYSB6ZXJvLCBlIGNoaSBsZWdnZSBkZXZlIGNvbnNpZGVyYXJsbyB1biBlcnJvcmUuCgoKCgMEAQESAxkIKQpACgQEAQIAEgMbAhsaMyBMYSBzdGVzc2EgY29tbWVzc2EgZGVsbGEgcmljaGllc3RhLCBpbiBtaW51c2NvbG8uCgoMCgUEAQIAARIDGwkWCgwKBQQBAgADEgMbGRoKDAoFBAECAAUSAxsCCAoLCgQEAQIBEgMcAh4KDAoFBAECAQESAxwJGQoMCgUEAQIBAxIDHBwdCgwKBQQBAgEFEgMcAggKGgoEBAECAhIDHgIjGg0gRGEgMSBpbiBzdS4KCgwKBQQBAgIBEgMeCB4KDAoFBAECAgMSAx4hIgoMCgUEAQICBRIDHgIHCgsKBAQBAgMSAx8CEwoMCgUEAQIDARIDHwkOCgwKBQQBAgMDEgMfERIKDAoFBAECAwUSAx8CCAoLCgQEAQIEEgMgAhsKDAoFBAECBAESAyAJFgoMCgUEAQIEAxIDIBkaCgwKBQQBAgQFEgMgAggKMgoEBAECBRIDIgIYGiUgVGVzdG8gbGliZXJvLCBjb21lIG5lbGxhIHNwZWNpZmljYS4KCgwKBQQBAgUBEgMiCRMKDAoFBAECBQMSAyIWFwoMCgUEAQIFBRIDIgIICnIKAgYAEgQNABABGmYgU2Vydml6aW8gb2ZmZXJ0byBkYSBQcm9kdXppb25lLCBpbiBzb2xhIGxldHR1cmEuIFJpY2hpZWRlIGlsIHRva2VuIGRpIHVuYSBwZXJzb25hIGNvbiBydW9sbyBxdWFsaXR5LgoKCgoDBgABEgMNCB8KPAoEBgACABIDDwJuGi8gQ2hpYW1hdGEgdW5hcmlhOiB1bmEgcmljaGllc3RhLCB1bmEgcmlzcG9zdGEuCgoMCgUGAAIAARIDDwYfCgwKBQYAAgACEgMPIEAKDAoFBgACAAMSAw9LbAoICgEIEgMIACIKCAoBCBIDCQA3CggKAQgSAwoAPApXCgIIChIDCAAiGkwgUmlndWFyZGFubyBzb2x0YW50byBpbCBjb2RpY2UgSmF2YSBnZW5lcmF0bywgbm9uIGNpw7IgY2hlIHZpYWdnaWEgaW4gcmV0ZS4KCgkKAggBEgMJADcKCQoCCAgSAwoAPAqAAgoBDBIDAwASGvUBIFNwZWNpZmljYSBkaSB1bmEgY29tbWVzc2EgbGV0dGEgZGEgUXVhbGl0w6AgaW4gUHJvZHV6aW9uZSAoVFNLLTE2LCBBRFItMDAxMikuCiBSZWdvbGUsIHN0YXRpIGVkIGV2b2x1emlvbmUgc29ubyBuZWwgUkVBRE1FIGFkaWFjZW50ZS4gUXVlc3RvIMOoIGwndW5pY28gZmlsZSAucHJvdG8gZGVsbG8gc2NhbWJpbzogb2duaSBzZXJ2aXppbwogZ2VuZXJhIGRhIHF1aSBpbCBwcm9wcmlvIGNvZGljZSBkdXJhbnRlIGlsIGJ1aWxkLgpiBnByb3RvMw==",
+            "protoFile": "// Specifica di una commessa letta da Qualit\u00E0 in Produzione (TSK-16, ADR-0012).\n// Regole, stati ed evoluzione sono nel README adiacente. Questo \u00E8 l'unico file .proto dello scambio: ogni servizio\n// genera da qui il proprio codice durante il build.\nsyntax = \"proto3\";\n\npackage protoforge.production.specification.v1;\n\n// Riguardano soltanto il codice Java generato, non ci\u00F2 che viaggia in rete.\noption java_multiple_files = true;\noption java_package = \"it.protoforge.specification.v1\";\noption java_outer_classname = \"WorkOrderSpecificationProto\";\n\n// Servizio offerto da Produzione, in sola lettura. Richiede il token di una persona con ruolo quality.\nservice WorkOrderSpecifications {\n  // Chiamata unaria: una richiesta, una risposta.\n  rpc GetWorkOrderSpecification(GetWorkOrderSpecificationRequest) returns (GetWorkOrderSpecificationResponse);\n}\n\nmessage GetWorkOrderSpecificationRequest {\n  // UUID della commessa, 36 caratteri con i trattini.\n  string work_order_id = 1;\n}\n\n// Specifica salvata nella commessa alla sua creazione. Tutti i campi sono sempre valorizzati: in proto3 un campo assente\n// arriva vuoto o a zero, e chi legge deve considerarlo un errore.\nmessage GetWorkOrderSpecificationResponse {\n  // La stessa commessa della richiesta, in minuscolo.\n  string work_order_id = 1;\n  string specification_id = 2;\n  // Da 1 in su.\n  int32 specification_revision = 3;\n  string title = 4;\n  string material_code = 5;\n  // Testo libero, come nella specifica.\n  string tolerances = 6;\n}\n"
+          }
+        },
+        "name": "protobuf",
+        "version": "0.8.1"
+      }
+    ]
+  },
+  "provider": {
+    "name": "production"
+  }
+}

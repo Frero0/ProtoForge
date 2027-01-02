@@ -64,6 +64,16 @@ Controllo del **30 dicembre 2026** per [TSK-16](../docs/tasks/TSK-16-comunicazio
 | SRC-42 | [Plugin Pact per protobuf e gRPC](https://github.com/pactflow/pact-protobuf-plugin) | Dichiara Linux e Windows x86_64 e l'installazione a mano di una versione fissa; streaming non supportato. La pagina non parla di impronte pubblicate. Non provato |
 | SRC-43 | gRPC: [attesa fra i collegamenti](https://github.com/grpc/grpc/blob/master/doc/connection-backoff.md), [chiamate durante l'attesa](https://github.com/grpc/grpc/blob/master/doc/wait-for-ready.md); sorgenti di [grpc-java 1.84.1](https://github.com/grpc/grpc-java/tree/v1.84.1/api/src/main/java/io/grpc), `ManagedChannel` e `ManagedChannelBuilder` | Attesa da 1 a 120 secondi dopo collegamenti falliti, durante la quale le chiamate falliscono subito; ripetizione disattivabile; azzeramento dell'attesa segnato come sperimentale. Comportamento con gli starter non provato |
 
+## Prima tappa di TSK-16 del 30 dicembre 2026
+
+Letture del **30 dicembre 2026** durante la [prova degli strumenti](../docs/tasks/TSK-16-comunicazione-grpc.md#prima-tappa--prova-degli-strumenti-su-linux--30-dicembre-2026). Che cosa è stato provato è scritto nella scheda.
+
+| ID | Fonte | Evidenza e limite |
+| --- | --- | --- |
+| SRC-44 | Sorgenti di grpc-java 1.84.1 da Maven Central: `DnsNameResolver`, `ManagedChannelImpl`, `ServerImpl`, `ExponentialBackoffPolicy`; file `java.security` dell'immagine `eclipse-temurin:25.0.5.1_2-jre-noble` usata dallo stack | Indirizzo trovato conservato 30 secondi da gRPC e, separatamente, 30 da Java; nome non trovato 10 secondi in Java. `UNIMPLEMENTED` per un metodo sconosciuto prima degli intercettori. Letto, non provato |
+| SRC-45 | Sorgenti di Spring Boot 4.2.0 da Maven Central: `spring-boot-grpc-server` e `spring-boot-grpc-client` | Il server parte solo con un servizio gRPC presente e, senza indirizzo, ascolta su tutte le interfacce; reflection e stato di salute attivi se non spenti |
+| SRC-46 | [Rilascio 0.8.1 del plugin Pact](https://github.com/pact-foundation/pact-protobuf-plugin/releases/tag/v-0.8.1), con i file `.sha256`; sorgenti di Pact JVM 4.7.7 e del componente per i plugin 1.2.4 | Impronte pubblicate per i programmi, precisazione di SRC-42. Scaricamento automatico del plugin se manca, scelta della versione più recente, invio di statistiche salvo `pact_do_not_track`: letti nel codice e provati, tranne la scelta della versione |
+
 ## Riferimenti agli strumenti
 - [Codex: AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
 - [Claude Code: istruzioni e importazioni](https://code.claude.com/docs/en/memory).
