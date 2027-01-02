@@ -1,0 +1,41 @@
+# Gotenberg per lo sviluppo (TSK-18, ADR-0013): trasforma in PDF la pagina del rapporto di collaudo. Sta in un file separato
+# perché infra/compose.yaml serve anche a riaprire gli stack conservati; chi non lavora al rapporto può non accenderlo.
+#   docker compose -f infra/compose.gotenberg.yaml up -d --wait
+# Opzioni, limiti e isolamento sono quelli previsti per lo stack production: una differenza nasconderebbe un problema.
+# Le prove leggono da qui l'immagine e le opzioni: versione e impronta non si ripetono altrove.
+name: protoforge-gotenberg
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:9.19.1-chromium@sha256:51b0f3c0a1da684c9f1ab4ef7b7255a05e219c3d21cef939cd5871dc6ccc0d36
+    user: "1001:1001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Uguali: lo swap è vietato. Anche le cartelle in memoria contano nel limite.
+    mem_limit: 512m
+    memswap_limit: 512m
+    tmpfs: ["/tmp:uid=1001,gid=1001,mode=0700,size=64m", "/home/gotenberg:uid=1001,gid=1001,mode=0700,size=16m"]
+    environment:
+      # Resta accesa soltanto la conversione di una pagina HTML con Chromium.
+      API_DISABLE: libreoffice,convert,pdf,stages,webhook,download-from
+      CHROMIUM_DISABLE_JAVASCRIPT: "true"
+      OUTBOUND_DENY: all
+      # Una conversione per volta e tre in attesa: il numero comprende quella in corso. Oltre, 429.
+      CHROMIUM_MAX_CONCURRENCY: "1"
+      CHROMIUM_MAX_QUEUE_SIZE: "4"
+      API_TIMEOUT: 10s
+      API_BODY_LIMIT: 5MB
+      # Chromium parte con il container: la prima richiesta non paga l'avvio e il controllo di salute lo comprende.
+      CHROMIUM_AUTO_START: "true"
+    ports:
+      - "127.0.0.1:${GOTENBERG_PORT:-3000}:3000"
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "--max-time", "2", "http://127.0.0.1:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+      start_interval: 1s

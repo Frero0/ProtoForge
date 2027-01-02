@@ -159,7 +159,10 @@ class Lab:
         return docker('exec', self.name('postgres'), 'psql', '-U', 'postgres_admin', '-d', database, '-tAc', text).strip()
 
     def waiting(self, queue):
-        """Messaggi pronti in una coda; None se il broker non risponde ancora."""
+        """Messaggi in una coda; None se il broker non risponde ancora.
+
+        Le code sono quorum: RabbitMQ aggiorna questo numero ogni 5 secondi. Uno zero può essere vecchio e non dimostra, da solo,
+        che un evento sia arrivato: chi lo aspetta guarda anche il suo effetto."""
         found = stack.command('docker', 'exec', self.name('rabbitmq'), 'rabbitmqctl', '-q', 'list_queues', 'name', 'messages')
         return next((int(line.split('\t')[1]) for line in found.stdout.splitlines() if line.startswith(queue + '\t')), None)
 
@@ -759,6 +762,12 @@ def stopped_machines(lab):
     return [m['machineId'] for m in lab.expect(200, SITE + '/api/production/machine-stoppages', token=lab.token())['machineStoppages']]
 
 
+def applied(lab, machines):
+    """Produzione ha applicato gli eventi di Manutenzione: le macchine ferme che mostra sono queste. Falso se non risponde ancora."""
+    status, body = lab.request(SITE + '/api/production/machine-stoppages', token=lab.token())
+    return status == 200 and [m['machineId'] for m in body['machineStoppages']] == machines
+
+
 def survived(lab, how, machines):
     """Dopo ogni ripartenza: stessi dati, stesse persone, console configurata e primo amministratore assente."""
     require(lab.healthy(), 'stack non sano')
@@ -884,7 +893,8 @@ def backup_refused(lab):
     machine(lab, 'fermo', 'MC-DRL-01')
     refused('coda production.maintenance-events: 1 messaggi in attesa', 'production non è acceso')
     docker('start', lab.name('production'))
-    until('messaggio consegnato', lambda: lab.healthy() and lab.waiting('production.maintenance-events') == 0, 60)
+    until('fermo applicato da Produzione', lambda: lab.healthy() and applied(lab, ['MC-DRL-01']), 60)
+    until('messaggio consegnato', lambda: lab.waiting('production.maintenance-events') == 0, 30)
     sent = stack.command('docker', 'exec', '-e', 'BROKER', broker, 'sh', '-c', 'rabbitmqadmin --username broker-admin-local --password="$BROKER" publish message '
                          '--routing-key production.maintenance-events.dlq --payload prova', env=publisher)
     require(sent.returncode == 0, f'messaggio di prova non inviato: {lab.clean(sent.stdout + sent.stderr)[-500:]}')
@@ -898,7 +908,9 @@ def backup_refused(lab):
     require('maintenance: 1 eventi da pubblicare' in unpublished and any('non si possono leggere' in line for line in unpublished), f'evento non riconosciuto: {unpublished}')
     refused('rabbitmq non è acceso e sano')
     docker('start', broker)
-    until('evento pubblicato e consegnato', lambda: lab.healthy() and not stack.Stack(lab.folder, lab.project).pending(), 90)
+    # Prima l'effetto, poi i conteggi: appena pubblicato, l'evento può essere in coda mentre il conteggio dice ancora zero.
+    until('ripristino applicato da Produzione', lambda: lab.healthy() and applied(lab, []), 90)
+    until('nessun evento in sospeso', lambda: not stack.Stack(lab.folder, lab.project).pending(), 30)
     ok('AC15-32', 'backup rifiutato con eventi da pubblicare, coda non vuota, messaggio in una DLQ o broker spento: li nomina e non tocca nulla')
 
 

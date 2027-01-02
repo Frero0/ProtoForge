@@ -463,6 +463,7 @@ Il workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) costruisce
 | `frontend` | Node da `frontend/.node-version`, poi npm 12.2.3; installazione pulita e quattro controlli; alla fine verifica che manifest, lockfile e albero di `frontend/` non siano cambiati | `npm ci --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `production`, `inventory` | Temurin 25.0.5.1+2 e Maven 3.10.2 dal Wrapper, controllati nel log; Testcontainers avvia `postgres:18.7` sul Docker del runner | `./mvnw -B verify` nella directory del servizio |
 | `quality`, `maintenance` | Come i due precedenti, con in più `rabbitmq:4.4.2-management` avviato da Testcontainers e il confronto fra le definizioni di RabbitMQ e il contratto | `python3 tools/development/rabbitmq-definitions.py --check`, poi `./mvnw -B verify` |
+| `quality` | In più avvia Gotenberg con Testcontainers, leggendo immagine e opzioni da `infra/compose.gotenberg.yaml`: circa 474 MB da scaricare | Compreso in `./mvnw -B verify` |
 | `production`, `quality` | In più, prima del build, installano il [plugin gRPC di Pact](#specifica-della-commessa-con-grpc--tsk-16) | `python3 tools/development/install-pact-plugin.py` |
 | `identity` | Avvia solo Keycloak da `infra/compose.yaml` ed esegue le due [prove dell'accesso](#accesso-completo--tsk-14), con provider simulati e credenziali finte | `python3 tools/testing/identity-access.py`, poi `python3 tools/testing/identity-providers-config.py` |
 | `images` | Riceve JAR e frontend provati dai job precedenti, costruisce le sei immagini production senza ricompilare e le [prova](#costruire-e-provare-le-immagini) | `python3 tools/development/build-images.py --compiled`, poi `python3 tools/testing/images.py` per gruppi e `python3 tools/testing/publish-images.py`, con `--complete` e con `--simulate-desktop` |
@@ -1504,3 +1505,27 @@ $env:PROTOFORGE_TOKEN = python -c "import runpy; print(runpy.run_path('tools/tes
 - **Che cosa succede se si riusa un numero di campo?** In rete viaggia il numero, non il nome. Se il 6 oggi è «tolleranze» e domani diventa «note», chi non è aggiornato mostra le note al posto delle tolleranze, **senza errori**. Per questo un campo nuovo prende un numero nuovo e quelli tolti si dichiarano `reserved`.
 - **Perché la specifica non è nell'evento?** L'evento annuncia un fatto, «la lavorazione è finita»; la specifica è un documento di Produzione, che serve solo a chi verifica. Chiedendola al momento funziona anche per i lotti già aperti e il contratto degli eventi non cambia. Il prezzo è che con Produzione spenta la specifica non si vede, ma la verifica si registra lo stesso.
 - **Che cosa dimostra il token e che cosa no?** Dimostra che Keycloak l'ha rilasciato a quella persona, che nessuno l'ha modificato, che non è scaduto, che è destinato anche a Produzione e che la persona ha il ruolo `quality`. **Non** dimostra che a chiamare sia Qualità: chi avesse quel token e raggiungesse la 9090 otterrebbe la stessa risposta. Non cifra nemmeno il collegamento. Per questo nello stack production la porta si apre solo sulla rete dedicata, e la cifratura fra servizi è rimandata a TSK-17.
+
+## Rapporto di collaudo con Gotenberg — TSK-18
+
+Gotenberg trasforma in PDF la pagina del rapporto. In sviluppo sta in un file Compose separato: chi non lavora al rapporto può non accenderlo. Oggi nessun servizio lo usa ancora: Qualità elenca i lotti finiti e controlla le richieste di rapporto, ma risponde 503 REPORT_UNAVAILABLE al posto del PDF. Piano e stato nella [scheda](tasks/TSK-18-rapporto-collaudo.md#piano-dellincaricato).
+
+```bash
+docker compose -f infra/compose.gotenberg.yaml up -d --wait
+docker compose -f infra/compose.gotenberg.yaml stop
+```
+
+Risponde su `http://127.0.0.1:3000`; `GOTENBERG_PORT` cambia la porta. Non conserva nulla.
+
+**Prova e misure.** Lo script accende container propri, con una porta scelta dal sistema, e li elimina alla fine. Con `--pdf` lascia due PDF di esempio in una cartella fuori dalla repository. Su Windows il comando è `python`.
+
+```bash
+python3 tools/testing/gotenberg-trial.py --pdf ~/protoforge-rapporto-prova
+```
+
+**Test di Qualità.** `GotenbergTrialTest` avvia la stessa immagine e legge il testo del PDF. Fa parte di `./mvnw -B verify`; da solo:
+
+```bash
+cd backend/services/quality
+./mvnw -B test -Dtest=GotenbergTrialTest
+```

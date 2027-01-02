@@ -16,6 +16,7 @@
 	<properties>
 		<java.version>25</java.version>
 		<pact.version>4.7.7</pact.version>
+		<pdfbox.version>3.0.8</pdfbox.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -54,6 +55,9 @@
         <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-junit-jupiter</artifactId><scope>test</scope></dependency>
 
         <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
+
+        <!-- Reads the text of the PDF report (TSK-18); not managed by the Boot BOM. Tests only. -->
+        <dependency><groupId>org.apache.pdfbox</groupId><artifactId>pdfbox</artifactId><version>${pdfbox.version}</version><scope>test</scope></dependency>
 
         <!-- Message contracts (ADR-0008); not managed by the Boot BOM. -->
         <dependency><groupId>au.com.dius.pact.consumer</groupId><artifactId>junit5</artifactId><version>${pact.version}</version><scope>test</scope></dependency>

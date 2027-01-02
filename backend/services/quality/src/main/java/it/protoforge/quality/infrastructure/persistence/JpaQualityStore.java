@@ -6,6 +6,9 @@ import it.protoforge.quality.application.QualityStore;
 import it.protoforge.quality.domain.Inspecting.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,6 +45,33 @@ public class JpaQualityStore implements QualityStore {
         return em.createQuery("select p from PieceEntity p where p.workOrderId = :o order by p.number", PieceEntity.class)
                 .setParameter("o", workOrderId).getResultStream()
                 .map(p -> new PieceSummary(p.pieceId, PieceStatus.valueOf(p.status), p.inspectionCount)).toList();
+    }
+
+    // One query, hence one snapshot, however many lots there are.
+    @Override public List<FinishedLot> finishedLots() {
+        return em.createQuery("select l, max(i.inspectedAt) from LotEntity l join PieceEntity p on p.workOrderId = l.workOrderId "
+                        + "join InspectionEntity i on i.pieceId = p.pieceId "
+                        + "where l.quantity = (select count(a) from PieceEntity a where a.workOrderId = l.workOrderId and a.status = 'ACCEPTED') "
+                        + "group by l", Object[].class)
+                .getResultStream().map(r -> new FinishedLot(((LotEntity) r[0]).toDomain(), (Instant) r[1])).toList();
+    }
+
+    @Override public ReportSize reportSize(UUID workOrderId) {
+        var r = em.createQuery("select coalesce(sum(case when p.status = 'ACCEPTED' then 1 else 0 end), 0), coalesce(sum(p.inspectionCount), 0) "
+                + "from PieceEntity p where p.workOrderId = :o", Object[].class).setParameter("o", workOrderId).getSingleResult();
+        return new ReportSize(((Number) r[0]).longValue(), ((Number) r[1]).longValue());
+    }
+
+    @Override public List<ReportedPiece> reportedPieces(UUID workOrderId) {
+        var pieces = new LinkedHashMap<String, List<ReportedInspection>>();
+        em.createQuery("select i, r.completedAt from InspectionEntity i join PieceEntity p on p.pieceId = i.pieceId "
+                        + "left join ReworkEntity r on r.pieceId = i.pieceId and r.inspectionNumber = i.number "
+                        + "where p.workOrderId = :o order by p.number, i.number", Object[].class)
+                .setParameter("o", workOrderId).getResultStream().forEach(r -> {
+                    var i = (InspectionEntity) r[0];
+                    pieces.computeIfAbsent(i.pieceId, id -> new ArrayList<>()).add(new ReportedInspection(i.toDomain(), (Instant) r[1]));
+                });
+        return pieces.entrySet().stream().map(p -> new ReportedPiece(p.getKey(), List.copyOf(p.getValue()))).toList();
     }
 
     @Override public Optional<Piece> piece(String pieceId) { return Optional.ofNullable(em.find(PieceEntity.class, pieceId)).map(this::toDomain); }

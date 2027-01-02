@@ -17,7 +17,7 @@ Le decisioni sono nell'[ADR-0013](../../docs/adr/0013-rapporto-collaudo-gotenber
 - [OpenAPI 3.1](inspection-report-v1.openapi.json): le due rotte REST di Qualità.
 - [Dataset](inspection-report-demo-data.json): esempi, controesempi, permessi, contenuto atteso dei rapporti, guasti e scenari.
 
-Il contratto è **da realizzare**: nessuna rotta di questa pagina esiste prima dell'esecuzione di TSK-18.
+Il contratto è **realizzato in parte**, sul branch di TSK-18. Esistono le due rotte, con i controlli fino alla specifica compresa. Manca il PDF: un lotto che supera ogni controllo riceve 503 REPORT_UNAVAILABLE. Lo stato delle tappe è nella [scheda](../../docs/tasks/TSK-18-rapporto-collaudo.md#piano-dellincaricato).
 
 ## Risultato osservabile
 
@@ -73,7 +73,7 @@ La quantità di una commessa oggi non ha un tetto utile: lo schema accetta oltre
 
 *Scelta d'autore.* Un rapporto contiene al massimo **200 pezzi** e **1.000 verifiche**. Oltre, la risposta è 409 REPORT_TOO_LARGE, prima di ogni chiamata. Serve anche il secondo limite, perché un pezzo può essere rilavorato e riverificato senza un massimo: contare i pezzi non basta.
 
-I due numeri sono **da provare**: la prima tappa misura il caso peggiore, cioè 1.000 verifiche con note di 500 caratteri. Se non sta nei tempi e nella memoria, si abbassano i limiti, non si alzano tempo o memoria.
+I due numeri sono **confermati** da Federico il 2 gennaio 2027, dopo la [misura](../../docs/tasks/TSK-18-rapporto-collaudo.md#prima-tappa-su-linux--2-gennaio-2027) del caso peggiore, cioè 1.000 verifiche con note di 500 caratteri. Valgono a una condizione: nelle note [gli a capo diventano spazi](#contenuto-del-pdf). Se un altro caso non stesse nei tempi e nella memoria, si abbassano i limiti, non si alzano tempo o memoria.
 
 Il lotto oltre il limite resta nell'elenco e si consulta un pezzo alla volta, come oggi.
 
@@ -91,6 +91,7 @@ Il PDF non si può descrivere con uno schema. Il contenuto si controlla **estrae
 | Piè di pagina | Codice della commessa, numero di pagina e totale delle pagine |
 
 - Un pezzo accettato alla prima verifica mostra una riga sola. Una nota assente non lascia una casella vuota da interpretare: la riga non compare.
+- **Gli a capo di una nota diventano spazi:** «Prima riga», a capo, «Seconda riga» si legge «Prima riga Seconda riga». Conservandoli, una nota di 500 caratteri potrebbe occupare centinaia di righe e mille note esaurirebbero la memoria di Gotenberg. Come in ogni pagina HTML, più spazi e a capo di seguito ne mostrano uno solo. In Qualità la nota resta com'è stata scritta. Decisione di Federico del 2 gennaio 2027; caso P004 di `pfDemo005`.
 - Il rapporto non dice mai «commessa chiusa», non contiene il preventivo e non mostra gli identificativi interni di verifiche e rilavorazioni.
 - Riporta la dicitura «Documento per uso interno».
 - Le date di **richiesta** di una rilavorazione restano in Produzione: Qualità conosce solo il completamento.
@@ -113,6 +114,8 @@ Ogni testo variabile è **reso innocuo**: i caratteri che in HTML hanno un signi
 
 I testi variabili stanno solo nel contenuto della pagina, mai dentro fogli di stile, attributi o script.
 
+Un test di Qualità controlla che la pagina **non contenga elementi o attributi che caricano risorse**: Gotenberg, da solo, [non lo segnalerebbe](#la-richiesta-a-gotenberg). Un indirizzo scritto come testo in una nota è ammesso: è contenuto, non una richiesta.
+
 *Scelta d'autore: nessuna dipendenza nuova.* L'HTML si compone in Java con una classe dedicata, e la trasformazione dei caratteri usa `HtmlUtils` di Spring, già presente. La pagina ha una sola forma: un motore di modelli aggiungerebbe una libreria da mantenere senza togliere la necessità di provare le note con HTML.
 
 ## La richiesta a Gotenberg
@@ -125,7 +128,9 @@ Una richiesta HTTP `multipart/form-data`, cioè divisa in parti come l'invio di 
 | `footer.html` | Piè di pagina | Chromium vi scrive numero e totale delle pagine |
 | `paperSize` | `A4` | Il valore predefinito è il formato americano Letter |
 | Margini | In millimetri, con spazio per il piè di pagina | Uno troppo alto coprirebbe il testo |
-| `failOnResourceLoadingFailed` | `true` | La pagina non deve avere risorse esterne: se una compare è un difetto, e il rapporto fallisce invece di uscire incompleto |
+| `failOnResourceLoadingFailed` | `true` | Se manca un **file** che la pagina si aspetta insieme a sé, la conversione fallisce con 409 invece di uscire incompleta |
+
+**Un indirizzo esterno non fa fallire la conversione.** Con le uscite negate, Gotenberg rifiuta l'indirizzo prima di chiederlo, lo omette e restituisce il PDF con 200: nessuna richiesta parte, ma dalla risposta il difetto non si vede. Lo esclude il test sulla pagina.
 
 La richiesta **non contiene il token**, il nome o altri dati di chi chiede il rapporto. Gotenberg non ha credenziali: lo protegge la rete, che contiene solo Qualità.
 

@@ -15,7 +15,7 @@ public final class Inspecting {
     /** Stable codes of the contract; the API maps them to HTTP statuses. */
     public enum Reason {
         LOT_NOT_FOUND, PIECE_NOT_FOUND, LOT_NOT_OPEN, INSPECTION_CONFLICT, PIECE_ALREADY_ACCEPTED,
-        REWORK_NOT_COMPLETED, INSPECTION_NUMBER_UNEXPECTED
+        REWORK_NOT_COMPLETED, INSPECTION_NUMBER_UNEXPECTED, LOT_NOT_FINISHED, REPORT_TOO_LARGE
     }
 
     public static final class Rejected extends RuntimeException {
