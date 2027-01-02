@@ -1,6 +1,6 @@
 ---
 stato: riserva-materiali-verificata-su-linux
-aggiornato: 2027-01-01
+aggiornato: 2027-01-02
 ---
 # Ambiente di sviluppo
 
@@ -1421,3 +1421,86 @@ Prova Produzione spenta, lenta, con il database spento e che rifiuta il token; c
 Con `--jar-qualita FILE` usa un altro JAR di Qualità: serve a controllare che un difetto messo apposta faccia fallire la prova.
 
 Le richieste Postman sono nella [collection di Qualità](../tools/postman/README.md#specifica-della-commessa--tsk-16).
+
+### Dimostrazione della specifica
+
+Cinque passi, circa dieci minuti, sullo stack di sviluppo; il passo 4 usa lo stack production. **Provati su Linux** il 2 gennaio 2027 i passi 1, 2, 3 e 5, con il browser automatizzato per la parte grafica. **Non provati:** il passo 4, che Federico prova dopo il merge mentre aggiorna lo stack definitivo, e tutti i comandi di Windows.
+
+**Prima di cominciare.** Servono lo [stack di sviluppo](#stack-protoforge-tsk14) acceso, Produzione, Qualità e frontend avviati, e un lotto aperto con tre pezzi da verificare. Se manca, con `production-demo`:
+
+1. creare una commessa da 20 pezzi con specifica `SPEC-DEMO-026`, revisione 1, e preventivo `QUOTE-DEMO-026`; con Magazzino acceso, riservare i materiali;
+2. completare le due lavorazioni. Il lotto si apre da solo dopo qualche secondo e Magazzino si può fermare.
+
+Ogni prova usa due pezzi: la stessa commessa basta per dieci. I comandi partono dalla radice della repository. Dove non è indicato altro, in PowerShell cambia solo `python` al posto di `python3`.
+
+**1. La specifica accanto alla verifica.** In `http://localhost:5173` entrare come `quality-demo`, aprire **Qualità**, il lotto e un pezzo. Sopra il modulo si leggono tolleranze, materiale, titolo, ID e revisione. Scegliere **Respinto**, difetto **Dimensione fuori tolleranza**, e registrare: lo stato diventa «Respinto, attende Produzione».
+
+**2. Produzione spenta.** Premere Ctrl+C nel terminale di Produzione, tornare al lotto e aprire un altro pezzo. Compare «Specifica non disponibile» con «Riprova». Scegliere **Accettato** e registrare: la verifica riesce lo stesso. Riaccendere Produzione:
+
+```bash
+python3 tools/development/run-service.py production
+```
+
+Dopo la riga `Started ProductionApplication` premere **Riprova**: la specifica compare, senza riavviare Qualità.
+
+**3. Contratto e codice generato.** Aprire `contracts/work-order-specification/work-order-specification-v1.proto`: una funzione, e ogni campo con il proprio numero. Poi:
+
+```bash
+git ls-files '*.proto'
+ls backend/services/quality/target/generated-sources/protobuf/it/protoforge/specification/v1
+git ls-files '*WorkOrderSpecificationsGrpc.java'
+```
+
+Il primo comando mostra un solo file, il secondo sei classi Java, il terzo **nulla**: il codice generato esiste soltanto sul PC, dopo il build.
+
+**4. Rete dedicata.** Solo con lo stack production acceso e aggiornato a una versione che contiene TSK-16; prima la rete non esiste:
+
+```bash
+docker network inspect protoforge-production_work-order-specification --format '{{range .Containers}}{{println .Name}}{{end}}'
+```
+
+*Atteso:* due soli nomi, `protoforge-production-production-1` e `protoforge-production-quality-1`. Il comando è uguale in PowerShell.
+
+**5. Una chiamata gRPC diretta.** Si usa [grpcurl](https://github.com/fullstorydev/grpcurl) **1.9.4**, un solo programma che legge il file `.proto` e chiama il servizio. Si installa una volta per PC, nella cartella dell'utente; l'impronta si controlla prima di aprire il file. Su Linux:
+
+```bash
+mkdir -p ~/.protoforge/grpcurl
+curl -fsSL -o ~/.protoforge/grpcurl/grpcurl.tar.gz https://github.com/fullstorydev/grpcurl/releases/download/v1.9.4/grpcurl_1.9.4_linux_x86_64.tar.gz
+echo "97e13d58d2733a0e62cd2571d1d5f0c02823f0d25282f08bddedf1ad9c5d1736  $HOME/.protoforge/grpcurl/grpcurl.tar.gz" | sha256sum -c - && tar -xzf ~/.protoforge/grpcurl/grpcurl.tar.gz -C ~/.protoforge/grpcurl grpcurl
+```
+
+In PowerShell, **non provato**:
+
+```powershell
+$cartella = "$HOME\.protoforge\grpcurl"
+New-Item -ItemType Directory -Force $cartella | Out-Null
+Invoke-WebRequest -UseBasicParsing https://github.com/fullstorydev/grpcurl/releases/download/v1.9.4/grpcurl_1.9.4_windows_x86_64.zip -OutFile "$cartella\grpcurl.zip"
+if ((Get-FileHash "$cartella\grpcurl.zip").Hash -eq '412dbe98dc6f3fddfbdc15db061768495d3b4c6ee24de998c83c36f79857680d') { Expand-Archive -Force "$cartella\grpcurl.zip" $cartella } else { 'Impronta diversa: non usare il file' }
+```
+
+L'ID della commessa è nell'indirizzo della pagina del pezzo, dopo `/qualita/commesse/`. Il secondo comando entra in Keycloak come la persona indicata e tiene il token in una variabile, **senza mostrarlo**. Su Linux:
+
+```bash
+COMMESSA=<ID della commessa>
+export PROTOFORGE_TOKEN="$(python3 -c "import runpy; print(runpy.run_path('tools/testing/production-smoke.py')['get_token']('http://localhost:8180/realms/protoforge-local', 'quality-demo'))")"
+echo "{\"work_order_id\": \"$COMMESSA\"}" | ~/.protoforge/grpcurl/grpcurl -plaintext -expand-headers -H 'authorization: Bearer ${PROTOFORGE_TOKEN}' -import-path contracts/work-order-specification -proto work-order-specification-v1.proto -d '@' 127.0.0.1:9090 protoforge.production.specification.v1.WorkOrderSpecifications/GetWorkOrderSpecification
+```
+
+In PowerShell, **non provato**:
+
+```powershell
+$commessa = '<ID della commessa>'
+$env:PROTOFORGE_TOKEN = python -c "import runpy; print(runpy.run_path('tools/testing/production-smoke.py')['get_token']('http://localhost:8180/realms/protoforge-local', 'quality-demo'))"
+('{"work_order_id": "' + $commessa + '"}') | & "$HOME\.protoforge\grpcurl\grpcurl.exe" -plaintext -expand-headers -H 'authorization: Bearer ${PROTOFORGE_TOKEN}' -import-path contracts/work-order-specification -proto work-order-specification-v1.proto -d '@' 127.0.0.1:9090 protoforge.production.specification.v1.WorkOrderSpecifications/GetWorkOrderSpecification
+```
+
+*Atteso con `quality-demo`:* i sei campi della specifica. Ripetere gli ultimi due comandi con `production-demo` al posto di `quality-demo`: `Code: PermissionDenied`, «Ruolo quality mancante». Il token dura 5 minuti: se scade, la risposta è `Unauthenticated` e basta rifare i due comandi. Alla fine toglierlo dal terminale con `unset PROTOFORGE_TOKEN`, in PowerShell `Remove-Item Env:PROTOFORGE_TOKEN`.
+
+**Non aggiungere `-v` o `-vv`:** grpcurl scriverebbe a schermo anche l'intestazione con il token. Non stampare la variabile.
+
+#### Quattro domande da saper affrontare
+
+- **Perché gRPC qui e REST altrove?** REST serve al browser, che lo parla direttamente, e alla riserva dei materiali, già fatta così. Questa è una domanda interna fra due servizi, con risposta immediata: gRPC ha un contratto obbligatorio, da cui si genera il codice, e gli errori di forma si vedono già compilando. È anche il meccanismo in più chiesto dall'addizionale A01; non è stato scelto perché REST non bastasse.
+- **Che cosa succede se si riusa un numero di campo?** In rete viaggia il numero, non il nome. Se il 6 oggi è «tolleranze» e domani diventa «note», chi non è aggiornato mostra le note al posto delle tolleranze, **senza errori**. Per questo un campo nuovo prende un numero nuovo e quelli tolti si dichiarano `reserved`.
+- **Perché la specifica non è nell'evento?** L'evento annuncia un fatto, «la lavorazione è finita»; la specifica è un documento di Produzione, che serve solo a chi verifica. Chiedendola al momento funziona anche per i lotti già aperti e il contratto degli eventi non cambia. Il prezzo è che con Produzione spenta la specifica non si vede, ma la verifica si registra lo stesso.
+- **Che cosa dimostra il token e che cosa no?** Dimostra che Keycloak l'ha rilasciato a quella persona, che nessuno l'ha modificato, che non è scaduto, che è destinato anche a Produzione e che la persona ha il ruolo `quality`. **Non** dimostra che a chiamare sia Qualità: chi avesse quel token e raggiungesse la 9090 otterrebbe la stessa risposta. Non cifra nemmeno il collegamento. Per questo nello stack production la porta si apre solo sulla rete dedicata, e la cifratura fra servizi è rimandata a TSK-17.
