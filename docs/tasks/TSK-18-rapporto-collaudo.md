@@ -238,6 +238,8 @@ Scenari e dati sono nel [dataset](../../contracts/inspection-report/inspection-r
 
 ## Piano dell'incaricato
 
+**Presa in carico:** Federico, 2 gennaio 2027. Branch `feat/tsk-18-rapporto-collaudo` da origin/main `c1d1d088bea2cb5ce481ea360826b70eef971caa`, squash della PR #62, verificato dopo il fetch: unico genitore `f026818bfc0dc6c495577d1458ded244c397b6bf`. Worktree separato dal clone principale. La prima sessione copre soltanto la tappa 1, preceduta dalla [correzione di una prova instabile](#prova-instabile-del-backup--2-gennaio-2027) dello stack production.
+
 Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di tutto. Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabella.
 
 | Tappa | Contenuto | Criteri | Stato |
@@ -322,3 +324,7 @@ Il branch `docs/tsk-18-preparazione` parte da origin/main `f026818bfc0dc6c495577
 Fonti e limiti di lettura in [SOURCES](../../context/SOURCES.md#preparazione-di-tsk-18-del-2-gennaio-2027).
 
 **Prossimo punto:** dopo l'integrazione, presa in carico e prima tappa.
+
+### Prova instabile del backup — 2 gennaio 2027
+
+Su main, nell'[esecuzione 53295880750](https://github.com/Frero0/ProtoForge/actions/runs/53295880750), il primo tentativo è fallito in `backup_interrupted` di `tools/testing/production-stack.py`: «coda production.maintenance-events: 1 messaggi in attesa». Il secondo, sullo stesso commit, è riuscito. Si corregge prima di Gotenberg, in commit separati.
