@@ -98,7 +98,7 @@ Il PDF non si può descrivere con uno schema. Il contenuto si controlla **estrae
 *Scelte d'autore sulla forma:*
 
 - **Lingua:** italiano, con gli stessi nomi dei difetti usati dalle schermate, elencati in `defectLabels`.
-- **Fuso orario:** **UTC**, scritto accanto a ogni ora, per esempio «17 dicembre 2026, 15:00:00 UTC». È quello che le schermate mostrano già: con l'ora italiana la stessa verifica avrebbe due orari diversi, uno a video e uno su carta.
+- **Fuso orario:** **UTC**, scritto accanto a ogni ora, per esempio «17 dicembre 2026, 15:00:00 UTC». È quello che le schermate di Qualità mostrano già: con l'ora italiana la stessa verifica avrebbe due orari diversi, uno a video e uno su carta.
 - **Nome del file:** `rapporto-collaudo-{codice}.pdf`. Il codice contiene solo lettere maiuscole, cifre e trattini, quindi è sempre un nome valido.
 - **Pagina:** A4 verticale. Le note stanno su una riga propria, a tutta larghezza; le parole lunghissime vanno a capo.
 - **Caratteri:** famiglia Liberation Sans, presente nell'immagine, con i caratteri generici come riserva. Nessun carattere si scarica.

@@ -83,7 +83,7 @@ Non sono decisioni di Federico: sono proposte della preparazione, da guardare ne
 | Dimensione massima | 200 pezzi e 1.000 verifiche | La dimostrazione usa lotti da 20 e 5 pezzi. Il limite sulle verifiche serve perché le rilavorazioni di un pezzo non hanno un tetto. Da provare con il caso peggiore |
 | Dimensione del PDF accettato | 10 MiB | Un massimo evita che una risposta sbagliata riempia la memoria di Qualità |
 | Ordine dell'elenco | Dal finito più di recente; 20 voci per volta con `Paged` | Di solito serve il rapporto appena concluso |
-| Fuso orario | UTC, scritto accanto a ogni ora | È quello delle schermate: due orari diversi per la stessa verifica confonderebbero |
+| Fuso orario | UTC, scritto accanto a ogni ora | È quello delle schermate di Qualità: due orari diversi per la stessa verifica confonderebbero |
 | Lingua, nome del file, pagine | Italiano; `rapporto-collaudo-{codice}.pdf`; A4 con numero e totale delle pagine | Il codice è già adatto a un nome di file |
 | Caratteri | Liberation Sans, presente nell'immagine | Nessun carattere da scaricare; copre accenti, «±», «≤», «Ø», «µ»: da provare |
 | Composizione dell'HTML | Java, con `HtmlUtils` di Spring; **nessuna dipendenza nuova** | La pagina è una sola. Un motore di modelli sarebbe una libreria in più per un solo documento |
@@ -104,7 +104,7 @@ Tre livelli di certezza, da non confondere:
 - **Immagine.** *Letto* su Docker Hub il 2 gennaio 2027. `gotenberg/gotenberg:9.19.1-chromium`, impronta dell'indice `sha256:51b0f3c0a1da684c9f1ab4ef7b7255a05e219c3d21cef939cd5871dc6ccc0d36`, circa 474 MB compressi per amd64. L'indice comprende più architetture: la stessa riga vale su Linux e Windows.
 - **Utente, porta e salute.** *Letto.* Utente 1001 non amministratore, porta 3000, `/health` senza credenziali, `curl` presente per il controllo di salute.
 - **Conversione.** *Letto* nel codice: POST `/forms/chromium/convert/html`, con `index.html` e, facoltativo, `footer.html`. Un campo sconosciuto riceve 400.
-- **Memoria.** *Letto:* la documentazione indica 512 MiB come minimo. *Misurato da terzi:* circa 150 MiB a riposo e 233–310 MB di picco, con la 8.37.0 completa. *Da provare* con la nostra versione e il nostro rapporto.
+- **Memoria.** *Letto:* la documentazione indica 512 MiB come minimo. *Misurato da terzi:* circa 150 MiB a riposo e 233–310 MB di picco, con la 8.37.0 completa; la guida non si è riaperta e solo il picco di 310 MB è [riscontrato](../../context/SOURCES.md#preparazione-di-tsk-18-del-2-gennaio-2027). *Da provare* con la nostra versione e il nostro rapporto.
 - **Anche le cartelle temporanee occupano quella memoria.** Un `tmpfs` sta in memoria e conta nel limite del container. Chromium vi scrive il proprio profilo e, perché Gotenberg lo avvia con `disable-dev-shm-usage`, anche ciò che di norma terrebbe nella memoria condivisa.
 - **Sola lettura.** *Letto:* le pagine ufficiali consultate non la descrivono; una proposta di aggiunta alla documentazione, non ancora accolta, la descrive con `/tmp` e la cartella dell'utente in `tmpfs`. Il codice crea file di lavoro e profilo sotto `/tmp`. *Misurato da terzi:* riuscita con `/tmp` e `/home/gotenberg` in `tmpfs`, sulla versione 8; un altro progetto riporta che senza la seconda Chromium non partiva. ***Da provare*** con la 9.19.1. Il `tmpfs` della cartella dell'utente deve appartenere a 1001.
 - **Nessuna sandbox di Chromium.** *Letto* nel codice: `no-sandbox` è fisso. La difesa è intorno al container: [limite accettato](../adr/0013-rapporto-collaudo-gotenberg-proposta.md#limiti-accettati).
@@ -303,7 +303,7 @@ Le linee guida considerano completato un requisito solo se tutti sanno spiegarlo
 
 Il branch `docs/tsk-18-preparazione` parte da origin/main `f026818bfc0dc6c495577d1458ded244c397b6bf`, in un worktree separato. Cambiano soltanto `docs/`, `context/` e `contracts/`.
 
-**Letto nel codice della repository:** i lotti finiti non compaiono in nessun elenco di Qualità; verifiche, note e rilavorazioni completate sono già nel suo database; la quantità di una commessa non ha un massimo utile; `client.ts` legge solo JSON; le schermate mostrano gli orari in UTC; la prima sottorete libera è `.192/28`; la somma dei limiti di memoria è 4.096 MiB.
+**Letto nel codice della repository:** i lotti finiti non compaiono in nessun elenco di Qualità; verifiche, note e rilavorazioni completate sono già nel suo database; la quantità di una commessa non ha un massimo utile; `client.ts` legge solo JSON; le schermate di Qualità mostrano gli orari in UTC; la prima sottorete libera è `.192/28`; la somma dei limiti di memoria è 4.096 MiB.
 
 **Letto sulle fonti ufficiali di Gotenberg:** licenza, versione, impronta, utente, porta, rotta, opzioni, minimo di memoria, assenza della sandbox, politica degli aggiornamenti.
 

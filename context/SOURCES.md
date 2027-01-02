@@ -1,6 +1,6 @@
 ---
 stato: corrente
-aggiornato: 2026-12-30
+aggiornato: 2027-01-02
 ---
 # Fonti e riferimenti
 
@@ -73,6 +73,26 @@ Letture del **30 dicembre 2026** durante la [prova degli strumenti](../docs/task
 | SRC-44 | Sorgenti di grpc-java 1.84.1 da Maven Central: `DnsNameResolver`, `ManagedChannelImpl`, `ServerImpl`, `ExponentialBackoffPolicy`; file `java.security` dell'immagine `eclipse-temurin:25.0.5.1_2-jre-noble` usata dallo stack | Indirizzo trovato conservato 30 secondi da gRPC e, separatamente, 30 da Java; nome non trovato 10 secondi in Java. `UNIMPLEMENTED` per un metodo sconosciuto prima degli intercettori. Letto, non provato |
 | SRC-45 | Sorgenti di Spring Boot 4.2.0 da Maven Central: `spring-boot-grpc-server` e `spring-boot-grpc-client` | Il server parte solo con un servizio gRPC presente e, senza indirizzo, ascolta su tutte le interfacce; reflection e stato di salute attivi se non spenti |
 | SRC-46 | [Rilascio 0.8.1 del plugin Pact](https://github.com/pact-foundation/pact-protobuf-plugin/releases/tag/v-0.8.1), con i file `.sha256`; sorgenti di Pact JVM 4.7.7 e del componente per i plugin 1.2.4 | Impronte pubblicate per i programmi, precisazione di SRC-42. Scaricamento automatico del plugin se manca, scelta della versione più recente, invio di statistiche salvo `pact_do_not_track`: letti nel codice e provati, tranne la scelta della versione |
+
+## Controllo di Moodle del 2 gennaio 2027
+
+| ID | Fonte | Evidenza e limite |
+| --- | --- | --- |
+| SRC-47 | [Moodle TAASS 3771](https://informatica.i-learn.unito.it/course/view.php?id=3771) e [GitLab del corso](https://gitlab2.educ.di.unito.it/taass/taass2627) | Controllo autenticato. Nessuna sezione nuova; nessun annuncio dopo il 14 dicembre; linee guida 9 CFU ferme al 2 novembre; sintesi CI/CD del 30 novembre non pubblicata. Sul GitLab nessun gruppo più recente di `circuit-breaker`. Repository e video non riaperti. Da ripetere dopo le lezioni di gennaio, previste fino all'11 |
+
+## Preparazione di TSK-18 del 2 gennaio 2027
+
+Controllo del **2 gennaio 2027** per [TSK-18](../docs/tasks/TSK-18-rapporto-collaudo.md) e [ADR-0013](../docs/adr/0013-rapporto-collaudo-gotenberg-proposta.md). Sono **letture**: l'immagine non è stata scaricata e nessun container è stato acceso. Ciò che è misurato lo hanno misurato altri, su versioni diverse.
+
+| ID | Fonte | Evidenza e limite |
+| --- | --- | --- |
+| SRC-48 | Gotenberg, [repository al tag v9.19.1](https://github.com/gotenberg/gotenberg/tree/v9.19.1): licenza, `SECURITY.md`, `build/Dockerfile`, codice dei moduli `api` e `chromium`; [rilasci](https://github.com/gotenberg/gotenberg/releases) | Letto. Licenza MIT; 9.19.1 del 30 dicembre 2026, ultima pubblicata; 15 rilasci dal 27 novembre; solo l'ultima versione riceve correzioni. Utente 1001, porta 3000, `curl` presente, caratteri Liberation, DejaVu e Noto. Rotta `/forms/chromium/convert/html`. Chromium avviato con `no-sandbox` e `disable-dev-shm-usage`; profilo e file di lavoro sotto la cartella temporanea |
+| SRC-49 | Docker Hub, [tag 9.19.1-chromium](https://hub.docker.com/r/gotenberg/gotenberg/tags?name=9.19.1-chromium), attraverso l'API pubblica | Impronta dell'indice `sha256:51b0f3c0a1da684c9f1ab4ef7b7255a05e219c3d21cef939cd5871dc6ccc0d36`; per amd64 474.242.559 byte compressi. Immagine non scaricata |
+| SRC-50 | Documentazione ufficiale 9.x: [installazione](https://gotenberg.dev/docs/getting-started/installation), [configurazione](https://gotenberg.dev/docs/configuration), [produzione](https://gotenberg.dev/docs/operate/production), [limiti](https://gotenberg.dev/docs/operate/limits), [sicurezza](https://gotenberg.dev/docs/operate/secure), [uscite di rete](https://gotenberg.dev/docs/operate/outbound), [salute](https://gotenberg.dev/docs/system/health), [errori](https://gotenberg.dev/docs/reference/errors), [HTML in PDF](https://gotenberg.dev/docs/chromium/convert-html) | Letto. Minimo di 512 MiB; una conversione ogni 512 MiB; 429 a coda piena; 503 oltre il tempo o la memoria; opzioni per spegnere rotte, JavaScript e uscite. Con le uscite negate restano avvisi nel log a ogni avvio di Chromium. La sola lettura **non è descritta** in queste pagine |
+| SRC-51 | [Proposta di aggiunta alla documentazione di Gotenberg](https://github.com/gotenberg/gotenberg.dev/pull/53), del 23 novembre 2026 | Aperta, non accolta alla data del controllo. Descrive la sola lettura con `/tmp` e la cartella dell'utente in memoria; chi l'ha scritta dichiara una conversione riuscita. Non è una pagina ufficiale e non è una nostra prova |
+| SRC-52 | [Guida di terzi](https://computingforgeeks.com/gotenberg-html-to-pdf-api/) su Gotenberg 8 | **Non riaperta:** il sito risponde 403 alla lettura diretta. Il riassunto di un motore di ricerca conferma la sola lettura con `/tmp` e `/home/gotenberg` in memoria e un picco di 310 MB. I circa 150 MiB a riposo, i 233 MB e la versione 8.37.0 completa vengono da una lettura precedente e qui **non sono riscontrati** |
+| SRC-53 | [Modifica di un altro progetto](https://github.com/simondietschi/dokunc/pull/14) che usa Gotenberg 8 in sola lettura | Letto. Senza la cartella dell'utente in memoria Chromium non partiva nella sua CI. Esperienza di terzi su una versione diversa |
+| SRC-54 | GitHub: [MinIO](https://github.com/minio/minio) e [SeaweedFS](https://github.com/seaweedfs/seaweedfs), per le alternative scartate | MinIO risulta archiviato e «non più mantenuto», ultima modifica del 24 aprile 2026; il giorno esatto dell'archiviazione non è mostrato dalla fonte letta. SeaweedFS è attivo, licenza Apache 2.0. Non provati |
 
 ## Riferimenti agli strumenti
 - [Codex: AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).

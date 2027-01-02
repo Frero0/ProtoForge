@@ -391,13 +391,13 @@
 <text class="boxtext chip" x="296.9" y="3469.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3372.0,224.0,112">Protobuf</text>
 <rect x="209.7" y="3516.0" width="224.0" height="112" rx="10" fill="#eaf1fb" stroke="#2f6db5" stroke-width="1.8"/>
 <text class="boxtext" x="222.7" y="3536.0" font-size="11" font-weight="800" fill="#1f4f8a" text-anchor="start" letter-spacing="1" data-box="209.7,3516.0,224.0,112">TSK-18</text>
-<text class="boxtext" x="222.7" y="3556.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,3516.0,224.0,112">Servizio di terze parti</text>
-<text class="boxtext" x="222.7" y="3575.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3516.0,224.0,112">Esterno o self-hosted,</text>
-<text class="boxtext" x="222.7" y="3591.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3516.0,224.0,112">con un uso utile</text>
+<text class="boxtext" x="222.7" y="3556.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="209.7,3516.0,224.0,112">Rapporto di collaudo</text>
+<text class="boxtext" x="222.7" y="3575.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3516.0,224.0,112">PDF con un servizio di</text>
+<text class="boxtext" x="222.7" y="3591.0" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" data-box="209.7,3516.0,224.0,112">terze parti self-hosted</text>
 <rect class="chipbg" x="222.7" y="3601.0" width="36.0" height="18" rx="9" fill="#d6e4f7"/>
 <text class="boxtext chip" x="240.7" y="3613.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3516.0,224.0,112">A03</text>
-<rect class="chipbg" x="264.7" y="3601.0" width="78.9" height="18" rx="9" fill="#d6e4f7"/>
-<text class="boxtext chip" x="304.1" y="3613.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3516.0,224.0,112">API esterna</text>
+<rect class="chipbg" x="264.7" y="3601.0" width="67.1" height="18" rx="9" fill="#d6e4f7"/>
+<text class="boxtext chip" x="298.2" y="3613.0" font-size="10.5" font-weight="700" fill="#1f4f8a" text-anchor="middle" data-box="209.7,3516.0,224.0,112">Gotenberg</text>
 <rect x="688.3" y="3660.0" width="224.0" height="112" rx="10" fill="#f1ecfb" stroke="#6d4bc2" stroke-width="1.8"/>
 <text class="boxtext" x="701.3" y="3680.0" font-size="11" font-weight="800" fill="#53389a" text-anchor="start" letter-spacing="1" data-box="688.3,3660.0,224.0,112">TSK-17</text>
 <text class="boxtext" x="701.3" y="3700.0" font-size="14.5" font-weight="800" fill="#0f172a" text-anchor="start" data-box="688.3,3660.0,224.0,112">Kubernetes e Minikube</text>
