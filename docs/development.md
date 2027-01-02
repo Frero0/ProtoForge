@@ -1508,7 +1508,7 @@ $env:PROTOFORGE_TOKEN = python -c "import runpy; print(runpy.run_path('tools/tes
 
 ## Rapporto di collaudo con Gotenberg — TSK-18
 
-Gotenberg trasforma in PDF la pagina del rapporto. In sviluppo sta in un file Compose separato: chi non lavora al rapporto può non accenderlo. Oggi nessun servizio lo usa ancora: piano e stato nella [scheda](tasks/TSK-18-rapporto-collaudo.md#piano-dellincaricato).
+Gotenberg trasforma in PDF la pagina del rapporto. In sviluppo sta in un file Compose separato: chi non lavora al rapporto può non accenderlo. Oggi nessun servizio lo usa ancora: Qualità elenca i lotti finiti e controlla le richieste di rapporto, ma risponde 503 REPORT_UNAVAILABLE al posto del PDF. Piano e stato nella [scheda](tasks/TSK-18-rapporto-collaudo.md#piano-dellincaricato).
 
 ```bash
 docker compose -f infra/compose.gotenberg.yaml up -d --wait

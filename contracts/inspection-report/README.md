@@ -17,7 +17,7 @@ Le decisioni sono nell'[ADR-0013](../../docs/adr/0013-rapporto-collaudo-gotenber
 - [OpenAPI 3.1](inspection-report-v1.openapi.json): le due rotte REST di Qualità.
 - [Dataset](inspection-report-demo-data.json): esempi, controesempi, permessi, contenuto atteso dei rapporti, guasti e scenari.
 
-Il contratto è **da realizzare**: nessuna rotta di questa pagina esiste prima dell'esecuzione di TSK-18.
+Il contratto è **realizzato in parte**, sul branch di TSK-18. Esistono le due rotte, con i controlli fino alla specifica compresa. Manca il PDF: un lotto che supera ogni controllo riceve 503 REPORT_UNAVAILABLE. Lo stato delle tappe è nella [scheda](../../docs/tasks/TSK-18-rapporto-collaudo.md#piano-dellincaricato).
 
 ## Risultato osservabile
 

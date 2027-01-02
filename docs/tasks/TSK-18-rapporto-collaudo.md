@@ -238,27 +238,29 @@ Scenari e dati sono nel [dataset](../../contracts/inspection-report/inspection-r
 
 ## Piano dell'incaricato
 
-**Presa in carico:** Federico, 2 gennaio 2027. Branch `feat/tsk-18-rapporto-collaudo` da origin/main `c1d1d088bea2cb5ce481ea360826b70eef971caa`, squash della PR #62, verificato dopo il fetch: unico genitore `f026818bfc0dc6c495577d1458ded244c397b6bf`. Worktree separato dal clone principale. La prima sessione copre soltanto la tappa 1, preceduta dalla [correzione di una prova instabile](#prova-instabile-del-backup--2-gennaio-2027) dello stack production.
+**Presa in carico:** Federico, 2 gennaio 2027. Branch `feat/tsk-18-rapporto-collaudo` da origin/main `c1d1d088bea2cb5ce481ea360826b70eef971caa`, squash della PR #62, verificato dopo il fetch: unico genitore `f026818bfc0dc6c495577d1458ded244c397b6bf`. Worktree separato dal clone principale. La prima sessione copre la tappa 1, preceduta dalla [correzione di una prova instabile](#prova-instabile-del-backup--2-gennaio-2027) dello stack production.
 
 Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di tutto. Ogni tappa si chiude con test verdi, commit, push e aggiornamento di questa tabella.
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
 | 1. Prova di Gotenberg | File Compose di sviluppo; conversione di una pagina di prova in sola lettura e con 512 MiB, su Linux e in CI; opzioni, caratteri, tempi, caso al limite, memoria; testo estratto | AC18-01, 08; [in parte](#risultati-preliminari-e-completi) 11, 15, 16, 21, 22 | Riuscita su Linux e in CI. Prova su Windows **non eseguita**, [rimandata](#decisioni-dopo-la-prima-tappa) a prima della tappa 5 |
-| 2. Lotti finiti e dati | Rotta dell'elenco; lettura completa di un lotto; condizioni, limiti, precedenza, permessi | AC18-02…04, 07, 15 | Da fare |
-| 3. Rapporto | HTML, con gli a capo delle note resi spazi; test che la pagina non carichi risorse; chiamata a Gotenberg, controllo del PDF, tempi, guasti, runner con processi reali, Postman | AC18-05…16, 26 | Da fare |
+| 2. Lotti finiti e dati | Rotta dell'elenco; lettura completa di un lotto; condizioni, limiti, precedenza, permessi | AC18-02, 03; [in parte](#risultati-preliminari-e-completi) 04, 07, 15 | [Riuscita](#seconda-tappa-lotti-finiti-e-dati-del-rapporto--2-gennaio-2027) su Linux |
+| 3. Rapporto | HTML, con gli a capo delle note resi spazi; test che la pagina non carichi risorse; chiamata a Gotenberg al posto dell'adattatore provvisorio, controllo del PDF, tempi, guasti, runner con processi reali, Postman | AC18-05…16, 26 | Da fare |
 | 4. Schermata | Elenco, scaricamento, messaggi, «Riprova» | AC18-17, 18 | Da fare |
 | 5. Stack production | **Prima di tutto la prova di Davide su Windows.** Attesa di 6 secondi in `stack.py`, in un commit separato; container, rete, prove di reti e permessi, versioni, avviso sulla memoria, aggiornamento di uno stack esistente, misura; [scaricamenti insieme attraverso Nginx](#nginx-e-le-risposte-grandi) | AC18-04, 13, 14, 16, 19…25 | Da fare |
 | 6. Consegna | Guida, browser, dimostrazione, Windows, evidenze | AC18-26…28 | Da fare |
 
 ### Risultati preliminari e completi
 
-La prima tappa prova Gotenberg da solo. Per questi criteri il risultato è **preliminare**: il criterio è soddisfatto soltanto quando riesce anche la parte indicata nell'ultima colonna.
+La prima tappa prova Gotenberg da solo, la seconda Qualità senza Gotenberg. Per questi criteri il risultato è **preliminare**: il criterio è soddisfatto soltanto quando riesce anche la parte indicata nell'ultima colonna.
 
-| ID | Preliminare, tappa 1 | Completo |
+| ID | Preliminare, tappe 1 e 2 | Completo |
 | --- | --- | --- |
+| AC18-04 | 401 e 403 sulle due rotte in Qualità | Tappa 5: attraverso lo stack production |
+| AC18-07 | Precedenza e zero chiamate, contate alla porta del PDF | Tappa 3: le stesse prove contando le richieste arrivate a Gotenberg |
 | AC18-11 | Gotenberg rifiuta con 429 e poi riprende | Tappa 3: Qualità risponde 503 con la categoria BUSY |
-| AC18-15 | 200 pezzi e 1.000 verifiche nei tempi e nella memoria di Gotenberg | Tappa 2: 409 REPORT_TOO_LARGE oltre i limiti. Tappa 3: lo stesso caso attraverso Qualità |
+| AC18-15 | 200 pezzi e 1.000 verifiche nei tempi e nella memoria di Gotenberg; in Qualità il caso al limite è accettato e oltre risponde 409 REPORT_TOO_LARGE | Tappa 3: il PDF del caso al limite attraverso Qualità |
 | AC18-16 | Tempi della sola conversione | Tappe 3 e 5: dal browser all'ultimo byte, anche nei guasti |
 | AC18-21 | Difesa delle opzioni e difesa di una rete interna di prova | Tappa 5: la rete vera dello stack |
 | AC18-22 | Versione e impronta fissate nel file di sviluppo | Tappa 5: confronto con production, che oggi non ha Gotenberg, e differenze simulate |
@@ -481,6 +483,65 @@ Il PDF da 20 pezzi ha 3 pagine e pesa 31 KiB; quello al limite 134 pagine e 448 
 **In CI.** `GotenbergTrialTest` gira nel job di Qualità ([esecuzione su `eadbf82`](https://github.com/Frero0/ProtoForge/actions/runs/53300879010)): 75 test, nessuno saltato; in locale lo stesso. La classe richiede **26 secondi**, di cui 10 per scaricare l'immagine e 7 per accendere il container. Il passo `Maven verify` dura 149 secondi, contro i 119–124 delle tre esecuzioni precedenti su main. Il caso al limite impiega 1,0 secondi. Lo script di misura non gira in CI.
 
 **Il test si accorge dei guasti.** Tolte una alla volta dal file Compose, hanno fatto fallire il test giusto: sola lettura, JavaScript spento, uscite negate, lunghezza della coda, impronta.
+
+### Seconda tappa: lotti finiti e dati del rapporto — 2 gennaio 2027
+
+**Esito: le due rotte rispondono come dice il contratto, fino alla specifica compresa.** Il PDF non c'è ancora. Gotenberg non viene chiamato. Partenza da `6b035c0`, con la CI verde al primo tentativo, immagini e stack completo compresi.
+
+**Che cosa fa Qualità adesso**
+
+| Rotta | Comportamento |
+| --- | --- |
+| GET `/api/quality/finished-lots` | I lotti con tutti i pezzi accettati, dal finito più di recente; a parità di istante, per codice. `finishedAt` è la verifica più recente. **Una** interrogazione al database, qualunque sia il numero di lotti |
+| GET `/api/quality/work-orders/{orderId}/inspection-report` | Controlli 1–8 del contratto, poi la porta del PDF. **Tre** interrogazioni: lotto, conteggi, storia dei pezzi |
+
+Nessuna colonna, migrazione, dipendenza o rotta esistente è cambiata.
+
+**Come è fatto**
+
+- **Un caso d'uso nuovo, `InspectionReports`.** Legge in una sola fotografia del database, controlla lotto finito e limiti con i soli conteggi e carica la storia solo se passano. Chiude la transazione, poi chiede la specifica, poi il PDF.
+- **Un'interfaccia, `ReportPrinter`.** Riceve lotto, specifica e storia dei pezzi; restituisce il documento. Il caso d'uso non sa di HTTP, HTML o Gotenberg.
+- **Un adattatore provvisorio, `PendingReportPrinter`.** Non chiama nessuno: scrive una riga nel log e fa rispondere 503 REPORT_UNAVAILABLE. **La tappa 3 lo sostituisce con Gotenberg** e toglie il test `untilTheThirdStageThePdfIsNotAvailable`.
+
+**Scelte fatte**
+
+| Scelta | Motivo |
+| --- | --- |
+| Verifiche e rilavorazioni in ordine di **numero**, non di data | È l'ordine in cui sono avvenute. Le date vengono dagli orologi di due servizi: se non vanno d'accordo, una rilavorazione comparirebbe prima del rifiuto che rimedia |
+| Elenco ordinato in Java | Come i lotti aperti: l'ordine dei codici non dipende dalla lingua del database |
+| `REPORT_UNAVAILABLE` ancora senza categoria nel log | Le [cinque categorie](../../contracts/inspection-report/README.md#quando-il-pdf-è-utilizzabile) riguardano Gotenberg: arrivano con la tappa 3 |
+
+**Prove.** `InspectionReportApiTests`: 14 test con PostgreSQL vero, token firmati e una Produzione di prova su una porta vera. Dove serve un PDF riuscito la porta è simulata: si controlla **che cosa riceve**, non il documento.
+
+| Che cosa | Esito |
+| --- | --- |
+| Scenario `report-of-finished-lots` | Elenco uguale al dataset; lotti assenti da quelli aperti; alla porta arrivano tutti i fatti dei due casi, in ordine, con la specifica giusta. Il testo del PDF è della tappa 3 |
+| Scenario `lot-not-finished` | Tutti i 16 passi, chiamate comprese. Al passo 16 il PDF è simulato |
+| Permessi | 401 e 403 per ogni ruolo con ID non valido, lotto assente, aperto, finito e troppo grande, anche a database spento; lo stesso sui metodi |
+| Precedenza | Zero chiamate per ID non valido, database spento, lotto assente, non finito, troppo grande. Un lotto insieme non finito e troppo grande è «non finito». Senza specifica la porta del PDF non viene chiamata |
+| Limiti | 200 pezzi e 1.000 verifiche accettati; 201 pezzi o 1.001 verifiche rifiutati dopo aver caricato il solo lotto; il lotto resta nell'elenco |
+| Ultimo pezzo accettato durante la lettura | Il lotto risulta non finito; alla richiesta dopo è completo. Con quattro lettori continui: prima 409, poi 200, mai un rapporto con un pezzo in meno |
+| Connessioni | Zero occupate con 12 rapporti in attesa della specifica, su 10 disponibili; una verifica si registra. Zero anche mentre si prepara il PDF |
+| Errori a chi chiede un PDF | `application/problem+json`, mai 406, anche se la richiesta accetta solo `application/pdf` |
+| Contratto | Risposte conformi all'OpenAPI; i 14 controesempi rifiutati |
+
+**Le prove si accorgono dei guasti.** In copie usa e getta si è tolta una difesa per volta: 13 modifiche, ognuna scoperta dal test previsto.
+
+| Tolto | Modifiche |
+| --- | --- |
+| Condizione di lotto finito | Nel rapporto; nell'elenco |
+| Permessi | Sui metodi; su rotte e controller insieme |
+| Ordine | Dal più recente; per codice; delle verifiche |
+| Limiti | Dei pezzi; delle verifiche; controllati dopo il caricamento |
+| Coerenza | Fotografia unica; specifica chiesta a transazione aperta; rilavorazione abbinata al numero sbagliato |
+
+Togliere il permesso dalla **sola** rotta non fa fallire nessun test: controller e caso d'uso rifiutano ancora. È la stessa doppia difesa delle altre letture.
+
+**Suite complete in locale, da zero.** Qualità 89 test, Produzione 170, nessuno fallito o saltato. La classe nuova ripetuta cinque volte con tutti i processori occupati: 70 esecuzioni riuscite. `GET /api/quality/lots` è provata dagli stessi test di prima, non modificati.
+
+**Limiti.** L'elenco cresce sempre e non ha pagine, come accettato nel contratto. Collection Postman e runner con processi reali sono della tappa 3. Su Windows questa tappa non è stata eseguita.
+
+**Prossimo punto: tappa 3.** HTML, chiamata a Gotenberg al posto dell'adattatore provvisorio, controllo del PDF, categorie nel log, tempi dell'intero percorso.
 
 ### Decisioni dopo la prima tappa
 
