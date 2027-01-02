@@ -92,7 +92,15 @@ Controllo del **2 gennaio 2027** per [TSK-18](../docs/tasks/TSK-18-rapporto-coll
 | SRC-51 | [Proposta di aggiunta alla documentazione di Gotenberg](https://github.com/gotenberg/gotenberg.dev/pull/53), del 23 novembre 2026 | Aperta, non accolta alla data del controllo. Descrive la sola lettura con `/tmp` e la cartella dell'utente in memoria; chi l'ha scritta dichiara una conversione riuscita. Non è una pagina ufficiale e non è una nostra prova |
 | SRC-52 | [Guida di terzi](https://computingforgeeks.com/gotenberg-html-to-pdf-api/) su Gotenberg 8 | **Non riaperta:** il sito risponde 403 alla lettura diretta. Il riassunto di un motore di ricerca conferma la sola lettura con `/tmp` e `/home/gotenberg` in memoria e un picco di 310 MB. I circa 150 MiB a riposo, i 233 MB e la versione 8.37.0 completa vengono da una lettura precedente e qui **non sono riscontrati** |
 | SRC-53 | [Modifica di un altro progetto](https://github.com/simondietschi/dokunc/pull/14) che usa Gotenberg 8 in sola lettura | Letto. Senza la cartella dell'utente in memoria Chromium non partiva nella sua CI. Esperienza di terzi su una versione diversa |
-| SRC-54 | GitHub: [MinIO](https://github.com/minio/minio) e [SeaweedFS](https://github.com/seaweedfs/seaweedfs), per le alternative scartate | MinIO risulta archiviato e «non più mantenuto», ultima modifica del 24 aprile 2026; il giorno esatto dell'archiviazione non è mostrato dalla fonte letta. SeaweedFS è attivo, licenza Apache 2.0. Non provati |
+| SRC-54 | GitHub: [MinIO](https://github.com/minio/minio) e [SeaweedFS](https://github.com/seaweedfs/seaweedfs), per le alternative scartate | MinIO è archiviato dal **25 aprile 2026**: riletta il 2 gennaio 2027, la pagina riporta «This repository was archived by the owner on Apr 25, 2026». Ultima modifica del 24 aprile. SeaweedFS è attivo, licenza Apache 2.0. Non provati |
+
+### Prima tappa di TSK-18 del 2 gennaio 2027
+
+| ID | Fonte | Evidenza e limite |
+| --- | --- | --- |
+| SRC-55 | RabbitMQ, codice al tag v4.4.2: [rabbit_quorum_queue.erl](https://github.com/rabbitmq/rabbitmq-server/blob/v4.4.2/deps/rabbit/src/rabbit_quorum_queue.erl) | Letto. Per le code quorum `messages` viene dalla tabella `queue_coarse_metrics`, scritta a ogni `handle_tick`; intervallo predefinito `TICK_INTERVAL` di 5.000 ms. Nelle pagine della documentazione consultate il ritardo non è descritto. Misurato anche da noi: numeri nella [scheda](../docs/tasks/TSK-18-rapporto-collaudo.md#prova-instabile-del-backup--2-gennaio-2027) |
+| SRC-56 | Gotenberg: [rilasci](https://github.com/gotenberg/gotenberg/releases), [avvisi di sicurezza](https://github.com/gotenberg/gotenberg/security/advisories), [uscite di rete](https://gotenberg.dev/docs/operate/outbound) | Ricontrollati. La 9.19.1 è l'ultima versione e nessun avviso pubblicato la riguarda. Una risorsa rifiutata dalle regole viene omessa e il PDF esce lo stesso |
+| SRC-57 | [Apache PDFBox](https://pdfbox.apache.org/) 3.0.8, da Maven Central | Ultima versione 3.0 pubblicata alla data del controllo. Usata solo nei test di Qualità |
 
 ## Riferimenti agli strumenti
 - [Codex: AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
