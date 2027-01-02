@@ -268,7 +268,7 @@ La [review di Davide sulla PR #58](https://github.com/Frero0/ProtoForge/pull/58#
 | 3 | `production-slow`: Produzione **riceve la chiamata gRPC** e non risponde. Se accettasse solo il collegamento, la richiesta non partirebbe | Dataset |
 | 4 | Un metodo gRPC che il server non conosce riceve `UNIMPLEMENTED`, prima del controllo del token | AC16-04, contratto, dataset |
 | 5 | Permessi gRPC: chi ha `production` e `quality` è ammesso | Dataset |
-| 6 | Spring Cloud Contract senza un task: decide Federico entro la chiusura di TSK-16 | [STATE](../../context/STATE.md#questioni-aperte) |
+| 6 | Spring Cloud Contract senza un task: decide Federico entro la chiusura di TSK-16. Deciso il 2 gennaio 2027: non si usa | [Strumenti del corso](../course-tooling.md#eccezione-del-2-gennaio-2027-spring-cloud-contract) |
 | 7 | «Tutti i controesempi» sono i `validationCounterexamples`; nel glossario la lettura di Qualità è da realizzare | AC16-06, [glossario](../domain/glossary.md) |
 
 ### Prima tappa — prova degli strumenti su Linux — 30 dicembre 2026
