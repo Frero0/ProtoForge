@@ -159,7 +159,7 @@ I guasti della specifica restano quelli di [TSK-16](../work-order-specification/
 Specifica e PDF occupano al massimo 13 secondi: il browser riceve la risposta di Qualità prima di rinunciare, e Nginx non la interrompe. La prima tappa misura i tempi veri.
 
 - **Nessuna ripetizione automatica**, nemmeno nascosta nella libreria HTTP. Riprova la persona.
-- Alla scadenza Qualità chiude il collegamento. Anche Gotenberg ha un proprio limite di 10 secondi, coda compresa: una richiesta abbandonata non resta a occupare il posto.
+- Alla scadenza Qualità chiude il collegamento. Anche Gotenberg ha un proprio limite di 10 secondi, coda compresa: una richiesta abbandonata non resta a occupare il posto. I due limiti possono scattare quasi insieme: con il Gotenberg vero una conversione lenta può finire nel log come TIMEOUT o come FAILED. Per chi chiede il rapporto non cambia nulla.
 - Quando Gotenberg o Produzione tornano sani, «Riprova» riesce **entro 10 secondi**, senza riavviare Qualità.
 
 ## Come il browser riceve il PDF

@@ -229,7 +229,7 @@ Scenari e dati sono nel [dataset](../../contracts/inspection-report/inspection-r
 **Regole per tutte le prove**
 
 - Il **progetto Compose è nuovo**, mai `protoforge-production`; si eliminano solo le risorse create dalla prova.
-- Il contenuto si controlla sul **testo estratto**, con le [regole di confronto](../../contracts/inspection-report/inspection-report-demo-data.json) di `reports.comparison`. Mai sui byte o sull'impronta del PDF.
+- Il contenuto si controlla sul **testo estratto**, con le [regole di confronto](../../contracts/inspection-report/inspection-report-demo-data.json) di `reports.comparison`. Mai sui byte o sull'impronta del PDF. Nello stack completo (S) bastano tipo, inizio, nome e dimensione del file: il testo è già provato con la stessa immagine (T).
 - Un Gotenberg lento o in errore si simula con il **server HTTP del JDK**, già usato nei test. WireMock resta in TSK-21.
 - Valgono anche su Windows: file aperti in **UTF-8** esplicito; **nessun confronto esatto su tempi**, solo massimi con margine; comportamento dichiarato con **Docker Desktop**, che gestisce reti, indirizzi e uscita verso Internet in modo diverso.
 - Un test saltato non soddisfa un criterio.
@@ -251,7 +251,13 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 
 ### Prima tappa: che cosa prova e quando ferma il lavoro
 
-Non tocca il codice dei servizi. Usa una pagina HTML scritta a mano che somiglia al rapporto, con i testi difficili del dataset, e uno script che accende un container usa e getta, converte, misura ed elimina. La CI parte solo con una PR: quella applicativa si apre subito, come **bozza**.
+Non cambia il comportamento dei servizi. Usa una pagina HTML scritta a mano che somiglia al rapporto, con i testi difficili del dataset, e aggiunge tre cose:
+
+1. il file Compose di sviluppo, con opzioni e limiti proposti;
+2. uno script che accende un container usa e getta, converte, misura ed elimina;
+3. un test di Qualità che avvia la stessa immagine con Testcontainers ed estrae il testo con PDFBox.
+
+La CI parte solo con una PR: quella applicativa si apre subito, come **bozza**.
 
 Registra: tempo della prima richiesta e delle successive; tempo e memoria del caso al limite; memoria a riposo e di picco; cartelle che Chromium scrive davvero; testo estratto con caratteri e numeri di pagina; risposta con la coda piena; che cosa fa Gotenberg quando Qualità chiude il collegamento.
 
@@ -266,7 +272,7 @@ Registra: tempo della prima richiesta e delle successive; tempo e memoria del ca
 
 ## Operazioni manuali previste
 
-**Davide, Windows, prima tappa.** Una prova breve: scaricare il branch, lanciare lo script, aprire il PDF ottenuto, riportare nella PR SHA, esito, versioni di Windows e Docker Desktop, memoria assegnata, tempi e avvisi. I comandi li scrive l'autore dopo averli provati su Linux. Serve scaricare circa 474 MB.
+**Davide, Windows, prima tappa.** Una prova breve: scaricare il branch, lanciare lo script e il test di Qualità su Gotenberg, aprire il PDF ottenuto, riportare nella PR SHA, esito, versioni di Windows e Docker Desktop, memoria assegnata, tempi e avvisi. I comandi li scrive l'autore dopo averli provati su Linux. Serve scaricare circa 474 MB.
 
 **Federico, Linux.**
 
