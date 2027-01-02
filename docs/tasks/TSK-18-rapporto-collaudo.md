@@ -244,11 +244,11 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 
 | Tappa | Contenuto | Criteri | Stato |
 | --- | --- | --- | --- |
-| 1. Prova di Gotenberg | File Compose di sviluppo; conversione di una pagina di prova in sola lettura e con 512 MiB, su Linux e in CI; opzioni, caratteri, tempi, caso al limite, memoria; testo estratto; poi la breve prova di Davide su Windows | AC18-01, 08; [in parte](#risultati-preliminari-e-completi) 11, 15, 16, 21, 22 | Riuscita su Linux e in CI; **Windows da eseguire** |
+| 1. Prova di Gotenberg | File Compose di sviluppo; conversione di una pagina di prova in sola lettura e con 512 MiB, su Linux e in CI; opzioni, caratteri, tempi, caso al limite, memoria; testo estratto | AC18-01, 08; [in parte](#risultati-preliminari-e-completi) 11, 15, 16, 21, 22 | Riuscita su Linux e in CI. Prova su Windows **non eseguita**, [rimandata](#decisioni-dopo-la-prima-tappa) a prima della tappa 5 |
 | 2. Lotti finiti e dati | Rotta dell'elenco; lettura completa di un lotto; condizioni, limiti, precedenza, permessi | AC18-02…04, 07, 15 | Da fare |
-| 3. Rapporto | HTML, chiamata a Gotenberg, controllo del PDF, tempi, guasti, runner con processi reali, Postman | AC18-05…16, 26 | Da fare |
+| 3. Rapporto | HTML, con gli a capo delle note resi spazi; test che la pagina non carichi risorse; chiamata a Gotenberg, controllo del PDF, tempi, guasti, runner con processi reali, Postman | AC18-05…16, 26 | Da fare |
 | 4. Schermata | Elenco, scaricamento, messaggi, «Riprova» | AC18-17, 18 | Da fare |
-| 5. Stack production | Container, rete, prove di reti e permessi, versioni, avviso sulla memoria, aggiornamento di uno stack esistente, misura; [scaricamenti insieme attraverso Nginx](#nginx-e-le-risposte-grandi) | AC18-04, 13, 14, 16, 19…25 | Da fare |
+| 5. Stack production | **Prima di tutto la prova di Davide su Windows.** Attesa di 6 secondi in `stack.py`, in un commit separato; container, rete, prove di reti e permessi, versioni, avviso sulla memoria, aggiornamento di uno stack esistente, misura; [scaricamenti insieme attraverso Nginx](#nginx-e-le-risposte-grandi) | AC18-04, 13, 14, 16, 19…25 | Da fare |
 | 6. Consegna | Guida, browser, dimostrazione, Windows, evidenze | AC18-26…28 | Da fare |
 
 ### Risultati preliminari e completi
@@ -374,7 +374,7 @@ Il fallimento completo non è stato riprodotto: serve che Produzione si ricolleg
 
 **Prova.** Parte `copies` eseguita tre volte di seguito con le immagini pubblicate di `c1d1d08`: 13 fasi su 13 ogni volta, circa 3 minuti l'una.
 
-**Fuori da questa prova, non modificati:** `quality-events-distributed.py` e `machine-events-distributed.py` usano lo stesso conteggio per dire «coda vuota». Non girano in CI.
+**Fuori da questa prova, non modificati:** `quality-events-distributed.py` e `machine-events-distributed.py` usano lo stesso conteggio per dire «coda vuota» e possono quindi sbagliare allo stesso modo. Non girano in CI. È un **seguito senza un task**: non si corregge qui.
 
 #### Lo stesso ritardo nel backup vero
 
@@ -387,7 +387,35 @@ Il fallimento completo non è stato riprodotto: serve che Produzione si ricolleg
 
 *Quanto è probabile.* Poco: di norma un evento resta in coda pochi millesimi di secondo. Serve che chi lo riceve sia scollegato o in difficoltà mentre si lancia il backup, per esempio subito dopo un riavvio di RabbitMQ. È il caso del log.
 
-*Proposta, non applicata.* Dopo l'arresto dei servizi nessuno scrive o legge più dalle code: basta aspettare **un aggiornamento intero del conteggio, 6 secondi**, prima dell'ultimo controllo. Il numero letto allora è esatto. Il backup, che dura circa 18 secondi, si allunga di 6. L'alternativa, confrontare gli eventi pubblicati con quelli ricevuti nei database, non dipende dal tempo ma lega `stack.py` alle tabelle dei servizi. **Decide Federico.**
+*Proposta, non applicata.* Dopo l'arresto dei servizi nessuno scrive o legge più dalle code: basta aspettare **un aggiornamento intero del conteggio, 6 secondi**, prima dell'ultimo controllo. Il numero letto allora è esatto. Il backup, che dura circa 18 secondi, si allunga di 6. L'alternativa, confrontare gli eventi pubblicati con quelli ricevuti nei database, non dipende dal tempo ma lega `stack.py` alle tabelle dei servizi. Federico ha [scelto](#decisioni-dopo-la-prima-tappa) la prima: si applica nella tappa 5.
+
+### Test che leggevano il log troppo presto — 2 gennaio 2027
+
+L'[esecuzione CI 53301308514](https://github.com/Frero0/ProtoForge/actions/runs/53301308514), su un commit di soli documenti, è fallita in `OutcomeConsumptionTests.temporaryErrorsAreRetriedAndThenLeftToAPerson`. Il test aspettava l'evento nel database e cercava subito la riga «APPLIED, tentativo 3»; il servizio la scrive **dopo** il commit. Nel log c'era, arrivata un attimo dopo.
+
+**Correzione, solo nei test.** Si aspetta la riga con l'attesa già in uso, poi si controlla come prima che compaia una volta sola. Il codice dei servizi non cambia.
+
+| Test | Che cosa è cambiato |
+| --- | --- |
+| `OutcomeConsumptionTests` e `MachineConsumptionTests`, `temporaryErrorsAreRetriedAndThenLeftToAPerson` | Attesa della riga «APPLIED, tentativo 3» |
+| `EventConsumptionTests`, `temporaryErrorsAreRetriedThreeTimesWithGrowingWaitsThenRecoveredByHand` | Lo stesso |
+| `GotenbergTrialTest`, `scriptsDoNotRunAndNothingIsLoadedFromOutside` | Docker consegna le righe dopo la risposta: si aspetta quella finale della stessa richiesta, riconosciuta da un identificativo, e solo allora si guarda il log. Ora si controlla anche che il PDF esca con 200 |
+
+**Casi guardati e lasciati.** Tutti i test dei quattro servizi che leggono un log:
+
+| Test | Perché la riga c'è già |
+| --- | --- |
+| Messaggi in DLQ, nei tre test di consumo | La riga si scrive prima di rifiutare il messaggio: quando arriva in DLQ è già nel log |
+| «DUPLICATE», negli stessi test | Il test aspetta già la riga, non il database |
+| «APPLIED» dopo «DUPLICATE», in `EventConsumptionTests` | Un solo consumatore, un messaggio per volta: la riga precedente è già scritta |
+| `SpecificationApiTests` e `SpecificationGrpcTests`, «Specifica non disponibile» e «non leggibile» | La riga si scrive prima di rispondere |
+| `SpecificationGrpcTests`, token assenti dal log | Controlla solo un'assenza: una riga in ritardo non lo fa fallire |
+| Magazzino e Manutenzione | Nessun test legge il log |
+
+**Prove, su Linux.**
+
+- Ogni test corretto eseguito **dieci volte a PC scarico e dieci con tutti i 32 processori occupati**: 80 esecuzioni, nessun fallimento.
+- In una copia usa e getta, con la riga di log ritardata di 300 ms nel servizio: i tre test di prima falliscono tutti, alle righe 161, 198 e 221; quelli corretti riescono.
 
 ### Prima tappa su Linux — 2 gennaio 2027
 
@@ -428,7 +456,7 @@ Il PDF da 20 pezzi ha 3 pagine e pesa 31 KiB; quello al limite 134 pagine e 448 
 | 250 a capo, mostrati come spazi | 0,47 s | 323 MiB | 134 |
 | 250 a capo, **conservati** | 503 | **esaurita** | — |
 
-**I limiti di 200 pezzi e 1.000 verifiche sono confermati, a una condizione: gli a capo delle note diventano spazi.** Una nota può contenerne quasi 500. Se ognuno resta una riga, il rapporto cresce a migliaia di pagine: con 250 righe per nota riescono 100 verifiche, con 388 MiB, e ne falliscono già 200; con 1.000 verifiche riescono 25 righe per nota, con 424 MiB, e falliscono 60. Dopo il fallimento Gotenberg risponde 503, riavvia Chromium da solo e riprende a convertire. Il contratto non dice come si mostrano gli a capo: [da decidere](#decisioni-aperte-dopo-la-prima-tappa) prima della tappa 3.
+**I limiti di 200 pezzi e 1.000 verifiche sono confermati, a una condizione: gli a capo delle note diventano spazi.** Una nota può contenerne quasi 500. Se ognuno resta una riga, il rapporto cresce a migliaia di pagine: con 250 righe per nota riescono 100 verifiche, con 388 MiB, e ne falliscono già 200; con 1.000 verifiche riescono 25 righe per nota, con 424 MiB, e falliscono 60. Dopo il fallimento Gotenberg risponde 503, riavvia Chromium da solo e riprende a convertire. Federico ha [confermato](#decisioni-dopo-la-prima-tappa) limiti e condizione.
 
 **Sola lettura.** Chromium scrive soltanto in `/tmp`, il proprio profilo e i file della richiesta, al massimo 3,2 MiB, e in `/home/gotenberg`, la memoria dei caratteri, 16 KiB. Senza `/tmp` scrivibile Gotenberg non parte; senza la cartella dell'utente converte lo stesso, a differenza di quanto riportato da terzi sulla versione 8. Si tengono entrambe, con 64 e 16 MiB al massimo.
 
@@ -448,19 +476,22 @@ Il PDF da 20 pezzi ha 3 pagine e pesa 31 KiB; quello al limite 134 pagine e 448 
 | Chi chiama chiude il collegamento | Gotenberg interrompe la conversione e registra 499. Dopo quattro richieste abbandonate la successiva ha atteso 0,25 s |
 | Log | Nessun testo del rapporto, nemmeno dopo un errore |
 
-**Un comportamento diverso dal contratto.** Con `failOnResourceLoadingFailed` un **file mancante** fa fallire la conversione, con 409. Un **indirizzo esterno rifiutato dalle regole** invece no: Gotenberg lo omette, scrive un avviso nel log e restituisce il PDF. La documentazione [lo dice](https://gotenberg.dev/docs/operate/outbound); il contratto afferma il contrario. La difesa resta intera, perché nessuna richiesta parte, ma il difetto non si vedrebbe dalla risposta. L'avviso riporta l'indirizzo rifiutato.
+**Un comportamento diverso dal contratto.** Con `failOnResourceLoadingFailed` un **file mancante** fa fallire la conversione, con 409. Un **indirizzo esterno rifiutato dalle regole** invece no: Gotenberg lo omette, scrive un avviso nel log e restituisce il PDF. La documentazione [lo dice](https://gotenberg.dev/docs/operate/outbound); il contratto affermava il contrario ed è stato [corretto](#decisioni-dopo-la-prima-tappa). La difesa resta intera, perché nessuna richiesta parte, ma il difetto non si vedrebbe dalla risposta. L'avviso riporta l'indirizzo rifiutato.
 
 **In CI.** `GotenbergTrialTest` gira nel job di Qualità ([esecuzione su `eadbf82`](https://github.com/Frero0/ProtoForge/actions/runs/53300879010)): 75 test, nessuno saltato; in locale lo stesso. La classe richiede **26 secondi**, di cui 10 per scaricare l'immagine e 7 per accendere il container. Il passo `Maven verify` dura 149 secondi, contro i 119–124 delle tre esecuzioni precedenti su main. Il caso al limite impiega 1,0 secondi. Lo script di misura non gira in CI.
 
 **Il test si accorge dei guasti.** Tolte una alla volta dal file Compose, hanno fatto fallire il test giusto: sola lettura, JavaScript spento, uscite negate, lunghezza della coda, impronta.
 
-### Decisioni aperte dopo la prima tappa
+### Decisioni dopo la prima tappa
 
-| N. | Decisione | Proposta |
-| --- | --- | --- |
-| 1 | `pending()` può far partire un backup con un evento in viaggio | Aspettare 6 secondi dopo l'arresto dei servizi, in un lavoro separato |
-| 2 | Come si mostrano gli a capo nelle note | Come spazi: i limiti restano 200 e 1.000. Conservandoli, le verifiche dovrebbero scendere sotto 100: con 500 righe per nota il limite va misurato |
-| 3 | Il contratto dice che una risorsa esterna fa fallire il rapporto | Correggere la riga di `failOnResourceLoadingFailed` e provare in Qualità che la pagina non contenga indirizzi |
+Prese da Federico il **2 gennaio 2027**. Nessuna resta aperta.
+
+| N. | Tema | Decisione | Dove si applica |
+| --- | --- | --- | --- |
+| 1 | Backup con un evento in viaggio | `pending()` si corregge in questa PR, in un commit separato: dopo l'arresto dei servizi si aspettano 6 secondi, poi si fa l'ultimo controllo | Tappa 5. Fino ad allora il [rischio](#lo-stesso-ritardo-nel-backup-vero) resta |
+| 2 | A capo nelle note | Nel PDF diventano spazi. Limiti confermati: 200 pezzi e 1.000 verifiche | [Contratto](../../contracts/inspection-report/README.md#contenuto-del-pdf) e dataset aggiornati, caso P004 di `pfDemo005`; codice nella tappa 3 |
+| 3 | `failOnResourceLoadingFailed` | Contratto corretto: un file mancante fa fallire la conversione; un indirizzo esterno rifiutato viene omesso e il PDF esce, senza che parta una richiesta | [Contratto](../../contracts/inspection-report/README.md#la-richiesta-a-gotenberg). Nella tappa 3 un test di Qualità prova che la pagina non contiene elementi o attributi che caricano risorse; un indirizzo scritto in una nota è ammesso |
+| 4 | Prova di Davide su Windows | Davide ora non è disponibile: si prosegue senza. La prova va fatta **entro la tappa 5, prima di modificare lo stack production** | Resta **non eseguita** |
 
 ### Istruzioni per la prova su Windows, prima tappa
 

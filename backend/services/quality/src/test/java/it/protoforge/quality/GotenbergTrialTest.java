@@ -171,6 +171,8 @@ class GotenbergTrialTest {
         try (var document = pdf(convert(dataset("")))) {
             var text = text(document);
             sample.get("mustContain").forEach(expected -> assertThat(text).contains(comparable(expected.asString())));
+            var lines = new PDFTextStripper().getText(document).lines().toList();
+            sample.get("sameLine").forEach(expected -> assertThat(lines).anyMatch(line -> line.contains(expected.asString())));
             REPORTS.get("mustNotContain").forEach(forbidden -> assertThat(text.toLowerCase()).doesNotContain(comparable(forbidden.asString()).toLowerCase()));
             assertThat(document.getDocumentInformation().getTitle()).isEqualTo(sample.get("title").asString());
             assertThat(text).containsSubsequence(Stream.of("PF-DEMO-005-P003", "Misurati 12,31 mm", "Rilavorazione completata · 18 dicembre 2026, 09:00:00 UTC",

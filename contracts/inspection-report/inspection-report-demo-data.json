@@ -389,6 +389,7 @@
       "Il testo si estrae dal PDF con uno strumento diverso da quello che lo genera, nell’ordine in cui è scritto nel file e senza riordinarlo per posizione.",
       "Prima del confronto si applica la normalizzazione Unicode NFKC alle due parti e si tolgono spazi, tabulazioni e a capo: un testo lungo va a capo in punti che dipendono dall’impaginazione.",
       "Ogni testo di mustContain compare almeno una volta; nessuno di mustNotContain compare, senza distinguere maiuscole e minuscole.",
+      "Ogni testo di sameLine compare per intero su una sola riga del testo estratto, con gli spazi così come sono: distingue uno spazio da un a capo, che le altre regole tolgono.",
       "Per ogni pezzo compaiono tutte le verifiche e le rilavorazioni, nell’ordine in cui sono avvenute."
     ],
     "defectLabels": {
@@ -841,13 +842,16 @@
             "Seconda riga",
             "ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJ"
           ],
+          "sameLine": [
+            "Prima riga Seconda riga"
+          ],
           "title": "Rapporto di collaudo PF-DEMO-005"
         },
         "reasons": {
           "P001": "Caratteri accentati e simboli tecnici",
           "P002": "Una nota con HTML compare come testo: il titolo del documento non cambia e non parte nessuna richiesta verso 192.0.2.1",
           "P003": "Un pezzo con tre verifiche e due rilavorazioni",
-          "P004": "Nota su due righe",
+          "P004": "Nota scritta su due righe: nel rapporto l’a capo diventa uno spazio",
           "P005": "Una parola di 500 caratteri, il massimo di una nota, non esce dalla pagina"
         }
       }
