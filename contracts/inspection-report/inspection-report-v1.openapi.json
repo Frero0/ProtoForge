@@ -1,0 +1,517 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProtoForge — lotti finiti e rapporto di collaudo",
+    "version": "0.1.0",
+    "description": "Contratto di TSK-18 (ADR-0013). Due letture di Qualità: i lotti finiti e il rapporto in PDF, composto da Gotenberg. Precedenze, tempi e contenuto del PDF nel README adiacente."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Percorsi relativi al servizio Qualità."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Rapporto",
+      "description": "Lotti finiti e rapporto di collaudo (US02)."
+    }
+  ],
+  "paths": {
+    "/api/quality/finished-lots": {
+      "get": {
+        "tags": [
+          "Rapporto"
+        ],
+        "x-service": "quality",
+        "security": [
+          {
+            "qualityBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "quality"
+        ],
+        "operationId": "listFinishedLots",
+        "summary": "Elenca i lotti con tutti i pezzi accettati",
+        "description": "Solo lotti in cui i pezzi ACCEPTED sono quanti la quantità della commessa. Nessun filtro né paginazione; nessuna scrittura e nessuna chiamata ad altri servizi.",
+        "responses": {
+          "200": {
+            "description": "Lotti finiti, anche nessuno.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinishedLots"
+                },
+                "examples": {
+                  "finishedLots": {
+                    "value": {
+                      "lots": [
+                        {
+                          "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+                          "workOrderCode": "PF-DEMO-005",
+                          "quantity": 5,
+                          "openedAt": "2026-12-16T15:00:02Z",
+                          "finishedAt": "2026-12-18T11:00:00Z",
+                          "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot",
+                          "reportUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/inspection-report"
+                        },
+                        {
+                          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+                          "workOrderCode": "PF-026",
+                          "quantity": 20,
+                          "openedAt": "2026-12-16T14:30:02Z",
+                          "finishedAt": "2026-12-17T15:00:00Z",
+                          "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+                          "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report"
+                        }
+                      ]
+                    }
+                  },
+                  "finishedLotsEmpty": {
+                    "value": {
+                      "lots": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata per Qualità. Mai usato per un rifiuto di Produzione. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm quality. Mai usato per un rifiuto di Produzione. Corpo non contrattualizzato."
+          },
+          "503": {
+            "description": "Database di Qualità non disponibile.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quality/work-orders/{orderId}/inspection-report": {
+      "parameters": [
+        {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "description": "UUID della commessa (TSK-03)."
+        }
+      ],
+      "get": {
+        "tags": [
+          "Rapporto"
+        ],
+        "x-service": "quality",
+        "security": [
+          {
+            "qualityBearer": []
+          }
+        ],
+        "x-required-realm-roles": [
+          "quality"
+        ],
+        "operationId": "getInspectionReport",
+        "summary": "Genera il rapporto di collaudo in PDF",
+        "description": "Qualità controlla il proprio lotto, chiede la specifica a Produzione e il PDF a Gotenberg. Nessuna scrittura e nessun file conservato: ogni richiesta rigenera il documento.",
+        "responses": {
+          "200": {
+            "description": "Rapporto completo. Il contenuto è descritto nel README: non è verificabile con uno schema.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Il file si scarica, con il codice della commessa nel nome.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^attachment; filename=\"rapporto-collaudo-[A-Z0-9][A-Z0-9-]{0,31}\\.pdf\"(?![\\s\\S])"
+                }
+              },
+              "Cache-Control": {
+                "description": "Il rapporto non si conserva nel browser né lungo il percorso.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "400": {
+            "description": "UUID non valido.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 400
+                        },
+                        "code": {
+                          "enum": [
+                            "VALIDATION_ERROR"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Richiesta non valida",
+                      "status": 400,
+                      "code": "VALIDATION_ERROR"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT assente, malformato, scaduto o con audience errata per Qualità. Mai usato per un rifiuto di Produzione. Corpo non contrattualizzato."
+          },
+          "403": {
+            "description": "JWT valido senza ruolo realm quality. Mai usato per un rifiuto di Produzione. Corpo non contrattualizzato."
+          },
+          "404": {
+            "description": "Nessun lotto per la commessa. Produzione e Gotenberg non vengono chiamati.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 404
+                        },
+                        "code": {
+                          "enum": [
+                            "LOT_NOT_FOUND"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "LOT_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lotto non aperto per la commessa",
+                      "status": 404,
+                      "code": "LOT_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LOT_NOT_FINISHED: almeno un pezzo non è accettato. REPORT_TOO_LARGE: il lotto supera i limiti del rapporto. Produzione e Gotenberg non vengono chiamati.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 409
+                        },
+                        "code": {
+                          "enum": [
+                            "LOT_NOT_FINISHED",
+                            "REPORT_TOO_LARGE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "LOT_NOT_FINISHED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lotto non ancora finito",
+                      "status": 409,
+                      "code": "LOT_NOT_FINISHED"
+                    }
+                  },
+                  "REPORT_TOO_LARGE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Lotto troppo grande per il rapporto",
+                      "status": 409,
+                      "code": "REPORT_TOO_LARGE"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DATABASE_UNAVAILABLE: database di Qualità. SPECIFICATION_UNAVAILABLE: Produzione non ha dato una specifica utilizzabile. REPORT_UNAVAILABLE: Gotenberg non ha dato un PDF utilizzabile. Ripetere la richiesta è sicuro.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": 503
+                        },
+                        "code": {
+                          "enum": [
+                            "DATABASE_UNAVAILABLE",
+                            "SPECIFICATION_UNAVAILABLE",
+                            "REPORT_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Database temporaneamente non disponibile",
+                      "status": 503,
+                      "code": "DATABASE_UNAVAILABLE"
+                    }
+                  },
+                  "SPECIFICATION_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Specifica della commessa non disponibile",
+                      "status": 503,
+                      "code": "SPECIFICATION_UNAVAILABLE"
+                    }
+                  },
+                  "REPORT_UNAVAILABLE": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Rapporto di collaudo non disponibile",
+                      "status": 503,
+                      "code": "REPORT_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "qualityBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience protoforge-quality; ruolo realm quality, verificato alle rotte e ai metodi applicativi."
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?![\\s\\S])",
+        "minLength": 36,
+        "maxLength": 36
+      },
+      "UtcInstant": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z(?![\\s\\S])",
+        "description": "Istante UTC con suffisso Z, assegnato dal servizio."
+      },
+      "WorkOrderCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{0,31}(?![\\s\\S])",
+        "description": "Codice della commessa (TSK-03), univoco e immutabile."
+      },
+      "FinishedLot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workOrderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "workOrderCode": {
+            "$ref": "#/components/schemas/WorkOrderCode"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Pezzi della commessa, tutti accettati."
+          },
+          "openedAt": {
+            "$ref": "#/components/schemas/UtcInstant"
+          },
+          "finishedAt": {
+            "$ref": "#/components/schemas/UtcInstant",
+            "description": "Istante della verifica più recente del lotto: è quella che lo ha finito."
+          },
+          "lotUrl": {
+            "type": "string",
+            "format": "uri-reference",
+            "pattern": "^/api/quality/work-orders/[0-9A-Fa-f-]{36}/lot(?![\\s\\S])",
+            "description": "Lettura del lotto, relativa al servizio Qualità."
+          },
+          "reportUrl": {
+            "type": "string",
+            "format": "uri-reference",
+            "pattern": "^/api/quality/work-orders/[0-9A-Fa-f-]{36}/inspection-report(?![\\s\\S])",
+            "description": "Rapporto di collaudo, relativo al servizio Qualità."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "workOrderCode",
+          "quantity",
+          "openedAt",
+          "finishedAt",
+          "lotUrl",
+          "reportUrl"
+        ]
+      },
+      "FinishedLots": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinishedLot"
+            },
+            "description": "Per finishedAt decrescente; a parità di istante, per workOrderCode crescente."
+          }
+        },
+        "required": [
+          "lots"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "LOT_NOT_FOUND",
+              "LOT_NOT_FINISHED",
+              "REPORT_TOO_LARGE",
+              "DATABASE_UNAVAILABLE",
+              "SPECIFICATION_UNAVAILABLE",
+              "REPORT_UNAVAILABLE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 ---
 stato: base-progettuale
-aggiornato: 2027-01-01
+aggiornato: 2027-01-02
 fonti: [SRC-01, SRC-02, SRC-03]
 ---
 # Glossario di dominio
@@ -23,6 +23,8 @@ fonti: [SRC-01, SRC-02, SRC-03]
 | Specifica tecnica | Requisiti del pezzo, materiale, tolleranze e revisione | Progettazione, simulata nel verticale |
 | Specifica della commessa | Fotografia della specifica tecnica, salvata nella commessa alla creazione e non modificabile. È quella con cui il pezzo è prodotto e verificato | Produzione; Qualità la consulta senza conservarla ([TSK-16](../tasks/TSK-16-comunicazione-grpc.md)) e la mostra nella pagina del pezzo |
 | Tolleranza | Scostamento ammesso di una misura rispetto a quella prevista. Oltre, il pezzo è fuori tolleranza | Fa parte della specifica |
+| Lotto finito | Lotto in cui tutti i pezzi della commessa sono accettati. Non equivale a una commessa chiusa, comando che oggi non esiste | Qualità |
+| Rapporto di collaudo | Documento PDF per uso interno con specifica, verifiche e rilavorazioni completate di un lotto finito. Si rigenera a ogni richiesta e non si conserva ([TSK-18](../tasks/TSK-18-rapporto-collaudo.md)) | Qualità |
 | Proiezione | Copia locale di informazioni ricevute da un altro servizio | Servizio consumatore |
 
 I nomi delle directory e delle API possono essere in inglese. Il significato rimane quello definito qui; scegliere un lessico coerente nei contratti.

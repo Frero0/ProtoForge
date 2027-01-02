@@ -52,6 +52,7 @@ Distinguere obblighi delle linee guida, scelte della PR2 e strumenti presenti ne
 | Service mesh e Istio | Sezione 16, slide del 10 e 11/12; esempio GitLab `kubernetes`, versione `4.0-istio` (SRC-35) | Ultima tappa di TSK-17: Istio installato e un circuit breaker fra Produzione e Magazzino; se le risorse del PC non bastano, confronto documentato e motivato. Confronto con la libreria completato in TSK-21 |
 | Postman | Richiesta esplicita del team; non trovata una risorsa dedicata nelle sezioni lette | Usare collection riproducibili per le API effettive; [criteri](testing/postman.md). Non viene dichiarato confermato l'uso orale da parte della docente |
 | Spring Security, JWT, OAuth2 / provider esterni | Linee guida progetto SRC-04; PR2 | Trattare autenticazione e autorizzazione fin dall'incremento pertinente. Keycloak è la scelta progettuale della PR2, non verificata come strumento mostrato dalla docente |
+| Gotenberg, servizio di terze parti | **Non visto a lezione**: è ciò che chiede l'addizionale A03 delle linee guida | Rapporto di collaudo in PDF con [TSK-18](tasks/TSK-18-rapporto-collaudo.md); scelta e alternative nell'[ADR-0013](adr/0013-rapporto-collaudo-gotenberg-proposta.md). Saper spiegare perché è di terze parti, perché non è un quinto microservizio e che cosa succede quando è spento |
 | Migrazioni DB, eventuale Flyway | Proposta di organizzazione del progetto | Scegliere e motivare; Flyway non risulta dal POM Docker ispezionato e non viene presentato come tecnologia del corso confermata |
 
 ## Versioni e dipendenze fra esempi
