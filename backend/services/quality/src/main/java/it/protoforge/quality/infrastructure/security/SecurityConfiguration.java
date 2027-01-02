@@ -27,7 +27,7 @@ public class SecurityConfiguration {
                         .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/quality/lots", "/api/quality/work-orders/*/lot", "/api/quality/work-orders/*/pieces/*",
-                                "/api/quality/work-orders/*/specification").hasRole("quality")
+                                "/api/quality/work-orders/*/specification", "/api/quality/finished-lots", "/api/quality/work-orders/*/inspection-report").hasRole("quality")
                         .requestMatchers(HttpMethod.PUT, "/api/quality/work-orders/*/pieces/*/inspections/*").hasRole("quality")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resource -> resource.jwt(jwt -> jwt.jwtAuthenticationConverter(roles())))

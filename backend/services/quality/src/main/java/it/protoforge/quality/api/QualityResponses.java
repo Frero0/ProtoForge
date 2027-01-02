@@ -2,6 +2,7 @@ package it.protoforge.quality.api;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import it.protoforge.quality.application.Inspections.LotView;
+import it.protoforge.quality.application.QualityStore.FinishedLot;
 import it.protoforge.quality.application.QualityStore.LotCounts;
 import it.protoforge.quality.application.QualityStore.PieceSummary;
 import it.protoforge.quality.domain.Inspecting;
@@ -9,12 +10,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** Responses of the Quality contract. */
+/** Responses of the contracts of Quality. */
 final class QualityResponses {
     private QualityResponses() {}
 
     record OpenLots(List<OpenLot> lots) {}
     record OpenLot(UUID workOrderId, String workOrderCode, int quantity, Instant openedAt, Inspecting.Counts counts, String lotUrl) {}
+    record FinishedLots(List<FinishedLotItem> lots) {}
+    record FinishedLotItem(UUID workOrderId, String workOrderCode, int quantity, Instant openedAt, Instant finishedAt, String lotUrl, String reportUrl) {}
     record Lot(UUID workOrderId, String workOrderCode, int quantity, Instant openedAt, String firstPieceId, String lastPieceId,
                Inspecting.Counts counts, List<PieceSummary> pieces) {}
     record Piece(String pieceId, UUID workOrderId, Inspecting.PieceStatus status, Integer nextInspectionNumber, List<Inspection> inspections) {}
@@ -24,6 +27,13 @@ final class QualityResponses {
     static OpenLots openLots(List<LotCounts> lots) {
         return new OpenLots(lots.stream().map(l -> new OpenLot(l.lot().workOrderId(), l.lot().workOrderCode(), l.lot().quantity(),
                 l.lot().openedAt(), l.counts(), "/api/quality/work-orders/" + l.lot().workOrderId() + "/lot")).toList());
+    }
+    static FinishedLots finishedLots(List<FinishedLot> lots) {
+        return new FinishedLots(lots.stream().map(l -> {
+            String order = "/api/quality/work-orders/" + l.lot().workOrderId();
+            return new FinishedLotItem(l.lot().workOrderId(), l.lot().workOrderCode(), l.lot().quantity(), l.lot().openedAt(), l.finishedAt(),
+                    order + "/lot", order + "/inspection-report");
+        }).toList());
     }
     static Lot lot(LotView v) {
         var l = v.lot();

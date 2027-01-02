@@ -1,5 +1,6 @@
 package it.protoforge.quality.api;
 
+import it.protoforge.quality.application.InspectionReports;
 import it.protoforge.quality.application.Inspections;
 import it.protoforge.quality.application.OrderSpecifications;
 import it.protoforge.quality.application.SpecificationGateway.OrderSpecification;
@@ -7,6 +8,10 @@ import it.protoforge.quality.domain.Inspecting.Outcome;
 import it.protoforge.quality.domain.Inspecting.Report;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -20,10 +25,16 @@ public class QualityController {
     private static final Set<String> FIELDS = Set.of("outcome", "defectCode", "notes");
     private final Inspections inspections;
     private final OrderSpecifications specifications;
-    public QualityController(Inspections inspections, OrderSpecifications specifications) { this.inspections = inspections; this.specifications = specifications; }
+    private final InspectionReports reports;
+    public QualityController(Inspections inspections, OrderSpecifications specifications, InspectionReports reports) {
+        this.inspections = inspections; this.specifications = specifications; this.reports = reports;
+    }
 
     @GetMapping("/lots")
     public QualityResponses.OpenLots openLots() { return QualityResponses.openLots(inspections.openLots()); }
+
+    @GetMapping("/finished-lots")
+    public QualityResponses.FinishedLots finishedLots() { return QualityResponses.finishedLots(reports.finishedLots()); }
 
     @GetMapping("/work-orders/{orderId}/lot")
     public QualityResponses.Lot lot(@PathVariable String orderId) { return QualityResponses.lot(inspections.lot(uuid(orderId))); }
@@ -35,6 +46,15 @@ public class QualityController {
 
     @GetMapping("/work-orders/{orderId}/specification")
     public OrderSpecification specification(@PathVariable String orderId) { return specifications.read(uuid(orderId)); }
+
+    /** The code of an order has only capital letters, digits and hyphens: it is always a valid file name. */
+    @GetMapping("/work-orders/{orderId}/inspection-report")
+    public ResponseEntity<byte[]> report(@PathVariable String orderId) {
+        var report = reports.report(uuid(orderId));
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("rapporto-collaudo-" + report.workOrderCode() + ".pdf").build().toString())
+                .body(report.pdf());
+    }
 
     @PutMapping(value = "/work-orders/{orderId}/pieces/{pieceId}/inspections/{inspectionNumber}", consumes = "application/json")
     public ResponseEntity<QualityResponses.Piece> inspect(@PathVariable String orderId, @PathVariable String pieceId,

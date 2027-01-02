@@ -1,5 +1,6 @@
 package it.protoforge.quality.api;
 
+import it.protoforge.quality.application.ReportPrinter.ReportUnavailable;
 import it.protoforge.quality.application.SpecificationGateway.SpecificationUnavailable;
 import it.protoforge.quality.domain.Inspecting.Reason;
 import it.protoforge.quality.domain.Inspecting.Rejected;
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * Closed Problem with the stable codes and titles of the Quality contract. Not limited to the controller: a wrong
+ * Closed Problem with the stable codes and titles of the contracts of Quality. Not limited to the controller: a wrong
  * Content-Type is refused before a handler is chosen.
  */
 @RestControllerAdvice
@@ -33,7 +34,10 @@ public class QualityErrors {
             Map.entry("INSPECTION_NUMBER_UNEXPECTED", "Numero di verifica diverso da quello atteso"),
             Map.entry("UNSUPPORTED_MEDIA_TYPE", "Tipo di contenuto non supportato"),
             Map.entry("DATABASE_UNAVAILABLE", "Database temporaneamente non disponibile"),
-            Map.entry("SPECIFICATION_UNAVAILABLE", "Specifica della commessa non disponibile"));
+            Map.entry("SPECIFICATION_UNAVAILABLE", "Specifica della commessa non disponibile"),
+            Map.entry("LOT_NOT_FINISHED", "Lotto non ancora finito"),
+            Map.entry("REPORT_TOO_LARGE", "Lotto troppo grande per il rapporto"),
+            Map.entry("REPORT_UNAVAILABLE", "Rapporto di collaudo non disponibile"));
 
     private static ResponseEntity<Map<String, Object>> problem(int status, String code, Integer expectedNumber) {
         var p = new LinkedHashMap<String, Object>();
@@ -62,4 +66,7 @@ public class QualityErrors {
     // Whatever Production answered: its 401, 403 or 404 would tell the person something false about the session or the lot.
     @ExceptionHandler(SpecificationUnavailable.class)
     ResponseEntity<Map<String, Object>> specification() { return problem(503, "SPECIFICATION_UNAVAILABLE", null); }
+
+    @ExceptionHandler(ReportUnavailable.class)
+    ResponseEntity<Map<String, Object>> report() { return problem(503, "REPORT_UNAVAILABLE", null); }
 }
