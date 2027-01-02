@@ -1,6 +1,6 @@
 ---
 stato_documento: in-corso
-aggiornato: 2027-01-01
+aggiornato: 2027-01-02
 ---
 # TSK-16 — Comunicazione ulteriore con gRPC
 
@@ -209,7 +209,7 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 | 4. Contratto e guasti | Test di contratto completi; runner con processi reali; Postman | AC16-08, 10…14, 21 | [Riuscita](#quarta-tappa--contratto-e-guasti--31-dicembre-2026) su Linux; AC16-11 e AC16-13 si completano nello stack, tappa 6 |
 | 5. Schermata | Riquadro, «Riprova», messaggi | AC16-15, 16 | [Riuscita](#quinta-tappa--schermata--1-gennaio-2027) nei test e nel browser automatizzato; giudizio positivo di Federico |
 | 6. Stack production | Rete, prova delle reti, specifica attraverso Nginx, spegnimento e ricreazione di Produzione | AC16-04, 11, 13, 17, 18, 19, 20 | [Riuscita](#sesta-tappa--stack-production--1-gennaio-2027) su Linux, memoria compresa |
-| 7. Consegna | Windows, guida, dimostrazione, evidenze | AC16-21…23 | Da fare |
+| 7. Consegna | Windows, guida, dimostrazione, evidenze | AC16-21…23 | [In corso](#settima-tappa--consegna--2-gennaio-2027): mancano la prova di Federico e Windows |
 
 **La prima tappa può fermare il lavoro.**
 
@@ -237,7 +237,9 @@ Tappe proposte. L'incaricato può adattarle, salvo la prima, che viene prima di 
 2. **Produzione spenta:** l'avviso, la verifica registrata lo stesso, poi «Riprova» con Produzione riaccesa.
 3. **Contratto:** il file `.proto` e il codice generato, che non è nella repository.
 4. **Rete dedicata:** i due soli container collegati, visti da Docker.
-5. **Una chiamata gRPC diretta** sullo stack di **sviluppo**, riuscita con `quality` e rifiutata con `production`. Lo strumento si sceglie e si prova nell'esecuzione. Il token non si mostra.
+5. **Una chiamata gRPC diretta** sullo stack di **sviluppo**, riuscita con `quality` e rifiutata con `production`. Lo strumento è [grpcurl](../development.md#dimostrazione-della-specifica). Il token non si mostra.
+
+Comandi e risposte brevi sono nella [guida](../development.md#dimostrazione-della-specifica).
 
 Le linee guida considerano completato un requisito solo se tutti sanno spiegarlo. Le domande da saper affrontare: perché gRPC qui e REST altrove; che cosa succede se si riusa un numero di campo; perché la specifica non è nell'evento; che cosa dimostra il token e che cosa no.
 
@@ -717,7 +719,7 @@ Cinque minuti di riposo e dieci di carico, una lettura ogni cinque secondi, su u
 
 Produzione cresce di 34 MiB e Qualità di 63; la misura non distingue quanto venga da gRPC e quanto dal carico in più.
 
-**Differenze dalle condizioni di TSK-15:** PC non riavviato prima della misura e con 30.733 MiB di memoria invece di 14.629; immagini locali del commit `5ce2224`, perché quelle pubblicate esistono solo dopo il merge. Minimo disponibile sul PC 20.865 MiB, swap sempre a zero: **su un PC con meno memoria il dato va ripreso**.
+**Differenze dalle condizioni di TSK-15:** PC non riavviato prima della misura e con 30.733 MiB di memoria invece di 14.629; immagini locali del commit `5ce2224`, perché quelle pubblicate esistono solo dopo il merge. Minimo disponibile sul PC 20.865 MiB, swap sempre a zero. Per un PC con meno memoria c'è una [stima](#stima-della-memoria-per-il-pc-da-16-gb).
 
 #### Aggiornamento di uno stack già esistente
 
@@ -737,4 +739,167 @@ Provato prima del merge, su un progetto usa e getta: acceso con `stack.py` e imm
 
 **Per la tappa 7:** Windows, compresi il nuovo file Pact e lo stack completo; interfaccia grafica di Postman; dimostrazione.
 
-**Prossimo punto:** tappa 7, consegna.
+### Settima tappa — consegna — 2 gennaio 2027
+
+**In corso.** Scritti e provati su Linux guida e dimostrazione; restano la prova di Federico e quella di Davide su Windows. Cambiano soltanto documenti: nessun codice, contratto o test.
+
+#### Due decisioni di Federico
+
+- **Spring Cloud Contract non si usa.** Eccezione motivata alla regola del 15 dicembre, con la differenza da spiegare all'orale, in [strumenti del corso](../course-tooling.md#eccezione-del-2-gennaio-2027-spring-cloud-contract).
+- **La misura della memoria non si ripete dopo il merge.** Il criterio è rispettato con i limiti attuali. Al suo posto c'è la stima seguente.
+
+#### Stima della memoria per il PC da 16 GB
+
+**È una stima, non una misura.** La prova di TSK-16 è stata fatta con 30.733 MiB di memoria; quella di [TSK-15](TSK-15-stack-production.md#prova-definitiva-della-memoria-ac15-33) con 14.629, cioè un PC da 16 GB. Somma degli otto container, in MiB, dalle tabelle delle due schede:
+
+| Somma | TSK-15 | TSK-16 | Differenza |
+| --- | --- | --- | --- |
+| Riposo | 2145 | 2226 | +81 |
+| Carico | 2526 | 2625 | +99 |
+| Picco | 2589 | 2674 | +85 |
+
+- **Previsto:** in TSK-15 il minimo disponibile sul PC era 5.759 MiB. Togliendo i 99 in più sotto carico restano **circa 5.650 MiB**, contro i 1.536 richiesti.
+- **Caso peggiore:** se ogni container arrivasse al proprio limite, 4.096 MiB in tutto, ne resterebbero circa 4.190.
+- **Limiti della stima:** confronta una sola misura per parte, con carichi un po' diversi; i massimi dei container non cadono nello stesso istante e comprendono la cache dei file; vale con gli stessi programmi aperti di allora. Non vale per Windows, dove Docker Desktop ha una memoria assegnata a parte: lì si guarda il minimo osservato nella prova di Davide.
+
+#### Dimostrazione, AC16-23
+
+Procedura, comandi e risposte alle quattro domande sono nella [guida](../development.md#dimostrazione-della-specifica).
+
+Provati dall'inizio alla fine su Linux, sullo stack di sviluppo `protoforge-tsk16-prova` con Keycloak reale, servizi avviati dai JAR e Chromium automatizzato:
+
+| Passo | Osservato |
+| --- | --- |
+| 1. Specifica e pezzo respinto | Specifica sopra il modulo; pezzo 18 registrato «Respinto · Dimensione fuori tolleranza» |
+| 2. Produzione spenta | Avviso, anche dopo un «Riprova» a vuoto; pezzo 19 accettato e registrato; log di Qualità `UNREACHABLE`; con Produzione riaccesa «Riprova» mostra la specifica |
+| 3. Contratto e codice generato | Un solo `.proto`, sei classi generate, nessuna nella repository |
+| 4. Rete dedicata | **Non eseguito:** lo prova Federico durante l'aggiornamento dello stack definitivo, dopo il merge |
+| 5. Chiamata gRPC diretta | Con `quality-demo` i sei campi; con `production-demo` `PermissionDenied`. Comandi presi dal testo della guida |
+
+La commessa era già pronta dalla tappa 5: crearla non è stato ripetuto. Il browser automatizzato non vale come giudizio di una persona.
+
+**Perché grpcurl.** È un solo programma, uguale su Linux e Windows, e prende il token da una variabile. Provato con un segreto finto: non compare negli argomenti del processo né a schermo. Versione 1.9.4 e impronte fissate; resta nella cartella dell'utente, fuori dalla repository.
+
+**Prova di Federico:** da fare.
+
+#### Istruzioni per la prova su Windows, AC16-22
+
+Per Davide. PowerShell, dalla radice di un worktree pulito sull'ultimo commit della PR #59. Gli esiti attesi sono quelli di Linux. Nessuno di questi comandi è stato provato su Windows con il codice attuale.
+
+```powershell
+git fetch origin
+git switch --detach origin/feat/tsk-16-grpc
+git log -1 --format=%H
+```
+
+**Prima di ogni punto**, memoria libera in MiB, container accesi e porte occupate:
+
+```powershell
+[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
+docker ps --format '{{.Names}}'
+Get-NetTCPConnection -State Listen -LocalPort 443,9443 -ErrorAction SilentlyContinue
+```
+
+Servono almeno **4 GiB liberi** e nessun altro stack acceso. Le porte 443 e 9443 devono essere libere solo per il punto 5; i punti 1–4 usano porte scelte sul momento. Con meno memoria chiudere gli altri programmi prima di cominciare: nelle prove passate il minimo libero è sceso a 1387 MiB nei build e a 842 costruendo le immagini.
+
+**1. Plugin e build da zero.** Docker Desktop acceso.
+
+```powershell
+python tools/development/install-pact-plugin.py
+cd backend\services\production
+.\mvnw.cmd -B clean verify
+cd ..\quality
+.\mvnw.cmd -B clean verify
+cd ..\..\..
+git status --short
+```
+
+*Atteso:* plugin «già installato e integro»; due `BUILD SUCCESS` con `Tests run: 170` in Produzione e `Tests run: 67` in Qualità, senza `Failures`, `Errors` o `Skipped`; `git status` vuoto.
+
+**2. Test di contratto, tre volte.** Senza `clean`, per conservare i JAR del punto 3.
+
+```powershell
+foreach ($giro in 1..3) {
+  foreach ($servizio in 'production', 'quality') {
+    Push-Location "backend\services\$servizio"
+    .\mvnw.cmd -B test '-Dtest=Grpc*Test,Specification*Test*,ProductionOff*'
+    Pop-Location
+  }
+}
+git diff --no-index --ignore-cr-at-eol --stat contracts/work-order-specification/pacts/quality-production.json backend/services/quality/target/grpc-pacts/quality-production.json
+```
+
+*Atteso:* sei `BUILD SUCCESS`, ogni volta 21 test in Produzione e 16 in Qualità; nessuna differenza nel file Pact. L'avviso su `CRLF` non è un errore.
+
+**3. Processi reali della specifica.** Docker Desktop acceso.
+
+```powershell
+python -m pip install cryptography jsonschema
+cd backend\services\inventory
+.\mvnw.cmd -B -DskipTests package
+cd ..\..\..
+python tools/testing/work-order-specification-distributed.py
+```
+
+*Atteso:* ultima riga `ALL WORK-ORDER-SPECIFICATION CHECKS PASSED su Windows …`. Su Linux dura circa 50 secondi.
+
+**4. Frontend.** Node 26.15.0 attivo.
+
+```powershell
+cd frontend
+npm ci --no-audit --no-fund
+npm run lint
+npm run typecheck
+npm test
+npm run build
+cd ..
+git status --short
+```
+
+*Atteso:* 1366 test in 43 file, nessuno fallito; un solo avviso del lint, che c'era già; `git status` vuoto.
+
+**5. Stack production.** Circa 20 minuti in tutto. Il primo comando costruisce le immagini di questo commit, perché quelle pubblicate esistono solo dopo il merge.
+
+```powershell
+python tools/development/build-images.py
+python tools/testing/production-checks.py
+python tools/testing/production-stack.py --part operation
+```
+
+*Atteso:* `Costruite sei immagini dal commit …`; `Gruppi di casi riusciti: 19.`, con la riga che dichiara non eseguiti i permessi dei file; `Fasi riuscite: 21 su 21.` L'avviso sull'uscita di Nginx verso Internet è previsto con Docker Desktop. **La parte `copies` non si esegue su Windows:** usa segnali e permessi di Linux.
+
+**Da riportare nella PR:** commit provato; versioni di Windows, Docker Desktop, Java, Python e Node; esito e durata di ogni punto; minimo di memoria libera; avvisi; che cosa non è stato eseguito. Un errore si riporta con il messaggio esatto, senza aggirarlo.
+
+#### Esito di ogni criterio
+
+Prove su Linux e in CI, salvo dove è scritto altro.
+
+| ID | Esito | Prova | Limiti |
+| --- | --- | --- | --- |
+| AC16-01 | Riuscito | Build da zero in CI e sul PC; un solo `.proto`, `git status` pulito. Windows riuscito nella [prima tappa](#esito-su-windows--30-dicembre-2026) | Windows da ripetere sul codice finale |
+| AC16-02 | Riuscito | `SpecificationGrpcTests`; runner; stack: uguale al database e alla lettura REST | — |
+| AC16-03 | Riuscito | Tutta la tabella `permissions.grpc`, con token firmati | — |
+| AC16-04 | Riuscito | Test del servizio e stack: 14 rotte REST con 403, altri metodi `UNIMPLEMENTED` | — |
+| AC16-05 | Riuscito | Test con database in pausa; runner con database spento | Un messaggio illeggibile da chi ha un token valido riceve `UNKNOWN` |
+| AC16-06 | Riuscito | `SpecificationApiTests`; runner con schema e dataset | — |
+| AC16-07 | Riuscito | Zero chiamate in ogni caso, nei test e nel runner | — |
+| AC16-08 | Riuscito | Tutti i casi di `statusMapping`; runner con il token rifiutato | — |
+| AC16-09 | Riuscito | Tutti i casi di `grpcResponses`, più ogni campo mancante | — |
+| AC16-10 | Riuscito | Runner: 503 al massimo dopo 3,03 s su 5, una sola chiamata | Una sola esecuzione misurata |
+| AC16-11 | Riuscito | Runner 0,18 s; stack 0,2 s, e 0,1 s con container ricreato, su 10 | Guasto lungo provato solo nei test di Qualità |
+| AC16-12 | Riuscito | Runner: verifica in 14 ms con 25 letture in attesa | Una sola esecuzione misurata |
+| AC16-13 | Riuscito | Ricerca dei token usati in log, risposte, contratti ed evidenze: nessuno | Può sfuggire un token tagliato sotto 47 caratteri; non cercato quello fra Produzione e Magazzino |
+| AC16-14 | Riuscito | Pact dai due lati; campi tolti o rinumerati fanno fallire. Ripetuto tre volte in un clone nuovo il 2 gennaio: 21 e 16 test, file senza differenze | Windows da ripetere: il file Pact è cambiato dopo la prova di Davide |
+| AC16-15 | Riuscito | Test del frontend; browser automatizzato | Solo Chromium |
+| AC16-16 | Riuscito | Test del frontend; browser automatizzato, ripetuto il 2 gennaio; giudizio positivo di Federico sulla schermata | Nessun lettore di schermo usato |
+| AC16-17 | Riuscito | `production-stack.py`, sul PC e in CI | Su Linux la 9090 resta raggiungibile dal PC, come la 8080. Docker Desktop non provato |
+| AC16-18 | Riuscito | `production-stack.py`, sul PC e in CI | Pagina non aperta in un browser su quello stack |
+| AC16-19 | Riuscito | [Misura](#memoria-ac16-19) entro il criterio, con i limiti attuali | Una sola misura, con 30.733 MiB; per 16 GB c'è una [stima](#stima-della-memoria-per-il-pc-da-16-gb) |
+| AC16-20 | Riuscito | Confronto con main ripetuto il 2 gennaio: nessuna differenza | — |
+| AC16-21 | Riuscito | [Run di CI](https://github.com/Frero0/ProtoForge/actions/runs/53144168128) su `72b528c`, tutti i job verdi, US02 e US03 comprese; collection eseguita con Newman | Interfaccia grafica di Postman non usata |
+| AC16-22 | **Da eseguire** | Solo la [prima tappa](#esito-su-windows--30-dicembre-2026) è stata provata su Windows | [Istruzioni](#istruzioni-per-la-prova-su-windows-ac16-22) |
+| AC16-23 | **In parte** | Passi 1, 2, 3 e 5 provati; comandi nella guida | Mancano la prova di Federico e il passo 4, dopo il merge |
+
+**Nessun codice dopo le prove complete.** L'ultimo commit che cambia codice o test è `292d159`; `git diff --stat 292d159 HEAD` elenca soltanto file `.md`. Il run di CI indicato è partito dopo quel commit.
+
+**Prove non eseguite:** Windows sul codice finale; interfaccia grafica di Postman; lettore di schermo e browser diversi da Chromium; rete dedicata sullo stack definitivo; memoria su un PC da 16 GB.
