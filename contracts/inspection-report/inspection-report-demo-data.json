@@ -1,0 +1,1609 @@
+{
+  "purpose": "Dataset di accettazione di TSK-18 per i lotti finiti e il rapporto di collaudo in PDF (ADR-0013). Dati inventati, non seed operativo.",
+  "status": "accepted",
+  "sources": {
+    "quality": "contracts/quality/quality-inspections-demo-data.json",
+    "rework": "contracts/rework/rework-demo-data.json",
+    "specification": "contracts/work-order-specification/work-order-specification-demo-data.json"
+  },
+  "aliases": {
+    "PF026": {
+      "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+      "workOrderCode": "PF-026",
+      "quantity": 20
+    },
+    "PFD005": {
+      "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+      "workOrderCode": "PF-DEMO-005",
+      "quantity": 5
+    }
+  },
+  "limits": {
+    "pieces": 200,
+    "inspections": 1000,
+    "pdfBytes": 10485760,
+    "specificationSeconds": 3,
+    "gotenbergSeconds": 10,
+    "browserSeconds": 20
+  },
+  "examples": {
+    "finishedLots": {
+      "lots": [
+        {
+          "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+          "workOrderCode": "PF-DEMO-005",
+          "quantity": 5,
+          "openedAt": "2026-12-16T15:00:02Z",
+          "finishedAt": "2026-12-18T11:00:00Z",
+          "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot",
+          "reportUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/inspection-report"
+        },
+        {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "openedAt": "2026-12-16T14:30:02Z",
+          "finishedAt": "2026-12-17T15:00:00Z",
+          "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+          "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report"
+        }
+      ]
+    },
+    "finishedLotsEmpty": {
+      "lots": []
+    },
+    "problems": {
+      "VALIDATION_ERROR": {
+        "type": "about:blank",
+        "title": "Richiesta non valida",
+        "status": 400,
+        "code": "VALIDATION_ERROR"
+      },
+      "LOT_NOT_FOUND": {
+        "type": "about:blank",
+        "title": "Lotto non aperto per la commessa",
+        "status": 404,
+        "code": "LOT_NOT_FOUND"
+      },
+      "LOT_NOT_FINISHED": {
+        "type": "about:blank",
+        "title": "Lotto non ancora finito",
+        "status": 409,
+        "code": "LOT_NOT_FINISHED"
+      },
+      "REPORT_TOO_LARGE": {
+        "type": "about:blank",
+        "title": "Lotto troppo grande per il rapporto",
+        "status": 409,
+        "code": "REPORT_TOO_LARGE"
+      },
+      "DATABASE_UNAVAILABLE": {
+        "type": "about:blank",
+        "title": "Database temporaneamente non disponibile",
+        "status": 503,
+        "code": "DATABASE_UNAVAILABLE"
+      },
+      "SPECIFICATION_UNAVAILABLE": {
+        "type": "about:blank",
+        "title": "Specifica della commessa non disponibile",
+        "status": 503,
+        "code": "SPECIFICATION_UNAVAILABLE"
+      },
+      "REPORT_UNAVAILABLE": {
+        "type": "about:blank",
+        "title": "Rapporto di collaudo non disponibile",
+        "status": 503,
+        "code": "REPORT_UNAVAILABLE"
+      }
+    },
+    "reportResponse": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": "attachment; filename=\"rapporto-collaudo-PF-026.pdf\"",
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate"
+      },
+      "bodyStartsWith": "%PDF-"
+    }
+  },
+  "permissions": {
+    "criteria": [
+      "AC18-04"
+    ],
+    "routes": [
+      "GET /api/quality/finished-lots",
+      "GET /api/quality/work-orders/{orderId}/inspection-report"
+    ],
+    "matrix": [
+      {
+        "caller": "nessun token",
+        "http": 401
+      },
+      {
+        "caller": "token malformato, scaduto o senza audience protoforge-quality",
+        "http": 401
+      },
+      {
+        "caller": "production-demo",
+        "http": 403
+      },
+      {
+        "caller": "maintenance-demo",
+        "http": 403
+      },
+      {
+        "caller": "viewer-demo",
+        "http": 403
+      },
+      {
+        "caller": "quality-demo",
+        "http": "esito di dominio della rotta"
+      }
+    ],
+    "precedence": "401/403 precedono ogni altro esito: chi non ha il ruolo non sa se la commessa esiste o se è finita.",
+    "gotenberg": "Gotenberg non riceve né token né identità: le richieste di Qualità non hanno l’intestazione Authorization."
+  },
+  "validationCounterexamples": [
+    {
+      "id": "finished-at-missing",
+      "schema": "FinishedLot",
+      "reason": "Un lotto finito ha sempre l’istante in cui lo è diventato",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "openedAt": "2026-12-16T14:30:02Z",
+        "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+        "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "finished-at-local-time",
+      "schema": "FinishedLot",
+      "reason": "Gli istanti sono in UTC, con la Z finale",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "openedAt": "2026-12-16T14:30:02Z",
+        "finishedAt": "2026-12-17T16:00:00+01:00",
+        "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+        "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "quantity-zero",
+      "schema": "FinishedLot",
+      "reason": "Un lotto ha almeno un pezzo",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 0,
+        "openedAt": "2026-12-16T14:30:02Z",
+        "finishedAt": "2026-12-17T15:00:00Z",
+        "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+        "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "closed-flag",
+      "schema": "FinishedLot",
+      "reason": "Schema chiuso: un lotto finito non è una commessa chiusa",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "openedAt": "2026-12-16T14:30:02Z",
+        "finishedAt": "2026-12-17T15:00:00Z",
+        "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+        "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report",
+        "closed": true
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "counts-included",
+      "schema": "FinishedLot",
+      "reason": "Schema chiuso: in un lotto finito i conteggi non aggiungono nulla",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "openedAt": "2026-12-16T14:30:02Z",
+        "finishedAt": "2026-12-17T15:00:00Z",
+        "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+        "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report",
+        "counts": {
+          "awaitingInspection": 0,
+          "accepted": 20,
+          "rejected": 0,
+          "awaitingReinspection": 0
+        }
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "report-url-absolute",
+      "schema": "FinishedLot",
+      "reason": "Il percorso è relativo al servizio",
+      "value": {
+        "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+        "workOrderCode": "PF-026",
+        "quantity": 20,
+        "openedAt": "2026-12-16T14:30:02Z",
+        "finishedAt": "2026-12-17T15:00:00Z",
+        "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+        "reportUrl": "http://gotenberg:3000/forms/chromium/convert/html"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "lots-missing",
+      "schema": "FinishedLots",
+      "reason": "Nessun lotto si dice con un elenco vuoto",
+      "value": {},
+      "expectedValid": false
+    },
+    {
+      "id": "lots-null",
+      "schema": "FinishedLots",
+      "reason": "Nessun lotto si dice con un elenco vuoto",
+      "value": {
+        "lots": null
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "problem-unknown-code",
+      "schema": "Problem",
+      "reason": "I codici sono solo quelli del contratto",
+      "value": {
+        "type": "about:blank",
+        "title": "Gotenberg spento",
+        "status": 503,
+        "code": "GOTENBERG_UNREACHABLE"
+      },
+      "expectedValid": false
+    },
+    {
+      "id": "problem-exposes-cause",
+      "schema": "Problem",
+      "reason": "Schema chiuso: la causa resta nel log",
+      "value": {
+        "type": "about:blank",
+        "title": "Rapporto di collaudo non disponibile",
+        "status": 503,
+        "code": "REPORT_UNAVAILABLE",
+        "cause": "TIMEOUT"
+      },
+      "expectedValid": false
+    }
+  ],
+  "semanticCounterexamples": [
+    {
+      "id": "oldest-first",
+      "schema": "FinishedLots",
+      "rule": "finished-order",
+      "reason": "Prima i lotti finiti più di recente",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "finishedAt": "2026-12-17T15:00:00Z",
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+            "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report"
+          },
+          {
+            "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+            "workOrderCode": "PF-DEMO-005",
+            "quantity": 5,
+            "openedAt": "2026-12-16T15:00:02Z",
+            "finishedAt": "2026-12-18T11:00:00Z",
+            "lotUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/lot",
+            "reportUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/inspection-report"
+          }
+        ]
+      }
+    },
+    {
+      "id": "same-order-twice",
+      "schema": "FinishedLots",
+      "rule": "one-entry-per-order",
+      "reason": "Ogni commessa compare una volta sola",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "finishedAt": "2026-12-17T15:00:00Z",
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+            "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report"
+          },
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "finishedAt": "2026-12-17T15:00:00Z",
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+            "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report"
+          }
+        ]
+      }
+    },
+    {
+      "id": "finished-before-opened",
+      "schema": "FinishedLots",
+      "rule": "finished-after-opened",
+      "reason": "Un lotto non finisce prima di aprirsi",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "finishedAt": "2026-12-16T14:00:00Z",
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+            "reportUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/inspection-report"
+          }
+        ]
+      }
+    },
+    {
+      "id": "url-of-another-order",
+      "schema": "FinishedLots",
+      "rule": "urls-match-order",
+      "reason": "I percorsi riguardano la commessa della voce",
+      "value": {
+        "lots": [
+          {
+            "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+            "workOrderCode": "PF-026",
+            "quantity": 20,
+            "openedAt": "2026-12-16T14:30:02Z",
+            "finishedAt": "2026-12-17T15:00:00Z",
+            "lotUrl": "/api/quality/work-orders/1e230650-4da9-4c06-9647-f41fd5062001/lot",
+            "reportUrl": "/api/quality/work-orders/5e230650-4da9-4c06-9647-f41fd5062005/inspection-report"
+          }
+        ]
+      }
+    }
+  ],
+  "reports": {
+    "description": "Dati di partenza in Qualità e in Produzione, e testo che il PDF deve contenere. I campi interni (workOrderId, inspectionId, reworkId) servono a preparare i dati e non si stampano.",
+    "comparison": [
+      "Il testo si estrae dal PDF con uno strumento diverso da quello che lo genera, nell’ordine in cui è scritto nel file e senza riordinarlo per posizione.",
+      "Prima del confronto si applica la normalizzazione Unicode NFKC alle due parti e si tolgono spazi, tabulazioni e a capo: un testo lungo va a capo in punti che dipendono dall’impaginazione.",
+      "Ogni testo di mustContain compare almeno una volta; nessuno di mustNotContain compare, senza distinguere maiuscole e minuscole.",
+      "Per ogni pezzo compaiono tutte le verifiche e le rilavorazioni, nell’ordine in cui sono avvenute."
+    ],
+    "defectLabels": {
+      "DIMENSION_OUT_OF_TOLERANCE": "Dimensione fuori tolleranza",
+      "SURFACE_DEFECT": "Difetto superficiale",
+      "DRILLING_MISALIGNED": "Foratura fuori asse",
+      "MATERIAL_DEFECT": "Difetto del materiale",
+      "OTHER": "Altro"
+    },
+    "mustNotContain": [
+      "commessa chiusa",
+      "preventivo",
+      "QUOTE-DEMO",
+      "localhost",
+      "file://",
+      "index.html"
+    ],
+    "cases": [
+      {
+        "id": "pf026",
+        "order": "PF026",
+        "fileName": "rapporto-collaudo-PF-026.pdf",
+        "specification": {
+          "workOrderId": "1e230650-4da9-4c06-9647-f41fd5062001",
+          "specificationId": "SPEC-DEMO-026",
+          "specificationRevision": 1,
+          "title": "Supporto dimostrativo",
+          "materialCode": "MAT-DEMO-AL",
+          "tolerances": "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata."
+        },
+        "lot": {
+          "workOrderCode": "PF-026",
+          "quantity": 20,
+          "openedAt": "2026-12-16T14:30:02Z",
+          "finishedAt": "2026-12-17T15:00:00Z"
+        },
+        "pieces": [
+          {
+            "pieceId": "PF-026-P001",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060101",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:01:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P002",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060102",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:02:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P003",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060103",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:03:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P004",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060104",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:04:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P005",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060105",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:05:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P006",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060106",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:06:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P007",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060107",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:07:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P008",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060108",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:08:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P009",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060109",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:09:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P010",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060110",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:10:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P011",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060111",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:11:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P012",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060112",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:12:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P013",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060113",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:13:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P014",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060114",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:14:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P015",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060115",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:15:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P016",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060116",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:16:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P017",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060117",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:17:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P018",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060118",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:18:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P019",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060119",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T08:19:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-026-P020",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060120",
+                "outcome": "REJECTED",
+                "defectCode": "DRILLING_MISALIGNED",
+                "notes": "Foro fuori asse",
+                "inspectedAt": "2026-12-17T09:30:00Z"
+              },
+              {
+                "inspectionNumber": 2,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060121",
+                "outcome": "ACCEPTED",
+                "inspectedAt": "2026-12-17T15:00:00Z"
+              }
+            ],
+            "completedReworks": [
+              {
+                "reworkId": "b0c10650-4da9-4c06-9647-f41fd5060201",
+                "inspectionNumber": 1,
+                "completedAt": "2026-12-17T14:00:00Z"
+              }
+            ]
+          }
+        ],
+        "expect": {
+          "pieces": 20,
+          "inspections": 21,
+          "completedReworks": 1,
+          "mustContain": [
+            "Rapporto di collaudo",
+            "PF-026",
+            "20 pezzi",
+            "SPEC-DEMO-026",
+            "Supporto dimostrativo",
+            "MAT-DEMO-AL",
+            "Esempio didattico: ±0,1 mm sulla quota indicata nella specifica simulata.",
+            "PF-026-P001",
+            "PF-026-P019",
+            "PF-026-P020",
+            "Foratura fuori asse",
+            "Foro fuori asse",
+            "Rilavorazione completata",
+            "17 dicembre 2026, 08:01:00 UTC",
+            "17 dicembre 2026, 09:30:00 UTC",
+            "17 dicembre 2026, 14:00:00 UTC",
+            "17 dicembre 2026, 15:00:00 UTC"
+          ]
+        }
+      },
+      {
+        "id": "pfDemo005",
+        "order": "PFD005",
+        "fileName": "rapporto-collaudo-PF-DEMO-005.pdf",
+        "specification": {
+          "workOrderId": "5e230650-4da9-4c06-9647-f41fd5062005",
+          "specificationId": "SPEC-DEMO-005",
+          "specificationRevision": 2,
+          "title": "Piastra dimostrativa",
+          "materialCode": "MAT-DEMO-ST",
+          "tolerances": "Esempio didattico: ±0,2 mm sulla quota indicata nella specifica simulata."
+        },
+        "lot": {
+          "workOrderCode": "PF-DEMO-005",
+          "quantity": 5,
+          "openedAt": "2026-12-16T15:00:02Z",
+          "finishedAt": "2026-12-18T11:00:00Z"
+        },
+        "pieces": [
+          {
+            "pieceId": "PF-DEMO-005-P001",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060501",
+                "outcome": "ACCEPTED",
+                "notes": "Quota 12,05 mm: entro ±0,2 mm. Già ≤ 12,2 e ≥ 11,8; foro Ø 8 µm; costo 3 €; è così perché «va bene» – sì",
+                "inspectedAt": "2026-12-18T08:01:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-DEMO-005-P002",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060502",
+                "outcome": "ACCEPTED",
+                "notes": "<b>Attenzione</b> <script>document.title='alterato'</script><img src=\"http://192.0.2.1/x.png\"> &amp; </td></table>",
+                "inspectedAt": "2026-12-18T08:02:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-DEMO-005-P003",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060503",
+                "outcome": "REJECTED",
+                "defectCode": "DIMENSION_OUT_OF_TOLERANCE",
+                "notes": "Misurati 12,31 mm",
+                "inspectedAt": "2026-12-18T08:03:00Z"
+              },
+              {
+                "inspectionNumber": 2,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060513",
+                "outcome": "REJECTED",
+                "defectCode": "SURFACE_DEFECT",
+                "inspectedAt": "2026-12-18T09:30:00Z"
+              },
+              {
+                "inspectionNumber": 3,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060523",
+                "outcome": "ACCEPTED",
+                "notes": "Superficie ripresa",
+                "inspectedAt": "2026-12-18T11:00:00Z"
+              }
+            ],
+            "completedReworks": [
+              {
+                "reworkId": "b0c10650-4da9-4c06-9647-f41fd5060501",
+                "inspectionNumber": 1,
+                "completedAt": "2026-12-18T09:00:00Z"
+              },
+              {
+                "reworkId": "b0c10650-4da9-4c06-9647-f41fd5060502",
+                "inspectionNumber": 2,
+                "completedAt": "2026-12-18T10:30:00Z"
+              }
+            ]
+          },
+          {
+            "pieceId": "PF-DEMO-005-P004",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060504",
+                "outcome": "ACCEPTED",
+                "notes": "Prima riga\nSeconda riga",
+                "inspectedAt": "2026-12-18T08:04:00Z"
+              }
+            ],
+            "completedReworks": []
+          },
+          {
+            "pieceId": "PF-DEMO-005-P005",
+            "inspections": [
+              {
+                "inspectionNumber": 1,
+                "inspectionId": "a0b10650-4da9-4c06-9647-f41fd5060505",
+                "outcome": "ACCEPTED",
+                "notes": "ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJ",
+                "inspectedAt": "2026-12-18T08:05:00Z"
+              }
+            ],
+            "completedReworks": []
+          }
+        ],
+        "expect": {
+          "pieces": 5,
+          "inspections": 7,
+          "completedReworks": 2,
+          "mustContain": [
+            "Rapporto di collaudo",
+            "PF-DEMO-005",
+            "5 pezzi",
+            "SPEC-DEMO-005",
+            "Piastra dimostrativa",
+            "MAT-DEMO-ST",
+            "Esempio didattico: ±0,2 mm sulla quota indicata nella specifica simulata.",
+            "PF-DEMO-005-P003",
+            "Dimensione fuori tolleranza",
+            "Misurati 12,31 mm",
+            "Difetto superficiale",
+            "Superficie ripresa",
+            "18 dicembre 2026, 11:00:00 UTC",
+            "Quota 12,05 mm: entro ±0,2 mm. Già ≤ 12,2 e ≥ 11,8; foro Ø 8 µm; costo 3 €; è così perché «va bene» – sì",
+            "<b>Attenzione</b> <script>document.title='alterato'</script><img src=\"http://192.0.2.1/x.png\"> &amp; </td></table>",
+            "Prima riga",
+            "Seconda riga",
+            "ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJ"
+          ],
+          "title": "Rapporto di collaudo PF-DEMO-005"
+        },
+        "reasons": {
+          "P001": "Caratteri accentati e simboli tecnici",
+          "P002": "Una nota con HTML compare come testo: il titolo del documento non cambia e non parte nessuna richiesta verso 192.0.2.1",
+          "P003": "Un pezzo con tre verifiche e due rilavorazioni",
+          "P004": "Nota su due righe",
+          "P005": "Una parola di 500 caratteri, il massimo di una nota, non esce dalla pagina"
+        }
+      }
+    ],
+    "limits": {
+      "description": "Casi da generare nelle prove: con il massimo di pezzi e di verifiche, ciascuna con una nota di 500 caratteri.",
+      "cases": [
+        {
+          "id": "at-limit",
+          "pieces": 200,
+          "inspections": 1000,
+          "expect": {
+            "http": 200
+          }
+        },
+        {
+          "id": "too-many-pieces",
+          "pieces": 201,
+          "inspections": 201,
+          "expect": {
+            "http": 409,
+            "code": "REPORT_TOO_LARGE",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        },
+        {
+          "id": "too-many-inspections",
+          "pieces": 200,
+          "inspections": 1001,
+          "expect": {
+            "http": 409,
+            "code": "REPORT_TOO_LARGE",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        }
+      ]
+    }
+  },
+  "gotenbergResponses": {
+    "criteria": [
+      "AC18-10",
+      "AC18-11"
+    ],
+    "description": "Risposte simulate con il server HTTP del JDK. Ogni esito diverso da un PDF utilizzabile diventa lo stesso Problem. La categoria resta nel log di Qualità, con lo stato HTTP e senza il testo ricevuto.",
+    "cases": [
+      {
+        "id": "pdf",
+        "cause": "PDF utilizzabile",
+        "gotenberg": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "bodyStartsWith": "%PDF-"
+        },
+        "expect": {
+          "http": 200
+        }
+      },
+      {
+        "id": "off",
+        "cause": "Gotenberg spento o nome non trovato",
+        "gotenberg": {
+          "connection": "refused"
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "UNREACHABLE"
+      },
+      {
+        "id": "silent",
+        "cause": "Nessuna risposta entro 10 secondi",
+        "gotenberg": {
+          "delaySeconds": 30
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "TIMEOUT"
+      },
+      {
+        "id": "stalled-body",
+        "cause": "Le intestazioni arrivano, il corpo si ferma a metà",
+        "gotenberg": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "bodyStartsWith": "%PDF-",
+          "stallsAfterBytes": 1024
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "TIMEOUT"
+      },
+      {
+        "id": "queue-full",
+        "cause": "Coda piena",
+        "gotenberg": {
+          "status": 429,
+          "contentType": "text/plain"
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "BUSY"
+      },
+      {
+        "id": "own-limit",
+        "cause": "Gotenberg ha superato il proprio tempo o la memoria, o Chromium si è chiuso",
+        "gotenberg": {
+          "status": 503,
+          "contentType": "text/plain"
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "FAILED"
+      },
+      {
+        "id": "internal",
+        "cause": "Errore inatteso di Gotenberg",
+        "gotenberg": {
+          "status": 500,
+          "contentType": "text/plain"
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "FAILED"
+      },
+      {
+        "id": "request-refused",
+        "cause": "Gotenberg rifiuta la richiesta di Qualità",
+        "gotenberg": {
+          "status": 400,
+          "contentType": "text/plain"
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "FAILED"
+      },
+      {
+        "id": "redirect",
+        "cause": "Un rinvio a un altro indirizzo non si segue",
+        "gotenberg": {
+          "status": 302,
+          "location": "http://192.0.2.1/"
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "FAILED"
+      },
+      {
+        "id": "connection-lost",
+        "cause": "Il container si ferma mentre risponde",
+        "gotenberg": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "closesAfterBytes": 1024
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "FAILED"
+      },
+      {
+        "id": "not-pdf-type",
+        "cause": "Risposta riuscita con un altro tipo",
+        "gotenberg": {
+          "status": 200,
+          "contentType": "text/html",
+          "bodyStartsWith": "<html>"
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "INVALID_RESPONSE"
+      },
+      {
+        "id": "not-pdf-body",
+        "cause": "Tipo PDF, contenuto diverso",
+        "gotenberg": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "bodyStartsWith": "<html>"
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "INVALID_RESPONSE"
+      },
+      {
+        "id": "empty",
+        "cause": "Tipo PDF, corpo vuoto",
+        "gotenberg": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "bodyBytes": 0
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "INVALID_RESPONSE"
+      },
+      {
+        "id": "too-big",
+        "cause": "PDF oltre la dimensione massima accettata, 10 MiB",
+        "gotenberg": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "bodyStartsWith": "%PDF-",
+          "bodyBytes": 10485761
+        },
+        "expect": {
+          "http": 503,
+          "code": "REPORT_UNAVAILABLE"
+        },
+        "logCategory": "INVALID_RESPONSE"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "report-of-finished-lots",
+      "criteria": [
+        "AC18-02",
+        "AC18-05",
+        "AC18-06"
+      ],
+      "shows": "Due lotti finiti, con specifiche diverse: elenco, rapporti e lavoro di Qualità invariato",
+      "setup": "PF026 e PFD005 finiti, con i dati di reports; Produzione e Gotenberg accesi",
+      "steps": [
+        {
+          "n": 1,
+          "action": "listFinishedLots",
+          "expect": {
+            "http": 200,
+            "body": "finishedLots",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "listOpenLots",
+          "expect": {
+            "http": 200,
+            "absent": [
+              "PF026",
+              "PFD005"
+            ]
+          }
+        },
+        {
+          "n": 3,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "report": "pf026",
+            "productionCalls": 1,
+            "gotenbergCalls": 1
+          }
+        },
+        {
+          "n": 4,
+          "action": "getReport",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "report": "pfDemo005",
+            "productionCalls": 1,
+            "gotenbergCalls": 1
+          }
+        },
+        {
+          "n": 5,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "report": "pf026",
+            "productionCalls": 1,
+            "gotenbergCalls": 1,
+            "sameTextAsStep": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "lot-not-finished",
+      "criteria": [
+        "AC18-03",
+        "AC18-07"
+      ],
+      "shows": "Il rapporto esiste solo quando l’ultimo pezzo è accettato",
+      "setup": "PFD005 creata in Produzione, lavorazioni non completate; nessun altro lotto",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getReport",
+          "orderId": "non-un-uuid",
+          "expect": {
+            "http": 400,
+            "code": "VALIDATION_ERROR",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "getReport",
+          "order": "PFD005",
+          "expect": {
+            "http": 404,
+            "code": "LOT_NOT_FOUND",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        },
+        {
+          "n": 3,
+          "action": "openLot",
+          "order": "PFD005"
+        },
+        {
+          "n": 4,
+          "action": "getReport",
+          "order": "PFD005",
+          "expect": {
+            "http": 409,
+            "code": "LOT_NOT_FINISHED",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        },
+        {
+          "n": 5,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 6,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P002",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 7,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P003",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 8,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P004",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 9,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P005",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "REJECTED",
+            "defectCode": "SURFACE_DEFECT"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 10,
+          "action": "getReport",
+          "order": "PFD005",
+          "expect": {
+            "http": 409,
+            "code": "LOT_NOT_FINISHED",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        },
+        {
+          "n": 11,
+          "action": "listFinishedLots",
+          "expect": {
+            "http": 200,
+            "body": "finishedLotsEmpty"
+          }
+        },
+        {
+          "n": 12,
+          "action": "reworkCompleted",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P005",
+          "inspectionNumber": 1
+        },
+        {
+          "n": 13,
+          "action": "getReport",
+          "order": "PFD005",
+          "expect": {
+            "http": 409,
+            "code": "LOT_NOT_FINISHED",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        },
+        {
+          "n": 14,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P005",
+          "inspectionNumber": 2,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 15,
+          "action": "listFinishedLots",
+          "expect": {
+            "http": 200,
+            "orders": [
+              "PFD005"
+            ]
+          }
+        },
+        {
+          "n": 16,
+          "action": "getReport",
+          "order": "PFD005",
+          "expect": {
+            "http": 200,
+            "productionCalls": 1,
+            "gotenbergCalls": 1
+          }
+        }
+      ]
+    }
+  ],
+  "stepNotes": "productionCalls e gotenbergCalls contano le chiamate arrivate in quel passo. openLot e reworkCompleted indicano l’arrivo del relativo evento. report indica un caso di reports: si confronta il testo estratto, mai i byte.",
+  "faultScenarios": [
+    {
+      "id": "production-stopped",
+      "criteria": [
+        "AC18-09"
+      ],
+      "setup": "PF026 finito, PFD005 con lotto aperto; Produzione spenta, Gotenberg acceso",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "SPECIFICATION_UNAVAILABLE",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        },
+        {
+          "n": 2,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 3,
+          "action": "startService",
+          "service": "production"
+        },
+        {
+          "n": 4,
+          "action": "getReport",
+          "order": "PF026",
+          "withinSeconds": 10,
+          "expect": {
+            "http": 200,
+            "report": "pf026"
+          }
+        }
+      ],
+      "invariant": "Mai un PDF senza tolleranze. Qualità non viene riavviata."
+    },
+    {
+      "id": "gotenberg-stopped",
+      "criteria": [
+        "AC18-10",
+        "AC18-12",
+        "AC18-13"
+      ],
+      "setup": "PF026 finito, PFD005 con lotto aperto; Gotenberg spento, poi Qualità avviata",
+      "steps": [
+        {
+          "n": 1,
+          "action": "health",
+          "service": "quality",
+          "expect": {
+            "http": 200
+          }
+        },
+        {
+          "n": 2,
+          "action": "listFinishedLots",
+          "expect": {
+            "http": 200,
+            "orders": [
+              "PF026"
+            ]
+          }
+        },
+        {
+          "n": 3,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "REPORT_UNAVAILABLE",
+            "productionCalls": 1,
+            "gotenbergCalls": 0
+          }
+        },
+        {
+          "n": 4,
+          "action": "getSpecification",
+          "order": "PF026",
+          "expect": {
+            "http": 200
+          }
+        },
+        {
+          "n": 5,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        },
+        {
+          "n": 6,
+          "action": "recreateService",
+          "service": "gotenberg"
+        },
+        {
+          "n": 7,
+          "action": "getReport",
+          "order": "PF026",
+          "withinSeconds": 10,
+          "expect": {
+            "http": 200,
+            "report": "pf026"
+          }
+        }
+      ],
+      "invariant": "Qualità non viene riavviata. L’attesa finale è un massimo: parte quando Gotenberg è sano e comprende più pressioni di «Riprova». Vale anche se il container torna con un altro indirizzo interno."
+    },
+    {
+      "id": "gotenberg-slow",
+      "criteria": [
+        "AC18-10",
+        "AC18-12"
+      ],
+      "setup": "PF026 finito, PFD005 con lotto aperto; Gotenberg riceve la richiesta e non risponde",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "REPORT_UNAVAILABLE",
+            "productionCalls": 1,
+            "gotenbergCalls": 1,
+            "maxSeconds": 12
+          }
+        },
+        {
+          "n": 2,
+          "action": "inspect",
+          "order": "PFD005",
+          "pieceId": "PF-DEMO-005-P001",
+          "inspectionNumber": 1,
+          "body": {
+            "outcome": "ACCEPTED"
+          },
+          "expect": {
+            "http": 201
+          }
+        }
+      ],
+      "invariant": "Una sola chiamata per richiesta, senza ripetizioni. Con almeno 20 rapporti in attesa, più delle 10 connessioni al database di Qualità, una verifica si registra entro 2 secondi."
+    },
+    {
+      "id": "gotenberg-busy",
+      "criteria": [
+        "AC18-11"
+      ],
+      "setup": "PF026 finito; Gotenberg vero, con coda già piena",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "REPORT_UNAVAILABLE",
+            "productionCalls": 1,
+            "gotenbergCalls": 1
+          }
+        },
+        {
+          "n": 2,
+          "action": "queueFree"
+        },
+        {
+          "n": 3,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 200,
+            "report": "pf026",
+            "productionCalls": 1,
+            "gotenbergCalls": 1
+          }
+        }
+      ],
+      "invariant": "Il rifiuto arriva subito, senza attendere 10 secondi."
+    },
+    {
+      "id": "gotenberg-not-pdf",
+      "criteria": [
+        "AC18-10"
+      ],
+      "setup": "PF026 finito; Gotenberg risponde 200 con una pagina HTML",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "REPORT_UNAVAILABLE",
+            "productionCalls": 1,
+            "gotenbergCalls": 1
+          }
+        }
+      ],
+      "invariant": "Nessun byte della risposta errata arriva al browser."
+    },
+    {
+      "id": "quality-database-down",
+      "criteria": [
+        "AC18-07"
+      ],
+      "setup": "Database di Qualità non raggiungibile; Produzione e Gotenberg accesi",
+      "steps": [
+        {
+          "n": 1,
+          "action": "listFinishedLots",
+          "expect": {
+            "http": 503,
+            "code": "DATABASE_UNAVAILABLE"
+          }
+        },
+        {
+          "n": 2,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "DATABASE_UNAVAILABLE",
+            "productionCalls": 0,
+            "gotenbergCalls": 0
+          }
+        }
+      ],
+      "invariant": "Produzione e Gotenberg non vengono chiamati."
+    },
+    {
+      "id": "token-refused-by-production",
+      "criteria": [
+        "AC18-09",
+        "AC18-14"
+      ],
+      "setup": "PF026 finito; token valido per Qualità, senza audience protoforge-production",
+      "steps": [
+        {
+          "n": 1,
+          "action": "getReport",
+          "order": "PF026",
+          "expect": {
+            "http": 503,
+            "code": "SPECIFICATION_UNAVAILABLE",
+            "productionCalls": 1,
+            "gotenbergCalls": 0
+          }
+        }
+      ],
+      "invariant": "Mai 401 o 403: la sessione della persona resta aperta. Il token non compare nei log e non arriva mai a Gotenberg."
+    }
+  ]
+}
